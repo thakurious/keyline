@@ -5,8 +5,8 @@ The order we build the app in. Each step ends with something that runs.
 | Step | What | Status |
 |---|---|---|
 | 1 | **App skeleton.** Electron + Vite + React + TypeScript + Tailwind, the design system as React components, app shell, routing, component gallery | Done |
-| 2 | **MIDI and sound.** Device detection, calibration flow, octave-shift tracking, latency test, built-in sampler (free piano and orchestral samples), Settings page | Next |
-| 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; grading for pitch, timing, velocity and legato overlap | |
+| 2 | **MIDI and sound.** Device detection, calibration flow, octave-shift tracking, timing check, built-in sampler (free piano and orchestral samples), Settings page | Done |
+| 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; grading for pitch, timing, velocity and legato overlap | Next |
 | 4 | **Play view.** Falling notes driven by a clock, wait and tempo modes, live feedback, results screen | |
 | 5 | **Lessons and course data.** Lesson format, exercise generators, Track 1–3 content, course map; vault importer for theory chapters | |
 | 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, levels, stars, mastery tiers, streaks, achievements, spaced review | |
@@ -31,6 +31,15 @@ The order we build the app in. Each step ends with something that runs.
 | Fonts | Bundled through Fontsource, so the app works fully offline |
 
 ## Notes
+
+- Samples are not in git. `pnpm samples` downloads them into `app/resources/samples` and checks each file against
+  the SHA-256 in `app/scripts/samples.manifest.json`. Credits are in `app/resources/CREDITS.md` (CC BY 3.0).
+- Samples reach the sandboxed renderer through the `keyline-asset://` protocol registered in the main process.
+  It needs `corsEnabled` and an `Access-Control-Allow-Origin` header, because the page itself loads from `file://`.
+- The octave buttons are tracked by inference: a note outside the calibrated range moves the shift to the nearest
+  octave that explains it (`app/src/renderer/src/midi/octave.ts`).
+- The MPK mini IV exposes five ports; only "MIDI Port" carries the keys. Port choice skips DAW, plugin, software
+  control and loop-back ports (`midi/devices.ts`).
 
 - Web MIDI in Electron needs the `midiSysex` permission even for plain note messages: current Chromium gates all
   Web MIDI behind it. Both `midi` and `midiSysex` are allowed in `src/main/index.ts`; nothing else is.

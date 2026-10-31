@@ -1,0 +1,344 @@
+import { Link } from '@tanstack/react-router'
+import { type ReactNode, useState } from 'react'
+import { audio, useAudio } from '@/audio/engine'
+import { INSTRUMENTS } from '@/audio/instruments'
+import { LiveKeyboard } from '@/components/music/LiveKeyboard'
+import { TimingCheck } from '@/components/setup/TimingCheck'
+import { DeviceChip } from '@/components/shell/DeviceChip'
+import { Badge } from '@/components/ui/Badge'
+import { Button, buttonClass } from '@/components/ui/Button'
+import { SegmentedControl, Select, Slider, Switch } from '@/components/ui/inputs'
+import { cn } from '@/lib/cn'
+import { type MiddleC, noteName } from '@/lib/music'
+import { resetOctaveShift, selectInput } from '@/midi/service'
+import { keyCount, useDevice } from '@/stores/device'
+import { type KeyLabels, type TimingWindow, useSettings } from '@/stores/settings'
+import { PageHeader } from './PageHeader'
+
+function Section({
+  id,
+  title,
+  aside,
+  children,
+}: {
+  id: string
+  title: string
+  aside?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section
+      id={id}
+      className="flex scroll-mt-4 flex-col gap-5 rounded-md border border-line bg-stage-100 p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 text-[18px]/6 font-semibold">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Row({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-sm bg-stage-0 px-4 py-3.5 text-body">
+      {children}
+    </div>
+  )
+}
+
+const SECTIONS = [
+  ['midi', 'Keyboard and MIDI'],
+  ['sound', 'Sound'],
+  ['time', 'Daily time'],
+  ['grading', 'Lessons and grading'],
+  ['data', 'Profile and data'],
+] as const
+
+export function Settings() {
+  const s = useSettings()
+  const device = useDevice()
+  const audioState = useAudio()
+  const [confirmReset, setConfirmReset] = useState(false)
+
+  const cal = s.calibration
+  const keys = keyCount(cal?.low, cal?.high)
+  const statusText = {
+    starting: 'Looking for MIDI devices…',
+    ready: device.connected
+      ? undefined
+      : 'No keyboard found. Plug it in and it will appear here straight away.',
+    unsupported: 'This build of Keyline cannot use MIDI.',
+    denied: 'Keyline was not allowed to use MIDI. Restart the app to try again.',
+  }[device.status]
+
+  return (
+    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+      <PageHeader title="Settings" />
+      <div className="flex flex-wrap items-start gap-8">
+        <nav aria-label="Settings sections" className="sticky top-2 flex w-[200px] flex-col gap-0.5">
+          {SECTIONS.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+              }}
+              className="rounded-sm px-3 py-2 text-[14px] font-medium text-ink-muted no-underline hover:bg-stage-100 hover:text-ink"
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex min-w-0 max-w-[780px] flex-[999_1_520px] flex-col gap-5">
+          <Section
+            id="midi"
+            title="Keyboard and MIDI"
+            aside={
+              <DeviceChip
+                connected={device.connected}
+                name={device.name}
+                keys={keys}
+                octave={device.octaveShift}
+              />
+            }
+          >
+            {statusText && <p className="m-0 text-body text-ink-muted">{statusText}</p>}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+              <Select
+                label="MIDI input"
+                options={
+                  device.inputs.length
+                    ? device.inputs.map((p) => ({ value: p.id, label: p.name }))
+                    : [{ value: '', label: 'No inputs found' }]
+                }
+                value={device.activeInputId ?? ''}
+                onChange={(id) => id && selectInput(id)}
+              />
+              <Select
+                label="MIDI output (optional)"
+                options={[
+                  { value: '', label: 'Off' },
+                  ...device.outputs.map((p) => ({ value: p.name, label: p.name })),
+                ]}
+                value={s.thruOutputName ?? ''}
+                onChange={(name) => s.update({ thruOutputName: name || undefined })}
+              />
+            </div>
+            <p className="m-0 -mt-2 text-body-sm text-ink-muted">
+              The output sends everything you play on to another program, for example a virtual MIDI port into
+              your DAW so you can practise with your own sounds.
+            </p>
+
+            <Row>
+              <span>
+                {cal
+                  ? `${keys} keys, ${noteName(cal.low, s.middleC)} to ${noteName(cal.high, s.middleC)}, measured on your ${cal.deviceName} on ${new Date(cal.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`
+                  : 'Your keyboard hasn’t been measured yet. It takes ten seconds.'}
+              </span>
+              <Link
+                to="/setup/calibrate"
+                className={cn(buttonClass(cal ? 'secondary' : 'primary', 'sm'), 'no-underline')}
+              >
+                {cal ? 'Measure again' : 'Measure my keyboard'}
+              </Link>
+            </Row>
+
+            {cal && device.octaveShift !== 0 && (
+              <Row>
+                <span>
+                  Your octave buttons are set {device.octaveShift > 0 ? 'up' : 'down'} by{' '}
+                  {Math.abs(device.octaveShift)} {Math.abs(device.octaveShift) === 1 ? 'octave' : 'octaves'}.
+                  Lessons will tell you when a passage needs that.
+                </span>
+                <Button size="sm" variant="ghost" onClick={resetOctaveShift}>
+                  I’ve reset them
+                </Button>
+              </Row>
+            )}
+
+            <div className="flex flex-col gap-2">
+              <span className="text-label font-semibold text-ink-muted uppercase">Try it</span>
+              <LiveKeyboard height={120} className="overflow-hidden rounded-sm" />
+              <span className="text-body-sm text-ink-muted">
+                Play anything. The keys you press light up here, and you should hear them straight away.
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-label font-semibold text-ink-muted uppercase">Timing</span>
+              <TimingCheck />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="text-label font-semibold text-ink-muted uppercase">Middle C naming</span>
+              <SegmentedControl
+                label="Middle C naming"
+                options={[
+                  { value: '3', label: 'C3 · Ableton, Logic, Cubase' },
+                  { value: '4', label: 'C4 · Scientific' },
+                  { value: '5', label: 'C5 · FL Studio' },
+                ]}
+                value={`${s.middleC}`}
+                onChange={(v) => s.update({ middleC: Number(v) as MiddleC })}
+              />
+            </div>
+          </Section>
+
+          <Section
+            id="sound"
+            title="Sound"
+            aside={
+              audioState.loading ? (
+                <Badge tone="sky">Loading instrument…</Badge>
+              ) : audioState.error ? (
+                <Badge tone="danger">Sound problem</Badge>
+              ) : null
+            }
+          >
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-5">
+              <Select
+                label="Instrument"
+                options={INSTRUMENTS.map((i) => ({ value: i.id, label: `${i.label} · ${i.family}` }))}
+                value={s.instrument}
+                onChange={(instrument) => s.update({ instrument })}
+              />
+              <Button icon="volume" onClick={() => audio.playChord([60, 64, 67, 72])}>
+                Hear a C major chord
+              </Button>
+            </div>
+            {audioState.error && <p className="m-0 text-body text-danger">{audioState.error}</p>}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+              <Slider
+                label="Instrument volume"
+                value={Math.round(s.volume * 100)}
+                onChange={(v) => s.update({ volume: v / 100 })}
+                format={(v) => `${v}%`}
+              />
+              <Slider
+                label="Metronome volume"
+                value={Math.round(s.metronomeVolume * 100)}
+                onChange={(v) => s.update({ metronomeVolume: v / 100 })}
+                format={(v) => `${v}%`}
+              />
+            </div>
+            <p className="m-0 text-body-sm text-ink-muted">
+              Lessons may switch instrument to suit what you are playing, for example celli for a bass pass.
+              Your choice here is used everywhere else.
+              {audioState.outputLatencyMs !== undefined &&
+                ` Your sound card adds about ${Math.round(audioState.outputLatencyMs)} ms of delay.`}
+            </p>
+          </Section>
+
+          <Section id="time" title="Daily time">
+            <Slider
+              label="New material each day"
+              min={20}
+              max={60}
+              step={5}
+              value={s.dailyBudgetMin}
+              onChange={(dailyBudgetMin) => s.update({ dailyBudgetMin })}
+              format={(v) => `${v} min`}
+              ticks={['20', '30', '40', '50', '60']}
+            />
+            <p className="m-0 text-[15px]/6">
+              This is how much of each day goes on new lessons and chapters. We suggest 30 minutes. New ideas
+              need time between sessions to settle, and more than an hour of new material in one day tends to
+              slip away by the next morning. When you reach your limit, Practice and Review stay open for as
+              long as you like, and that is the best way to spend extra time.
+            </p>
+          </Section>
+
+          <Section id="grading" title="Lessons and grading">
+            <div className="flex flex-col gap-2">
+              <span className="text-label font-semibold text-ink-muted uppercase">
+                Timing window in tempo mode
+              </span>
+              <SegmentedControl<TimingWindow>
+                label="Timing window"
+                options={[
+                  { value: 'relaxed', label: 'Relaxed · ±120 ms' },
+                  { value: 'standard', label: 'Standard · ±80 ms' },
+                  { value: 'tight', label: 'Tight · ±40 ms' },
+                ]}
+                value={s.timingWindow}
+                onChange={(timingWindow) => s.update({ timingWindow })}
+              />
+              <span className="text-body-sm text-ink-muted">
+                How early or late a note can be and still count as on time. Wrong notes are always wrong,
+                whatever you choose here.
+              </span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-label font-semibold text-ink-muted uppercase">
+                Note names on the keys
+              </span>
+              <SegmentedControl<KeyLabels>
+                label="Note names"
+                options={[
+                  { value: 'none', label: 'None' },
+                  { value: 'c', label: 'C only' },
+                  { value: 'all', label: 'All notes' },
+                ]}
+                value={s.keyLabels}
+                onChange={(keyLabels) => s.update({ keyLabels })}
+              />
+            </div>
+            <div className="flex flex-col gap-3">
+              <Switch
+                label="Show finger numbers"
+                checked={s.showFingers}
+                onChange={(showFingers) => s.update({ showFingers })}
+              />
+              <Switch
+                label="Grade how hard I play (velocity) in lessons about dynamics"
+                checked={s.gradeVelocity}
+                onChange={(gradeVelocity) => s.update({ gradeVelocity })}
+              />
+              <Switch
+                label="Colour-blind-friendly note colours"
+                checked={s.colourBlindNotes}
+                onChange={(colourBlindNotes) => s.update({ colourBlindNotes })}
+              />
+            </div>
+          </Section>
+
+          <Section id="data" title="Profile and data">
+            <p className="m-0 text-body text-ink-muted">
+              Everything stays on this computer. Keyline works entirely offline and never sends your progress
+              anywhere. Backing up and restoring your progress arrive with progress tracking in build step 6.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              {confirmReset ? (
+                <>
+                  <span className="text-body">
+                    Reset every setting, including your keyboard measurement? Your progress is not affected.
+                  </span>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      s.reset()
+                      setConfirmReset(false)
+                    }}
+                  >
+                    Yes, reset settings
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <Button variant="danger" onClick={() => setConfirmReset(true)}>
+                  Reset settings
+                </Button>
+              )}
+            </div>
+          </Section>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -7,6 +7,7 @@ where the build is.
 
 ```bash
 pnpm install
+pnpm samples      # download and verify instrument samples (once)
 pnpm dev          # run with hot reload
 pnpm build        # production build into out/
 pnpm preview      # run the production build

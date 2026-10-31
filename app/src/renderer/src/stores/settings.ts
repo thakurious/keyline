@@ -1,0 +1,71 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { MiddleC } from '@/lib/music'
+
+export interface Calibration {
+  /** Device the range was measured on. */
+  deviceName: string
+  /** Lowest and highest keys at octave 0, as MIDI notes. */
+  low: number
+  high: number
+  at: string
+}
+
+export type TimingWindow = 'relaxed' | 'standard' | 'tight'
+export type KeyLabels = 'none' | 'c' | 'all'
+
+export interface Settings {
+  /** Chosen MIDI input, by port name (port ids can change between sessions). */
+  inputName?: string
+  /** Optional MIDI output that receives everything played, e.g. a virtual port into a DAW. */
+  thruOutputName?: string
+  calibration?: Calibration
+  middleC: MiddleC
+  /** Measured delay between hearing a click and the key arriving, in ms. Used when grading timing. */
+  inputOffsetMs?: number
+  instrument: string
+  /** 0 to 1. */
+  volume: number
+  metronomeVolume: number
+  dailyBudgetMin: number
+  timingWindow: TimingWindow
+  keyLabels: KeyLabels
+  showFingers: boolean
+  gradeVelocity: boolean
+  colourBlindNotes: boolean
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  middleC: 3,
+  instrument: 'piano',
+  volume: 0.8,
+  metronomeVolume: 0.45,
+  dailyBudgetMin: 30,
+  timingWindow: 'standard',
+  keyLabels: 'c',
+  showFingers: true,
+  gradeVelocity: true,
+  colourBlindNotes: false,
+}
+
+interface SettingsStore extends Settings {
+  update: (patch: Partial<Settings>) => void
+  reset: () => void
+}
+
+/**
+ * User preferences. Kept in local storage for now; moves into the SQLite profile in build step 6.
+ */
+export const useSettings = create<SettingsStore>()(
+  persist(
+    (set) => ({
+      ...DEFAULT_SETTINGS,
+      update: (patch) => set(patch),
+      reset: () =>
+        set({ ...DEFAULT_SETTINGS, calibration: undefined, inputName: undefined, thruOutputName: undefined }),
+    }),
+    { name: 'keyline.settings', version: 1 },
+  ),
+)
+
+export const TIMING_WINDOW_MS: Record<TimingWindow, number> = { relaxed: 120, standard: 80, tight: 40 }

@@ -7,6 +7,11 @@ files:
   - out/**
   - package.json
 asarUnpack: []
+extraResources:
+  - from: resources/samples
+    to: samples
+  - from: resources/CREDITS.md
+    to: CREDITS.md
 mac:
   category: public.app-category.music
   target: [dmg]

@@ -2,6 +2,7 @@ import { Outlet } from '@tanstack/react-router'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { keyCount, useDevice } from '@/stores/device'
+import { useSettings } from '@/stores/settings'
 
 const NAV: NavItem[] = [
   { to: '/', label: 'Today', icon: 'home' },
@@ -24,6 +25,7 @@ const isMac = window.keyline?.platform === 'darwin'
 /** Sidebar on the left, a draggable title strip across the top, the page scrolling underneath. */
 export function AppShell() {
   const device = useDevice()
+  const calibration = useSettings((s) => s.calibration)
   return (
     <div className="flex h-full bg-stage-50">
       <Sidebar
@@ -33,7 +35,7 @@ export function AppShell() {
           <DeviceChip
             connected={device.connected}
             name={device.name}
-            keys={keyCount(device.range)}
+            keys={keyCount(calibration?.low, calibration?.high)}
             octave={device.octaveShift}
           />
         }

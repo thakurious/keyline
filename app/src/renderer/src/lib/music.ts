@@ -23,6 +23,22 @@ export function isBlack(midi: number): boolean {
   return BLACK_PITCH_CLASSES.has(pitchClass(midi))
 }
 
+const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+
+/**
+ * Parses scientific note names as used by sample files: "C4" (= 60), "Cs4" or "C#4" (sharp), "Bb3".
+ * Returns undefined for anything else.
+ */
+export function parseNoteName(name: string): number | undefined {
+  const m = /^([A-Ga-g])(s|#|b)?(-?\d)$/.exec(name.trim())
+  if (!m) return undefined
+  const [, letter = 'C', accidental, octave = '0'] = m
+  const pc =
+    (LETTER_PC[letter.toUpperCase()] ?? 0) +
+    (accidental === 's' || accidental === '#' ? 1 : accidental === 'b' ? -1 : 0)
+  return (Number(octave) + 1) * 12 + pc
+}
+
 export function noteName(midi: number, middleC: MiddleC = 3): string {
   const octave = Math.floor(midi / 12) - (middleC === 5 ? 0 : middleC === 4 ? 1 : 2)
   return `${SHARP_NAMES[pitchClass(midi)]}${octave}`

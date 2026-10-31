@@ -1,0 +1,241 @@
+import { create } from 'zustand'
+import {
+  type InstrumentDef,
+  instrumentById,
+  nearestSample,
+  type SampleRef,
+  samplesFor,
+  velocityGain,
+  zoneFor,
+} from './instruments'
+
+interface AudioState {
+  instrumentId?: string
+  loading: boolean
+  error?: string
+  /** Reported output latency of the sound card path, in ms. */
+  outputLatencyMs?: number
+}
+
+export const useAudio = create<AudioState>(() => ({ loading: false }))
+
+interface Voice {
+  source: AudioBufferSourceNode
+  gain: GainNode
+}
+
+interface LoadedSample extends SampleRef {
+  buffer: AudioBuffer
+}
+
+const SAMPLE_URL = 'keyline-asset://samples/'
+
+/**
+ * Keyline's sampler. One AudioContext, one instrument at a time, low-latency settings.
+ * Notes pick the nearest recorded sample and re-pitch it.
+ */
+class AudioEngine {
+  private ctx?: AudioContext
+  private master?: GainNode
+  private instBus?: GainNode
+  private clickBus?: GainNode
+  private def: InstrumentDef = instrumentById('piano')
+  private loaded = new Map<string, LoadedSample[]>()
+  private bufferCache = new Map<string, Promise<AudioBuffer>>()
+  private voices = new Map<number, Voice[]>()
+  private sustainOn = false
+  private sustained = new Set<number>()
+  private loadToken = 0
+
+  private context(): AudioContext {
+    if (!this.ctx) {
+      const ctx = new AudioContext({ latencyHint: 'interactive' })
+      const limiter = ctx.createDynamicsCompressor()
+      limiter.threshold.value = -6
+      limiter.ratio.value = 12
+      limiter.attack.value = 0.002
+      limiter.release.value = 0.15
+      this.master = ctx.createGain()
+      this.instBus = ctx.createGain()
+      this.clickBus = ctx.createGain()
+      this.instBus.connect(this.master)
+      this.clickBus.connect(this.master)
+      this.master.connect(limiter).connect(ctx.destination)
+      this.ctx = ctx
+      useAudio.setState({ outputLatencyMs: ((ctx.baseLatency ?? 0) + (ctx.outputLatency ?? 0)) * 1000 })
+    }
+    if (this.ctx.state === 'suspended') void this.ctx.resume()
+    return this.ctx
+  }
+
+  get currentTime(): number {
+    return this.context().currentTime
+  }
+
+  /** Converts an AudioContext time to the performance.now() clock MIDI events use, in ms. */
+  toPerformanceTime(contextTime: number): number {
+    const ctx = this.context()
+    const stamp = ctx.getOutputTimestamp()
+    if (stamp.contextTime === undefined || stamp.performanceTime === undefined) {
+      return performance.now() + (contextTime - ctx.currentTime) * 1000
+    }
+    return stamp.performanceTime + (contextTime - stamp.contextTime) * 1000
+  }
+
+  /** How long after scheduling a sound actually reaches the speakers, in ms. */
+  outputLatencyMs(): number {
+    const ctx = this.context()
+    return ((ctx.baseLatency ?? 0) + (ctx.outputLatency ?? 0)) * 1000
+  }
+
+  setVolume(volume: number, metronome: number): void {
+    this.context()
+    if (this.instBus) this.instBus.gain.value = volume
+    if (this.clickBus) this.clickBus.gain.value = metronome
+  }
+
+  private loadBuffer(path: string): Promise<AudioBuffer> {
+    let pending = this.bufferCache.get(path)
+    if (!pending) {
+      pending = fetch(SAMPLE_URL + path)
+        .then((res) => {
+          if (!res.ok) throw new Error(`Sample missing: ${path}`)
+          return res.arrayBuffer()
+        })
+        .then((data) => this.context().decodeAudioData(data))
+      pending.catch(() => this.bufferCache.delete(path))
+      this.bufferCache.set(path, pending)
+    }
+    return pending
+  }
+
+  /** Loads (once) and switches to an instrument. Notes keep playing on the old one until it is ready. */
+  async setInstrument(id: string): Promise<void> {
+    const def = instrumentById(id)
+    const token = ++this.loadToken
+    useAudio.setState({ loading: true, error: undefined })
+    try {
+      const folders = [...new Set(def.zones.map((z) => z.folder))]
+      await Promise.all(
+        folders.map(async (folder) => {
+          if (this.loaded.has(folder)) return
+          const refs = samplesFor(folder)
+          const samples = await Promise.all(
+            refs.map(async (r) => ({ ...r, buffer: await this.loadBuffer(`${r.folder}/${r.file}`) })),
+          )
+          this.loaded.set(folder, samples)
+        }),
+      )
+      if (token !== this.loadToken) return
+      this.def = def
+      useAudio.setState({ instrumentId: def.id, loading: false })
+    } catch (err) {
+      if (token !== this.loadToken) return
+      useAudio.setState({
+        loading: false,
+        error: err instanceof Error ? err.message : 'The instrument could not be loaded.',
+      })
+    }
+  }
+
+  noteOn(midi: number, velocity: number, when?: number): void {
+    const ctx = this.context()
+    if (!this.instBus) return
+    const zone = zoneFor(this.def, midi)
+    const sample = nearestSample(this.loaded.get(zone.folder) ?? [], midi)
+    if (!sample) return
+    const t = when ?? ctx.currentTime
+
+    // Re-striking a key that is still ringing: let the old voice go quickly.
+    this.release(midi, t, 0.03)
+    this.sustained.delete(midi)
+
+    const source = ctx.createBufferSource()
+    source.buffer = sample.buffer
+    source.playbackRate.value = 2 ** ((midi - sample.midi) / 12)
+
+    const gain = ctx.createGain()
+    const level = this.def.gain * velocityGain(velocity)
+    gain.gain.setValueAtTime(0, t)
+    gain.gain.linearRampToValueAtTime(level, t + this.def.attack)
+
+    let node: AudioNode = source
+    if (this.def.velocityFilter) {
+      const filter = ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = 1500 + (velocity / 127) ** 2 * 16000
+      source.connect(filter)
+      node = filter
+    }
+    node.connect(gain).connect(this.instBus)
+    source.start(t)
+    source.onended = () => {
+      gain.disconnect()
+      const list = this.voices.get(midi)
+      if (list)
+        this.voices.set(
+          midi,
+          list.filter((v) => v.source !== source),
+        )
+    }
+    this.voices.set(midi, [...(this.voices.get(midi) ?? []), { source, gain }])
+  }
+
+  noteOff(midi: number, when?: number): void {
+    if (this.sustainOn) {
+      this.sustained.add(midi)
+      return
+    }
+    this.release(midi, when ?? this.context().currentTime, this.def.release)
+  }
+
+  setSustain(on: boolean): void {
+    this.sustainOn = on
+    if (!on) {
+      const t = this.context().currentTime
+      for (const midi of this.sustained) this.release(midi, t, this.def.release)
+      this.sustained.clear()
+    }
+  }
+
+  allNotesOff(): void {
+    const t = this.context().currentTime
+    for (const midi of this.voices.keys()) this.release(midi, t, 0.05)
+    this.sustained.clear()
+  }
+
+  private release(midi: number, t: number, seconds: number): void {
+    const list = this.voices.get(midi)
+    if (!list?.length) return
+    for (const v of list) {
+      v.gain.gain.cancelAndHoldAtTime(t)
+      v.gain.gain.setTargetAtTime(0, t, seconds / 3)
+      v.source.stop(t + seconds * 2)
+    }
+    this.voices.set(midi, [])
+  }
+
+  /** Plays notes together for a moment, e.g. "Hear it" on a chord diagram. */
+  playChord(notes: number[], seconds = 1.6, velocity = 90): void {
+    const t = this.context().currentTime + 0.02
+    for (const n of notes) this.noteOn(n, velocity, t)
+    for (const n of notes) this.release(n, t + seconds, this.def.release)
+  }
+
+  /** A metronome click at an exact AudioContext time. */
+  click(time: number, accent = false): void {
+    const ctx = this.context()
+    if (!this.clickBus) return
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.frequency.value = accent ? 1760 : 1320
+    gain.gain.setValueAtTime(0, time)
+    gain.gain.linearRampToValueAtTime(accent ? 0.9 : 0.6, time + 0.001)
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05)
+    osc.connect(gain).connect(this.clickBus)
+    osc.start(time)
+    osc.stop(time + 0.06)
+  }
+}
+
+export const audio = new AudioEngine()

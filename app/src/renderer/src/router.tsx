@@ -7,12 +7,22 @@ import {
   Outlet,
 } from '@tanstack/react-router'
 import { AppShell } from './app/AppShell'
+import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { buttonClass } from './components/ui/Button'
+import { Calibrate } from './pages/Calibrate'
 import { ComponentGallery } from './pages/ComponentGallery'
 import { Placeholder } from './pages/Placeholder'
+import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
 
-const rootRoute = createRootRoute({ component: Outlet })
+const rootRoute = createRootRoute({
+  component: () => (
+    <>
+      <MidiAudioBridge />
+      <Outlet />
+    </>
+  ),
+})
 
 // Screens that share the sidebar.
 const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', component: AppShell })
@@ -76,15 +86,11 @@ const routeTree = rootRoute.addChildren([
       'Everything you have earned so far.',
       'build step 6 (progress)',
     ),
-    placeholderRoute(
-      '/settings',
-      'Settings',
-      'Your keyboard, sound, daily time and grading preferences.',
-      'build step 2 (MIDI and sound)',
-    ),
+    createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/components', component: ComponentGallery }),
   ]),
-  // The play view takes the whole window.
+  // Full-window screens.
+  createRoute({ getParentRoute: () => rootRoute, path: '/setup/calibrate', component: Calibrate }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: '/play',

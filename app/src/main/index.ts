@@ -1,8 +1,36 @@
-import { join } from 'node:path'
-import { app, BrowserWindow, session, shell } from 'electron'
+import { join, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { app, BrowserWindow, net, protocol, session, shell } from 'electron'
 
 const isMac = process.platform === 'darwin'
 const devServerUrl = process.env.ELECTRON_RENDERER_URL
+
+// Keyline is an instrument: a key press must make a sound without a click on the page first.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
+
+// Bundled assets (instrument samples) are served to the renderer as keyline-asset://samples/<path>.
+const ASSET_SCHEME = 'keyline-asset'
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: ASSET_SCHEME,
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true },
+  },
+])
+
+function registerAssetProtocol(): void {
+  const assetRoot = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources')
+  protocol.handle(ASSET_SCHEME, async (request) => {
+    const url = new URL(request.url)
+    const file = resolve(assetRoot, decodeURIComponent(url.host + url.pathname))
+    // Never serve anything outside the asset folder.
+    if (!file.startsWith(assetRoot + sep)) return new Response('Not found', { status: 404 })
+    const response = await net.fetch(pathToFileURL(file).toString())
+    // The renderer loads from file://, which counts as a different origin, so allow it explicitly.
+    const headers = new Headers(response.headers)
+    headers.set('Access-Control-Allow-Origin', '*')
+    return new Response(response.body, { status: response.status, headers })
+  })
+}
 
 // The only browser permission Keyline needs is Web MIDI. Current Chromium gates all Web MIDI access
 // behind the `midiSysex` permission, even when the page never sends SysEx, so both are allowed.
@@ -57,6 +85,7 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   void app.whenReady().then(() => {
+    registerAssetProtocol()
     session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) =>
       callback(ALLOWED_PERMISSIONS.has(permission)),
     )

@@ -52,7 +52,7 @@ export function SegmentedControl<V extends string>({
     <fieldset
       aria-label={label}
       className={cn(
-        'm-0 inline-flex min-w-0 gap-0.5 rounded-sm border border-line-control bg-stage-0 p-[3px]',
+        'm-0 inline-flex min-w-0 gap-0.5 self-start rounded-sm border border-line-control bg-stage-0 p-[3px]',
         className,
       )}
     >

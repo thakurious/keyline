@@ -1,22 +1,34 @@
 import { create } from 'zustand'
-import type { MiddleC } from '@/lib/music'
+import type { PortInfo } from '@/midi/devices'
 
-/** The connected MIDI keyboard. Filled in by the MIDI layer (build step 2). */
+export type MidiStatus = 'starting' | 'ready' | 'unsupported' | 'denied'
+
+/** Live state of the MIDI connection. Written only by the MIDI service. */
 interface DeviceState {
+  status: MidiStatus
+  inputs: PortInfo[]
+  outputs: PortInfo[]
+  activeInputId?: string
   connected: boolean
+  /** Friendly device name, e.g. "MPK mini IV". */
   name?: string
-  /** Calibrated range, as MIDI note numbers. */
-  range?: [number, number]
+  /** Notes currently held down, as received (including octave shift). */
+  held: number[]
+  sustain: boolean
+  /** Octave-button position relative to calibration. */
   octaveShift: number
-  middleC: MiddleC
 }
 
 export const useDevice = create<DeviceState>(() => ({
+  status: 'starting',
+  inputs: [],
+  outputs: [],
   connected: false,
+  held: [],
+  sustain: false,
   octaveShift: 0,
-  middleC: 3,
 }))
 
-export function keyCount(range?: [number, number]): number | undefined {
-  return range ? range[1] - range[0] + 1 : undefined
+export function keyCount(low?: number, high?: number): number | undefined {
+  return low !== undefined && high !== undefined ? high - low + 1 : undefined
 }

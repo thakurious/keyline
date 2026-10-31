@@ -1,0 +1,950 @@
+{
+  "license": {
+    "piano": "Salamander Grand Piano by Alexander Holm, CC BY 3.0",
+    "others": "tonejs-instruments samples by Nicholas Brosowsky, CC BY 3.0"
+  },
+  "files": [
+    {
+      "path": "piano/A0.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A0.mp3",
+      "sha256": "f62d50bd977679e1316063866ece754604b8c214d73b7e3033372c75d9064c03",
+      "bytes": 113969
+    },
+    {
+      "path": "piano/C1.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C1.mp3",
+      "sha256": "caba05f0be4d9f6030adcc033208b49ac54e47d58edc57b743085b095b4ea395",
+      "bytes": 110199
+    },
+    {
+      "path": "piano/Ds1.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds1.mp3",
+      "sha256": "1c02b816b85d2fa938815fdf04d7d327ff20068f1aadc3c97052144c735afa0c",
+      "bytes": 120625
+    },
+    {
+      "path": "piano/Fs1.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs1.mp3",
+      "sha256": "5cbb51d2a0a55a9ef3656671ca72e336856813949055bb6c189cf990655335cf",
+      "bytes": 115010
+    },
+    {
+      "path": "piano/A1.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A1.mp3",
+      "sha256": "17fa1e363f9fad67c3357be54a6defc4fca5a5c2aada21de84b30254f9cb2f5b",
+      "bytes": 115061
+    },
+    {
+      "path": "piano/C2.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C2.mp3",
+      "sha256": "7029a9e84f748433bc33d067ee13d37d0b866768f09ae6c7dac8e2e98e1e53ca",
+      "bytes": 110357
+    },
+    {
+      "path": "piano/Ds2.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds2.mp3",
+      "sha256": "a106cdec93aa4e767e36809fc9cdaa6b92453fb9f18d5fc28ac4eb0f9f239ecd",
+      "bytes": 110796
+    },
+    {
+      "path": "piano/Fs2.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs2.mp3",
+      "sha256": "dd34c708274eeba35da1fd99fc31ef904e390ff02f6864aefe8a13261f8a8327",
+      "bytes": 102320
+    },
+    {
+      "path": "piano/A2.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A2.mp3",
+      "sha256": "20601d890f44a3c22499c7b61f52e571795df1fe5a01fac553dded7b6379e1d4",
+      "bytes": 81678
+    },
+    {
+      "path": "piano/C3.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C3.mp3",
+      "sha256": "bb70dd921d81b3dda561c19b5c029292ae5a6fba1947e364bf274218ce19a9d1",
+      "bytes": 78036
+    },
+    {
+      "path": "piano/Ds3.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds3.mp3",
+      "sha256": "4fe73ea3f2c59a1dbfb35cff1d9d8a9e38cb12ef39a91a13083729544cdafed5",
+      "bytes": 78717
+    },
+    {
+      "path": "piano/Fs3.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs3.mp3",
+      "sha256": "960fefd90f56608b7edf958dadfeca893cff5744ab9034d61e419401fe45ce9c",
+      "bytes": 77933
+    },
+    {
+      "path": "piano/A3.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A3.mp3",
+      "sha256": "8e108fe228e34e32f6b4e61efff732eec53058a9e6f05a8d8e719598b132c4f9",
+      "bytes": 74526
+    },
+    {
+      "path": "piano/C4.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C4.mp3",
+      "sha256": "689eaa4c2fd7f29a2cc0e386eec462156d523a87d701269e5e2458e66056f4f6",
+      "bytes": 78718
+    },
+    {
+      "path": "piano/Ds4.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds4.mp3",
+      "sha256": "663e8bb3e2d0fa23a30526dcd7ab0e42609c193c07025647ef46badcf81ec211",
+      "bytes": 73519
+    },
+    {
+      "path": "piano/Fs4.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs4.mp3",
+      "sha256": "613652f5c96e35736ce6a46bc4ddb6ba1076d1fb16a35a4c22c14e67efdde57c",
+      "bytes": 68219
+    },
+    {
+      "path": "piano/A4.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A4.mp3",
+      "sha256": "a62df24a2c84cea8d18c1fa8aca7c18c877ba2b76a00a591256fa74d3ce54ac3",
+      "bytes": 61148
+    },
+    {
+      "path": "piano/C5.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C5.mp3",
+      "sha256": "2f5b0f7422063010fb379e684bfdf2daa3911dcd2251413d79fa2a53029fdc30",
+      "bytes": 68920
+    },
+    {
+      "path": "piano/Ds5.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds5.mp3",
+      "sha256": "bf71096e653ab7ceca3914b9fd44d8c27fe83c162564c5db34bd06b94eb14b8c",
+      "bytes": 58179
+    },
+    {
+      "path": "piano/Fs5.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs5.mp3",
+      "sha256": "ed2fdf543274ea72ddd4eb634a16356531a5f4040b2a60d34fb12a5c72cbf22f",
+      "bytes": 51597
+    },
+    {
+      "path": "piano/A5.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A5.mp3",
+      "sha256": "9e5cee1fe9cf68b7193623d46a27c8956e572c1ff234ca0e11599b556050dec6",
+      "bytes": 45747
+    },
+    {
+      "path": "piano/C6.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C6.mp3",
+      "sha256": "0d3232edd13ba69fd5caf4a295060ae0fd533b8a1433ae0a038644d70715c907",
+      "bytes": 28065
+    },
+    {
+      "path": "piano/Ds6.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds6.mp3",
+      "sha256": "eb643014d9f926f1a5f9f51fc4a1ed8c07c6da36ce164d5b221d7b878a53f142",
+      "bytes": 31395
+    },
+    {
+      "path": "piano/Fs6.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs6.mp3",
+      "sha256": "c584d2b4e96a37b12c920ed3212d149abedf25342389bfdc557b2fac847ab11c",
+      "bytes": 26478
+    },
+    {
+      "path": "piano/A6.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A6.mp3",
+      "sha256": "b6064a657592c63c03561d2ce1092607c14e1d8091445d50065d0ec819ff6fbc",
+      "bytes": 30013
+    },
+    {
+      "path": "piano/C7.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C7.mp3",
+      "sha256": "694b512fac99ba7f7290c045d9c18e94724a7ebcc319b937baabc62125814283",
+      "bytes": 18963
+    },
+    {
+      "path": "piano/Ds7.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Ds7.mp3",
+      "sha256": "d51f4c51bed719f51e75ad22d5b9ac4b4d1a4749d02ef31ea03696de46fa5e77",
+      "bytes": 22136
+    },
+    {
+      "path": "piano/Fs7.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/Fs7.mp3",
+      "sha256": "e9ce71e0f7dc39c1d0033d656cf57e3aa8b303127147f194cc92b04e2b648a9f",
+      "bytes": 22709
+    },
+    {
+      "path": "piano/A7.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/A7.mp3",
+      "sha256": "751c0a0acd00bad6e52749063dac56a0def9870242b053c68ab45cbe8d083fc1",
+      "bytes": 18730
+    },
+    {
+      "path": "piano/C8.mp3",
+      "url": "https://tonejs.github.io/audio/salamander/C8.mp3",
+      "sha256": "b4b5f321751b544ee7f0d6d3e3f1ef52873dd4a6aee91ba41e6c8e61e17a084c",
+      "bytes": 18914
+    },
+    {
+      "path": "violin/A3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/A3.mp3",
+      "sha256": "22573e45ae1dd09043c4456ccb9835a067fee8222e7170b5d3d4c564562b98b1",
+      "bytes": 390656
+    },
+    {
+      "path": "violin/A4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/A4.mp3",
+      "sha256": "b51bab05788a078a1ab8480acae9aa96bf2072aafe237991e414759fb0005243",
+      "bytes": 339950
+    },
+    {
+      "path": "violin/A5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/A5.mp3",
+      "sha256": "d7649681176736f820a3ff460fbfb1656922b4da0150ec7df4527b01c9bd8ffe",
+      "bytes": 271716
+    },
+    {
+      "path": "violin/A6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/A6.mp3",
+      "sha256": "c33528ac62990bb91da223dded7301cf9d843ebd69e9c570bcfd06a597cfc093",
+      "bytes": 280480
+    },
+    {
+      "path": "violin/C4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/C4.mp3",
+      "sha256": "47a86f01f5a9f978e3328d72ecc3d12ad72cc18852676f655090e68c34b87d8c",
+      "bytes": 318666
+    },
+    {
+      "path": "violin/C5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/C5.mp3",
+      "sha256": "51315c5bce2c5186d0ac5bd69b72d632bc6188c9401a19212998fcd11ba2934a",
+      "bytes": 341202
+    },
+    {
+      "path": "violin/C6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/C6.mp3",
+      "sha256": "85c103492bd20f3bcf8eab6fd3de5f41853c98259b7d92a6a2ca169861d21f7c",
+      "bytes": 295504
+    },
+    {
+      "path": "violin/C7.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/C7.mp3",
+      "sha256": "9a3fbfbd8c61dcdf886d204613049ae9ffc79a46009c9d925ea69962573ea4eb",
+      "bytes": 297382
+    },
+    {
+      "path": "violin/E4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/E4.mp3",
+      "sha256": "5dad3626ee3654e79cfdb9cdb769658b5c4b3da4c62d8cb08a2a88323b9d267a",
+      "bytes": 329934
+    },
+    {
+      "path": "violin/E5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/E5.mp3",
+      "sha256": "65ece2416a99a1e415286e75897dcc71f4a675e744bd9caf2a06ac75c8636d12",
+      "bytes": 323048
+    },
+    {
+      "path": "violin/E6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/E6.mp3",
+      "sha256": "0c86d3d9169a6f026fed1d1716441120ec0bb93a199f37431bb98f6e9f91887e",
+      "bytes": 322422
+    },
+    {
+      "path": "violin/G3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/G3.mp3",
+      "sha256": "4425d83aa3e497c3a38aba0d81821fa253b4d7ba5bc99ee51932f3af7587406b",
+      "bytes": 400672
+    },
+    {
+      "path": "violin/G4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/G4.mp3",
+      "sha256": "37ea8621e0217d18c832864913a5a4615208733b38c7c5fcfcb347e40c16fe67",
+      "bytes": 323048
+    },
+    {
+      "path": "violin/G5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/G5.mp3",
+      "sha256": "9de7664fafe3f81d2db6007d1ff19b0223afbfe3fe6c6dac8ad74be00105d1ec",
+      "bytes": 303642
+    },
+    {
+      "path": "violin/G6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/G6.mp3",
+      "sha256": "d3ea04ed0d8315dc53dddce930603e76bad9431d772c94bce7e736a95ca719e4",
+      "bytes": 295504
+    },
+    {
+      "path": "cello/A2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/A2.mp3",
+      "sha256": "5edbdf136a4b2faba3185e7fb2b2053a801e81a0611faa4fa01519fb4ce36345",
+      "bytes": 99566
+    },
+    {
+      "path": "cello/A3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/A3.mp3",
+      "sha256": "9738de0733f9e321b2cd0212d4ef6f00da8b3c2a6d7cb787f51a65515fd8fd8f",
+      "bytes": 73274
+    },
+    {
+      "path": "cello/A4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/A4.mp3",
+      "sha256": "6540d5e465b28ca2529cf2d6f552e16463efd61dfe5213a60156ca7cf3194503",
+      "bytes": 60754
+    },
+    {
+      "path": "cello/As2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/As2.mp3",
+      "sha256": "1c311e556291f4f7d24acaaee3049fb6dd6848f59611fde0cec73526e7766d1a",
+      "bytes": 92054
+    },
+    {
+      "path": "cello/As3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/As3.mp3",
+      "sha256": "af6a731b10fc95d6de3e5afd3a743a83d75f016190d97149327a5df0dfe3f29a",
+      "bytes": 67014
+    },
+    {
+      "path": "cello/B2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/B2.mp3",
+      "sha256": "5b8bf3dad2d856efde566a04470587b83bd66e8eb8025556b135f58f21767cd7",
+      "bytes": 83916
+    },
+    {
+      "path": "cello/B3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/B3.mp3",
+      "sha256": "3fc137e3f00b444e9fcdd662f4df4032050845b1803984ecae622e15c81900c0",
+      "bytes": 83290
+    },
+    {
+      "path": "cello/B4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/B4.mp3",
+      "sha256": "f6f83735e5b108b78f79b438c8cfd0af8146fd435925c9e4aa2138f354d6e59e",
+      "bytes": 63884
+    },
+    {
+      "path": "cello/C2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/C2.mp3",
+      "sha256": "800cd97bcffd99fc80680d39b73d5143f7ea3188b79244bc3f1bad4845d28fb4",
+      "bytes": 93306
+    },
+    {
+      "path": "cello/C3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/C3.mp3",
+      "sha256": "bde16914903926f7b7924756e9e28617d9357fe1f7d7085b0d06cedeb527e62a",
+      "bytes": 75778
+    },
+    {
+      "path": "cello/C4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/C4.mp3",
+      "sha256": "e652c5eafaec4fb339da2595daf5554005f39357fac3f6c093b0d0f594b1012b",
+      "bytes": 80160
+    },
+    {
+      "path": "cello/C5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/C5.mp3",
+      "sha256": "d2f71abde898fc86c86a252fc1a6d7316bc4dd57bb2200eacdbc41cfca38c08e",
+      "bytes": 81412
+    },
+    {
+      "path": "cello/Cs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Cs3.mp3",
+      "sha256": "455aef464028e2dd81b7563036142189d51a6f0f7b3741b6dab272bcab59a37b",
+      "bytes": 77030
+    },
+    {
+      "path": "cello/Cs4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Cs4.mp3",
+      "sha256": "5040644dfb1d867f314703ced1b33ee819f121864c06c4963fe029e73996d35d",
+      "bytes": 66388
+    },
+    {
+      "path": "cello/D2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/D2.mp3",
+      "sha256": "7dc5bf69b46e09165d5856976066b9100818664f256a423d5018fa5df5a0b74f",
+      "bytes": 102070
+    },
+    {
+      "path": "cello/D3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/D3.mp3",
+      "sha256": "0e43147624360217944e71cc5148f30ffa4b63b510dab280eab705a63d53b36b",
+      "bytes": 81412
+    },
+    {
+      "path": "cello/D4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/D4.mp3",
+      "sha256": "ecc23a2a19a6fe8a5ce34f5705349bd5b5e1a4175fc2721efe53255ffda48e27",
+      "bytes": 66388
+    },
+    {
+      "path": "cello/Ds2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Ds2.mp3",
+      "sha256": "b0e8e07bc257b85c0fb4b205521d606656c1b51b26b14efddf0e59ac7f6257ca",
+      "bytes": 82664
+    },
+    {
+      "path": "cello/Ds3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Ds3.mp3",
+      "sha256": "8346c9e707e9328c82c5025d80381a335f38b968cf2058cf0e3e93898d2573d7",
+      "bytes": 65136
+    },
+    {
+      "path": "cello/Ds4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Ds4.mp3",
+      "sha256": "979ee68789a9a9c58285df1fd5e175ece5e6152c1deec67fb0dac4c058447df1",
+      "bytes": 71396
+    },
+    {
+      "path": "cello/E2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/E2.mp3",
+      "sha256": "41dfb1778b1b856133e2c18ec49b3fbc42260f3d942ef4f9aa53e183da1b1dff",
+      "bytes": 83290
+    },
+    {
+      "path": "cello/E3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/E3.mp3",
+      "sha256": "a231fee45696e44da85fa5886007b4b8c8ffd6129c39327ebfc3f2c964edc291",
+      "bytes": 71396
+    },
+    {
+      "path": "cello/E4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/E4.mp3",
+      "sha256": "9850fba3cff43ccb3630184fbaa5c4a8d90c8b559c0e42d5ad9301a21e25c81d",
+      "bytes": 67640
+    },
+    {
+      "path": "cello/F2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/F2.mp3",
+      "sha256": "8401dbde0540cad1e232251f82a400980a9962cac297549cd12aaaad2a8adcd9",
+      "bytes": 95184
+    },
+    {
+      "path": "cello/F3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/F3.mp3",
+      "sha256": "0341e83cf9c9bf36d31cf7f6640eeba541c2d1ad0ed6565b39d91ba7720d25a4",
+      "bytes": 71396
+    },
+    {
+      "path": "cello/F4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/F4.mp3",
+      "sha256": "6e34e2df73f83fe30a994f1aa4c00d9042522cddb57ef1cb0766edb2b9d800b8",
+      "bytes": 71396
+    },
+    {
+      "path": "cello/Fs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Fs3.mp3",
+      "sha256": "2c122909c07f67dc1db6222a6302d827bd6cf07102739fa0c4237c542bef7526",
+      "bytes": 63884
+    },
+    {
+      "path": "cello/Fs4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Fs4.mp3",
+      "sha256": "b24296dcbc4ddd7e9f4d6fe785d28f2e92834f7fd0438f5f078b7c6413de36b6",
+      "bytes": 60754
+    },
+    {
+      "path": "cello/G2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/G2.mp3",
+      "sha256": "4fc66a5348ab915c313d5607cbeecdf74a9196a35797db19387702e865ea6290",
+      "bytes": 93306
+    },
+    {
+      "path": "cello/G3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/G3.mp3",
+      "sha256": "869683c073aa1264e5b2d2ec5f68818d20acea390d6926a728654a6d6a026169",
+      "bytes": 70770
+    },
+    {
+      "path": "cello/G4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/G4.mp3",
+      "sha256": "9508f47315235b62bcf53498f2ec61555cdc121325b07e880b1484851f92e763",
+      "bytes": 62006
+    },
+    {
+      "path": "cello/Gs2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Gs2.mp3",
+      "sha256": "7c92de9a6c29c879f8f06ce5b328cd09d1081d40d9ff9cc839b66fb87f9b88c4",
+      "bytes": 87046
+    },
+    {
+      "path": "cello/Gs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Gs3.mp3",
+      "sha256": "460c2b2b949546b70c4f9e5270b01067661d0915087499431330c30d984619f8",
+      "bytes": 56998
+    },
+    {
+      "path": "cello/Gs4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/cello/Gs4.mp3",
+      "sha256": "582eb8dc8cde54404a84a32a2c45e7299b44b96da4e0e6ef32335cdb3ccd77f0",
+      "bytes": 62006
+    },
+    {
+      "path": "contrabass/A2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/A2.mp3",
+      "sha256": "fa6497b23b2de54fe3da42a9f562d011fd4cbca9950e2e0f388333c98cfdf5b0",
+      "bytes": 291122
+    },
+    {
+      "path": "contrabass/As1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/As1.mp3",
+      "sha256": "2c127fcb089171643987a3c894224450f8c4e53e4602a3b1f93b87e8c1c846f3",
+      "bytes": 183450
+    },
+    {
+      "path": "contrabass/B3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/B3.mp3",
+      "sha256": "7487224e1df0d5bc136b47e3316ba03252bae78fa7d4514554386d06e075139c",
+      "bytes": 170930
+    },
+    {
+      "path": "contrabass/C2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/C2.mp3",
+      "sha256": "29909070468832bd40184a3add476c73df42412e03b5e31d33828f7a2ab40fd4",
+      "bytes": 251058
+    },
+    {
+      "path": "contrabass/Cs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/Cs3.mp3",
+      "sha256": "09977ba5b668236a2d5817ae5d5ee9d824a15d8c67b8c6bbbc8a637c5ad39993",
+      "bytes": 184702
+    },
+    {
+      "path": "contrabass/D2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/D2.mp3",
+      "sha256": "97da6ece5288497b06cc6c43bb83434662714f30bbe17e976f2ed4bf99b23e50",
+      "bytes": 416948
+    },
+    {
+      "path": "contrabass/E2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/E2.mp3",
+      "sha256": "c476fb11b33bbf5f04db2ce7489aab9ff34790b3c4897bbad56e4cdb66d9fb4c",
+      "bytes": 331812
+    },
+    {
+      "path": "contrabass/E3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/E3.mp3",
+      "sha256": "6784609dd58ce6808cd4a42215e4f39b663267f0c888ccb47cdf2ecbba3d0418",
+      "bytes": 209742
+    },
+    {
+      "path": "contrabass/Fs1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/Fs1.mp3",
+      "sha256": "a48f4b515fb1b2ed116942b376ab603140f9606fce6f9293ed86620af5639af9",
+      "bytes": 218506
+    },
+    {
+      "path": "contrabass/Fs2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/Fs2.mp3",
+      "sha256": "92e6283bee964da8b2783c37233b2ed37a1559df1276c310b69ec3d71c6441cd",
+      "bytes": 158410
+    },
+    {
+      "path": "contrabass/G1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/G1.mp3",
+      "sha256": "2522bea8ab6b7ab1b0434cea3ff5ab97e645ea8ca103fd9f72fe6986d8c918be",
+      "bytes": 216628
+    },
+    {
+      "path": "contrabass/Gs2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/Gs2.mp3",
+      "sha256": "826a77734baa60275322c89576f776fedd6d7fdd1121b356cbfd249f37dcbbda",
+      "bytes": 172182
+    },
+    {
+      "path": "contrabass/Gs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/contrabass/Gs3.mp3",
+      "sha256": "74d47abe60df69c2132e340ab883cf0888edac275ebb61ebad279891c81f7c5e",
+      "bytes": 185328
+    },
+    {
+      "path": "flute/A4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/A4.mp3",
+      "sha256": "615376784bd2a716baa8c7b1c57a3d55048a62cf89b313ed005d85da06a1d918",
+      "bytes": 193466
+    },
+    {
+      "path": "flute/A5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/A5.mp3",
+      "sha256": "0735eccfb744176f253d1f715f7a70cf045694cce1da99d934e52a3a3544f968",
+      "bytes": 177190
+    },
+    {
+      "path": "flute/A6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/A6.mp3",
+      "sha256": "1d67a54c3a8e8d28e21194cec6cbcbf1af60ec226f568b11723057b08abfd2c8",
+      "bytes": 133370
+    },
+    {
+      "path": "flute/C4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/C4.mp3",
+      "sha256": "d6837b9e7c524e7b733a11530d930316d85a91cd80dbba38a497047624bb63e3",
+      "bytes": 190962
+    },
+    {
+      "path": "flute/C5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/C5.mp3",
+      "sha256": "1b6ec4d5bf2caeca80da4c53f6d9f09eb3a49e8de04588965c55ca8f00ff296d",
+      "bytes": 183450
+    },
+    {
+      "path": "flute/C6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/C6.mp3",
+      "sha256": "535d1fbfaddbdb7f91c415708470f0860669c08733823212e81e98909afc9a64",
+      "bytes": 176564
+    },
+    {
+      "path": "flute/C7.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/C7.mp3",
+      "sha256": "3f19353492d8c293b5e3f6f21c7773355565bb2056a1300b28b33d5e990e8962",
+      "bytes": 115842
+    },
+    {
+      "path": "flute/E4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/E4.mp3",
+      "sha256": "39fa9c7004bc2d168c98839475cc52448abdfb43486a11cf076b72dfcfa2b1d3",
+      "bytes": 255440
+    },
+    {
+      "path": "flute/E5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/E5.mp3",
+      "sha256": "2d024d4cd56412bcb8cc3ecbce0736b63c9ba1d77de2e9601ba4efeda559a157",
+      "bytes": 195970
+    },
+    {
+      "path": "flute/E6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/flute/E6.mp3",
+      "sha256": "1074929c56bcd342cd0678390c02db730a924c5b42feae2921cb08f432768e53",
+      "bytes": 145264
+    },
+    {
+      "path": "clarinet/As3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/As3.mp3",
+      "sha256": "b29cc9c737fa527584a12000f641e78411073de8b060ef85c269b0ee6660bf23",
+      "bytes": 261074
+    },
+    {
+      "path": "clarinet/As4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/As4.mp3",
+      "sha256": "ee3601b3fa5b52a6214fc9d4155e282c538643d0177523fa02487c7139c9d3ed",
+      "bytes": 244798
+    },
+    {
+      "path": "clarinet/As5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/As5.mp3",
+      "sha256": "bcfa65db95a0f3535678ef6c39ff0401d6955451e72d0bd925372a9fc8d6b7eb",
+      "bytes": 249180
+    },
+    {
+      "path": "clarinet/D3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/D3.mp3",
+      "sha256": "91e9e8ed7003c4b0f0f690df71a92236bc69edc02f2e94a5fe0a14bf7e04a808",
+      "bytes": 231026
+    },
+    {
+      "path": "clarinet/D4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/D4.mp3",
+      "sha256": "7ab866a30e53b96cf8950afdd1fedff84118a0c4e9a5a6756ef44f1b4f10b475",
+      "bytes": 256692
+    },
+    {
+      "path": "clarinet/D5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/D5.mp3",
+      "sha256": "47e56dfdd2b9979cbbd3e544489fe202a0fd7f02b48a587fe9ef4fc7b5cd97d0",
+      "bytes": 279228
+    },
+    {
+      "path": "clarinet/D6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/D6.mp3",
+      "sha256": "a4fe4fac1ca70abb153e38873b25a268fde68d589601fec4b5cdfa1fc4a7cf5f",
+      "bytes": 242294
+    },
+    {
+      "path": "clarinet/F3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/F3.mp3",
+      "sha256": "7c97f81bb812ffb6168d722643602cbe58a688ddfe30c524f954c9bb7a620571",
+      "bytes": 251058
+    },
+    {
+      "path": "clarinet/F4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/F4.mp3",
+      "sha256": "2bdcbd7ad94ee0610e7253c3c116f6394370aa841f9406eef18d1b25e6559aee",
+      "bytes": 282984
+    },
+    {
+      "path": "clarinet/F5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/F5.mp3",
+      "sha256": "115274abef1a73b7bfc218404abac42afca48a23b7a6185e72c5afbd079edb6f",
+      "bytes": 293000
+    },
+    {
+      "path": "clarinet/Fs6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/clarinet/Fs6.mp3",
+      "sha256": "df73e7ab9c98e1ebb15f0cad4cdbd82f40cdb056bd91d4b16560c433d7f0e6bf",
+      "bytes": 171556
+    },
+    {
+      "path": "french-horn/A1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/A1.mp3",
+      "sha256": "e5fb5a6e24ea101f48be18b24f6404cfc7ef3cb2a3529ff277e8d60ac546a114",
+      "bytes": 130240
+    },
+    {
+      "path": "french-horn/A3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/A3.mp3",
+      "sha256": "e446e508f90c936b07a72f7e4d219c9ff8f9f62a56092d44a3fc2530dc15c129",
+      "bytes": 364364
+    },
+    {
+      "path": "french-horn/C2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/C2.mp3",
+      "sha256": "5d602f92c35339c04a2026c16c00941e6c597f66912044941514cb7890c6be68",
+      "bytes": 149646
+    },
+    {
+      "path": "french-horn/C4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/C4.mp3",
+      "sha256": "6df03aef074349a2fc6f934416f6d3917c859fb8d8f96826a9dbcc50db80b7dd",
+      "bytes": 343706
+    },
+    {
+      "path": "french-horn/D3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/D3.mp3",
+      "sha256": "6a583ba97a6face8bc5fb4b515033689d646dfaed449871ac1bdc0b5f6d2cf26",
+      "bytes": 341202
+    },
+    {
+      "path": "french-horn/D5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/D5.mp3",
+      "sha256": "592f9bdfa02afa49bd53346f7641366d6e73181498b976d7f9bd06543e615490",
+      "bytes": 197848
+    },
+    {
+      "path": "french-horn/Ds2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/Ds2.mp3",
+      "sha256": "a770fbabc8e439f3e349c31062b073a9fc7243fcdc9f94ada953ec278c0f91be",
+      "bytes": 195344
+    },
+    {
+      "path": "french-horn/F3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/F3.mp3",
+      "sha256": "e7947cbda3a029d0766a09214caa35a1e1693cb7daf317567cfaa618b848ce3f",
+      "bytes": 295504
+    },
+    {
+      "path": "french-horn/F5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/F5.mp3",
+      "sha256": "3cd734b836914c88829c9ef73099ad26b87b7f12783d37f157a750a63d11f11d",
+      "bytes": 202230
+    },
+    {
+      "path": "french-horn/G2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/french-horn/G2.mp3",
+      "sha256": "288a5db7a3c407279f5c63d5ff95562421a2f7db1ada0e682cce6ae7655f61a0",
+      "bytes": 278602
+    },
+    {
+      "path": "trumpet/A3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/A3.mp3",
+      "sha256": "7ca6423ec1f1f6e7fd427b30c7005490cd1ac2ddda2a1a7f304a6916b7a97f0c",
+      "bytes": 113964
+    },
+    {
+      "path": "trumpet/A5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/A5.mp3",
+      "sha256": "ba3980bdba7cb41e06e29bca7750ecac0614c65d470c8282f3f01f8bc1af429d",
+      "bytes": 171556
+    },
+    {
+      "path": "trumpet/As4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/As4.mp3",
+      "sha256": "eba51953a7588d2b7f11871aa2ab9984bd32ee8e21093878c498e496164ff498",
+      "bytes": 154028
+    },
+    {
+      "path": "trumpet/C4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/C4.mp3",
+      "sha256": "9273c36ea31cf1d35e92da54b1c7515ccfb9a54a0f9057756ea5be2524fec9f9",
+      "bytes": 112086
+    },
+    {
+      "path": "trumpet/C6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/C6.mp3",
+      "sha256": "f9508020cc26fcd443508dd5fa5eaa209328cfbd7653e8ddddb8aeadefa48bc9",
+      "bytes": 150272
+    },
+    {
+      "path": "trumpet/D5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/D5.mp3",
+      "sha256": "1298bf78bb8613d9fcc6b87f414e28fb311689ab784267381f7af39f30ecb387",
+      "bytes": 136500
+    },
+    {
+      "path": "trumpet/Ds4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/Ds4.mp3",
+      "sha256": "56a9e82ac71fdede979ba730762e7729e9af35ac1ed627e5cc734bff22c9638e",
+      "bytes": 165922
+    },
+    {
+      "path": "trumpet/F3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/F3.mp3",
+      "sha256": "2068cc05c490441bf922c7d7786c4a3035d78ea1e3a9091c31410a2eed3399ca",
+      "bytes": 104574
+    },
+    {
+      "path": "trumpet/F4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/F4.mp3",
+      "sha256": "9c6cd683952ce873491d0c01e377724ced4d909f23f64dfee7bd71c412238069",
+      "bytes": 134622
+    },
+    {
+      "path": "trumpet/F5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/F5.mp3",
+      "sha256": "74fb543716686818236f968ee94d467b524d95c0a2fc4d21d38e688c62435168",
+      "bytes": 138378
+    },
+    {
+      "path": "trumpet/G4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/trumpet/G4.mp3",
+      "sha256": "ce84c9858174c51a7d1844377a0dd4c3e1523825656851006f953a74f28479f2",
+      "bytes": 174060
+    },
+    {
+      "path": "harp/A2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/A2.mp3",
+      "sha256": "62725b3e8718012511a43283574dadc1f129e29fc6368cc4f89a1ff4756a63f4",
+      "bytes": 274220
+    },
+    {
+      "path": "harp/A4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/A4.mp3",
+      "sha256": "6ea5048f4d224e972d1b21bc725b597693a94cd48502878accbceb283133819d",
+      "bytes": 293000
+    },
+    {
+      "path": "harp/A6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/A6.mp3",
+      "sha256": "fb8d8f84c02f9974c6f67e93ace207fd6e26698bfb9d3e8e00c64e3df2b0f356",
+      "bytes": 88298
+    },
+    {
+      "path": "harp/B1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/B1.mp3",
+      "sha256": "816301dcc7423f83f340ab45172218eebccb6a3f89e1ace0006b13c5f2ec6bf6",
+      "bytes": 311780
+    },
+    {
+      "path": "harp/B3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/B3.mp3",
+      "sha256": "461bc54638be6b620a069a3141d1029efa068ccf288e44776a5fd727ce1316a3",
+      "bytes": 270464
+    },
+    {
+      "path": "harp/B5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/B5.mp3",
+      "sha256": "aa36e1ac8e99dc5b1c1c0b50712aa81f6531aec9d01290962ea81f415ec9d767",
+      "bytes": 107704
+    },
+    {
+      "path": "harp/B6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/B6.mp3",
+      "sha256": "a14ed3007530b3d4094698e126cb1209d690f4680b3536f2a431e2f02bb46698",
+      "bytes": 67640
+    },
+    {
+      "path": "harp/C3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/C3.mp3",
+      "sha256": "11d3a10ba191106b7c82e70d3929fe805b2c3dbfb5de909b05583828c40481c9",
+      "bytes": 216628
+    },
+    {
+      "path": "harp/C5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/C5.mp3",
+      "sha256": "d585ef5b9571dc16a6d28735e6166c010d663ab6c2f6f43b8d926ccb0a1cbf73",
+      "bytes": 169678
+    },
+    {
+      "path": "harp/D2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/D2.mp3",
+      "sha256": "dd1c1fb7834f20a90be8fb18037c00e47e3d4d3e0ec144b7eadec238b69badc2",
+      "bytes": 237912
+    },
+    {
+      "path": "harp/D4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/D4.mp3",
+      "sha256": "fbda23ff27080f0cca562b3703bfe00be1040cff5cc326e96fdb202b4ea5b478",
+      "bytes": 262952
+    },
+    {
+      "path": "harp/D6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/D6.mp3",
+      "sha256": "bac35c74e22e2feba5a5fa60716eb7c9e26d7033d0912c665409994b216c95df",
+      "bytes": 95184
+    },
+    {
+      "path": "harp/D7.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/D7.mp3",
+      "sha256": "ce12054c151ede51d5d00a956afe46785573c7112488917d85a9050b828bd010",
+      "bytes": 55120
+    },
+    {
+      "path": "harp/E1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/E1.mp3",
+      "sha256": "cd4c06db4cfd0b38254fc75f680852879548bd46843a833eb15099465def114f",
+      "bytes": 545278
+    },
+    {
+      "path": "harp/E3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/E3.mp3",
+      "sha256": "2443f60a5c03babac34dd335b8295f66c7b532c0865dc7f1ed715e910e2bcd62",
+      "bytes": 336194
+    },
+    {
+      "path": "harp/E5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/E5.mp3",
+      "sha256": "f5cdaded4adda5cf9fa97266aea110779d39262561327eeb39c7ded14d9ce14c",
+      "bytes": 160914
+    },
+    {
+      "path": "harp/F2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/F2.mp3",
+      "sha256": "5ada2c98c6cac04ba328413102a960fe0239d2a18b25c6955d45f8aa6ed536f9",
+      "bytes": 420704
+    },
+    {
+      "path": "harp/F4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/F4.mp3",
+      "sha256": "4e0486faf6e52b98ad1dcd123be9a2c177e9633c1376b538be449805c27a3281",
+      "bytes": 261700
+    },
+    {
+      "path": "harp/F6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/F6.mp3",
+      "sha256": "be3229909c1faa42230c484b05e1873da3b06cfaf495f1413fd4e3712061b494",
+      "bytes": 57624
+    },
+    {
+      "path": "harp/F7.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/F7.mp3",
+      "sha256": "abf98d8e091989c99fff33dbc3309601b5cd47b61c76c6e2ec8dd2f5a1bf7b8d",
+      "bytes": 46982
+    },
+    {
+      "path": "harp/G1.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/G1.mp3",
+      "sha256": "c11ea2d9024a60b91a9874644b06bb1bebdb10ad0025c3643224e265e89a1994",
+      "bytes": 163418
+    },
+    {
+      "path": "harp/G3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/G3.mp3",
+      "sha256": "058a84eeeba662f23659b49845adeccdac15cbb08698850df73092c9ceead7c0",
+      "bytes": 247302
+    },
+    {
+      "path": "harp/G5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/G5.mp3",
+      "sha256": "41ae47b853334d7106cad1bc0fc2de538b366ef0af0d6d6efd6871a4f0752a4e",
+      "bytes": 144012
+    }
+  ]
+}

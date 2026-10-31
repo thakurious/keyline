@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { LevelBar, MasteryBadge, Streak, type StreakDay, type Tier } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
+import { SetupNotice } from '@/components/setup/SetupNotice'
 import { ChapterRow } from '@/components/theory/reading'
 import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
@@ -58,6 +59,8 @@ export function Today() {
         intro="Yesterday you got first-inversion chords clean in G major. Today we take the same idea into D major, where the F♯ changes the shape of your hand a little. Your warm-up is already done, so you can go straight into the lesson."
         aside={<Badge tone="warning">Sample data</Badge>}
       />
+
+      <SetupNotice />
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-6">
         <div className="col-span-2 flex min-w-0 flex-col gap-5 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_30%,var(--color-line))] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_12%,var(--color-stage-100))_0%,var(--color-stage-100)_55%)] p-7">
