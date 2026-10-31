@@ -1,0 +1,217 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bodoni-moda/opsz.css";
+@import "@fontsource-variable/bodoni-moda/opsz-italic.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/*
+ * Keyline design tokens. Values mirror design-system/project/tokens.json.
+ * The default Tailwind palette is removed so every colour in the app comes from these tokens.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-stage-0: #07080c;
+  --color-stage-50: #0c0e14;
+  --color-stage-100: #12151d;
+  --color-stage-200: #1a1e29;
+  --color-stage-300: #252b39;
+  --color-line-soft: #1c2130;
+  --color-line: #272d3c;
+  --color-line-control: #646d86;
+  --color-ink: #ece6da;
+  --color-ink-muted: #a4a8b4;
+  --color-ink-faint: #757b8c;
+  --color-brass: #e8ae5c;
+  --color-brass-bright: #f4c787;
+  --color-on-brass: #1b1206;
+  --color-sky: #7aa8ff;
+  --color-success: #46d6c8;
+  --color-warning: #f4cb57;
+  --color-danger: #f2685a;
+  --color-note-root: var(--color-brass);
+  --color-note-third: #f0819a;
+  --color-note-fifth: #a8d483;
+  --color-note-seventh: #c094f0;
+  --color-note-ext: var(--color-sky);
+  --color-note-melody: var(--color-sky);
+  --color-key-ivory: #e9e3d6;
+  --color-key-ivory-shade: #c9c2b3;
+  --color-key-ebony: #16181f;
+  --color-key-gap: #8f887a;
+  --color-key-label: #4a4538;
+  --color-tier-bronze: #c98a5b;
+  --color-tier-silver: #bfc7d3;
+  --color-tier-gold: #ebc76b;
+  --color-tier-platinum: #9fe3ee;
+  --color-focus: var(--color-sky);
+
+  --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-display-xl: 64px;
+  --text-display-xl--line-height: 64px;
+  --text-display-xl--letter-spacing: -0.01em;
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.01em;
+  --text-display-md: 30px;
+  --text-display-md--line-height: 36px;
+  --text-display-sm: 22px;
+  --text-display-sm--line-height: 28px;
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  --text-heading: 16px;
+  --text-heading--line-height: 22px;
+  --text-body: 14px;
+  --text-body--line-height: 21px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 19px;
+  --text-label: 11px;
+  --text-label--line-height: 14px;
+  --text-label--letter-spacing: 0.08em;
+  --text-data-xl: 32px;
+  --text-data-xl--line-height: 36px;
+  --text-data: 13px;
+  --text-data--line-height: 18px;
+  --text-note: 10px;
+  --text-note--line-height: 12px;
+  --text-prose: 16px;
+  --text-prose--line-height: 27px;
+  --text-lede: 20px;
+  --text-lede--line-height: 30px;
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-raised: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-glow-brass: 0 0 22px rgba(232, 174, 92, 0.45);
+  --shadow-glow-success: 0 0 18px rgba(70, 214, 200, 0.55);
+  --shadow-glow-danger: 0 0 18px rgba(242, 104, 90, 0.5);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-stage-50 font-sans text-body text-ink antialiased;
+    overflow: hidden;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-sky) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-stage-300);
+    border-radius: 999px;
+    border: 2px solid var(--color-stage-50);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* Utilities for the frameless window: the title-bar strip drags the window, controls inside it do not. */
+@utility app-drag {
+  -webkit-app-region: drag;
+}
+@utility app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long-form theory text. Applied to the chapter column; see design-system Prose. */
+@layer components {
+  .kl-prose {
+    @apply max-w-[68ch] text-prose text-ink;
+  }
+  .kl-prose > * + * {
+    margin-top: --spacing(4);
+  }
+  .kl-prose h1 {
+    @apply font-display text-[40px]/[46px] font-medium tracking-[-0.01em] text-balance;
+  }
+  .kl-prose h2 {
+    @apply mt-12 font-display text-[26px]/[32px] font-medium text-balance;
+  }
+  .kl-prose h3 {
+    @apply mt-8 text-[17px]/[24px] font-semibold;
+  }
+  .kl-prose ul,
+  .kl-prose ol {
+    @apply pl-5;
+  }
+  .kl-prose ul {
+    @apply list-disc;
+  }
+  .kl-prose ol {
+    @apply list-decimal;
+  }
+  .kl-prose li + li {
+    @apply mt-1.5;
+  }
+  .kl-prose li::marker {
+    color: var(--color-ink-faint);
+  }
+  .kl-prose strong {
+    @apply font-semibold text-ink;
+  }
+  .kl-prose em {
+    @apply font-display text-[1.06em];
+  }
+  .kl-prose a {
+    @apply text-sky underline decoration-sky/45 underline-offset-[3px];
+  }
+  .kl-prose code {
+    @apply rounded-[4px] bg-stage-200 px-1.5 py-0.5 font-mono text-[0.86em] font-medium text-brass;
+  }
+  .kl-prose .lede {
+    @apply font-display text-lede text-ink-muted italic;
+  }
+  .kl-prose table {
+    @apply w-full border-collapse text-body;
+  }
+  .kl-prose th {
+    @apply border-b border-line bg-stage-100 px-3.5 py-2.5 text-left text-label font-semibold text-ink-muted uppercase;
+  }
+  .kl-prose td {
+    @apply border-b border-line-soft px-3.5 py-2.5 align-top;
+  }
+  .kl-prose tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must override every component transition */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every component transition */

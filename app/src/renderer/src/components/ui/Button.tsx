@@ -1,0 +1,67 @@
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { cn } from '@/lib/cn'
+import { Icon, type IconName } from './Icon'
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+export type ButtonSize = 'sm' | 'md' | 'lg'
+
+const VARIANT: Record<ButtonVariant, string> = {
+  primary: 'bg-brass text-on-brass hover:enabled:bg-brass-bright hover:enabled:shadow-glow-brass',
+  secondary: 'border-line-control bg-stage-200 text-ink hover:enabled:bg-stage-300',
+  ghost: 'bg-transparent text-ink-muted hover:enabled:bg-stage-200 hover:enabled:text-ink',
+  danger: 'border-danger bg-transparent text-danger hover:enabled:bg-danger/14',
+}
+
+const SIZE: Record<ButtonSize, { box: string; icon: number; square: string }> = {
+  sm: { box: 'h-7 px-2.5 text-[12px]', icon: 14, square: 'w-7 px-0' },
+  md: { box: 'h-9 px-4 text-[14px]', icon: 16, square: 'w-9 px-0' },
+  lg: { box: 'h-11 px-[22px] text-[15px]', icon: 20, square: 'w-11 px-0' },
+}
+
+/** Shared look, so links can be styled as buttons too. */
+export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md', square = false) {
+  return cn(
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-transparent font-semibold leading-4 tracking-[0.01em] transition-[background-color,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-45',
+    VARIANT[variant],
+    SIZE[size].box,
+    square && SIZE[size].square,
+  )
+}
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  icon?: IconName
+  iconRight?: IconName
+  /** Required when the button shows only an icon. */
+  label?: string
+  children?: ReactNode
+}
+
+export function Button({
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  iconRight,
+  label,
+  className,
+  children,
+  type = 'button',
+  ...rest
+}: ButtonProps) {
+  const iconOnly = Boolean(icon) && !children
+  const iconSize = SIZE[size].icon
+  return (
+    <button
+      type={type}
+      aria-label={iconOnly ? label : rest['aria-label']}
+      title={iconOnly ? label : undefined}
+      className={cn(buttonClass(variant, size, iconOnly), className)}
+      {...rest}
+    >
+      {icon && <Icon name={icon} size={iconSize} />}
+      {children}
+      {iconRight && <Icon name={iconRight} size={iconSize} />}
+    </button>
+  )
+}

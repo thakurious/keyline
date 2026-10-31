@@ -8,3 +8,5 @@ theory behind them, from a producer's perspective, adapting to keyboards from 25
   a private Claude Design canvas
 - `design/screens/project/`: screen designs (Design canvas), published at
   a private Claude Design canvas
+- `app/`: the Electron app (see `app/README.md`)
+- `docs/02-build-plan.md`: build order and stack
