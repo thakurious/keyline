@@ -78,6 +78,16 @@ export interface Snapshot {
   days: Record<string, DayStats>
   counters: Record<string, number>
   dailyTasks: { date: string; tasks: DailyTask[] } | null
+  /** Saved Practice drills, newest first. */
+  presets: PracticePreset[]
+}
+
+/** A Practice drill the player saved. `drill` is the Practice page's settings, kept as plain JSON. */
+export interface PracticePreset {
+  id: string
+  name: string
+  drill: Record<string, unknown>
+  createdAt: string
 }
 
 export const EMPTY_SNAPSHOT: Snapshot = {
@@ -89,6 +99,7 @@ export const EMPTY_SNAPSHOT: Snapshot = {
   days: {},
   counters: {},
   dailyTasks: null,
+  presets: [],
 }
 
 /** One graded exercise, as the renderer reports it. */

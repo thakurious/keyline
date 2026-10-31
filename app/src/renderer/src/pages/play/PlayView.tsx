@@ -22,6 +22,9 @@ import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 import { type PlayMode, usePlayer } from './usePlayer'
 
+/** With `hints: 'first'`, how many steps of each exercise show their notes before only the name is left. */
+const HINTED_STEPS = 3
+
 /** Height of an element, kept up to date as the window resizes. */
 function useHeight<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
   const ref = useRef<T>(null)
@@ -134,7 +137,10 @@ export function PlayView() {
   }
 
   const target = exercise.targets[player.current]
-  const reveal = !exercise.hidden || player.finished
+  // Practice can hold back the notes so the player works from the name alone.
+  const hints = config.hints ?? 'all'
+  const showNotes = hints === 'all' || (hints === 'first' && player.current < HINTED_STEPS)
+  const reveal = (!exercise.hidden && showNotes) || player.finished
   const shift = device.octaveShift
   const octaveProblem = exercise.strictness.octave === 'exact' && shift !== exercise.octaveHint
 
@@ -271,7 +277,11 @@ export function PlayView() {
             {item?.instruction ??
               (exercise.hidden
                 ? 'Listen to the phrase, then play it back. Press the speaker button to hear it again.'
-                : `${exercise.title}. Play each step when it reaches the line.`)}
+                : hints === 'name'
+                  ? `${exercise.title}. Play each step from its name alone; the notes appear once you have played them.`
+                  : hints === 'first'
+                    ? `${exercise.title}. The first ${HINTED_STEPS} steps show their notes. After that, play from the name alone.`
+                    : `${exercise.title}. Play each step when it reaches the line.`)}
           </p>
           {exercise.adaptations.map((a) => (
             <span key={a} className="text-body-sm text-warning">
@@ -307,7 +317,7 @@ export function PlayView() {
         <Keyboard low={range[0]} high={range[1]} keys={keys} middleC={middleC} labels="active" height={150} />
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
-          {target?.chord && reveal ? (
+          {target?.chord && reveal && showNotes ? (
             <ChordReadout
               name={target.chord.symbol}
               numeral={target.chord.numeral}
@@ -315,7 +325,11 @@ export function PlayView() {
             />
           ) : (
             <div className="font-display text-display-md font-medium text-ink">
-              {player.finished ? '' : exercise.hidden ? 'Your turn' : (target?.prompt ?? '')}
+              {player.finished
+                ? ''
+                : exercise.hidden
+                  ? 'Your turn'
+                  : (target?.prompt ?? (showNotes ? '' : exercise.title))}
             </div>
           )}
           {player.last && (

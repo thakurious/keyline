@@ -13,6 +13,8 @@ export interface SessionItem {
   /** Overrides the session's mode for this exercise (rhythm work runs in tempo mode). */
   mode?: 'wait' | 'tempo'
   tempo?: number
+  /** Overrides whether the octave matters (Practice lets the player choose). */
+  octave?: 'exact' | 'pitchClass'
 }
 
 export interface SessionConfig {
@@ -34,6 +36,11 @@ export interface SessionConfig {
   missionItems?: number
   /** A daily task this session completes. */
   taskId?: string
+  /**
+   * How much the play view shows: every note (`all`), the notes for the first three steps of each exercise and
+   * then only the name (`first`), or only the name (`name`). Notes are always shown once played.
+   */
+  hints?: 'all' | 'first' | 'name'
 }
 
 interface SessionState {
@@ -60,7 +67,12 @@ export const useSession = create<SessionState>((set, get) => ({
     const seed = Math.floor(Math.random() * 1_000_000)
     set({
       config,
-      exercises: config.items.map((item, i) => generate(item.spec, { range, seed: seed + i })),
+      exercises: config.items.map((item, i) => {
+        const exercise = generate(item.spec, { range, seed: seed + i })
+        return item.octave
+          ? { ...exercise, strictness: { ...exercise.strictness, octave: item.octave } }
+          : exercise
+      }),
       played: {},
       startedAt: Date.now(),
       recorded: false,

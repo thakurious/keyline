@@ -35,6 +35,19 @@ export function registerProgress(): ProgressStore {
     return store.snapshot(date(today))
   })
 
+  ipcMain.handle('progress:savePreset', (_e, name: unknown, drill: unknown, today: unknown) => {
+    if (typeof name !== 'string' || !drill || typeof drill !== 'object')
+      throw new Error('Expected a named drill')
+    store.savePreset(name, drill as Record<string, unknown>)
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:deletePreset', (_e, id: unknown, today: unknown) => {
+    if (typeof id !== 'string') throw new Error('Expected a preset id')
+    store.deletePreset(id)
+    return store.snapshot(date(today))
+  })
+
   ipcMain.handle('progress:importLegacy', (_e, legacy: unknown, today: unknown) => {
     if (legacy && typeof legacy === 'object')
       store.importLegacy(legacy as Parameters<ProgressStore['importLegacy']>[0])

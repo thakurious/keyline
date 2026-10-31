@@ -9,6 +9,7 @@ import { Course } from './pages/Course'
 import { EngineLab } from './pages/EngineLab'
 import { MissionBrief } from './pages/MissionBrief'
 import { Placeholder } from './pages/Placeholder'
+import { Practice } from './pages/Practice'
 import { Progress } from './pages/Progress'
 import { PlayResults } from './pages/play/PlayResults'
 import { PlayView } from './pages/play/PlayView'
@@ -42,12 +43,7 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/', component: Today }),
     createRoute({ getParentRoute: () => shellRoute, path: '/course', component: Course }),
     createRoute({ getParentRoute: () => shellRoute, path: '/mission/$missionId', component: MissionBrief }),
-    placeholderRoute(
-      '/practice',
-      'Practice',
-      'Practice is where anything you have learned gets drilled until it is automatic.',
-      'build step 7 (practice builder)',
-    ),
+    createRoute({ getParentRoute: () => shellRoute, path: '/practice', component: Practice }),
     placeholderRoute(
       '/theory',
       'Theory',

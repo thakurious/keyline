@@ -19,6 +19,8 @@ interface ProgressState {
   record: (record: SessionRecord) => Promise<Outcome | undefined>
   markChapterKnown: (n: number) => Promise<void>
   setDailyTasks: (tasks: DailyTask[]) => Promise<void>
+  savePreset: (name: string, drill: Record<string, unknown>) => Promise<void>
+  deletePreset: (id: string) => Promise<void>
   backup: () => Promise<{ saved: boolean; path?: string }>
   restore: () => Promise<{ restored: boolean; error?: string }>
   reset: () => Promise<void>
@@ -74,6 +76,16 @@ export const useProgress = create<ProgressState>((set) => ({
   setDailyTasks: async (tasks) => {
     const api = bridge()
     if (api) set({ snapshot: await api.setDailyTasks(localDate(), tasks) })
+  },
+
+  savePreset: async (name, drill) => {
+    const api = bridge()
+    if (api) set({ snapshot: await api.savePreset(name, drill, localDate()) })
+  },
+
+  deletePreset: async (id) => {
+    const api = bridge()
+    if (api) set({ snapshot: await api.deletePreset(id, localDate()) })
   },
 
   backup: async () => bridge()?.backup() ?? { saved: false },

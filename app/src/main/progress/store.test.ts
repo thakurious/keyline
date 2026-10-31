@@ -111,4 +111,19 @@ describe('ProgressStore', () => {
     expect(() => store?.importAll({ app: 'something-else' })).toThrow(/isn’t a Keyline progress backup/)
     expect(store.snapshot().missions['1.6']?.stars).toBe(3)
   })
+
+  it('keeps saved drills through a progress reset, and backs them up', () => {
+    store = new ProgressStore(':memory:')
+    store.savePreset('  Warm-up  ', { kind: 'scales', keys: ['C'] })
+    expect(store.snapshot().presets).toMatchObject([{ name: 'Warm-up', drill: { kind: 'scales' } }])
+    store.reset()
+    expect(store.snapshot().presets).toHaveLength(1)
+    const backup = store.exportAll()
+    expect(backup.tables.practice_preset).toHaveLength(1)
+    const id = store.snapshot().presets[0]?.id ?? ''
+    store.deletePreset(id)
+    expect(store.snapshot().presets).toHaveLength(0)
+    store.importAll(backup)
+    expect(store.snapshot().presets).toHaveLength(1)
+  })
 })

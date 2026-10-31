@@ -38,6 +38,8 @@ create table if not exists chapter (n integer primary key, at text not null);
 create table if not exists achievement (id text primary key, at text not null);
 create table if not exists counter (key text primary key, value integer not null);
 create table if not exists xp_ledger (id integer primary key, at text not null, amount integer not null, reason text);
+create table if not exists practice_preset (id text primary key, name text not null, data text not null,
+  created_at text not null);
 create table if not exists daily_task (date text not null, id text not null, data text not null,
   done integer not null default 0, primary key (date, id));
 `
@@ -143,7 +145,31 @@ export class ProgressStore {
       days,
       counters,
       dailyTasks,
+      presets: this.all('select * from practice_preset order by created_at desc').map((r) => ({
+        id: String(r.id),
+        name: String(r.name),
+        drill: JSON.parse(String(r.data)) as Record<string, unknown>,
+        createdAt: String(r.created_at),
+      })),
     }
+  }
+
+  // ---------------------------------------------------------------- Practice presets
+
+  savePreset(name: string, drill: Record<string, unknown>, now = new Date()): string {
+    const id = `p${now.getTime().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+    this.run(
+      'insert into practice_preset (id, name, data, created_at) values (?, ?, ?, ?)',
+      id,
+      name.trim().slice(0, 80) || 'My drill',
+      JSON.stringify(drill),
+      now.toISOString(),
+    )
+    return id
+  }
+
+  deletePreset(id: string): void {
+    this.run('delete from practice_preset where id = ?', id)
   }
 
   private toSkill(r: Row): SkillProgress {
@@ -453,7 +479,11 @@ export class ProgressStore {
     'counter',
     'xp_ledger',
     'daily_task',
+    'practice_preset',
   ]
+
+  /** Reset clears progress but keeps saved drills, which are the player's own settings rather than progress. */
+  private static PROGRESS_TABLES = ProgressStore.TABLES.filter((t) => t !== 'practice_preset')
 
   /** Everything, as plain JSON, for a backup file. */
   exportAll(): { app: 'keyline'; version: 1; exportedAt: string; tables: Record<string, Row[]> } {
@@ -486,7 +516,7 @@ export class ProgressStore {
 
   reset(): void {
     this.transaction(() => {
-      for (const t of [...ProgressStore.TABLES].reverse()) this.run(`delete from ${t}`)
+      for (const t of [...ProgressStore.PROGRESS_TABLES].reverse()) this.run(`delete from ${t}`)
     })
   }
 }

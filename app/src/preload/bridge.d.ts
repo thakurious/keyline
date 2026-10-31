@@ -6,6 +6,8 @@ export interface ProgressBridge {
   record(record: SessionRecord): Promise<Outcome>
   markChapterKnown(n: number, today: string): Promise<Snapshot>
   setDailyTasks(today: string, tasks: DailyTask[]): Promise<Snapshot>
+  savePreset(name: string, drill: Record<string, unknown>, today: string): Promise<Snapshot>
+  deletePreset(id: string, today: string): Promise<Snapshot>
   importLegacy(legacy: unknown, today: string): Promise<Snapshot>
   backup(): Promise<{ saved: boolean; path?: string }>
   restore(today: string): Promise<{ restored: boolean; error?: string; snapshot: Snapshot }>

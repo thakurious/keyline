@@ -54,7 +54,7 @@ interface SettingsStore extends Settings {
 }
 
 /**
- * User preferences. Kept in local storage for now; moves into the SQLite profile in build step 6.
+ * User preferences, kept in local storage. Progress lives in the SQLite database instead (src/main/progress).
  */
 export const useSettings = create<SettingsStore>()(
   persist(
