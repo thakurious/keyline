@@ -14,13 +14,17 @@ function rootFromDegree(key: Key, degree: number, accidental: number): Note {
   return transpose(key.tonic, degree - 1, (MAJOR[degree - 1] ?? 0) + accidental)
 }
 
-const NUMERAL = /^([b♭#♯]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|o|ø|\+)?(maj7|Δ7|7|sus2|sus4|add9)?$/
+const NUMERAL =
+  /^([b♭#♯]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|o|ø|\+)?(maj7|Δ7|7|sus2|sus4|add9|5)?(?:\/([1-7]))?$/
 
-/** Parses "I", "ii7", "♭VI", "V7", "vii°", "iiø7", "IVmaj7", "Vsus4" in a key. */
+/**
+ * Parses "I", "ii7", "♭VI", "V7", "vii°", "iiø7", "IVmaj7", "Vsus4" and "i5" (an open fifth) in a key.
+ * A slash and a scale degree puts that degree of the key in the bass: "IV/1" is IV over the tonic, a pedal.
+ */
 export function parseNumeral(text: string, key: Key): Chord {
   const m = NUMERAL.exec(text.trim())
   if (!m) throw new Error(`Not a Roman numeral: "${text}"`)
-  const [, accText = '', roman = 'I', mark, suffix] = m
+  const [, accText = '', roman = 'I', mark, suffix, bassDegree] = m
   const degree = ROMAN.indexOf(roman.toUpperCase()) + 1
   const accidental = accText === 'b' || accText === '♭' ? -1 : accText ? 1 : 0
   const upper = roman === roman.toUpperCase()
@@ -30,12 +34,14 @@ export function parseNumeral(text: string, key: Key): Chord {
   if (mark === 'ø') quality = 'm7b5'
   else if (mark === '°' || mark === 'o') quality = suffix === '7' ? 'dim7' : 'dim'
   else if (mark === '+') quality = 'aug'
+  else if (suffix === '5') quality = 'power'
   else if (suffix === 'sus2' || suffix === 'sus4') quality = suffix
   else if (suffix === 'add9') quality = upper ? 'add9' : 'madd9'
   else if (suffix === 'maj7' || suffix === 'Δ7') quality = upper ? 'maj7' : 'mMaj7'
   else if (suffix === '7') quality = upper ? 'dom7' : 'm7'
   else quality = upper ? 'major' : 'minor'
-  return { root, quality }
+  const bass = bassDegree ? scaleNotes(key.tonic, keyScale(key))[Number(bassDegree) - 1] : undefined
+  return bass ? { root, quality, bass } : { root, quality }
 }
 
 const TRIAD_BY_INTERVALS: Record<string, Quality> = {
@@ -89,6 +95,7 @@ const SUFFIX: Partial<Record<Quality, string>> = {
   '7sus4': '7sus4',
   six: '6',
   m6: '6',
+  power: '5',
 }
 
 /** Figured-bass endings for inversions: I6, I64, V65, V43, V42. */

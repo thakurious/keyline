@@ -6,6 +6,7 @@ import { type ExerciseScore, scoreExercise } from '@/engine/grader/score'
 import { TempoGrader } from '@/engine/grader/tempo'
 import type { Feedback, TargetResult } from '@/engine/grader/types'
 import { WaitGrader } from '@/engine/grader/wait'
+import type { Take, TakeEvent } from '@/engine/take'
 import { onMidi } from '@/midi/service'
 import { useDevice } from '@/stores/device'
 import { TIMING_WINDOW_MS, useSettings } from '@/stores/settings'
@@ -58,7 +59,8 @@ interface Options {
   metronome: boolean
   /** Bump to restart the same exercise. */
   run: number
-  onFinish: (score: ExerciseScore, results: TargetResult[]) => void
+  /** Called once the exercise is over, with the grading and everything the player actually played. */
+  onFinish: (score: ExerciseScore, results: TargetResult[], take: Take) => void
 }
 
 /**
@@ -90,6 +92,9 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
     const endBeat = Math.max(...ex.targets.map((t) => t.start + t.dur))
     const cancels: (() => void)[] = []
     let raf = 0
+    // The take: every key and pedal event of this attempt, kept for export as a MIDI file.
+    const events: TakeEvent[] = []
+    let zero: number | undefined
 
     finishedRef.current = false
     setCurrent(0)
@@ -103,7 +108,11 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
       finishedRef.current = true
       setFinished(true)
       setResults([...g.results])
-      onFinishRef.current(scoreExercise(ex, g.results, windowMs), g.results)
+      onFinishRef.current(scoreExercise(ex, g.results, windowMs), g.results, {
+        events: [...events],
+        zero,
+        end: performance.now(),
+      })
     }
 
     if (mode === 'wait') {
@@ -135,6 +144,8 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
       }
       // Beat 0 is when the first note should be heard; the grader adds the player's own measured delay.
       const startTime = audio.toPerformanceTime(ctxStart + countBeats * beatSec) + audio.outputLatencyMs()
+      // In the take, beat 1 is where the player's own measured delay puts it, so what they played lines up.
+      zero = startTime + (settings.inputOffsetMs ?? 0)
       const g = new TempoGrader(ex, {
         startTime,
         windowMs,
@@ -161,7 +172,9 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
     // Keyboard input goes straight to this exercise's grader.
     const stop = onMidi((e) => {
       const g = grader.current
-      if (!g || e.type === 'sustain' || finishedRef.current) return
+      if (!g || finishedRef.current) return
+      events.push(e.type === 'sustain' ? { type: 'sustain', on: e.on, time: e.time } : { ...e })
+      if (e.type === 'sustain') return
       const played = { note: e.note, velocity: e.velocity, time: e.time }
       const fb = e.type === 'noteon' ? g.noteOn(played) : g.noteOff(played)
       const j = judge(fb)

@@ -1,4 +1,11 @@
-import type { DailyTask, Outcome, SessionRecord, Snapshot, TheoryOutcome } from '../shared/progress'
+import type {
+  DailyTask,
+  Outcome,
+  PieceInput,
+  SessionRecord,
+  Snapshot,
+  TheoryOutcome,
+} from '../shared/progress'
 
 /** Progress storage, answered by the main process (src/main/progress). Dates are local, as YYYY-MM-DD. */
 export interface ProgressBridge {
@@ -16,10 +23,21 @@ export interface ProgressBridge {
   placement(passed: number[], today: string, goalMinutes: number): Promise<TheoryOutcome>
   savePreset(name: string, drill: Record<string, unknown>, today: string): Promise<Snapshot>
   deletePreset(id: string, today: string): Promise<Snapshot>
+  unlockCodex(ids: string[], today: string): Promise<Snapshot>
+  markCodexSeen(ids: string[], today: string): Promise<Snapshot>
+  savePiece(piece: PieceInput, today: string): Promise<{ id: string; snapshot: Snapshot }>
+  /** A piece's full data, or null if it has been deleted. */
+  loadPiece(id: string): Promise<Record<string, unknown> | null>
+  deletePiece(id: string, today: string): Promise<Snapshot>
   importLegacy(legacy: unknown, today: string): Promise<Snapshot>
   backup(): Promise<{ saved: boolean; path?: string }>
   restore(today: string): Promise<{ restored: boolean; error?: string; snapshot: Snapshot }>
   reset(today: string): Promise<Snapshot>
+}
+
+/** Files the player saves, through the system's dialogs in the main process. */
+export interface FilesBridge {
+  saveMidi(bytes: Uint8Array, name: string): Promise<{ saved: boolean; path?: string }>
 }
 
 /** The API the preload script exposes to the renderer as `window.keyline`. */
@@ -27,6 +45,7 @@ export interface KeylineBridge {
   platform: NodeJS.Platform | string
   versions: { electron: string; chrome: string }
   progress: ProgressBridge
+  files: FilesBridge
 }
 
 declare global {

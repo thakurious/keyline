@@ -13,7 +13,8 @@ export type FigureSpec =
   | { chord: string; inversion?: number }
   | { scale: string; scaleName?: string }
   | { progression: string; key: string }
-  | { notes: string[] }
+  /** Notes played one after another, or `together` as one sound (a cluster). */
+  | { notes: string[]; together?: boolean }
   | { circle: true }
 
 export type Block =

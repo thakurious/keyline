@@ -59,6 +59,8 @@ export interface Exercise {
   octaveHint: number
   /** Plain-language notes about how the exercise was adapted to the player's keyboard. */
   adaptations: string[]
+  /** Other parts of the music, drawn faintly in the lane and heard with "Hear it" (My music passes). */
+  ghosts?: { midi: number; start: number; dur: number }[]
 }
 
 export interface GenContext {

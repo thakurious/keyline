@@ -217,7 +217,7 @@ key labels, colour-blind palette, left-hand mode.
 - Theory engine: `tonal` + our own grading/generation layer
 - Play view: Canvas/WebGL (PixiJS) at 60fps
 - State: Zustand. Persistence: SQLite (better-sqlite3) in main
-- MIDI file I/O: `@tonejs/midi`
+- MIDI file I/O: a minimal reader and writer of our own (`app/src/renderer/src/midi/smf.ts`); see the build plan notes
 - Lesson content: typed data + exercise generators
 - Packaging: electron-builder
 

@@ -1,7 +1,7 @@
 import { ACHIEVEMENTS } from '@shared/achievements'
 import { levelFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { MasteryBadge, StarRating } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -9,6 +9,8 @@ import { StatTile } from '@/components/ui/StatTile'
 import { sessionFeedback } from '@/engine/feedback'
 import { missionStars, reviewRating } from '@/engine/grader/score'
 import { skillLabel } from '@/engine/review'
+import type { Take } from '@/engine/take'
+import { takesToMidi } from '@/engine/take'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
@@ -40,6 +42,7 @@ export function PlayResults() {
       missionItems: config.missionItems,
       proveIt: config.proveIt,
       taskId: config.taskId,
+      piece: config.piece,
       stars: missionStars(scores),
       accuracy: total ? hits / total : 0,
       date: localDate(),
@@ -62,6 +65,7 @@ export function PlayResults() {
     })
   }, [recorded, config, list, markRecorded, startedAt, goalMinutes])
   const outcome = recorded ? lastOutcome : undefined
+  const [saved, setSaved] = useState<{ path?: string; error?: string }>()
 
   if (!config || !list.length) {
     return (
@@ -176,6 +180,8 @@ export function PlayResults() {
           ))}
         </section>
 
+        <TakeExport title={config.title} list={list} saved={saved} onSaved={setSaved} />
+
         <footer className="flex flex-wrap justify-center gap-3">
           <Button
             size="lg"
@@ -193,5 +199,58 @@ export function PlayResults() {
         </footer>
       </div>
     </div>
+  )
+}
+
+/** Saving what the player actually played as a .mid, to drag into a DAW. */
+function TakeExport({
+  title,
+  list,
+  saved,
+  onSaved,
+}: {
+  title: string
+  list: { exercise: { tempo: number; beatsPerBar: number }; take?: Take }[]
+  saved?: { path?: string; error?: string }
+  onSaved: (s: { path?: string; error?: string }) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const hasNotes = list.some((p) => p.take?.events.some((e) => e.type === 'noteon'))
+  if (!hasNotes) return null
+
+  const save = async () => {
+    const bpm = list[0]?.exercise.tempo ?? 72
+    const bytes = takesToMidi(
+      list.map((p) => ({ take: p.take, beatsPerBar: p.exercise.beatsPerBar })),
+      { bpm, name: title },
+    )
+    const api = window.keyline?.files
+    if (!bytes || !api) return
+    setBusy(true)
+    try {
+      const result = await api.saveMidi(bytes, `${title} take ${localDate()}`)
+      if (result.saved) onSaved({ path: result.path })
+    } catch {
+      onSaved({ error: 'The file couldn’t be saved there. Try another folder.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="flex flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-6 py-4">
+      <div className="flex min-w-[260px] flex-1 flex-col gap-1">
+        <span className="font-semibold">Keep this take</span>
+        <span className="text-body-sm text-ink-muted">
+          {saved?.path
+            ? `Saved to ${saved.path}. Drag it into your DAW and put a string or piano patch on it to hear what you played.`
+            : (saved?.error ??
+              'Save exactly what you played as a MIDI file, with your timing and dynamics, ready to drag into your DAW.')}
+        </span>
+      </div>
+      <Button icon="download" onClick={save} disabled={busy} data-export-take="">
+        {saved?.path ? 'Save again' : 'Save as MIDI'}
+      </Button>
+    </section>
   )
 }

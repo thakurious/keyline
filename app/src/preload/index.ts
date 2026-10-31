@@ -17,10 +17,18 @@ const bridge: KeylineBridge = {
     placement: (passed, today, goal) => ipcRenderer.invoke('progress:placement', passed, today, goal),
     savePreset: (name, drill, today) => ipcRenderer.invoke('progress:savePreset', name, drill, today),
     deletePreset: (id, today) => ipcRenderer.invoke('progress:deletePreset', id, today),
+    unlockCodex: (ids, today) => ipcRenderer.invoke('progress:codexUnlock', ids, today),
+    markCodexSeen: (ids, today) => ipcRenderer.invoke('progress:codexSeen', ids, today),
+    savePiece: (piece, today) => ipcRenderer.invoke('progress:savePiece', piece, today),
+    loadPiece: (id) => ipcRenderer.invoke('progress:loadPiece', id),
+    deletePiece: (id, today) => ipcRenderer.invoke('progress:deletePiece', id, today),
     importLegacy: (legacy, today) => ipcRenderer.invoke('progress:importLegacy', legacy, today),
     backup: () => ipcRenderer.invoke('progress:backup'),
     restore: (today) => ipcRenderer.invoke('progress:restore', today),
     reset: (today) => ipcRenderer.invoke('progress:reset', today),
+  },
+  files: {
+    saveMidi: (bytes, name) => ipcRenderer.invoke('files:saveMidi', bytes, name),
   },
 }
 

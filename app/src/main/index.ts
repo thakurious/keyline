@@ -1,6 +1,7 @@
 import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, net, protocol, session, shell } from 'electron'
+import { registerFiles } from './files'
 import { registerProgress } from './progress/ipc'
 
 const isMac = process.platform === 'darwin'
@@ -88,6 +89,7 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(() => {
     registerAssetProtocol()
     registerProgress()
+    registerFiles()
     session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) =>
       callback(ALLOWED_PERMISSIONS.has(permission)),
     )

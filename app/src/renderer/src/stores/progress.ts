@@ -2,6 +2,7 @@ import {
   type DailyTask,
   EMPTY_SNAPSHOT,
   type Outcome,
+  type PieceInput,
   type SessionRecord,
   type Snapshot,
   type TheoryOutcome,
@@ -30,6 +31,12 @@ interface ProgressState {
   recordPlacement: (passed: number[]) => Promise<TheoryOutcome | undefined>
   savePreset: (name: string, drill: Record<string, unknown>) => Promise<void>
   deletePreset: (id: string) => Promise<void>
+  unlockCodex: (ids: string[]) => Promise<void>
+  markCodexSeen: (ids: string[]) => Promise<void>
+  /** Saves a piece to My music and returns its id. */
+  savePiece: (piece: PieceInput) => Promise<string | undefined>
+  loadPiece: (id: string) => Promise<Record<string, unknown> | null>
+  deletePiece: (id: string) => Promise<void>
   backup: () => Promise<{ saved: boolean; path?: string }>
   restore: () => Promise<{ restored: boolean; error?: string }>
   reset: () => Promise<void>
@@ -111,6 +118,31 @@ export const useProgress = create<ProgressState>((set) => ({
   deletePreset: async (id) => {
     const api = bridge()
     if (api) set({ snapshot: await api.deletePreset(id, localDate()) })
+  },
+
+  unlockCodex: async (ids) => {
+    const api = bridge()
+    if (api && ids.length) set({ snapshot: await api.unlockCodex(ids, localDate()) })
+  },
+
+  markCodexSeen: async (ids) => {
+    const api = bridge()
+    if (api && ids.length) set({ snapshot: await api.markCodexSeen(ids, localDate()) })
+  },
+
+  savePiece: async (piece) => {
+    const api = bridge()
+    if (!api) return undefined
+    const { id, snapshot } = await api.savePiece(piece, localDate())
+    set({ snapshot })
+    return id
+  },
+
+  loadPiece: async (id) => (await bridge()?.loadPiece(id)) ?? null,
+
+  deletePiece: async (id) => {
+    const api = bridge()
+    if (api) set({ snapshot: await api.deletePiece(id, localDate()) })
   },
 
   backup: async () => bridge()?.backup() ?? { saved: false },

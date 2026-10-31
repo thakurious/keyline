@@ -152,4 +152,51 @@ describe('ProgressStore', () => {
     expect(out.snapshot.theory['cc.6']?.state).toBe('passed')
     expect(out.achievements).toContain('well-read')
   })
+
+  it('keeps Codex unlocks with their first date, marks them seen, and clears them on reset', () => {
+    store = new ProgressStore(':memory:')
+    store.unlockCodex(['lydian', 'epic-loop'], new Date('2026-10-30T10:00:00Z'))
+    store.unlockCodex(['lydian'], new Date('2026-10-31T10:00:00Z'))
+    expect(store.snapshot().codex).toEqual({
+      lydian: { at: '2026-10-30T10:00:00.000Z', seen: false },
+      'epic-loop': { at: '2026-10-30T10:00:00.000Z', seen: false },
+    })
+    store.markCodexSeen(['lydian'])
+    expect(store.snapshot().codex.lydian?.seen).toBe(true)
+    const backup = store.exportAll()
+    expect(backup.tables.codex_unlock).toHaveLength(2)
+    store.reset()
+    expect(store.snapshot().codex).toEqual({})
+    store.importAll(backup)
+    expect(store.snapshot().codex.lydian?.seen).toBe(true)
+  })
+
+  it('saves pieces, records the best accuracy per section, and keeps the music through a reset', () => {
+    store = new ProgressStore(':memory:')
+    const id = store.savePiece({
+      name: 'dawn_theme.mid',
+      source: 'midi',
+      meta: 'MIDI · D minor · 3 parts',
+      units: 6,
+      data: { parts: [{ name: 'Melody' }] },
+    })
+    expect(store.loadPiece(id)).toEqual({ parts: [{ name: 'Melody' }] })
+    store.recordSession(
+      session({ kind: 'practice', missionId: undefined, accuracy: 0.8, piece: { id, unit: 's0:p0' } }),
+    )
+    store.recordSession(
+      session({ kind: 'practice', missionId: undefined, accuracy: 0.6, piece: { id, unit: 's0:p0' } }),
+    )
+    const piece = store.snapshot().pieces[0]
+    expect(piece).toMatchObject({ id, name: 'dawn_theme.mid', units: 6, best: { 's0:p0': 0.8 } })
+    expect(piece?.playedAt).not.toBeNull()
+    const backup = store.exportAll()
+    store.reset()
+    expect(store.snapshot().pieces[0]).toMatchObject({ id, best: {}, playedAt: null })
+    expect(store.loadPiece(id)).not.toBeNull()
+    store.deletePiece(id)
+    expect(store.snapshot().pieces).toHaveLength(0)
+    store.importAll(backup)
+    expect(store.snapshot().pieces[0]?.best).toEqual({ 's0:p0': 0.8 })
+  })
 })

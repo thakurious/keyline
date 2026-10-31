@@ -5,10 +5,12 @@ import {
   chordSymbol,
   chordTones,
   inversionCount,
+  parseChordSymbol,
   type VoicedNote,
   voiceClose,
 } from '../theory/chord'
 import { type Key, keyId, keyName, parseKey } from '../theory/key'
+import { midiAtOrAbove, noteText } from '../theory/note'
 import { numeralOf, parseNumeral } from '../theory/numeral'
 import { finish } from './common'
 import type { GeneratorSpec } from './spec'
@@ -84,32 +86,59 @@ export function voiceLead(chords: Chord[], range: [number, number], startInversi
 
 type ProgressionSpec = Extract<GeneratorSpec, { kind: 'progression' }>
 
+/** One step of a progression, written as a numeral ("♭VI", "IV/1") or, for the player's own music, a chord symbol. */
+export function parseStep(text: string, key: Key): Chord {
+  try {
+    return parseNumeral(text, key)
+  } catch (err) {
+    const chord = parseChordSymbol(text)
+    if (!chord) throw err
+    return chord
+  }
+}
+
 export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
   const key: Key = parseKey(spec.key)
-  const once = spec.numerals.map((n) => parseNumeral(n, key))
+  const once = spec.numerals.map((n) => parseStep(n, key))
   const chords = Array.from({ length: spec.repeat ?? 1 }, () => once).flat()
   const beats = spec.beatsPerChord ?? 4
+  // A bass note under the chord (a pedal, or a slash chord) takes the bottom octave; the chords move above it.
+  const withBass = chords.some((c) => c.bass)
+  const [low, high] = ctx.range
   const voicings =
     spec.voicing === 'block'
       ? chords.map((c) => ({ notes: voiceClose(c, 0, 55), inversion: 0 }))
-      : voiceLead(chords, ctx.range, spec.startInversion ?? 0)
+      : voiceLead(
+          chords,
+          withBass ? [Math.min(low + 12, high - 12), high] : ctx.range,
+          spec.startInversion ?? 0,
+        )
 
   const targets = voicings.map((v, i) => {
     const chord = chords[i] as Chord
     const bass = v.notes[0]?.note
+    const notes = v.notes.map((n) => ({ midi: n.midi, role: n.role, label: n.label }))
+    if (chord.bass) {
+      const top = (v.notes[0]?.midi ?? low + 12) - 1
+      notes.unshift({ midi: midiAtOrAbove(chord.bass, top - 11), role: 'root', label: 'B' })
+    }
+    const numeral = chord.bass
+      ? `${numeralOf(chord, key)}/${noteText(chord.bass)}`
+      : numeralOf(chord, key, v.inversion)
     return {
-      notes: v.notes.map((n) => ({ midi: n.midi, role: n.role, label: n.label })),
+      notes,
       start: i * beats,
       dur: beats,
       chord: {
-        symbol: chordSymbol({ ...chord, bass: v.inversion ? bass : undefined }),
-        numeral: numeralOf(chord, key, v.inversion),
+        symbol: chordSymbol(chord.bass ? chord : { ...chord, bass: v.inversion ? bass : undefined }),
+        numeral,
         name: chordName(chord),
       },
-      prompt: numeralOf(chord, key, v.inversion),
+      prompt: numeral,
     }
   })
-  const name = spec.numerals.join('–')
+  // Numerals are written with b and # in data; titles use the real signs.
+  const name = spec.numerals.map((n) => n.replace(/^b(?=[IViv])/, '♭').replace(/^#(?=[IViv])/, '♯')).join('–')
   return finish(
     {
       generator: 'progression',

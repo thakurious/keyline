@@ -56,6 +56,26 @@ export type GeneratorSpec =
   /** A five-finger line. `joined` (default true) grades legato overlap. */
   | { kind: 'legato'; key: KeyId; degrees?: number[]; joined?: boolean }
   | { kind: 'rhythm'; note?: string; pattern: number[]; repeat?: number; tempo?: number }
+  /** Notes from the player's own music (My music): one pass of a section, with the other passes as ghosts. */
+  | {
+      kind: 'passage'
+      title: string
+      key?: KeyId
+      notes: PassageNote[]
+      /** The rest of the music, shown in the lane behind the notes to play and heard with "Hear it". */
+      ghosts?: PassageNote[]
+      beatsPerBar?: number
+      tempo?: number
+      hand?: 'right' | 'left'
+    }
+
+export interface PassageNote {
+  midi: number
+  /** Start and length, in beats. */
+  start: number
+  dur: number
+  velocity?: number
+}
 
 export type IntervalName = 'm2' | 'M2' | 'm3' | 'M3' | 'P4' | 'TT' | 'P5' | 'm6' | 'M6' | 'm7' | 'M7' | 'P8'
 

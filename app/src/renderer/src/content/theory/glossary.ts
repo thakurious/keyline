@@ -436,6 +436,53 @@ export const GLOSSARY: GlossaryEntry[] = [
     example: 'A♭',
   },
   {
+    id: 'chromatic-mediant',
+    term: 'Chromatic mediant',
+    also: ['chromatic mediants'],
+    text: [
+      'Two chords of the same kind, usually both major, whose roots are a third apart, such as C major and A♭ major, or C major and E major. They share one note, and the other notes move by a half step, so the change is smooth but the colour is a surprise.',
+      'It is the signature move of film music: play C and then A♭ and you will hear a scene open up in front of you.',
+    ],
+    deep: 'dt.v1-05.11',
+    related: ['modal-interchange', 'chromatic'],
+    example: 'A♭',
+  },
+  {
+    id: 'picardy',
+    term: 'Picardy third',
+    also: ['picardy', 'tierce de picardie'],
+    text: [
+      'Ending a piece in a minor key on a major chord. In A minor, the last chord becomes A major: the C is raised to C♯.',
+      'After a whole piece in minor, that one raised note sounds like light breaking through, which is why it is so often saved for the very last bar.',
+    ],
+    deep: 'dt.v1-05.15',
+    related: ['cadence', 'tonic'],
+    example: 'A',
+  },
+  {
+    id: 'suspension',
+    term: 'Suspension',
+    also: ['suspensions', 'suspended'],
+    text: [
+      'A note held over from one chord into the next, where it doesn’t belong, before it falls to a note that does. A sus4 chord resolving to a major chord, `Csus4` to `C`, is the simplest example: the F falls to E.',
+      'The held note makes your ear wait, and the fall gives it what it was waiting for. The longer you hold it, the stronger the release.',
+    ],
+    deep: 'dt.v1-04.11.05',
+    related: ['sus4'],
+    example: 'Csus4',
+  },
+  {
+    id: 'cluster',
+    term: 'Cluster',
+    also: ['clusters', 'tone cluster'],
+    text: [
+      'A group of notes right next to each other, played together: C, D and E, say. Whole steps blur into a soft shimmer; half steps rub and sound uneasy.',
+      'Close and low, clusters are a staple of horror scoring. High and soft, they sound glassy and dreamlike.',
+    ],
+    deep: 'dt.v1-04.07',
+    related: ['voicing', 'add9'],
+  },
+  {
     id: 'secondary-dominant',
     term: 'Secondary dominant',
     text: [

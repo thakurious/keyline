@@ -73,6 +73,19 @@ export const PROGRESSIONS: { id: string; mode: 'major' | 'minor'; name: string }
   { id: 'i-iv-bVII-bIII', mode: 'minor', name: 'The epic loop’s cousin' },
   { id: 'i-bVII-bVI-V', mode: 'minor', name: 'The Andalusian descent' },
   { id: 'i-iv-V-i', mode: 'minor', name: 'The minor cadence' },
+  // Colours from the Mood Codex.
+  { id: 'I-II', mode: 'major', name: 'The Lydian lift' },
+  { id: 'I-bVII-IV-I', mode: 'major', name: 'Mixolydian heroism' },
+  { id: 'I-iv-I', mode: 'major', name: 'The borrowed four' },
+  { id: 'I-bVI', mode: 'major', name: 'The sudden wide shot' },
+  { id: 'I-III', mode: 'major', name: 'The bright surprise' },
+  { id: 'Isus4-I-Vsus4-V', mode: 'major', name: 'Suspensions resolving' },
+  { id: 'I-IV/1-V/1-I', mode: 'major', name: 'Over a tonic pedal' },
+  { id: 'i-IV', mode: 'minor', name: 'The Dorian lift' },
+  { id: 'i-bII', mode: 'minor', name: 'The Phrygian step' },
+  { id: 'i-iv-V-I', mode: 'minor', name: 'The Picardy ending' },
+  { id: 'i5-bVI5-bVII5-i5', mode: 'minor', name: 'Open fifths' },
+  { id: 'iadd9-bVIadd9', mode: 'minor', name: 'Soft clusters' },
 ]
 
 export const PRACTICE_SCALES: ScaleName[] = [

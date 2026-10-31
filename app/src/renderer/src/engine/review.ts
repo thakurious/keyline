@@ -52,7 +52,11 @@ export function skillLabel(id: string): string {
     return `${noteText(parseNote(key))} ${q}${inv ? `, ${['', 'first', 'second', 'third'][inv]} inversion` : ''}`
   }
   if (concept.startsWith('progression.')) {
-    return `${concept.slice(12).replace(/-/g, '–')}${key ? ` in ${keyName(parseKey(key))}` : ''}`
+    const numerals = concept
+      .slice(12)
+      .split('-')
+      .map((n) => n.replace(/^b(?=[IViv])/, '♭').replace(/^#(?=[IViv])/, '♯'))
+    return `${numerals.join('–')}${key ? ` in ${keyName(parseKey(key))}` : ''}`
   }
   if (concept === 'fivefinger') return `Five-finger position${key ? ` in ${keyName(parseKey(key))}` : ''}`
   if (concept.startsWith('interval.')) return `The interval ${concept.slice(9)}`

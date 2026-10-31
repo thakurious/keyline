@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import type { DailyTask, SessionRecord } from '../../shared/progress'
+import type { DailyTask, PieceInput, SessionRecord } from '../../shared/progress'
 import { ProgressStore } from './store'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -9,6 +9,12 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 function date(value: unknown): string {
   if (typeof value !== 'string' || !DATE.test(value)) throw new Error('Expected a date as YYYY-MM-DD')
   return value
+}
+
+function idList(value: unknown): string[] {
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'string' && /^[\w-]{1,64}$/.test(v)))
+    throw new Error('Expected a list of ids')
+  return value as string[]
 }
 
 /** Opens the progress database in the user's data folder and answers the renderer's progress requests. */
@@ -66,6 +72,43 @@ export function registerProgress(): ProgressStore {
   ipcMain.handle('progress:deletePreset', (_e, id: unknown, today: unknown) => {
     if (typeof id !== 'string') throw new Error('Expected a preset id')
     store.deletePreset(id)
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:codexUnlock', (_e, ids: unknown, today: unknown) => {
+    store.unlockCodex(idList(ids))
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:codexSeen', (_e, ids: unknown, today: unknown) => {
+    store.markCodexSeen(idList(ids))
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:savePiece', (_e, piece: unknown, today: unknown) => {
+    const p = piece as PieceInput
+    if (
+      !p ||
+      typeof p.name !== 'string' ||
+      (p.source !== 'midi' && p.source !== 'progression') ||
+      typeof p.meta !== 'string' ||
+      typeof p.units !== 'number' ||
+      !p.data ||
+      typeof p.data !== 'object'
+    )
+      throw new Error('Expected a piece of music')
+    const id = store.savePiece(p)
+    return { id, snapshot: store.snapshot(date(today)) }
+  })
+
+  ipcMain.handle('progress:loadPiece', (_e, id: unknown) => {
+    if (typeof id !== 'string') throw new Error('Expected a piece id')
+    return store.loadPiece(id)
+  })
+
+  ipcMain.handle('progress:deletePiece', (_e, id: unknown, today: unknown) => {
+    if (typeof id !== 'string') throw new Error('Expected a piece id')
+    store.deletePiece(id)
     return store.snapshot(date(today))
   })
 

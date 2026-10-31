@@ -135,7 +135,7 @@ function fromChord(text: string, chord: Chord): TermInfo {
 }
 
 const NUMERAL_TERM =
-  /^([b♭#♯]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|o|ø|\+)?(maj7|Δ7|7|sus2|sus4|add9)?(6|64|65|43|42|2)?$/
+  /^([b♭#♯]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|o|ø|\+)?(maj7|Δ7|7|sus2|sus4|add9|5)?(6|64|65|43|42|2)?$/
 
 const INVERSION_TEXT: Record<string, string> = {
   '6': 'The small 6 means first inversion, with the third in the bass.',
@@ -163,9 +163,11 @@ function fromNumeral(text: string, m: RegExpExecArray): TermInfo | undefined {
   const entry = glossaryEntry('roman-numeral')
   const lines = [
     `\`${text}\` is the ${quality} chord built on ${where}. In C major it is \`${chordSymbol(chord)}\`.`,
-    upper
-      ? 'A capital numeral means the chord is major (or built on a major triad).'
-      : 'A lower-case numeral means the chord is minor (or built on a minor triad).',
+    chord.quality === 'power'
+      ? 'The 5 means you play only the root and the fifth, with no third, so the chord is neither major nor minor.'
+      : upper
+        ? 'A capital numeral means the chord is major (or built on a major triad).'
+        : 'A lower-case numeral means the chord is minor (or built on a minor triad).',
   ]
   if (lowered)
     lines.push(

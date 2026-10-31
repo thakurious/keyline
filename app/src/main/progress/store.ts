@@ -7,6 +7,8 @@ import {
   EMPTY_SNAPSHOT,
   type MissionProgress,
   type Outcome,
+  type PieceInput,
+  type PieceSummary,
   type ReviewRating,
   type SessionRecord,
   type SkillProgress,
@@ -46,6 +48,10 @@ create table if not exists practice_preset (id text primary key, name text not n
   created_at text not null);
 create table if not exists daily_task (date text not null, id text not null, data text not null,
   done integer not null default 0, primary key (date, id));
+create table if not exists codex_unlock (id text primary key, at text not null, seen integer not null default 0);
+create table if not exists piece (id text primary key, name text not null, source text not null, meta text not null,
+  units integer not null, data text not null, best text not null default '{}', created_at text not null,
+  played_at text);
 `
 
 const RATING: Record<ReviewRating, Rating.Again | Rating.Hard | Rating.Good | Rating.Easy> = {
@@ -169,7 +175,69 @@ export class ProgressStore {
         drill: JSON.parse(String(r.data)) as Record<string, unknown>,
         createdAt: String(r.created_at),
       })),
+      codex: Object.fromEntries(
+        this.all('select * from codex_unlock').map((r) => [
+          String(r.id),
+          { at: String(r.at), seen: Boolean(r.seen) },
+        ]),
+      ),
+      pieces: this.all(
+        'select id, name, source, meta, units, best, created_at, played_at from piece order by created_at desc',
+      ).map(
+        (r): PieceSummary => ({
+          id: String(r.id),
+          name: String(r.name),
+          source: r.source === 'midi' ? 'midi' : 'progression',
+          meta: String(r.meta),
+          units: Number(r.units),
+          best: JSON.parse(String(r.best)) as Record<string, number>,
+          createdAt: String(r.created_at),
+          playedAt: r.played_at === null ? null : String(r.played_at),
+        }),
+      ),
     }
+  }
+
+  // ---------------------------------------------------------------- Mood Codex
+
+  /** Stores newly unlocked Codex entries. Entries already unlocked keep their date. */
+  unlockCodex(ids: string[], now = new Date()): void {
+    this.transaction(() => {
+      for (const id of ids)
+        this.run('insert or ignore into codex_unlock (id, at, seen) values (?, ?, 0)', id, now.toISOString())
+    })
+  }
+
+  markCodexSeen(ids: string[]): void {
+    this.transaction(() => {
+      for (const id of ids) this.run('update codex_unlock set seen = 1 where id = ?', id)
+    })
+  }
+
+  // ---------------------------------------------------------------- My music
+
+  savePiece(piece: PieceInput, now = new Date()): string {
+    const id = `m${now.getTime().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+    this.run(
+      'insert into piece (id, name, source, meta, units, data, created_at) values (?, ?, ?, ?, ?, ?, ?)',
+      id,
+      piece.name.trim().slice(0, 120) || 'My music',
+      piece.source,
+      piece.meta.slice(0, 200),
+      Math.max(1, Math.round(piece.units)),
+      JSON.stringify(piece.data),
+      now.toISOString(),
+    )
+    return id
+  }
+
+  loadPiece(id: string): Record<string, unknown> | null {
+    const row = this.all('select data from piece where id = ?', id)[0]
+    return row ? (JSON.parse(String(row.data)) as Record<string, unknown>) : null
+  }
+
+  deletePiece(id: string): void {
+    this.run('delete from piece where id = ?', id)
   }
 
   // ---------------------------------------------------------------- Practice presets
@@ -404,6 +472,21 @@ export class ProgressStore {
       this.bump('notes', notes)
       if (record.kind === 'review') this.bump('reviewSessions', 1)
 
+      // My music: the best accuracy for the section and pass that was played.
+      if (record.piece) {
+        const row = this.all('select best from piece where id = ?', record.piece.id)[0]
+        if (row) {
+          const best = JSON.parse(String(row.best)) as Record<string, number>
+          best[record.piece.unit] = Math.max(best[record.piece.unit] ?? 0, record.accuracy)
+          this.run(
+            'update piece set best = ?, played_at = ? where id = ?',
+            JSON.stringify(best),
+            iso,
+            record.piece.id,
+          )
+        }
+      }
+
       // Achievements, judged on the progress as it now stands.
       const after = this.snapshot(record.date)
       const earned = newlyEarned({ snapshot: after, goalMinutes: record.goalMinutes, today: record.date })
@@ -574,10 +657,17 @@ export class ProgressStore {
     'theory_progress',
     'placement',
     'practice_preset',
+    'codex_unlock',
+    'piece',
   ]
 
-  /** Reset clears progress but keeps saved drills, which are the player's own settings rather than progress. */
-  private static PROGRESS_TABLES = ProgressStore.TABLES.filter((t) => t !== 'practice_preset')
+  /**
+   * Reset clears progress but keeps saved drills and the player's own music, which are their own material rather
+   * than progress. How well each piece has been played is progress, so that is cleared.
+   */
+  private static PROGRESS_TABLES = ProgressStore.TABLES.filter(
+    (t) => t !== 'practice_preset' && t !== 'piece',
+  )
 
   /** Everything, as plain JSON, for a backup file. */
   exportAll(): { app: 'keyline'; version: 1; exportedAt: string; tables: Record<string, Row[]> } {
@@ -611,6 +701,7 @@ export class ProgressStore {
   reset(): void {
     this.transaction(() => {
       for (const t of [...ProgressStore.PROGRESS_TABLES].reverse()) this.run(`delete from ${t}`)
+      this.run(`update piece set best = '{}', played_at = null`)
     })
   }
 }

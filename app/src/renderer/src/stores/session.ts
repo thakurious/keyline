@@ -5,6 +5,7 @@ import type { PlayedExercise } from '@/engine/feedback'
 import { type GeneratorSpec, generate } from '@/engine/generators'
 import type { ExerciseScore } from '@/engine/grader/score'
 import type { TargetResult } from '@/engine/grader/types'
+import type { Take } from '@/engine/take'
 
 export interface SessionItem {
   spec: GeneratorSpec
@@ -41,6 +42,8 @@ export interface SessionConfig {
    * then only the name (`first`), or only the name (`name`). Notes are always shown once played.
    */
   hints?: 'all' | 'first' | 'name'
+  /** A piece from My music, and the section this session plays, so its progress is recorded. */
+  piece?: { id: string; unit: string }
 }
 
 interface SessionState {
@@ -53,7 +56,7 @@ interface SessionState {
   recorded: boolean
   markRecorded: () => void
   start: (config: SessionConfig, range: [number, number]) => void
-  record: (index: number, score: ExerciseScore, results: TargetResult[], tempo: boolean) => void
+  record: (index: number, score: ExerciseScore, results: TargetResult[], tempo: boolean, take?: Take) => void
   restart: (range: [number, number]) => void
 }
 
@@ -78,14 +81,14 @@ export const useSession = create<SessionState>((set, get) => ({
       recorded: false,
     })
   },
-  record: (index, score, results, tempo) => {
+  record: (index, score, results, tempo, take) => {
     const exercise = get().exercises[index]
     if (!exercise) return
     const previous = get().played[index]
     set({
       played: {
         ...get().played,
-        [index]: { exercise, score, results, attempts: (previous?.attempts ?? 0) + 1, tempo },
+        [index]: { exercise, score, results, attempts: (previous?.attempts ?? 0) + 1, tempo, take },
       },
     })
   },

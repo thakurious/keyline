@@ -108,13 +108,17 @@ export function figureView(spec: FigureSpec): FigureView {
     const steps: FigureStep[] = chords.map((chord, i) => {
       const midis = voicings[i] ?? []
       const voiced = voiceClose(chord, 0, 0)
+      const notes: FigureNote[] = midis.map((midi) => {
+        const tone = voiced.find((v) => v.midi % 12 === midi % 12)
+        return { midi, role: tone?.role ?? 'melody', label: tone?.label ?? '' }
+      })
+      // A pedal or slash bass sits about an octave below the chord.
+      if (chord.bass)
+        notes.unshift({ midi: midiAtOrAbove(chord.bass, Math.min(...midis) - 19), role: 'root', label: 'B' })
       return {
         label: numerals[i]?.replace(/^b/, '♭') ?? '',
         sub: chordSymbol(chord),
-        notes: midis.map((midi) => {
-          const tone = voiced.find((v) => v.midi % 12 === midi % 12)
-          return { midi, role: tone?.role ?? 'melody', label: tone?.label ?? '' }
-        }),
+        notes,
         together: true,
       }
     })
@@ -133,7 +137,7 @@ export function figureView(spec: FigureSpec): FigureView {
       previous = midi
       return { midi, role: 'melody', label: noteText(note) }
     })
-    const step: FigureStep = { label: '', notes, together: false }
+    const step: FigureStep = { label: '', notes, together: Boolean(spec.together) }
     return {
       title: spec.notes.map((n) => noteText(parseNote(n))).join(' '),
       steps: [step],

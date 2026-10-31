@@ -33,7 +33,14 @@ export function AppShell() {
   const calibration = useSettings((s) => s.calibration)
   const snapshot = useProgress((s) => s.snapshot)
   const due = dueSkills(snapshot).length
-  const nav = NAV.map((item) => (item.to === '/review' && due ? { ...item, count: due } : item))
+  const newEntries = Object.values(snapshot.codex).filter((c) => !c.seen).length
+  const nav = NAV.map((item) =>
+    item.to === '/review' && due
+      ? { ...item, count: due }
+      : item.to === '/codex' && newEntries
+        ? { ...item, count: newEntries }
+        : item,
+  )
   return (
     <div className="flex h-full bg-stage-50">
       <Sidebar

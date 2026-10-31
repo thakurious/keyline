@@ -84,6 +84,39 @@ export interface Snapshot {
   theory: Record<string, TheoryProgress>
   /** The last placement test. */
   placement: { date: string; passed: number[] } | null
+  /** Mood Codex entries unlocked, by entry id: when, and whether the player has opened the entry since. */
+  codex: Record<string, CodexUnlock>
+  /** The player's own music (imported MIDI files and typed progressions), newest first, without the notes. */
+  pieces: PieceSummary[]
+}
+
+export interface CodexUnlock {
+  at: string
+  seen: boolean
+}
+
+/** A piece in My music. The notes themselves are loaded on demand with `loadPiece`. */
+export interface PieceSummary {
+  id: string
+  name: string
+  source: 'midi' | 'progression'
+  /** One line for the library list: "MIDI · D minor · 3 parts". */
+  meta: string
+  /** How many things there are to practise in it (sections × passes, or 1 for a progression). */
+  units: number
+  /** Best accuracy (0–1) per unit played, by unit id. */
+  best: Record<string, number>
+  createdAt: string
+  playedAt: string | null
+}
+
+/** A piece as the renderer saves it. `data` is the renderer's own piece format, stored as JSON. */
+export interface PieceInput {
+  name: string
+  source: 'midi' | 'progression'
+  meta: string
+  units: number
+  data: Record<string, unknown>
 }
 
 export interface TheoryProgress {
@@ -122,6 +155,8 @@ export const EMPTY_SNAPSHOT: Snapshot = {
   presets: [],
   theory: {},
   placement: null,
+  codex: {},
+  pieces: [],
 }
 
 /** One graded exercise, as the renderer reports it. */
@@ -156,6 +191,8 @@ export interface SessionRecord {
   /** The player's daily goal, in minutes, for streaks. */
   goalMinutes: number
   exercises: ExerciseRecord[]
+  /** A piece from My music, and which part of it (a section and pass) this session played. */
+  piece?: { id: string; unit: string }
 }
 
 export interface TierUp {

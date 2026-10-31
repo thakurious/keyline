@@ -1,6 +1,7 @@
 import type { Exercise } from './exercise'
 import type { ExerciseScore } from './grader/score'
 import type { TargetResult } from './grader/types'
+import type { Take } from './take'
 
 export interface PlayedExercise {
   exercise: Exercise
@@ -9,6 +10,8 @@ export interface PlayedExercise {
   attempts: number
   /** Played in tempo mode (timing graded), the evidence gold needs. */
   tempo?: boolean
+  /** What the player actually played in this attempt, for export. */
+  take?: Take
 }
 
 /** What to call a step when talking about it: "the A chord", "F♯", "vii°". */

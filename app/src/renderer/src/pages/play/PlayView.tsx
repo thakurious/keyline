@@ -14,6 +14,7 @@ import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
 import { type ExerciseScore, missionStars } from '@/engine/grader/score'
 import type { TargetResult } from '@/engine/grader/types'
+import type { Take } from '@/engine/take'
 import { keyName, parseKey } from '@/engine/theory/key'
 import { mod12 } from '@/engine/theory/note'
 import { cn } from '@/lib/cn'
@@ -74,8 +75,8 @@ export function PlayView() {
   }, [item, config])
 
   const onFinish = useCallback(
-    (score: ExerciseScore, results: TargetResult[]) => {
-      record(index, score, results, mode === 'tempo')
+    (score: ExerciseScore, results: TargetResult[], take: Take) => {
+      record(index, score, results, mode === 'tempo', take)
       setDone(score)
     },
     [index, record, mode],
@@ -98,11 +99,18 @@ export function PlayView() {
   const hear = useCallback(() => {
     if (!exercise) return
     const beat = 60 / tempo
-    audio.playPassage(
-      exercise.targets.flatMap((t) =>
+    audio.playPassage([
+      ...exercise.targets.flatMap((t) =>
         t.notes.map((n) => ({ midi: n.midi, start: t.start * beat, dur: t.dur * beat * 0.95 })),
       ),
-    )
+      // The rest of the music plays softly underneath, so you hear where your part sits.
+      ...(exercise.ghosts ?? []).map((g) => ({
+        midi: g.midi,
+        start: g.start * beat,
+        dur: g.dur * beat * 0.95,
+        velocity: 45,
+      })),
+    ])
   }, [exercise, tempo])
   // Read through a ref so changing the tempo doesn't replay the phrase; only a new exercise or a restart does.
   const hearRef = useRef(hear)
@@ -144,7 +152,12 @@ export function PlayView() {
   const shift = device.octaveShift
   const octaveProblem = exercise.strictness.octave === 'exact' && shift !== exercise.octaveHint
 
-  const laneNotes: LaneNote[] = exercise.targets.flatMap((t, i) => {
+  const ghostNotes: LaneNote[] = (exercise.ghosts ?? []).map((g) => ({
+    ...g,
+    state: 'ghost',
+    role: 'melody',
+  }))
+  const targetNotes: LaneNote[] = exercise.targets.flatMap((t, i) => {
     if (!reveal && i >= player.current) return []
     const state = laneState(player.results[i], i, player.current, player.finished)
     return t.notes.map((n) => ({
@@ -156,6 +169,7 @@ export function PlayView() {
       state,
     }))
   })
+  const laneNotes = [...ghostNotes, ...targetNotes]
 
   const keys: Partial<Record<number, KeyState>> = {}
   if (target && reveal && !player.finished) {
@@ -316,7 +330,7 @@ export function PlayView() {
         </div>
         <Keyboard low={range[0]} high={range[1]} keys={keys} middleC={middleC} labels="active" height={150} />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
           {target?.chord && reveal && showNotes ? (
             <ChordReadout
               // The overlay lets clicks through to the lane; the readout itself can be hovered for an explanation.
@@ -340,7 +354,7 @@ export function PlayView() {
         </div>
 
         {player.countIn > 0 && mode === 'tempo' && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center">
+          <div className="pointer-events-none absolute inset-0 z-[5] grid place-items-center">
             <span className="font-display text-[120px] leading-none font-medium text-brass/80">
               {player.countIn}
             </span>
@@ -348,7 +362,7 @@ export function PlayView() {
         )}
 
         {done && (
-          <div className="absolute inset-0 grid place-items-center bg-stage-0/70 backdrop-blur-[2px]">
+          <div className="absolute inset-0 z-10 grid place-items-center bg-stage-0/70 backdrop-blur-[2px]">
             <div className="flex w-[440px] flex-col items-center gap-4 rounded-lg border border-line bg-stage-100 p-7 text-center shadow-raised">
               <StarRating stars={missionStars([done])} size={28} />
               <div className="font-display text-display-sm font-medium">

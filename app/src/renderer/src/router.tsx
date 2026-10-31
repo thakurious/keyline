@@ -12,11 +12,12 @@ import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { ProgressBridge } from './app/ProgressBridge'
 import { Achievements } from './pages/Achievements'
 import { Calibrate } from './pages/Calibrate'
+import { Codex } from './pages/Codex'
 import { ComponentGallery } from './pages/ComponentGallery'
 import { Course } from './pages/Course'
 import { EngineLab } from './pages/EngineLab'
 import { MissionBrief } from './pages/MissionBrief'
-import { Placeholder } from './pages/Placeholder'
+import { MyMusic } from './pages/MyMusic'
 import { Practice } from './pages/Practice'
 import { Progress } from './pages/Progress'
 import { PlayResults } from './pages/play/PlayResults'
@@ -41,14 +42,6 @@ const rootRoute = createRootRoute({
 
 // Screens that share the sidebar.
 const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', component: AppShell })
-
-function placeholderRoute(path: string, title: string, intro: string, step: string) {
-  return createRoute({
-    getParentRoute: () => shellRoute,
-    path,
-    component: () => <Placeholder title={title} intro={intro} step={step} />,
-  })
-}
 
 const routeTree = rootRoute.addChildren([
   shellRoute.addChildren([
@@ -85,18 +78,17 @@ const routeTree = rootRoute.addChildren([
       },
     }),
     createRoute({ getParentRoute: () => shellRoute, path: '/review', component: Review }),
-    placeholderRoute(
-      '/codex',
-      'Mood Codex',
-      'Your library of sounds that mean something: chords, moves and modes, and why they work.',
-      'build step 9 (library)',
-    ),
-    placeholderRoute(
-      '/music',
-      'My music',
-      'Bring in a MIDI file or a chord progression and practise it like any other lesson.',
-      'build step 9 (library)',
-    ),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/codex',
+      validateSearch: (search: Record<string, unknown>): { entry?: string } =>
+        typeof search.entry === 'string' && search.entry ? { entry: search.entry } : {},
+      component: function CodexRoute() {
+        const { entry } = useSearch({ strict: false }) as { entry?: string }
+        return <Codex key={entry} entryId={entry} />
+      },
+    }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/music', component: MyMusic }),
     createRoute({ getParentRoute: () => shellRoute, path: '/progress', component: Progress }),
     createRoute({ getParentRoute: () => shellRoute, path: '/achievements', component: Achievements }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),

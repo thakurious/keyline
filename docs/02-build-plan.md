@@ -12,8 +12,8 @@ The order we build the app in. Each step ends with something that runs.
 | 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Done |
 | 7 | **Practice builder.** Chords, scales, progressions, ear and melody drills in any keys; positions, voicing, tempo, length; difficulty as hint levels; saved drills in the database; Surprise me | Done |
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
-| 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Next |
-| 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | |
+| 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
+| 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Next |
 
 ## Stack (step 1)
 
@@ -81,3 +81,36 @@ The order we build the app in. Each step ends with something that runs.
 - The renderer runs sandboxed with context isolation. The preload is CommonJS because sandboxed preloads must be.
 - React Compiler is not enabled yet: its Babel integration for `@vitejs/plugin-react` 6 has a peer-version mismatch.
   Revisit when that settles.
+- **Mood Codex** (`content/codex.ts`, `engine/codex.ts`, `pages/Codex.tsx`): 15 entries (the four modal colours,
+  the borrowed iv, ♭VI–♭VII–I, two chromatic mediants, the epic loop, the Andalusian descent, the Picardy third,
+  suspensions, a tonic pedal, open fifths and clusters). Each has teacher-voice text, a live figure, terms, the Deep
+  Theory chapter behind it, and a Practice drill (a progression added to Practice's list). An entry opens when any one
+  of its skills reaches bronze in any key, a listed mission is completed, or its chapter is read; skill ids are
+  compared with ♭ and b treated alike. `ProgressBridge` stores new unlocks in `codex_unlock`, so an entry stays open
+  and can be shown as new until it is viewed; the sidebar counts unseen entries. A content test checks that playing
+  each entry's drill cleanly opens it. Deep Theory has no chapters on chromatic mediants or clusters yet; those entries
+  link the nearest chapter and say so.
+- The theory engine gained `i5`-style power-chord numerals and slash-degree numerals (`IV/1`, IV over the tonic) for
+  pedals; the progression generator plays a bass note under slash chords and accepts chord symbols as steps.
+- **MIDI files:** `midi/smf.ts` is a small reader and writer written for Keyline (notes, sustain, tempo, time and
+  key signatures, names, programs). It replaces the `@tonejs/midi` named in the scope: that library and `midi-file`,
+  which it wraps, have had no release since 2022 and 2023, and Keyline needs only a sliver of the format. It is
+  tested against hand-built bytes (running status, note-on velocity 0, SysEx) and by round trip.
+- **My music** (`engine/library/`, `pages/MyMusic.tsx`): a dropped or chosen `.mid` becomes parts (one per track and
+  channel, drums left out), with the key found from the notes (Krumhansl–Kessler profiles, with the opening bass note
+  weighted and a key signature preferred when it is nearly as likely), tempo, metre and sections of 8, 4 or 2 bars
+  (repeats named as repeats). The player picks parts and a hand for each; "Both" splits a part at middle C. Any pass
+  that can't sit on the keyboard by octave shifts alone is split at its middle pitch until it can, so 25 keys get
+  more passes than 49. A section plays as one session through the `passage` generator, a pass per exercise, with the
+  other passes folded onto the keyboard as ghost notes in the lane and heard softly with "Hear it". Typed
+  progressions (`engine/library/progressionText.ts`) take numerals with a key or chord names, find the key when it is
+  missing, and are played from numerals where possible, so they count towards the same skills as the course. Pieces
+  live in the `piece` table (summaries in the snapshot, notes loaded on demand); a session's `piece` field records the
+  best accuracy per section. Reset keeps the music but clears how well it has been played.
+- **Export:** the play view records every key and pedal event of each attempt (`engine/take.ts`); the results screen
+  saves the final attempt at each exercise as a one-track `.mid`, exercises a bar apart, timing as played (tempo-mode
+  takes start from beat 1, wait-mode takes from the first note). The file goes through a save dialog in the main
+  process (`src/main/files.ts`).
+- Backups now include `codex_unlock` and `piece`; older backups without them still restore.
+- The play view's overlays sit above the lane (`z-10`), since ghost notes could otherwise cover the summary card.
+

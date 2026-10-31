@@ -1,0 +1,34 @@
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+
+/** Characters that can't appear in a file name on one platform or another (control characters too). */
+const UNSAFE = /[<>:"/\\|?*]+/g
+
+function safeName(name: string): string {
+  const printable = [...name].filter((c) => c.charCodeAt(0) >= 32).join('')
+  return printable.replace(UNSAFE, ' ').trim().slice(0, 100)
+}
+
+/** Saving files the player asked for: a take as a .mid, through the system's save dialog. */
+export function registerFiles(): void {
+  ipcMain.handle('files:saveMidi', async (e, bytes: unknown, name: unknown) => {
+    if (
+      !(bytes instanceof Uint8Array) ||
+      bytes.length < 14 ||
+      new TextDecoder().decode(bytes.subarray(0, 4)) !== 'MThd'
+    )
+      throw new Error('Expected a MIDI file')
+    const base = safeName(typeof name === 'string' ? name : '') || 'Keyline take'
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
+    const options = {
+      title: 'Save your take as a MIDI file',
+      defaultPath: join(app.getPath('documents'), `${base}.mid`),
+      filters: [{ name: 'MIDI file', extensions: ['mid'] }],
+    }
+    const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return { saved: false }
+    await writeFile(result.filePath, bytes)
+    return { saved: true, path: result.filePath }
+  })
+}
