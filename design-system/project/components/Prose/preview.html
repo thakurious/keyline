@@ -8,8 +8,9 @@
   var K = window.Keyline, h = React.createElement;
   ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{padding:24}},h(K.Prose,null,
   h('h1',null,'Triads'),
-  h('p',{className:'kl-prose-lede'},'Three notes: root, third, fifth. Two stacked thirds, each either major or minor, giving exactly four possible triads.'),
-  h('h2',null,'The four'),
+  h('p',{className:'kl-prose-lede'},'If you have ever pressed three white keys with a gap between each one, you have already played a triad. In this chapter we will find out why that little shape sits underneath almost every chord you will use in a track, and why there are only four kinds of it.'),
+  h('p',null,'Start by playing C, E and G together. Now keep your thumb on C and your little finger on G, and move only your middle finger down one key, to E♭. Did you hear the mood drop? That single key is the whole difference between a major chord and a minor one, and you will use it every day.'),
+  h('h2',null,'The four kinds of triad'),
   h('div',{className:'kl-table-wrap'},h('table',null,
     h('thead',null,h('tr',null,h('th',null,'Triad'),h('th',null,'Semitones'),h('th',null,'Symbol'),h('th',null,'Character'))),
     h('tbody',null,
@@ -17,8 +18,8 @@
       h('tr',null,h('td',null,h('strong',null,'Minor')),h('td',{className:'kl-num'},'0 3 7'),h('td',null,h('code',null,'Cm')),h('td',null,'sad, warm, inward')),
       h('tr',null,h('td',null,h('strong',null,'Diminished')),h('td',{className:'kl-num'},'0 3 6'),h('td',null,h('code',null,'C°')),h('td',null,'anxious, unstable')),
       h('tr',null,h('td',null,h('strong',null,'Augmented')),h('td',{className:'kl-num'},'0 4 8'),h('td',null,h('code',null,'C+')),h('td',null,'dreamlike, rootless'))))),
-  h('h2',null,'Why two of them are unstable'),
-  h('p',null,h('strong',null,'Diminished'),' contains a tritone between root and fifth. The tritone is the least consonant interval available, so a chord built around one ',h('em',null,'cannot rest'),'. It is nearly always passing through.'))));
+  h('h2',null,'Why two of them never sit still'),
+  h('p',null,'The ',h('strong',null,'diminished'),' triad has a tritone hiding inside it, between its bottom note and its top note. We will look at the tritone properly later on. For now, play B, D and F together and just notice that your ear will not let the chord settle. That restlessness is useful: composers reach for it when they want the music to ',h('em',null,'lean'),' towards the next chord.'))));
 </script>
 </body>
 </html>

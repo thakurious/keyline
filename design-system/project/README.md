@@ -2,6 +2,11 @@ Keyline teaches producers to play a MIDI keyboard well enough to perform chords,
 
 ## Content fundamentals
 
+- **Write like a teacher, never like a summary.** Teaching text (lessons, theory chapters, callouts, hints, quiz explanations) is a teacher talking to one student: full sentences, the reason behind each idea, what to do with the hands and what to listen for. Use "you" and "we".
+  - Not this: "Three notes: root, third, fifth. Two stacked thirds, giving exactly four triads."
+  - This: "If you have ever pressed three white keys with a gap between each one, you have already played a triad. In this chapter we will find out why that little shape sits underneath almost every chord you use, and why there are only four kinds of it."
+  - Interface labels stay short (buttons, badges, stats). The teacher voice is for anything the student reads to learn.
+
 - **Speak producer, not pianist.** Say *pass*, *take*, *voicing*, *register*, *layer*, *cue*. Avoid *recital*, *piece*, *sight-read*. "Record the bass pass first", not "Play the left-hand part".
 - **Second person, present tense, sentence case.** "Play the ii chord in E♭ major." Buttons are verbs: "Start lesson", "Loop section", "Score this cue".
 - **Accuracy first, always.** Praise clean playing over fast playing. "Clean pass: no wrong notes." Never "Faster!".
@@ -51,7 +56,7 @@ Keyline teaches producers to play a MIDI keyboard well enough to perform chords,
 ## Theory chapters
 - Keyline has a reading side as well as a playing side: the **Crash Course** (what you must know before the playing course) and **Deep Theory** (the full reference course). Both use the same reading layout.
 - Set chapters in `Prose`: a 68-character column, `h1` in the display face, a display-italic lede, `h2` sections. Body text is 16/27, larger than interface text, because people read it for minutes at a time.
-- Open every chapter with a `Callout` of kind `summary` ("In one line"). Put a `keys` callout ("At the keyboard") after every concept that can be played, and an `orchestra` callout where there is a producer application.
+- Open every chapter with a `Callout` of kind `summary` ("Where we're going"), telling the student what they will be able to do by the end. Put a `keys` callout ("At the keyboard") after every concept that can be played, and an `orchestra` callout where there is a producer application.
 - Diagrams are live `KeyboardFigure`s using the note-role colours, never static images of keyboards. They can be heard and played along with.
 - Staff notation never appears. Rhythm and voice-leading figures use the piano-roll language of the `NoteLane`.
 - Every chord symbol or numeral a beginner may not know is a `TheoryTerm` the first time it appears on any screen, chapters and play view alike.

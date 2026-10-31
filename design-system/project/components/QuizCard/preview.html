@@ -8,7 +8,7 @@
   var K = window.Keyline, h = React.createElement;
   ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{maxWidth:640}},
   h(K.QuizCard,{eyebrow:'Check',count:'2 / 5',question:'In C major, which chord is ii7?',options:['Dm7','D7','Dmaj7','Em7'],answer:0,selected:0,
-    explanation:'The 2nd degree of C major is D. Build thirds from D using only white keys: D F A C, a minor seventh chord.'}),
+    explanation:'D is the second note of the C major scale, so that is where the ii chord starts. If you stack every other white key from D, you get D, F, A and C, which is D minor seven.'}),
   h(K.QuizCard,{eyebrow:'Play it',count:'3 / 5',mode:'play',question:'Play the IV chord of G major.',playPrompt:'Waiting for C, E and G'})));
 </script>
 </body>

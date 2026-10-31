@@ -8,8 +8,8 @@
   var K = window.Keyline, h = React.createElement;
   ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{paddingBottom:220}},
   h('p',{style:{margin:0,fontSize:16,lineHeight:'27px',maxWidth:560}},'Play ',
-    h(K.TheoryTerm,{term:'Dm7',reads:'D minor seven',defaultOpen:true,definition:'A minor triad (D F A) plus a minor seventh (C). Soft and unresolved; in C major it is the ii chord.',keys:{62:{role:'root',label:'R'},65:{role:'third',label:'b3'},69:{role:'fifth',label:'5'},72:{role:'seventh',label:'b7'}},chapter:'04.11.09 Minor Seventh'}),
-    ', the ',h(K.TheoryTerm,{term:'ii7',reads:'two seven',definition:'The seventh chord built on the 2nd degree of the key. Lower case means minor.'}),
+    h(K.TheoryTerm,{term:'Dm7',reads:'D minor seven',defaultOpen:true,definition:'A D minor chord (D, F and A) with a C added on top. In C major it is built on the second note of the scale, which is why it is called the ii chord. It sounds soft and a little unsettled, as if it is waiting to move on.',keys:{62:{role:'root',label:'R'},65:{role:'third',label:'b3'},69:{role:'fifth',label:'5'},72:{role:'seventh',label:'b7'}},chapter:'04.11.09 Minor Seventh'}),
+    ', the ',h(K.TheoryTerm,{term:'ii7',reads:'two seven',definition:'The seventh chord built on the second note of the key you are in. The small letters tell you it is a minor chord.'}),
     ' chord ',
     'in C major.')));
 </script>

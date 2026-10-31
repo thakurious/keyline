@@ -527,7 +527,7 @@
   // Maps the vault's callouts: abstract = summary, tip "At the keyboard" = keys, info "In the score" = orchestra,
   // info- "Builds on" = prereq, warning- "Mentions things that come later" = later.
   var CALLOUT = {
-    summary: { icon: 'sparkle', title: 'In one line' },
+    summary: { icon: 'sparkle', title: 'Where we\'re going' },
     keys: { icon: 'piano', title: 'At the keyboard' },
     orchestra: { icon: 'layers', title: 'In the orchestra' },
     warning: { icon: 'lock', title: 'Watch out' },
