@@ -10,3 +10,4 @@ theory behind them, from a producer's perspective, adapting to keyboards from 25
   a private Claude Design canvas
 - `app/`: the Electron app (see `app/README.md`)
 - `docs/02-build-plan.md`: build order and stack
+- `docs/03-curriculum-engine.md`: the course (Acts, missions, style paths, side quests) and the engine behind it

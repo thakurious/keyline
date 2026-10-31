@@ -6,10 +6,10 @@ The order we build the app in. Each step ends with something that runs.
 |---|---|---|
 | 1 | **App skeleton.** Electron + Vite + React + TypeScript + Tailwind, the design system as React components, app shell, routing, component gallery | Done |
 | 2 | **MIDI and sound.** Device detection, calibration flow, octave-shift tracking, timing check, built-in sampler (free piano and orchestral samples), Settings page | Done |
-| 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; grading for pitch, timing, velocity and legato overlap | Next |
+| 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; concept catalogue, generators, exercise model; grading for pitch, timing, velocity and legato overlap (see `03-curriculum-engine.md` §9) | Next |
 | 4 | **Play view.** Falling notes driven by a clock, wait and tempo modes, live feedback, results screen | |
-| 5 | **Lessons and course data.** Lesson format, exercise generators, Track 1–3 content, course map; vault importer for theory chapters | |
-| 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, levels, stars, mastery tiers, streaks, achievements, spaced review | |
+| 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content, course map and key map; vault importer for theory chapters | |
+| 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | |
 | 7 | **Practice builder** | |
 | 8 | **Theory courses.** Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | |

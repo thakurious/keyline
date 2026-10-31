@@ -56,6 +56,9 @@ MIDI doesn't report key count, so setup **calibrates**: press the lowest key, th
 
 ## 4. Curriculum
 
+> Superseded by `03-curriculum-engine.md`: the course is now Acts of missions with a spiral through the keys,
+> main missions, style paths and side quests. The tracks below remain as skill families for progress.
+
 Structure: **Tracks → Units → Lessons → Exercises**. Exercises are mostly **generated** from rules (key, chord set, register), so practice never runs dry.
 Foundations is linear. After that, tracks open in parallel with soft prerequisites (e.g. Colour & Mood needs Diatonic Harmony Unit 1).
 
