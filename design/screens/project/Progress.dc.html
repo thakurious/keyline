@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Progress</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="progress" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px;">
+
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 720px;">
+        <h1 style="margin: 0; font: 500 40px/46px var(--font-display);">Progress</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 25px; color: var(--ink-muted);">This is an honest picture of where you are. The grid below shows which chords your hands know in which keys, and the brighter a square, the more reliably you play it. Dark squares aren’t failures. They are simply keys we haven’t spent much time in yet.</p>
+      </div>
+      <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{ranges}}" default-value="week" label="Time range"></x-import>
+    </header>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px;">
+      <x-import component-from-global-scope="Keyline.StatTile" label="Accuracy · 7 days" value="96.4" unit="%" delta="+2.1" trend="{{acc}}"></x-import>
+      <x-import component-from-global-scope="Keyline.StatTile" label="Time this week" value="3h 12" unit="m" delta="+38m" trend="{{time}}"></x-import>
+      <x-import component-from-global-scope="Keyline.StatTile" label="Chords at silver+" value="58" unit="/ 84" delta="+6" trend="{{chords}}"></x-import>
+      <x-import component-from-global-scope="Keyline.StatTile" label="Crash Course" value="10" unit="/ 12"></x-import>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px;">
+          <div>
+            <div class="kl-panel-eyebrow">Mastery</div>
+            <h2 style="margin: 0; font: 600 16px/22px var(--font-sans);">The seven chords of every major key</h2>
+          </div>
+          <x-import component-from-global-scope="Keyline.Select" id="grid" options="{{grids}}" default-value="triads"></x-import>
+        </div>
+        <x-import component-from-global-scope="Keyline.MasteryHeatmap" rows="{{rows}}" cols="{{cols}}" values="{{values}}"></x-import>
+        <p style="margin: 0; font-size: 13px; line-height: 19px; color: var(--ink-muted);">Keys run around the circle of fifths, so neighbouring rows share most of their notes. Hover over a square to see when you last played that chord.</p>
+      </div>
+
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+        <x-import component-from-global-scope="Keyline.Panel" eyebrow="Rank">
+          <x-import component-from-global-scope="Keyline.LevelBar" level="{{level}}" rank="Arranger" next-rank="Orchestrator" xp="{{xp}}" next="{{xpNext}}"></x-import>
+        </x-import>
+        <x-import component-from-global-scope="Keyline.Panel" eyebrow="Streak">
+          <x-import component-from-global-scope="Keyline.Streak" days="{{streak}}" best="{{best}}" week="{{week}}"></x-import>
+        </x-import>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <span class="kl-panel-eyebrow" style="margin: 0;">Your week</span>
+          <p style="margin: 0; font-size: 15px; line-height: 24px;">Your accuracy crept up again this week, and you spent most of your time in the sharp keys. The flat keys, B♭, E♭ and A♭, are now the clearest gap, so your reviews will bring them up more often next week. You don’t need to do anything special about it. Just keep turning up.</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <h2 style="margin: 0; font: 500 26px/32px var(--font-display);">Achievements</h2>
+        <a href="Progress.dc.html" style="font-size: 14px;">See all achievements</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px;">
+        <x-import component-from-global-scope="Keyline.AchievementCard" tier="gold" unlocked="{{yes}}" icon="layers" title="Divisi" description="Record a four-voice string chord in four clean passes." date="Oct 28"></x-import>
+        <x-import component-from-global-scope="Keyline.AchievementCard" tier="silver" unlocked="{{yes}}" icon="book" title="Well Read" description="Pass ten Crash Course chapters." date="Oct 30"></x-import>
+        <x-import component-from-global-scope="Keyline.AchievementCard" tier="gold" icon="map" title="Circle Complete" description="Clear the seven chords of all twelve major keys." progress="{{p58}}"></x-import>
+        <x-import component-from-global-scope="Keyline.AchievementCard" tier="platinum" icon="flame" title="Thirty Nights" description="Practise thirty days in a row." progress="{{p23}}"></x-import>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true,
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ],
+      ranges: [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'all', label: 'All time' }],
+      acc: [92.1, 93.0, 94.4, 94.1, 95.2, 95.9, 96.4],
+      time: [22, 31, 0, 28, 35, 41, 35],
+      chords: [40, 44, 47, 49, 52, 55, 58],
+      grids: [{ value: 'triads', label: 'Diatonic triads' }, { value: 'inversions', label: 'Inversions' }, { value: 'scales', label: 'Scales' }, { value: 'sevenths', label: 'Seventh chords' }],
+      rows: ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'],
+      cols: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'],
+      values: [[1, 1, 0.9, 1, 1, 0.9, 0.6], [1, 0.9, 0.8, 0.9, 1, 0.8, 0.5], [0.9, 0.8, 0.7, 0.85, 0.9, 0.8, 0.4], [0.8, 0.7, 0.5, 0.7, 0.8, 0.6, 0.3], [0.7, 0.5, 0.3, 0.6, 0.7, 0.5, 0.2], [0.4, 0.3, 0.1, 0.3, 0.4, 0.2, 0], [0.2, 0.1, 0, 0.1, 0.2, 0, 0], [0.1, 0, 0, 0, 0.1, 0, 0], [0.2, 0.1, 0, 0.1, 0.2, 0, 0], [0.3, 0.2, 0.1, 0.2, 0.3, 0.1, 0.2], [0.5, 0.4, 0.2, 0.4, 0.5, 0.3, 0.2], [0.85, 0.7, 0.5, 0.8, 0.85, 0.6, 0.3]],
+      level: 14, xp: 2460, xpNext: 3000,
+      streak: 23, best: 41, week: ['done', 'done', 'frozen', 'done', 'done', 'today', null],
+      p58: [58, 84], p23: [23, 30]
+    };
+  }
+}
+</script>
+</body>
+</html>

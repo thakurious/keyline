@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Course</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="course" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 28px; max-width: 1240px;">
+
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 700px;">
+        <h1 style="margin: 0; font: 500 40px/46px var(--font-display);">Course</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 25px; color: var(--ink-muted);">Foundations comes first. After that, the tracks open up side by side, so you can spend one day on harmony and the next on melody or ear work. A track only waits for you when it depends on something you haven’t learned yet, and it will always tell you what that is.</p>
+      </div>
+      <x-import component-from-global-scope="Keyline.DeviceChip" name="Akai MPK Mini 4" keys="{{k25}}"></x-import>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">
+      <nav aria-label="Tracks" style="flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 6px;">
+        <div class="kl-panel-eyebrow">Core tracks</div>
+        <sc-for list="{{tracks}}" as="t" hint-placeholder-count="8">
+          <a href="Course.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); background: {{t.bg}}; border: 1px solid {{t.border}};">
+            <span style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline;">
+              <span style="font-weight: 600; font-size: 14px;"><span class="kl-num" style="color: var(--ink-faint); margin-right: 8px;">{{t.n}}</span>{{t.name}}</span>
+              <span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">{{t.meta}}</span>
+            </span>
+            <x-import component-from-global-scope="Keyline.ProgressBar" value="{{t.pct}}" tone="{{t.tone}}"></x-import>
+          </a>
+        </sc-for>
+        <div class="kl-panel-eyebrow" style="margin-top: 18px;">For bigger keyboards</div>
+        <sc-for list="{{extra}}" as="t" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px dashed var(--line-control); color: var(--ink-muted); font-size: 14px;">
+            <span>{{t.name}}</span>
+            <x-import component-from-global-scope="Keyline.Badge" tone="warning" icon="piano">{{t.req}}</x-import>
+          </div>
+        </sc-for>
+      </nav>
+
+      <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 28px; border-radius: var(--radius-lg); background: radial-gradient(120% 160% at 100% 0%, #1b2233 0%, var(--stage-100) 60%); border: 1px solid var(--line);">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <span class="kl-panel-eyebrow" style="margin: 0;">Track 3</span>
+            <x-import component-from-global-scope="Keyline.Badge" tone="sky">In progress</x-import>
+          </div>
+          <h2 style="margin: 0; font: 500 34px/40px var(--font-display);">Diatonic Harmony</h2>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; max-width: 66ch;">Every key has a family of seven chords that belong together. In this track you will learn to find each of them under your fingers in every key, and to hear what each one does to the music. By the end, when a session player says “give me the four chord in E♭”, your hand will already be on its way there.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; color: var(--ink-muted);">
+            <span><strong class="kl-num" style="color: var(--ink);">4</strong> units</span>
+            <span><strong class="kl-num" style="color: var(--ink);">31</strong> lessons</span>
+            <span><strong class="kl-num" style="color: var(--ink);">4</strong> Cues</span>
+            <span>Needs Crash Course chapters 7 to 10</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px;">
+            <h3 style="margin: 0; font: 600 18px/24px var(--font-sans);">Unit 1 · The seven chords of a key</h3>
+            <span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">3 of 7 done</span>
+          </div>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="C.9" kind="reading" title="Diatonic chords and Roman numerals" state="complete" stars="{{three}}" minutes="{{eight}}"></x-import>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="3.1" title="The triads of a major key" state="mastered" stars="{{three}}" minutes="{{twelve}}"></x-import>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="3.2" title="Roman numerals under your fingers" state="complete" stars="{{two}}" minutes="{{fifteen}}"></x-import>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="3.3" title="First inversion: smoother moves" state="current" minutes="{{fourteen}}" detail="Wait mode"></x-import>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="3.4" title="Second inversion and the pedal bass" state="locked" minutes="{{sixteen}}" requires="3.3"></x-import>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="3.5" title="All seven chords, every position, three keys" state="locked" minutes="{{eighteen}}" requires="3.4"></x-import>
+          <x-import component-from-global-scope="Keyline.LessonNode" number="3.C" kind="cue" title="The Long Road Home" state="locked" minutes="{{twenty}}" requires="3.5"></x-import>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--stage-100);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+            <h3 style="margin: 0; font: 600 18px/24px var(--font-sans); color: var(--ink-muted);">Unit 2 · Chords that pull</h3>
+            <x-import component-from-global-scope="Keyline.Badge" icon="lock">Locked</x-import>
+          </div>
+          <p style="margin: 0; color: var(--ink-muted); line-height: 22px; max-width: 66ch;">Before this unit we want you to read one short chapter about why the V chord feels like it is leaning towards home. It takes about nine minutes, and it will make every lesson in this unit make sense.</p>
+          <x-import component-from-global-scope="Keyline.ChapterRow" number="11" title="How chords pull towards home" summary="Why some chords feel restful and others make you want to move on." minutes="{{nine}}" quiz="{{five}}" unlocks="Unit 2" state="unread"></x-import>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const row = (n, name, pct, meta, state) => ({
+      n, name, pct, meta,
+      tone: state === 'done' ? 'success' : state === 'current' ? 'sky' : 'brass',
+      bg: state === 'current' ? 'var(--stage-200)' : 'transparent',
+      border: state === 'current' ? 'var(--sky)' : 'var(--line)'
+    });
+    return {
+      k25: 25, two: 2, three: 3, five: 5, eight: 8, nine: 9, twelve: 12, fourteen: 14, fifteen: 15, sixteen: 16, eighteen: 18, twenty: 20,
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ],
+      tracks: [
+        row('1', 'Foundations', 100, 'Done', 'done'),
+        row('2', 'Scales & Keys', 64, '64%', 'open'),
+        row('3', 'Diatonic Harmony', 18, '18%', 'current'),
+        row('4', 'Colour & Mood', 0, 'After ch. 11', 'open'),
+        row('5', 'Ear to Keys', 22, '22%', 'open'),
+        row('6', 'Melody', 10, '10%', 'open'),
+        row('7', 'Voicing & Orchestra', 0, 'After track 3', 'open'),
+        row('8', 'Rhythm & Feel', 35, '35%', 'open')
+      ],
+      extra: [
+        { name: 'Two-Hand Coordination', req: '37+ keys' },
+        { name: 'Piano Sketching', req: '61+ keys' },
+        { name: 'Orchestral Reduction', req: '88 keys' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

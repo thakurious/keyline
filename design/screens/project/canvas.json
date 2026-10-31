@@ -1,0 +1,19 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-10-31T08:15:00Z"},"title":"Keyline Screens","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":1040,"title":"Today","expand":"fill"},
+"Calibrate.dc.html":{"x":1520,"y":0,"w":1440,"h":960,"title":"Setup · Keyboard calibration","expand":"fill"},
+"Course.dc.html":{"x":3040,"y":0,"w":1440,"h":1120,"title":"Course map","expand":"fill"},
+"Play.dc.html":{"x":0,"y":1460,"w":1440,"h":960,"title":"Play view · Wait mode","expand":"fill"},
+"Results.dc.html":{"x":1520,"y":1460,"w":1440,"h":960,"title":"Lesson results","expand":"fill"},
+"Practice.dc.html":{"x":3040,"y":1460,"w":1440,"h":1040,"title":"Practice builder","expand":"fill"},
+"Theory.dc.html":{"x":0,"y":2860,"w":1440,"h":1240,"title":"Theory home","expand":"fill"},
+"Chapter.dc.html":{"x":1520,"y":2860,"w":1440,"h":2200,"title":"Theory chapter","expand":"fill"},
+"Progress.dc.html":{"x":3040,"y":2860,"w":1440,"h":1160,"title":"Progress","expand":"fill"}
+},
+"order":["Main.dc.html","Calibrate.dc.html","Course.dc.html","Play.dc.html","Results.dc.html","Practice.dc.html","Theory.dc.html","Chapter.dc.html","Progress.dc.html"],
+"notes":{
+"row1":{"x":0,"y":-320,"text":"Home, setup and the course","kind":"title1","maxW":4480},
+"row2":{"x":0,"y":1140,"text":"Playing and practice","kind":"title1","maxW":4480},
+"row3":{"x":0,"y":2540,"text":"Theory and progress","kind":"title1","maxW":4480}
+},
+"designSystems":[{"title":"Keyline","namespace":"keyline","artifact":"a private Claude Design canvas","version":"1793431206-603c","copiedAt":"2026-10-31T08:15:00Z"}]}

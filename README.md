@@ -6,3 +6,5 @@ theory behind them, from a producer's perspective, adapting to keyboards from 25
 - `docs/01-product-scope.md`: product scope, curriculum and decisions
 - `design-system/project/`: the Keyline design system (tokens, brand book, components), published at
   a private Claude Design canvas
+- `design/screens/project/`: screen designs (Design canvas), published at
+  a private Claude Design canvas

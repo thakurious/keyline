@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Today</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="home" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px;">
+
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 720px;">
+        <div class="ui-label" style="text-transform: uppercase; color: var(--ink-muted);">Saturday, 31 October</div>
+        <h1 style="margin: 0; font: 500 40px/46px var(--font-display); letter-spacing: -0.01em;">Good evening</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 25px; color: var(--ink-muted);">Yesterday you got first-inversion chords clean in G major. Today we take the same idea into D major, where the F♯ changes the shape of your hand a little. Your warm-up is already done, so you can go straight into the lesson.</p>
+      </div>
+      <x-import component-from-global-scope="Keyline.DeviceChip" name="Akai MPK Mini 4" keys="{{keys25}}"></x-import>
+    </header>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; align-items: start;">
+      <div style="grid-column: span 2; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 28px; border-radius: var(--radius-lg); background: radial-gradient(120% 140% at 100% 0%, #2a2216 0%, var(--stage-100) 55%); border: 1px solid #4a3c26;">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <x-import component-from-global-scope="Keyline.Badge" tone="sky">Up next</x-import>
+          <span style="font-size: 13px; color: var(--ink-muted);">Track 3 · Diatonic Harmony · Unit 1 · Lesson 3.3</span>
+        </div>
+        <h2 style="margin: 0; font: 500 34px/40px var(--font-display);">First inversion: smoother moves</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 26px; color: var(--ink); max-width: 64ch;">So far you have played every chord with its root at the bottom. That works, but it makes your hand jump from place to place. In this lesson you will learn to turn a chord over so its third sits at the bottom, and you will hear how much more smoothly one chord leads into the next. This is how a string section moves between chords, and once it is in your hand you will do it without thinking.</p>
+        <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{heroKeys}}" labels="active" height="{{kbH}}" style="display: block; border-radius: 6px; overflow: hidden;"></x-import>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <x-import component-from-global-scope="Keyline.Badge" icon="clock">14 min</x-import>
+            <x-import component-from-global-scope="Keyline.Badge">Wait mode</x-import>
+            <x-import component-from-global-scope="Keyline.Badge">D major</x-import>
+            <x-import component-from-global-scope="Keyline.Badge">9 exercises</x-import>
+          </div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="Chapter.dc.html" class="kl-btn kl-btn-ghost" style="text-decoration: none;">Read about inversions first</a>
+            <a href="Play.dc.html" class="kl-btn kl-btn-primary kl-btn-lg" style="text-decoration: none;">Start lesson</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line); min-width: 0;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+          <x-import component-from-global-scope="Keyline.ProgressRing" value="{{goalUsed}}" max="{{goalMax}}" value-text="18m" label="Today"></x-import>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="font: 600 16px/22px var(--font-sans);">Today’s session</div>
+            <div style="font-size: 13px; line-height: 19px; color: var(--ink-muted);">18 of your 30 minutes. About 12 minutes of new material is left for today.</div>
+          </div>
+        </div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px;">
+          <li style="display: flex; gap: 12px; align-items: flex-start;">
+            <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--on-brass); font: 600 12px/1 var(--font-mono);">1</span>
+            <div><div style="font-weight: 600;">Warm-up review</div><div style="font-size: 13px; color: var(--ink-muted);">12 chords from earlier lessons. Done, all clean.</div></div>
+          </li>
+          <li style="display: flex; gap: 12px; align-items: flex-start;">
+            <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sky); color: var(--on-brass); font: 600 12px/1 var(--font-mono);">2</span>
+            <div><div style="font-weight: 600;">Learn</div><div style="font-size: 13px; color: var(--ink-muted);">First inversion: smoother moves</div></div>
+          </li>
+          <li style="display: flex; gap: 12px; align-items: flex-start;">
+            <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--stage-0); color: var(--ink-muted); box-shadow: inset 0 0 0 1.5px var(--line-control); font: 600 12px/1 var(--font-mono);">3</span>
+            <div><div style="font-weight: 600;">Apply</div><div style="font-size: 13px; color: var(--ink-muted);">Play the lesson’s progression into a string pad, the way you would in a session.</div></div>
+          </li>
+        </ol>
+        <p style="margin: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 13px; line-height: 19px; color: var(--ink-muted);">When your new-material time runs out, Practice stays open. Repeating what you learned today is the best use of any extra time.</p>
+      </div>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+      <x-import component-from-global-scope="Keyline.Panel" eyebrow="Streak">
+        <x-import component-from-global-scope="Keyline.Streak" days="{{streak}}" best="{{best}}" week="{{week}}"></x-import>
+      </x-import>
+      <x-import component-from-global-scope="Keyline.Panel" eyebrow="Rank">
+        <x-import component-from-global-scope="Keyline.LevelBar" level="{{level}}" rank="Arranger" next-rank="Orchestrator" xp="{{xp}}" next="{{xpNext}}"></x-import>
+      </x-import>
+      <x-import component-from-global-scope="Keyline.Panel" eyebrow="Read before Unit 2">
+        <x-import component-from-global-scope="Keyline.ChapterRow" number="11" title="How chords pull towards home" summary="Why some chords feel restful and others make you want to move on." minutes="{{nine}}" unlocks="Unit 2" state="unread"></x-import>
+      </x-import>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+      <x-import component-from-global-scope="Keyline.Panel" eyebrow="Weekly challenge" title="The IV chord in every key">
+        <p style="margin: 0; color: var(--ink-muted); line-height: 22px;">This week, play the IV chord in all twelve major keys in wait mode, without a wrong note. Take your time over it. A clean F♯ major teaches your hands far more than a fast C major.</p>
+        <x-import component-from-global-scope="Keyline.ProgressBar" value="{{seven}}" max="{{twelve}}" label="Keys cleared" show-value="{{yes}}" value-text="7 / 12"></x-import>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="kl-num" style="font-size: 13px; color: var(--brass);">+300 XP · Streak freeze</span>
+          <span style="font-size: 13px; color: var(--ink-muted);">3 days left</span>
+        </div>
+      </x-import>
+      <x-import component-from-global-scope="Keyline.Panel" eyebrow="Worth another look" title="Your weak spots">
+        <p style="margin: 0; color: var(--ink-muted); line-height: 22px;">These came up in your reviews more than once. None of them are hard. They just need a few slow, careful repetitions.</p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 12px;"><span style="flex: 1;">vii° in B♭ major <span class="kl-num" style="color: var(--ink-faint); font-size: 12px;">A C E♭</span></span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="bronze"></x-import><a href="Practice.dc.html" class="kl-btn kl-btn-secondary kl-btn-sm" style="text-decoration: none;">Practise</a></div>
+          <div style="display: flex; align-items: center; gap: 12px;"><span style="flex: 1;">iii in E major <span class="kl-num" style="color: var(--ink-faint); font-size: 12px;">G♯ B D♯</span></span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="bronze"></x-import><a href="Practice.dc.html" class="kl-btn kl-btn-secondary kl-btn-sm" style="text-decoration: none;">Practise</a></div>
+          <div style="display: flex; align-items: center; gap: 12px;"><span style="flex: 1;">Second inversion, any key</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="none"></x-import><a href="Practice.dc.html" class="kl-btn kl-btn-secondary kl-btn-sm" style="text-decoration: none;">Practise</a></div>
+        </div>
+      </x-import>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true,
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ],
+      keys25: 25, low: 48, high: 72, kbH: 112,
+      heroKeys: { 54: { role: 'third', label: '3', finger: 1 }, 57: { role: 'fifth', label: '5', finger: 2 }, 62: { role: 'root', label: 'R', finger: 5 } },
+      goalUsed: 18, goalMax: 30,
+      streak: 23, best: 41, week: ['done', 'done', 'frozen', 'done', 'done', 'today', null],
+      level: 14, xp: 2340, xpNext: 3000,
+      nine: 9, seven: 7, twelve: 12
+    };
+  }
+}
+</script>
+</body>
+</html>

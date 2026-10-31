@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Play</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07080c}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: var(--stage-0); color: var(--ink); font-family: var(--font-sans); display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px;">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 0;">
+    <a href="Course.dc.html" class="kl-btn kl-btn-ghost kl-btn-sm" style="text-decoration: none;">← Course</a>
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px;">
+      <span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">3.3 · Diatonic Harmony</span>
+      <span style="font: 500 22px/26px var(--font-display);">First inversion: smoother moves</span>
+    </div>
+    <div style="flex: 0 1 220px; min-width: 160px;">
+      <x-import component-from-global-scope="Keyline.ProgressBar" value="{{four}}" max="{{nine}}" label="Exercise" show-value="{{yes}}" value-text="4 / 9" tone="sky"></x-import>
+    </div>
+    <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{modes}}" default-value="wait" label="Play mode"></x-import>
+    <div style="display: flex; align-items: center; gap: 4px;">
+      <x-import component-from-global-scope="Keyline.Button" variant="ghost" size="sm" icon="metronome" label="Metronome"></x-import>
+      <span class="kl-num" style="font-size: 13px;">72 BPM</span>
+    </div>
+    <x-import component-from-global-scope="Keyline.Button" variant="ghost" size="sm" icon="loop" label="Loop this exercise"></x-import>
+    <x-import component-from-global-scope="Keyline.Button" variant="ghost" size="sm" icon="volume" label="Sound: Strings ensemble"></x-import>
+    <x-import component-from-global-scope="Keyline.DeviceChip" name="MPK Mini 4" keys="{{k25}}"></x-import>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 16px 20px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+    <x-import component-from-global-scope="Keyline.Icon" name="piano" size="{{s22}}" style="color: var(--sky); flex: none;"></x-import>
+    <p style="margin: 0; flex: 1 1 480px; font-size: 16px; line-height: 25px;">Keep your hand where it is. To get from D to G you only need to move two fingers: the D on top stays where it is, F♯ steps up to G, and A steps up to B. The lane will wait for you, so take your time and listen to how little the sound jumps.</p>
+    <x-import component-from-global-scope="Keyline.Button" variant="secondary" size="sm" icon="volume">Hear it first</x-import>
+  </div>
+
+  <div style="position: relative; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line);">
+    <x-import component-from-global-scope="Keyline.NoteLane" low="{{low}}" high="{{high}}" notes="{{notes}}" at="{{at}}" height="{{laneH}}" px-per-beat="{{ppb}}" style="display: block;"></x-import>
+    <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{keys}}" labels="active" height="{{kbH}}" style="display: block;"></x-import>
+    <div style="position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 24px; background: linear-gradient(to bottom, var(--stage-0) 35%, transparent); pointer-events: none;">
+      <x-import component-from-global-scope="Keyline.ChordReadout" name="D/F♯" numeral="I6" key-name="D major" notes="{{chordNotes}}" mood="Settled, but lighter on its feet than root position"></x-import>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+        <x-import component-from-global-scope="Keyline.Judgement" grade="perfect" detail="last chord · ±6 ms"></x-import>
+        <span class="kl-num" style="font-size: 12px; color: var(--sky);">Waiting for D…</span>
+      </div>
+    </div>
+  </div>
+
+  <footer style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px;">
+      <sc-for list="{{prog}}" as="c" hint-placeholder-count="4">
+        <li style="display: flex; flex-direction: column; gap: 2px; min-width: 88px; padding: 8px 12px; border-radius: var(--radius-sm); background: {{c.bg}}; border: 1px solid {{c.border}};">
+          <span style="font: 500 18px/22px var(--font-display);">{{c.name}}</span>
+          <span class="kl-num" style="font-size: 12px; color: var(--brass);">{{c.num}}</span>
+        </li>
+      </sc-for>
+    </ol>
+    <div style="display: flex; gap: 28px; font-size: 13px; color: var(--ink-muted);">
+      <span>Clean chords <strong class="kl-num" style="color: var(--ink); font-size: 15px;">3 / 3</strong></span>
+      <span>Wrong notes <strong class="kl-num" style="color: var(--ink); font-size: 15px;">0</strong></span>
+      <span>Average timing <strong class="kl-num" style="color: var(--ink); font-size: 15px;">+11 ms</strong></span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chord = (start, notes, state) => notes.map(([midi, role, label]) => ({ midi, role, label, start, dur: 2, state }));
+    const step = (name, num, state) => ({
+      name, num,
+      bg: state === 'now' ? 'var(--stage-200)' : 'var(--stage-100)',
+      border: state === 'now' ? 'var(--sky)' : 'var(--line)'
+    });
+    return {
+      yes: true, four: 4, nine: 9, k25: 25, s22: 22,
+      low: 48, high: 72, at: 0.3, laneH: 470, ppb: 58, kbH: 160,
+      modes: [{ value: 'wait', label: 'Wait' }, { value: 'tempo', label: 'Tempo' }],
+      notes: [].concat(
+        chord(0, [[54, 'third', '3'], [57, 'fifth', '5'], [62, 'root', 'R']], 'active'),
+        chord(2, [[55, 'root', 'R'], [59, 'third', '3'], [62, 'fifth', '5']]),
+        chord(4, [[57, 'root', 'R'], [61, 'third', '3'], [64, 'fifth', '5']]),
+        chord(6, [[54, 'third', '3'], [57, 'fifth', '5'], [62, 'root', 'R']])
+      ),
+      keys: { 54: { status: 'correct', finger: 1 }, 57: { status: 'correct', finger: 2 }, 62: { status: 'target', role: 'root', finger: 5 } },
+      chordNotes: [{ degree: '3', name: 'F♯', role: 'third' }, { degree: '5', name: 'A', role: 'fifth' }, { degree: 'R', name: 'D', role: 'root' }],
+      prog: [step('D/F♯', 'I6', 'now'), step('G', 'IV'), step('A', 'V'), step('D/F♯', 'I6')]
+    };
+  }
+}
+</script>
+</body>
+</html>

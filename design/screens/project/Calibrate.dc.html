@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Calibrate your keyboard</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans); padding: 32px 40px 48px; display: flex; flex-direction: column; align-items: center; gap: 32px;">
+
+  <header style="width: 100%; max-width: 1120px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <x-import component-from-global-scope="Keyline.Mark"></x-import>
+      <span class="kl-wordmark">Keyline</span>
+    </div>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px;">
+      <li style="display: flex; align-items: center; gap: 8px; color: var(--ink-muted);"><span style="width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--on-brass); font: 600 11px/1 var(--font-mono);">1</span>Welcome</li>
+      <li style="color: var(--line-control);">—</li>
+      <li style="display: flex; align-items: center; gap: 8px; color: var(--ink-muted);"><span style="width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--brass); color: var(--on-brass); font: 600 11px/1 var(--font-mono);">2</span>Connect</li>
+      <li style="color: var(--line-control);">—</li>
+      <li style="display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 600;"><span style="width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sky); color: var(--on-brass); font: 600 11px/1 var(--font-mono);">3</span>Calibrate</li>
+      <li style="color: var(--line-control);">—</li>
+      <li style="display: flex; align-items: center; gap: 8px; color: var(--ink-muted);"><span style="width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-control); font: 600 11px/1 var(--font-mono);">4</span>Your level</li>
+      <li style="color: var(--line-control);">—</li>
+      <li style="display: flex; align-items: center; gap: 8px; color: var(--ink-muted);"><span style="width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--line-control); font: 600 11px/1 var(--font-mono);">5</span>Daily time</li>
+    </ol>
+  </header>
+
+  <section style="width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px;">
+      <h1 style="margin: 0; font: 500 40px/46px var(--font-display); text-wrap: balance;">Let’s get to know your keyboard</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 27px; color: var(--ink-muted);">Press the lowest key on your keyboard, then the highest. This tells Keyline how many keys you have, so every lesson fits under your hands and nothing asks you to reach for a key that isn’t there. If you have pressed the octave buttons, set them back to the middle before you start.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-lg); background: var(--stage-100); border: 1px solid var(--line);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <x-import component-from-global-scope="Keyline.DeviceChip" name="Akai MPK Mini 4" keys="{{k25}}"></x-import>
+        <div style="display: flex; gap: 24px; font: 500 13px/18px var(--font-mono); color: var(--ink-muted);">
+          <span>Lowest <span style="color: var(--success);">C2 ✓</span></span>
+          <span>Highest <span style="color: var(--sky);">press it now…</span></span>
+        </div>
+      </div>
+      <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{calKeys}}" labels="c" height="{{kbH}}" style="display: block; border-radius: 6px; overflow: hidden;"></x-import>
+      <p style="margin: 0; font-size: 14px; line-height: 21px; color: var(--ink-muted);">We recognised your keyboard by name, so we expect 25 keys. Pressing the top key just confirms it, and tells us your octave buttons are where they should be.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <h2 style="margin: 0; font: 600 18px/24px var(--font-sans);">What your keyboard size means</h2>
+      <p style="margin: 0; max-width: 72ch; color: var(--ink-muted); line-height: 22px;">Every essential skill in Keyline can be learned on 25 keys. On a small keyboard you play one hand at a time and build parts up in passes, bass first, then chords, then melody. That is exactly how most orchestral parts are recorded anyway. Bigger keyboards add extra tracks for playing with both hands at once.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--radius-md); background: var(--stage-200); border: 1px solid var(--sky);">
+          <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font: 500 22px/26px var(--font-display);">25 keys</span><x-import component-from-global-scope="Keyline.Badge" tone="sky">Yours</x-import></div>
+          <div style="font-size: 13px; line-height: 19px; color: var(--ink-muted);">The whole core course, all eight tracks, played one hand at a time in passes.</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font: 500 22px/26px var(--font-display);">37–49 keys</span><x-import component-from-global-scope="Keyline.Icon" name="lock" size="{{s16}}" style="color: var(--ink-faint);"></x-import></div>
+          <div style="font-size: 13px; line-height: 19px; color: var(--ink-muted);">Adds Two-Hand Coordination: a bass line in the left hand under chords in the right.</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font: 500 22px/26px var(--font-display);">61–76 keys</span><x-import component-from-global-scope="Keyline.Icon" name="lock" size="{{s16}}" style="color: var(--ink-faint);"></x-import></div>
+          <div style="font-size: 13px; line-height: 19px; color: var(--ink-muted);">Adds Piano Sketching: chords in the left hand and the melody in the right, at the same time.</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font: 500 22px/26px var(--font-display);">88 keys</span><x-import component-from-global-scope="Keyline.Icon" name="lock" size="{{s16}}" style="color: var(--ink-faint);"></x-import></div>
+          <div style="font-size: 13px; line-height: 19px; color: var(--ink-muted);">Adds Orchestral Reduction: sketching a whole cue across the full range of the orchestra.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between; padding-top: 20px; border-top: 1px solid var(--line);">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 560px;">
+        <span class="kl-field-label">How should we name middle C?</span>
+        <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{octOpts}}" default-value="c3" label="Middle C naming"></x-import>
+        <span style="font-size: 13px; line-height: 19px; color: var(--ink-muted);">Pick whatever your DAW uses, so the note names here match the ones you see in your piano roll.</span>
+      </div>
+      <div style="display: flex; gap: 12px;">
+        <a href="Main.dc.html" class="kl-btn kl-btn-ghost" style="text-decoration: none;">Back</a>
+        <a href="Main.dc.html" class="kl-btn kl-btn-primary kl-btn-lg" style="text-decoration: none;">Continue</a>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      k25: 25, low: 48, high: 72, kbH: 150, s16: 16,
+      calKeys: { 48: { status: 'correct', label: 'C2' }, 72: { status: 'target', label: 'C4' } },
+      octOpts: [{ value: 'c3', label: 'C3 · Ableton, Logic, Cubase' }, { value: 'c4', label: 'C4 · Scientific' }, { value: 'c5', label: 'C5 · FL Studio' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

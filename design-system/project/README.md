@@ -72,3 +72,8 @@ Keyline teaches producers to play a MIDI keyboard well enough to perform chords,
 - Stars (one to three) reward accuracy per lesson; mastery tiers (bronze to platinum) track each skill over time.
 - **Cues** are boss challenges styled as film moments (`CueCard`), always played in numbered passes.
 - Streaks count days on which the daily goal ring filled. Streak freezes are earned.
+
+## Using it in an app or on a Design canvas
+- Namespace: `Keyline` (`window.Keyline`), React 18 components.
+- Load, in this order: `tokens.css`, `components/bundle.css`, then `components/bundle.js`. Fonts (Bodoni Moda, Hanken Grotesk, IBM Plex Mono) come from Google Fonts through the `@import` at the top of `bundle.css`.
+- Give the page `background: var(--stage-50)` and `color: var(--ink)`; `bundle.css` already sets this on `html` and `body`.

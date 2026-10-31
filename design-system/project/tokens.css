@@ -1,0 +1,73 @@
+/* Keyline — generated from tokens.json */
+:root, [data-theme="stage"] {
+  --stage-0: #07080c;
+  --stage-50: #0c0e14;
+  --stage-100: #12151d;
+  --stage-200: #1a1e29;
+  --stage-300: #252b39;
+  --line-soft: #1c2130;
+  --line: #272d3c;
+  --line-control: #646d86;
+  --ink: #ece6da;
+  --ink-muted: #a4a8b4;
+  --ink-faint: #757b8c;
+  --brass: #e8ae5c;
+  --brass-bright: #f4c787;
+  --on-brass: #1b1206;
+  --sky: #7aa8ff;
+  --success: #46d6c8;
+  --warning: #f4cb57;
+  --danger: #f2685a;
+  --note-root: var(--brass);
+  --note-third: #f0819a;
+  --note-fifth: #a8d483;
+  --note-seventh: #c094f0;
+  --note-ext: var(--sky);
+  --note-melody: var(--sky);
+  --key-ivory: #e9e3d6;
+  --key-ivory-shade: #c9c2b3;
+  --key-ebony: #16181f;
+  --key-gap: #8f887a;
+  --key-label: #4a4538;
+  --tier-bronze: #c98a5b;
+  --tier-silver: #bfc7d3;
+  --tier-gold: #ebc76b;
+  --tier-platinum: #9fe3ee;
+  --focus: var(--sky);
+  --shadow-raised: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.45);
+  --glow-brass: 0 0 22px rgba(232,174,92,0.45);
+  --glow-success: 0 0 18px rgba(70,214,200,0.55);
+  --glow-danger: 0 0 18px rgba(242,104,90,0.5);
+  color-scheme: dark;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+.display-xl { font-family: var(--font-display); font-size: 64px; line-height: 64px; font-weight: 500; letter-spacing: -0.01em; }
+.display-lg { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 500; }
+.display-md { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 500; }
+.display-italic { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 500; font-style: italic; }
+.ui-title { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 600; }
+.ui-heading { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 600; }
+.ui-body { font-family: var(--font-sans); font-size: 14px; line-height: 21px; font-weight: 400; }
+.ui-body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 19px; font-weight: 400; }
+.ui-label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.08em; }
+.ui-button { font-family: var(--font-sans); font-size: 14px; line-height: 16px; font-weight: 600; }
+.data-xl { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; }
+.data { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; }
+.data-note { font-family: var(--font-mono); font-size: 10px; line-height: 12px; font-weight: 600; }

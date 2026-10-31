@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Practice</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+.kp{height:32px;min-width:44px;padding:0 10px;border-radius:6px;border:1px solid #646d86;background:#1a1e29;color:#a4a8b4;font:600 13px/1 "IBM Plex Mono",monospace;cursor:pointer}
+.kp[aria-pressed="true"]{background:#e8ae5c;border-color:#e8ae5c;color:#1b1206}
+.kp:focus-visible{outline:2px solid #7aa8ff;outline-offset:2px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="practice" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px;">
+
+    <header style="display: flex; flex-direction: column; gap: 8px; max-width: 720px;">
+      <h1 style="margin: 0; font: 500 40px/46px var(--font-display);">Practice</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 25px; color: var(--ink-muted);">Practice is where anything you have learned gets drilled until it is automatic. Build a drill from the settings below, or start one of your saved drills. A few minutes on a small, focused drill does more for you than half an hour of everything at once.</p>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+      <form style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="kl-field-label">What do you want to practise?</span>
+          <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{kinds}}" default-value="chords" label="Drill type"></x-import>
+        </div>
+
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+          <legend class="kl-field-label" style="margin-bottom: 8px;">Keys</legend>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <sc-for list="{{keyList}}" as="k" hint-placeholder-count="12">
+              <button type="button" class="kp" aria-pressed="{{k.on}}" onClick="{{k.toggle}}">{{k.name}}</button>
+            </sc-for>
+          </div>
+          <span style="font-size: 13px; color: var(--ink-muted);">5 major keys. Keys you haven’t learned yet in the course are still available here.</span>
+        </fieldset>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+          <x-import component-from-global-scope="Keyline.Select" id="chords" label="Chords" options="{{chordSets}}" default-value="diatonic-triads"></x-import>
+          <x-import component-from-global-scope="Keyline.Select" id="order" label="Order" options="{{orders}}" default-value="random"></x-import>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <span class="kl-field-label">Positions</span>
+          <x-import component-from-global-scope="Keyline.Switch" id="pos-root" label="Root position" default-checked="{{yes}}"></x-import>
+          <x-import component-from-global-scope="Keyline.Switch" id="pos-1" label="First inversion" default-checked="{{yes}}"></x-import>
+          <x-import component-from-global-scope="Keyline.Switch" id="pos-2" label="Second inversion"></x-import>
+          <x-import component-from-global-scope="Keyline.Switch" id="exact" label="The octave matters (play in the register shown)"></x-import>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="kl-field-label">Mode</span>
+            <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{modes}}" default-value="wait" label="Mode"></x-import>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="kl-field-label">Hand</span>
+            <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{hands}}" default-value="right" label="Hand"></x-import>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+          <x-import component-from-global-scope="Keyline.Slider" id="tempo" label="Tempo (tempo mode)" min="{{t40}}" max="{{t140}}" default-value="{{t72}}" format="{{bpm}}"></x-import>
+          <x-import component-from-global-scope="Keyline.Slider" id="len" label="Length" min="{{l10}}" max="{{l60}}" step="{{l5}}" default-value="{{l20}}" format="{{items}}"></x-import>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 1px solid var(--line-soft);">
+          <span class="kl-field-label">Difficulty</span>
+          <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{levels}}" default-value="steady" label="Difficulty"></x-import>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: var(--ink-muted);"><strong style="color: var(--ink);">Steady</strong> shows you the chord name and lights up the keys for the first few chords, then only shows the name. Any wrong note means you play that chord again before moving on.</p>
+        </div>
+      </form>
+
+      <aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+        <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-lg); background: radial-gradient(120% 140% at 100% 0%, #2a2216 0%, var(--stage-100) 55%); border: 1px solid #4a3c26;">
+          <span class="kl-panel-eyebrow" style="margin: 0; color: var(--brass);">Your drill</span>
+          <p style="margin: 0; font-size: 15px; line-height: 24px;">You will get 20 chords, one at a time, picked at random from the seven chords of five major keys. Each one comes in root position or first inversion. The lane waits until the whole chord is down, so aim to get each one right first time rather than quickly.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <sc-for list="{{preview}}" as="c" hint-placeholder-count="5">
+              <span style="display: inline-flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 6px; background: var(--stage-200); border: 1px solid var(--line);"><span style="font: 500 16px/20px var(--font-display);">{{c.name}}</span><span class="kl-num" style="font-size: 11px; color: var(--brass);">{{c.num}}</span></span>
+            </sc-for>
+            <span style="align-self: center; font-size: 13px; color: var(--ink-faint);">+15 more</span>
+          </div>
+          <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{firstKeys}}" labels="active" height="{{kbH}}" style="display: block; border-radius: 6px; overflow: hidden;"></x-import>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="Play.dc.html" class="kl-btn kl-btn-primary kl-btn-lg" style="text-decoration: none; flex: 1;">Start drill</a>
+            <x-import component-from-global-scope="Keyline.Button" variant="secondary" size="lg">Save as preset</x-import>
+          </div>
+        </div>
+
+        <x-import component-from-global-scope="Keyline.Panel" eyebrow="Saved drills">
+          <sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 4px 0;">
+              <div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">{{p.name}}</div><div style="font-size: 13px; color: var(--ink-muted);">{{p.meta}}</div></div>
+              <a href="Play.dc.html" class="kl-btn kl-btn-secondary kl-btn-sm" style="text-decoration: none;">Start</a>
+            </div>
+          </sc-for>
+        </x-import>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { keys: ['C', 'G', 'D', 'F', 'E♭'] }; }
+  renderVals() {
+    const all = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
+    const on = this.state.keys;
+    return {
+      yes: true, low: 48, high: 72, kbH: 96,
+      t40: 40, t140: 140, t72: 72, l10: 10, l60: 60, l5: 5, l20: 20,
+      bpm: (v) => v + ' BPM', items: (v) => v + ' chords',
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ],
+      kinds: [{ value: 'chords', label: 'Chords' }, { value: 'scales', label: 'Scales' }, { value: 'progressions', label: 'Progressions' }, { value: 'ear', label: 'Ear to keys' }, { value: 'melody', label: 'Melody' }],
+      keyList: all.map((k) => ({ name: k, on: on.indexOf(k) >= 0, toggle: () => this.setState({ keys: on.indexOf(k) >= 0 ? on.filter((x) => x !== k) : on.concat(k) }) })),
+      chordSets: [{ value: 'diatonic-triads', label: 'The seven triads of each key' }, { value: 'primary', label: 'I, IV and V only' }, { value: 'sevenths', label: 'Seventh chords' }, { value: 'borrowed', label: 'Borrowed chords (♭VI, ♭VII, iv)' }],
+      orders: [{ value: 'random', label: 'Random' }, { value: 'circle', label: 'Around the circle of fifths' }, { value: 'progression', label: 'As common progressions' }],
+      modes: [{ value: 'wait', label: 'Wait' }, { value: 'tempo', label: 'Tempo' }],
+      hands: [{ value: 'right', label: 'Right' }, { value: 'left', label: 'Left' }],
+      levels: [{ value: 'gentle', label: 'Gentle' }, { value: 'steady', label: 'Steady' }, { value: 'demanding', label: 'Demanding' }, { value: 'expert', label: 'Expert' }],
+      preview: [{ name: 'A♭/C', num: 'IV6 in E♭' }, { name: 'Em', num: 'vi in G' }, { name: 'C', num: 'I in C' }, { name: 'Gm/B♭', num: 'ii6 in F' }, { name: 'A', num: 'V in D' }],
+      firstKeys: { 60: { role: 'third', label: '3' }, 63: { role: 'fifth', label: '5' }, 68: { role: 'root', label: 'R' } },
+      presets: [
+        { name: 'Ten-minute key warm-up', meta: 'Scales · all 12 major keys · wait mode' },
+        { name: 'Minor key chords', meta: 'Chords · A, E, D minor · root and 1st inversion' },
+        { name: 'The epic loop', meta: 'Progressions · i–♭VI–♭III–♭VII · 4 minor keys · tempo 80' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

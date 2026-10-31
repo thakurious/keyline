@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Diatonic chords and Roman numerals</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="theory" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; max-width: 1240px;">
+
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px; max-width: 760px;">
+      <nav aria-label="Breadcrumb" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-muted);">
+        <a href="Theory.dc.html" style="color: var(--ink-muted);">Theory</a><span>›</span>
+        <a href="Theory.dc.html" style="color: var(--ink-muted);">Crash Course</a><span>›</span>
+        <span style="color: var(--ink);">Chapter 9</span>
+        <span style="margin-left: auto;" class="kl-num">8 min read · 5 questions</span>
+      </nav>
+
+      <article class="kl-prose">
+        <h1>Diatonic chords and Roman numerals</h1>
+
+        <x-import component-from-global-scope="Keyline.Callout" kind="prereq">This chapter builds on The major scale (chapter 4) and Triads (chapter 7). If triads still feel shaky, read that chapter again first. It is a short one.</x-import>
+
+        <x-import component-from-global-scope="Keyline.Callout" kind="summary">By the end of this chapter you will be able to build all seven chords of any major key, and you will know why a musician might call a chord “the four” instead of “F major”. That second idea is the one that will save you the most time in your sessions.</x-import>
+
+        <p class="kl-prose-lede">Imagine you are in a session and the composer says, “Can you try the six chord there instead?” If you only think in letter names, you have to stop, work out which key you are in, count up six notes and then figure out what kind of chord lives there. A musician who thinks in numbers just moves their hand. This chapter is about learning to think that way.</p>
+
+        <h2 id="seven">Seven chords from seven notes</h2>
+        <p>Take the C major scale: C, D, E, F, G, A, B. Now build a triad on each of those notes, using only notes from the scale, which in C major means only white keys. Start on C and take every other note: C, E, G. Start on D and do the same: D, F, A. Keep going until you reach B.</p>
+        <p>Play them one after another and listen. Some sound bright, some sound darker, and one of them sounds oddly tense. That is not an accident. The steps of a major scale always fall in the same pattern, so the chords that grow out of it always fall in the same pattern too.</p>
+
+        <div class="kl-table-wrap">
+          <table>
+            <thead><tr><th>Numeral</th><th>Built on</th><th>Notes</th><th>Chord</th><th>Kind</th></tr></thead>
+            <tbody>
+              <tr><td><code>I</code></td><td>C</td><td class="kl-num">C E G</td><td>C</td><td>major</td></tr>
+              <tr><td><code>ii</code></td><td>D</td><td class="kl-num">D F A</td><td>Dm</td><td>minor</td></tr>
+              <tr><td><code>iii</code></td><td>E</td><td class="kl-num">E G B</td><td>Em</td><td>minor</td></tr>
+              <tr><td><code>IV</code></td><td>F</td><td class="kl-num">F A C</td><td>F</td><td>major</td></tr>
+              <tr><td><code>V</code></td><td>G</td><td class="kl-num">G B D</td><td>G</td><td>major</td></tr>
+              <tr><td><code>vi</code></td><td>A</td><td class="kl-num">A C E</td><td>Am</td><td>minor</td></tr>
+              <tr><td><code>vii°</code></td><td>B</td><td class="kl-num">B D F</td><td>B°</td><td>diminished</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Read down the last column: major, minor, minor, major, major, minor, diminished. It is worth learning that pattern by heart, because it is exactly the same in every major key. Once you know it, you already know all 84 chords of the twelve major keys. You just haven’t met most of them yet.</p>
+
+        <h2 id="numerals">Why we use Roman numerals</h2>
+        <p>Look at the first column again. Instead of naming each chord by its letter, we give it the number of the scale note it is built on, written as a Roman numeral. A capital numeral means the chord is major (I, IV, V). A small one means it is minor (ii, iii, vi). The little circle on vii° means diminished.</p>
+        <p>Here is why that matters. In C major, the chords I, IV and V are C, F and G. In D major they are D, G and A. Every letter has changed, but the numbers haven’t, and neither has the sound of the progression. If you learn a progression as numbers, you can play it in any key as soon as you know where that key’s scale begins.</p>
+        <p>So when a lesson asks you for <x-import component-from-global-scope="Keyline.TheoryTerm" term="ii7" reads="two seven" definition="The seventh chord built on the second note of the key you are in. The small numeral tells you it is a minor chord."></x-import> in C major, you can read it like this: start on the second note of C major, which is D, and build a seventh chord there using only notes from the key. That gives you <x-import component-from-global-scope="Keyline.TheoryTerm" term="Dm7" reads="D minor seven" default-open="{{yes}}" definition="A D minor chord (D, F and A) with a C added on top. In C major it is built on the second note of the scale, which is why it is called the ii chord. It sounds soft and a little unsettled, as if it is waiting to move on." keys="{{dm7}}" chapter="Chapter 10 · Seventh chords"></x-import>.</p>
+
+        <div style="height: 150px;" aria-hidden="true"></div>
+
+        <x-import component-from-global-scope="Keyline.Callout" kind="keys">Put your right thumb on C and play C, E and G. Now keep exactly the same hand shape and slide it up one white key at a time: D–F–A, then E–G–B, and so on up to B–D–F. Say the numeral out loud as you play each one: “one, two, three…”. Do this for a few minutes every day this week, and the numbers will start to feel like places on the keyboard instead of something you have to work out.</x-import>
+
+        <x-import component-from-global-scope="Keyline.KeyboardFigure" title="The six chord in C major" numeral="vi · A minor" listening="{{yes}}" low="{{low}}" high="{{high}}" keys="{{am}}" caption="A, C and E, all white keys, built on the sixth note of the scale. Play I and then vi, and you will hear the music turn inward. Film composers use that move all the time when a scene shifts from hopeful to wistful."></x-import>
+
+        <h2 id="hearing">Hearing what each chord does</h2>
+        <p>We will look at this properly in chapter 11, but it is worth starting to notice it now. The I chord sounds like home: if a piece ends on it, nothing feels missing. The V chord sounds as if it is leaning back towards home, and the IV chord sounds like setting off somewhere. The three minor chords, ii, iii and vi, are softer relatives of those three. Keep listening for this as you play, because it is what will eventually let you choose chords by ear rather than by rule.</p>
+
+        <x-import component-from-global-scope="Keyline.Callout" kind="orchestra">When you score a progression for strings, think in numerals there too. A cue written as I–vi–IV–V in C can be moved up to D for a brighter sound, or down to B♭ to sit better for the horns, and every part keeps exactly the same shape. You will do just that in the Cue at the end of Track 3.</x-import>
+
+        <x-import component-from-global-scope="Keyline.Callout" kind="warning" title="A common mix-up">The numeral tells you which note of the scale the chord starts on. It doesn’t point to a fixed key on the keyboard. vi in C major is A minor, but vi in G major is E minor. Before you play, always ask yourself: six of which key?</x-import>
+
+        <h2 id="check">Check your understanding</h2>
+        <p>Five short questions. Two of them ask you to answer on the keyboard. Take your time; nothing here is timed.</p>
+      </article>
+
+      <x-import component-from-global-scope="Keyline.QuizCard" eyebrow="Check" count="1 / 5" question="In D major, which chord is IV?" options="{{q1}}" answer="{{zero}}" explanation="The fourth note of the D major scale is G, and IV is written with a capital numeral, so the chord is major: G, B and D. Gm would be written iv, with a small numeral."></x-import>
+      <x-import component-from-global-scope="Keyline.QuizCard" eyebrow="Play it" count="2 / 5" mode="play" question="Play vi in G major." play-prompt="Listening for E, G and B"></x-import>
+
+      <x-import component-from-global-scope="Keyline.ChapterPager" prev="Reading chord symbols" next="Seventh chords and inversions"></x-import>
+    </div>
+
+    <aside style="flex: 0 0 220px; padding-top: 52px;">
+      <x-import component-from-global-scope="Keyline.ChapterOutline" sections="{{outline}}" current="{{one}}" progress="{{p45}}"></x-import>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true, zero: 0, one: 1, p45: 45, low: 48, high: 72,
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ],
+      dm7: { 62: { role: 'root', label: 'R' }, 65: { role: 'third', label: 'b3' }, 69: { role: 'fifth', label: '5' }, 72: { role: 'seventh', label: 'b7' } },
+      am: { 57: { role: 'root', label: 'R' }, 60: { role: 'third', label: 'b3' }, 64: { role: 'fifth', label: '5' } },
+      q1: ['G', 'Gm', 'A', 'Em'],
+      outline: [
+        { label: 'Seven chords from seven notes', id: 'seven', done: true },
+        { label: 'Why we use Roman numerals', id: 'numerals' },
+        { label: 'Hearing what each chord does', id: 'hearing' },
+        { label: 'Check your understanding', id: 'check' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

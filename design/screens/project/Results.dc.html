@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Lesson results</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: radial-gradient(90% 60% at 50% 0%, #241d13 0%, var(--stage-50) 70%); color: var(--ink); font-family: var(--font-sans); padding: 48px 40px; display: flex; justify-content: center;">
+  <div style="width: 100%; max-width: 1080px; display: flex; flex-direction: column; gap: 28px;">
+
+    <header style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;">
+      <span class="kl-panel-eyebrow" style="margin: 0; color: var(--brass);">Lesson 3.3 complete</span>
+      <x-import component-from-global-scope="Keyline.StarRating" stars="{{two}}" size="{{s40}}"></x-import>
+      <h1 style="margin: 0; font: 500 48px/54px var(--font-display);">Clean, careful work</h1>
+    </header>
+
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 28px 32px; border-radius: var(--radius-lg); background: var(--stage-100); border: 1px solid var(--line);">
+      <span class="kl-panel-eyebrow" style="margin: 0;">How it went</span>
+      <p style="margin: 0; font-size: 17px; line-height: 28px; max-width: 70ch;">You played 36 of the 37 chords correctly, and on every move from I to IV you kept the D under your little finger. That is exactly the habit this lesson is about, so well done.</p>
+      <p style="margin: 0; font-size: 17px; line-height: 28px; max-width: 70ch;">The one slip came in exercise 7. On the A chord, your fourth finger caught D as well as C♯. That happens to almost everyone when the hand changes shape, and it usually means the hand is moving before the fingers are ready. Before your next session, play just the move from G to A ten times, slowly, and keep an eye on that fourth finger.</p>
+      <p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); max-width: 70ch;">For the third star, play the last exercise once more without a wrong note. Speed doesn’t come into it.</p>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px;">
+      <x-import component-from-global-scope="Keyline.StatTile" label="Accuracy" value="97.3" unit="%" delta="+1.8" trend="{{accTrend}}"></x-import>
+      <x-import component-from-global-scope="Keyline.StatTile" label="Clean chords" value="36" unit="/ 37"></x-import>
+      <x-import component-from-global-scope="Keyline.StatTile" label="Average timing" value="+21" unit="ms"></x-import>
+      <x-import component-from-global-scope="Keyline.StatTile" label="Time" value="13:40" unit="min"></x-import>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span class="kl-panel-eyebrow" style="margin: 0;">The slip in exercise 7</span>
+          <span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">A major · V</span>
+        </div>
+        <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{slipKeys}}" labels="active" height="{{kbH}}" style="display: block; border-radius: 6px; overflow: hidden;"></x-import>
+        <p style="margin: 0; font-size: 14px; line-height: 21px; color: var(--ink-muted);">You pressed A, C♯ and E, which was right, but D sounded too, just next to C♯.</p>
+        <a href="Practice.dc.html" class="kl-btn kl-btn-secondary kl-btn-sm" style="text-decoration: none; align-self: flex-start;">Practise the G to A move</a>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <span class="kl-panel-eyebrow" style="margin: 0;">Earned</span>
+          <span class="kl-num" style="font-size: 15px; color: var(--brass);">+120 XP</span>
+        </div>
+        <x-import component-from-global-scope="Keyline.LevelBar" level="{{level}}" rank="Arranger" next-rank="Orchestrator" xp="{{xp}}" next="{{xpNext}}"></x-import>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line-soft);">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="flex: 1;">I6 in D major</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="bronze"></x-import><span style="color: var(--ink-faint);">→</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="silver"></x-import></div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="flex: 1;">IV in D major</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="none"></x-import><span style="color: var(--ink-faint);">→</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="bronze"></x-import></div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;"><span style="flex: 1;">V in D major</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="none"></x-import><span style="color: var(--ink-faint);">→</span><x-import component-from-global-scope="Keyline.MasteryBadge" tier="bronze"></x-import></div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding-top: 8px;">
+      <a href="Play.dc.html" class="kl-btn kl-btn-secondary kl-btn-lg" style="text-decoration: none;">Try again for three stars</a>
+      <a href="Course.dc.html" class="kl-btn kl-btn-primary kl-btn-lg" style="text-decoration: none;">Continue to 3.4</a>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      two: 2, s40: 40, low: 48, high: 72, kbH: 110,
+      accTrend: [91.2, 93.5, 94.1, 95.5, 96.0, 95.5, 97.3],
+      slipKeys: { 57: { status: 'correct', label: 'A' }, 61: { status: 'correct', label: 'C♯' }, 62: { status: 'wrong', label: 'D' }, 64: { status: 'correct', label: 'E' } },
+      level: 14, xp: 2460, xpNext: 3000
+    };
+  }
+}
+</script>
+</body>
+</html>
