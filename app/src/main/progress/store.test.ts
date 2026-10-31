@@ -1,0 +1,114 @@
+// @vitest-environment node
+import { afterEach, describe, expect, it } from 'vitest'
+import type { ExerciseRecord, SessionRecord } from '../../shared/progress'
+import { ProgressStore } from './store'
+
+let store: ProgressStore | undefined
+afterEach(() => store?.close())
+
+const ex = (over: Partial<ExerciseRecord> = {}): ExerciseRecord => ({
+  skills: ['scale.major@C'],
+  hits: 8,
+  wrongNotes: 0,
+  missed: 0,
+  clean: true,
+  firstTryClean: true,
+  tempo: false,
+  legatoBreaks: 0,
+  rating: 'good',
+  attempts: 1,
+  ...over,
+})
+
+const session = (over: Partial<SessionRecord> = {}): SessionRecord => ({
+  kind: 'learn',
+  missionId: '1.6',
+  missionItems: 1,
+  stars: 3,
+  accuracy: 1,
+  date: '2026-10-31',
+  startedAt: '2026-10-31T18:00:00.000Z',
+  endedAt: '2026-10-31T18:12:00.000Z',
+  goalMinutes: 30,
+  exercises: [ex()],
+  ...over,
+})
+
+describe('ProgressStore', () => {
+  it('records a session: stars, skills, XP, day stats and achievements', () => {
+    store = new ProgressStore(':memory:')
+    const out = store.recordSession(session(), new Date('2026-10-31T18:12:00Z'))
+    expect(out.snapshot.missions['1.6']?.stars).toBe(3)
+    expect(out.snapshot.skills['scale.major@C']?.tier).toBe('bronze')
+    expect(out.tierUps).toEqual([{ skill: 'scale.major@C', from: null, to: 'bronze' }])
+    expect(out.xpGained).toBe(120 + 3 * 40)
+    expect(out.snapshot.xp).toBe(out.xpGained)
+    expect(out.snapshot.days['2026-10-31']?.minutes).toBeCloseTo(12)
+    expect(out.achievements).toEqual(expect.arrayContaining(['first-notes', 'clean-sheet']))
+    expect(out.snapshot.skills['scale.major@C']?.due).toBeTruthy()
+  })
+
+  it('keeps the best stars and never lowers a tier', () => {
+    store = new ProgressStore(':memory:')
+    store.recordSession(session())
+    const out = store.recordSession(
+      session({ stars: 1, exercises: [ex({ clean: false, wrongNotes: 3, rating: 'again' })] }),
+    )
+    expect(out.snapshot.missions['1.6']?.stars).toBe(3)
+    expect(out.snapshot.missions['1.6']?.attempts).toBe(2)
+    expect(out.snapshot.skills['scale.major@C']?.tier).toBe('bronze')
+    expect(out.snapshot.skills['scale.major@C']?.lapses).toBeGreaterThanOrEqual(0)
+  })
+
+  it('reaches silver on three different days and gold at tempo', () => {
+    store = new ProgressStore(':memory:')
+    for (const date of ['2026-10-29', '2026-10-30', '2026-10-31']) store.recordSession(session({ date }))
+    expect(store.snapshot().skills['scale.major@C']?.tier).toBe('silver')
+    const tempo = ex({ tempo: true, onTime: 0.95 })
+    store.recordSession(session({ exercises: [tempo] }))
+    const out = store.recordSession(session({ exercises: [tempo] }))
+    expect(out.snapshot.skills['scale.major@C']?.tier).toBe('gold')
+    expect(out.tierUps.at(-1)?.to).toBe('gold')
+  })
+
+  it('completes a mission through Prove it only at the two-star standard', () => {
+    store = new ProgressStore(':memory:')
+    store.recordSession(session({ missionId: '1.2', proveIt: true, stars: 1 }))
+    expect(store.snapshot().missions['1.2']?.stars).toBe(0)
+    store.recordSession(session({ missionId: '1.2', proveIt: true, stars: 3 }))
+    expect(store.snapshot().missions['1.2']).toMatchObject({ stars: 2, testedOut: true })
+  })
+
+  it('pays a daily task once', () => {
+    store = new ProgressStore(':memory:')
+    store.setDailyTasks('2026-10-31', [
+      { id: 'review', kind: 'review', title: 'Review', detail: '', skills: [], xp: 50, done: false },
+    ])
+    const first = store.recordSession(session({ kind: 'review', missionId: undefined, taskId: 'review' }))
+    const second = store.recordSession(session({ kind: 'review', missionId: undefined, taskId: 'review' }))
+    expect(first.snapshot.dailyTasks?.tasks[0]?.done).toBe(true)
+    expect(second.xpGained).toBeLessThan(first.xpGained)
+  })
+
+  it('imports legacy progress once, and backs up and restores', () => {
+    store = new ProgressStore(':memory:')
+    store.importLegacy({
+      missions: { '1.1': { stars: 3, bestAccuracy: 1, attempts: 1, lastPlayed: '2026-10-30' } },
+      skills: {
+        'geo.findNotes': { attempts: 3, clean: 3, cleanDays: ['2026-10-30'], lastPlayed: '2026-10-30' },
+      },
+      chapters: [1],
+    })
+    expect(store.snapshot().missions['1.1']?.stars).toBe(3)
+    expect(store.snapshot().skills['geo.findNotes']?.tier).toBe('bronze')
+    store.recordSession(session())
+    const backup = store.exportAll()
+    store.reset()
+    expect(store.isEmpty()).toBe(true)
+    store.importAll(JSON.parse(JSON.stringify(backup)))
+    expect(store.snapshot().missions['1.6']?.stars).toBe(3)
+    expect(store.snapshot().xp).toBeGreaterThan(0)
+    expect(() => store?.importAll({ app: 'something-else' })).toThrow(/isn’t a Keyline progress backup/)
+    expect(store.snapshot().missions['1.6']?.stars).toBe(3)
+  })
+})

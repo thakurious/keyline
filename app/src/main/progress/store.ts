@@ -1,0 +1,494 @@
+import { DatabaseSync } from 'node:sqlite'
+import { type Card, createEmptyCard, fsrs, Rating } from 'ts-fsrs'
+import { newlyEarned } from '../../shared/achievements'
+import {
+  type DailyTask,
+  type DayStats,
+  EMPTY_SNAPSHOT,
+  type MissionProgress,
+  type Outcome,
+  type ReviewRating,
+  type SessionRecord,
+  type SkillProgress,
+  type Snapshot,
+  type TierUp,
+} from '../../shared/progress'
+import { addDays, earnedTier, maxTier, sessionXp, tierRank } from '../../shared/rules'
+
+const SCHEMA = `
+create table if not exists meta (key text primary key, value text);
+create table if not exists mission_progress (
+  id text primary key, stars integer not null, best_accuracy real not null, attempts integer not null,
+  last_played text not null, tested_out integer not null default 0);
+create table if not exists skill_state (
+  id text primary key, attempts integer not null, clean integer not null, clean_days text not null,
+  tempo_clean integer not null, tier text, card text, due text, first_review text, last_review text,
+  lapses integer not null default 0, reviews integer not null default 0);
+create table if not exists session (
+  id integer primary key, kind text not null, mission_id text, stars integer, accuracy real, prove_it integer,
+  task_id text, date text not null, started_at text, ended_at text, xp integer not null);
+create table if not exists attempt (
+  id integer primary key, session_id integer not null references session(id), skills text not null,
+  hits integer, wrong integer, missed integer, clean integer, first_try integer, tempo integer, on_time real,
+  legato_breaks integer, rating text, attempts integer);
+create table if not exists day_stats (
+  date text primary key, minutes real not null, new_minutes real not null, hits integer not null,
+  notes integer not null, sessions integer not null, clean_notes integer not null);
+create table if not exists chapter (n integer primary key, at text not null);
+create table if not exists achievement (id text primary key, at text not null);
+create table if not exists counter (key text primary key, value integer not null);
+create table if not exists xp_ledger (id integer primary key, at text not null, amount integer not null, reason text);
+create table if not exists daily_task (date text not null, id text not null, data text not null,
+  done integer not null default 0, primary key (date, id));
+`
+
+const RATING: Record<ReviewRating, Rating.Again | Rating.Hard | Rating.Good | Rating.Easy> = {
+  again: Rating.Again,
+  hard: Rating.Hard,
+  good: Rating.Good,
+  easy: Rating.Easy,
+}
+
+/** Sessions of these kinds are new material and count against the daily budget. */
+const NEW_MATERIAL = new Set(['learn', 'drill', 'ear', 'create', 'cue'])
+
+type Row = Record<string, string | number | null>
+
+/**
+ * The player's progress in SQLite. Attempts are the source of truth; the other tables are kept up to date
+ * as each session is recorded, in one transaction.
+ */
+export class ProgressStore {
+  private db: DatabaseSync
+  private scheduler = fsrs()
+
+  constructor(path: string) {
+    this.db = new DatabaseSync(path)
+    this.db.exec('pragma journal_mode = wal; pragma foreign_keys = on;')
+    this.db.exec(SCHEMA)
+  }
+
+  close(): void {
+    this.db.close()
+  }
+
+  private all(sql: string, ...params: (string | number | null)[]): Row[] {
+    return this.db.prepare(sql).all(...params) as Row[]
+  }
+
+  private run(sql: string, ...params: (string | number | null)[]): void {
+    this.db.prepare(sql).run(...params)
+  }
+
+  private transaction<T>(fn: () => T): T {
+    this.db.exec('begin')
+    try {
+      const out = fn()
+      this.db.exec('commit')
+      return out
+    } catch (err) {
+      this.db.exec('rollback')
+      throw err
+    }
+  }
+
+  // ---------------------------------------------------------------- Reading
+
+  snapshot(today?: string): Snapshot {
+    const missions: Record<string, MissionProgress> = {}
+    for (const r of this.all('select * from mission_progress')) {
+      missions[String(r.id)] = {
+        stars: Number(r.stars),
+        bestAccuracy: Number(r.best_accuracy),
+        attempts: Number(r.attempts),
+        lastPlayed: String(r.last_played),
+        testedOut: Boolean(r.tested_out),
+      }
+    }
+    const skills: Record<string, SkillProgress> = {}
+    for (const r of this.all('select * from skill_state')) skills[String(r.id)] = this.toSkill(r)
+    const days: Record<string, DayStats> = {}
+    for (const r of this.all('select * from day_stats order by date desc limit 400')) {
+      days[String(r.date)] = {
+        minutes: Number(r.minutes),
+        newMinutes: Number(r.new_minutes),
+        hits: Number(r.hits),
+        notes: Number(r.notes),
+        sessions: Number(r.sessions),
+        cleanNotes: Number(r.clean_notes),
+      }
+    }
+    const counters: Record<string, number> = {}
+    for (const r of this.all('select * from counter')) counters[String(r.key)] = Number(r.value)
+    const achievements: Record<string, string> = {}
+    for (const r of this.all('select * from achievement')) achievements[String(r.id)] = String(r.at)
+    const xpRow = this.all('select coalesce(sum(amount), 0) as xp from xp_ledger')[0]
+
+    let dailyTasks: Snapshot['dailyTasks'] = null
+    if (today) {
+      const rows = this.all('select data, done from daily_task where date = ? order by rowid', today)
+      if (rows.length) {
+        dailyTasks = {
+          date: today,
+          tasks: rows.map((r) => ({ ...(JSON.parse(String(r.data)) as DailyTask), done: Boolean(r.done) })),
+        }
+      }
+    }
+    return {
+      missions,
+      skills,
+      chapters: this.all('select n from chapter order by n').map((r) => Number(r.n)),
+      xp: Number(xpRow?.xp ?? 0),
+      achievements,
+      days,
+      counters,
+      dailyTasks,
+    }
+  }
+
+  private toSkill(r: Row): SkillProgress {
+    return {
+      attempts: Number(r.attempts),
+      clean: Number(r.clean),
+      cleanDays: JSON.parse(String(r.clean_days)) as string[],
+      tempoClean: Number(r.tempo_clean),
+      tier: (r.tier as SkillProgress['tier']) ?? null,
+      card: r.card === null ? null : String(r.card),
+      due: r.due === null ? null : String(r.due),
+      firstReview: r.first_review === null ? null : String(r.first_review),
+      lastReview: r.last_review === null ? null : String(r.last_review),
+      lapses: Number(r.lapses),
+      reviews: Number(r.reviews),
+    }
+  }
+
+  // ---------------------------------------------------------------- Writing
+
+  private bump(key: string, by: number): void {
+    if (!by) return
+    this.run(
+      'insert into counter (key, value) values (?, ?) on conflict(key) do update set value = value + excluded.value',
+      key,
+      by,
+    )
+  }
+
+  private writeSkill(id: string, s: SkillProgress): void {
+    this.run(
+      `insert into skill_state (id, attempts, clean, clean_days, tempo_clean, tier, card, due, first_review, last_review, lapses, reviews)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       on conflict(id) do update set attempts = excluded.attempts, clean = excluded.clean, clean_days = excluded.clean_days,
+         tempo_clean = excluded.tempo_clean, tier = excluded.tier, card = excluded.card, due = excluded.due,
+         first_review = excluded.first_review, last_review = excluded.last_review, lapses = excluded.lapses,
+         reviews = excluded.reviews`,
+      id,
+      s.attempts,
+      s.clean,
+      JSON.stringify(s.cleanDays),
+      s.tempoClean,
+      s.tier,
+      s.card,
+      s.due,
+      s.firstReview,
+      s.lastReview,
+      s.lapses,
+      s.reviews,
+    )
+  }
+
+  /** Records a finished session and returns what it earned. */
+  recordSession(record: SessionRecord, now = new Date()): Outcome {
+    const before = this.snapshot()
+    const iso = now.toISOString()
+
+    const outcome = this.transaction(() => {
+      // Skills: counts, clean days, tempo evidence, spaced-repetition schedule and tier.
+      const tierUps: TierUp[] = []
+      const skills = { ...before.skills }
+      const exerciseTiersBefore: SkillProgress['tier'][][] = []
+      for (const ex of record.exercises) {
+        exerciseTiersBefore.push(ex.skills.map((id) => before.skills[id]?.tier ?? null))
+        for (const id of ex.skills) {
+          const prev: SkillProgress = skills[id] ?? {
+            attempts: 0,
+            clean: 0,
+            cleanDays: [],
+            tempoClean: 0,
+            tier: null,
+            card: null,
+            due: null,
+            firstReview: null,
+            lastReview: null,
+            lapses: 0,
+            reviews: 0,
+          }
+          const card: Card = prev.card ? (JSON.parse(prev.card) as Card) : createEmptyCard(now)
+          if (prev.card) {
+            card.due = new Date(card.due)
+            if (card.last_review) card.last_review = new Date(card.last_review)
+          }
+          const next = this.scheduler.next(card, now, RATING[ex.rating]).card
+          const updated: SkillProgress = {
+            attempts: prev.attempts + ex.attempts,
+            clean: prev.clean + (ex.clean ? 1 : 0),
+            cleanDays:
+              ex.clean && !prev.cleanDays.includes(record.date)
+                ? [...prev.cleanDays, record.date]
+                : prev.cleanDays,
+            tempoClean: prev.tempoClean + (ex.clean && ex.tempo && (ex.onTime ?? 0) >= 0.9 ? 1 : 0),
+            tier: prev.tier,
+            card: JSON.stringify(next),
+            due: next.due.toISOString(),
+            firstReview: prev.firstReview ?? iso,
+            lastReview: iso,
+            lapses: next.lapses,
+            reviews: prev.reviews + 1,
+          }
+          updated.tier = maxTier(prev.tier, earnedTier(updated))
+          if (tierRank(updated.tier) > tierRank(prev.tier) && updated.tier) {
+            tierUps.push({ skill: id, from: prev.tier, to: updated.tier })
+          }
+          skills[id] = updated
+          this.writeSkill(id, updated)
+        }
+      }
+
+      // Mission stars. "Prove it" completes a mission at two stars, or changes nothing.
+      let starsBefore = 0
+      let starsAfter = 0
+      if (record.missionId) {
+        const prev = before.missions[record.missionId]
+        starsBefore = prev?.stars ?? 0
+        const earned = record.proveIt ? (record.stars >= 2 ? 2 : 0) : record.stars
+        starsAfter = Math.max(starsBefore, earned)
+        this.run(
+          `insert into mission_progress (id, stars, best_accuracy, attempts, last_played, tested_out) values (?, ?, ?, 1, ?, ?)
+           on conflict(id) do update set stars = ?, best_accuracy = max(best_accuracy, excluded.best_accuracy),
+             attempts = attempts + 1, last_played = excluded.last_played, tested_out = max(tested_out, excluded.tested_out)`,
+          record.missionId,
+          starsAfter,
+          record.accuracy,
+          iso,
+          record.proveIt && earned > 0 ? 1 : 0,
+          starsAfter,
+        )
+      }
+
+      // XP, the session log and every attempt.
+      let xp = sessionXp({
+        kind: record.kind,
+        missionItems: record.missionItems,
+        proveIt: record.proveIt,
+        starsBefore,
+        starsAfter,
+        exercises: record.exercises.map((ex, i) => ({
+          accuracy: ex.hits + ex.wrongNotes + ex.missed ? ex.hits / (ex.hits + ex.wrongNotes + ex.missed) : 0,
+          skillTiersBefore: exerciseTiersBefore[i] ?? [],
+        })),
+      })
+      if (record.taskId) {
+        const task = this.all(
+          'select data, done from daily_task where date = ? and id = ?',
+          record.date,
+          record.taskId,
+        )[0]
+        if (task && !task.done) {
+          xp += (JSON.parse(String(task.data)) as DailyTask).xp
+          this.run('update daily_task set done = 1 where date = ? and id = ?', record.date, record.taskId)
+        }
+      }
+      this.run(
+        'insert into session (kind, mission_id, stars, accuracy, prove_it, task_id, date, started_at, ended_at, xp) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        record.kind,
+        record.missionId ?? null,
+        record.stars,
+        record.accuracy,
+        record.proveIt ? 1 : 0,
+        record.taskId ?? null,
+        record.date,
+        record.startedAt,
+        record.endedAt,
+        xp,
+      )
+      const sessionId = Number(this.all('select last_insert_rowid() as id')[0]?.id)
+      for (const ex of record.exercises) {
+        this.run(
+          'insert into attempt (session_id, skills, hits, wrong, missed, clean, first_try, tempo, on_time, legato_breaks, rating, attempts) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          sessionId,
+          JSON.stringify(ex.skills),
+          ex.hits,
+          ex.wrongNotes,
+          ex.missed,
+          ex.clean ? 1 : 0,
+          ex.firstTryClean ? 1 : 0,
+          ex.tempo ? 1 : 0,
+          ex.onTime ?? null,
+          ex.legatoBreaks,
+          ex.rating,
+          ex.attempts,
+        )
+      }
+      if (xp > 0)
+        this.run(
+          'insert into xp_ledger (at, amount, reason) values (?, ?, ?)',
+          iso,
+          xp,
+          record.missionId ?? record.kind,
+        )
+
+      // Day stats: practice time, notes and clean notes. Time is capped so a forgotten open session can't inflate it.
+      const minutes = Math.min(
+        90,
+        Math.max(0, (Date.parse(record.endedAt) - Date.parse(record.startedAt)) / 60000),
+      )
+      const hits = record.exercises.reduce((a, e) => a + e.hits, 0)
+      const notes = record.exercises.reduce((a, e) => a + e.hits + e.wrongNotes + e.missed, 0)
+      const cleanNotes = record.exercises.filter((e) => e.clean).reduce((a, e) => a + e.hits, 0)
+      this.run(
+        `insert into day_stats (date, minutes, new_minutes, hits, notes, sessions, clean_notes) values (?, ?, ?, ?, ?, 1, ?)
+         on conflict(date) do update set minutes = minutes + excluded.minutes, new_minutes = new_minutes + excluded.new_minutes,
+           hits = hits + excluded.hits, notes = notes + excluded.notes, sessions = sessions + 1, clean_notes = clean_notes + excluded.clean_notes`,
+        record.date,
+        minutes,
+        NEW_MATERIAL.has(record.kind) ? minutes : 0,
+        hits,
+        notes,
+        cleanNotes,
+      )
+      this.bump('sessions', 1)
+      this.bump('cleanNotes', cleanNotes)
+      this.bump('notes', notes)
+      if (record.kind === 'review') this.bump('reviewSessions', 1)
+
+      // Achievements, judged on the progress as it now stands.
+      const after = this.snapshot(record.date)
+      const earned = newlyEarned({ snapshot: after, goalMinutes: record.goalMinutes, today: record.date })
+      for (const id of earned) this.run('insert into achievement (id, at) values (?, ?)', id, iso)
+      return { xpGained: xp, tierUps, achievements: earned }
+    })
+
+    return { ...outcome, xpBefore: before.xp, snapshot: this.snapshot(record.date) }
+  }
+
+  markChapterKnown(n: number, now = new Date()): void {
+    this.run('insert or ignore into chapter (n, at) values (?, ?)', n, now.toISOString())
+  }
+
+  /** Stores today's daily tasks if none exist yet; returns what is stored. */
+  setDailyTasks(date: string, tasks: DailyTask[]): void {
+    const existing = this.all('select count(*) as n from daily_task where date = ?', date)[0]
+    if (Number(existing?.n ?? 0) > 0) return
+    this.transaction(() => {
+      for (const t of tasks)
+        this.run(
+          'insert into daily_task (date, id, data, done) values (?, ?, ?, 0)',
+          date,
+          t.id,
+          JSON.stringify(t),
+        )
+    })
+  }
+
+  // ---------------------------------------------------------------- Import, backup, reset
+
+  isEmpty(): boolean {
+    const n = this.all(
+      'select (select count(*) from mission_progress) + (select count(*) from skill_state) + (select count(*) from chapter) as n',
+    )[0]
+    return Number(n?.n ?? 0) === 0
+  }
+
+  /** One-time import of progress kept in local storage before build step 6. */
+  importLegacy(legacy: {
+    missions?: Record<
+      string,
+      { stars: number; bestAccuracy: number; attempts: number; lastPlayed: string; testedOut?: boolean }
+    >
+    skills?: Record<string, { attempts: number; clean: number; cleanDays: string[]; lastPlayed: string }>
+    chapters?: number[]
+  }): void {
+    if (!this.isEmpty()) return
+    this.transaction(() => {
+      for (const [id, m] of Object.entries(legacy.missions ?? {})) {
+        this.run(
+          'insert into mission_progress (id, stars, best_accuracy, attempts, last_played, tested_out) values (?, ?, ?, ?, ?, ?)',
+          id,
+          m.stars,
+          m.bestAccuracy,
+          m.attempts,
+          m.lastPlayed,
+          m.testedOut ? 1 : 0,
+        )
+      }
+      for (const [id, s] of Object.entries(legacy.skills ?? {})) {
+        const skill: SkillProgress = {
+          attempts: s.attempts,
+          clean: s.clean,
+          cleanDays: s.cleanDays,
+          tempoClean: 0,
+          tier: null,
+          card: null,
+          due: null,
+          firstReview: null,
+          lastReview: s.lastPlayed,
+          lapses: 0,
+          reviews: 0,
+        }
+        skill.tier = earnedTier(skill)
+        this.writeSkill(id, skill)
+      }
+      for (const n of legacy.chapters ?? [])
+        this.run('insert or ignore into chapter (n, at) values (?, ?)', n, new Date().toISOString())
+    })
+  }
+
+  private static TABLES = [
+    'mission_progress',
+    'skill_state',
+    'session',
+    'attempt',
+    'day_stats',
+    'chapter',
+    'achievement',
+    'counter',
+    'xp_ledger',
+    'daily_task',
+  ]
+
+  /** Everything, as plain JSON, for a backup file. */
+  exportAll(): { app: 'keyline'; version: 1; exportedAt: string; tables: Record<string, Row[]> } {
+    const tables: Record<string, Row[]> = {}
+    for (const t of ProgressStore.TABLES) tables[t] = this.all(`select * from ${t}`)
+    return { app: 'keyline', version: 1, exportedAt: new Date().toISOString(), tables }
+  }
+
+  /** Replaces all progress with a backup. Throws, changing nothing, if the file isn't a Keyline backup. */
+  importAll(data: unknown): void {
+    const backup = data as { app?: string; version?: number; tables?: Record<string, Row[]> }
+    if (backup?.app !== 'keyline' || backup.version !== 1 || typeof backup.tables !== 'object') {
+      throw new Error('This file isn’t a Keyline progress backup.')
+    }
+    this.transaction(() => {
+      // Children before parents, so foreign keys hold.
+      for (const t of [...ProgressStore.TABLES].reverse()) this.run(`delete from ${t}`)
+      for (const t of ProgressStore.TABLES) {
+        for (const row of backup.tables?.[t] ?? []) {
+          const cols = Object.keys(row)
+          if (!cols.every((c) => /^[a-z_]+$/.test(c))) throw new Error('The backup has an unexpected column.')
+          this.run(
+            `insert into ${t} (${cols.join(', ')}) values (${cols.map(() => '?').join(', ')})`,
+            ...cols.map((c) => row[c] ?? null),
+          )
+        }
+      }
+    })
+  }
+
+  reset(): void {
+    this.transaction(() => {
+      for (const t of [...ProgressStore.TABLES].reverse()) this.run(`delete from ${t}`)
+    })
+  }
+}
+
+export { addDays, EMPTY_SNAPSHOT }

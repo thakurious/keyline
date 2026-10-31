@@ -4,7 +4,7 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "types": ["vite/client"],
-    "paths": { "@/*": ["./src/renderer/src/*"] },
+    "paths": { "@/*": ["./src/renderer/src/*"], "@shared/*": ["./src/shared/*"] },
     "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.web.json"
   },
   "include": ["src/renderer/src/**/*", "src/preload/*.d.ts", "src/shared/**/*"]

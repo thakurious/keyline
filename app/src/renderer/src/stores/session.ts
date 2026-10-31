@@ -1,3 +1,4 @@
+import type { SessionKind } from '@shared/progress'
 import { create } from 'zustand'
 import type { Exercise } from '@/engine/exercise'
 import type { PlayedExercise } from '@/engine/feedback'
@@ -27,6 +28,12 @@ export interface SessionConfig {
   /** The mission this session plays, so results are recorded against it. */
   missionId?: string
   proveIt?: boolean
+  /** What kind of session this is, for XP and the daily budget. */
+  kind: SessionKind
+  /** Number of exercises in the full mission (Prove it plays fewer), to share its XP. */
+  missionItems?: number
+  /** A daily task this session completes. */
+  taskId?: string
 }
 
 interface SessionState {
@@ -39,7 +46,7 @@ interface SessionState {
   recorded: boolean
   markRecorded: () => void
   start: (config: SessionConfig, range: [number, number]) => void
-  record: (index: number, score: ExerciseScore, results: TargetResult[]) => void
+  record: (index: number, score: ExerciseScore, results: TargetResult[], tempo: boolean) => void
   restart: (range: [number, number]) => void
 }
 
@@ -59,14 +66,14 @@ export const useSession = create<SessionState>((set, get) => ({
       recorded: false,
     })
   },
-  record: (index, score, results) => {
+  record: (index, score, results, tempo) => {
     const exercise = get().exercises[index]
     if (!exercise) return
     const previous = get().played[index]
     set({
       played: {
         ...get().played,
-        [index]: { exercise, score, results, attempts: (previous?.attempts ?? 0) + 1 },
+        [index]: { exercise, score, results, attempts: (previous?.attempts ?? 0) + 1, tempo },
       },
     })
   },

@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn'
 import { type MiddleC, noteName } from '@/lib/music'
 import { resetOctaveShift, selectInput } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
+import { useProgress } from '@/stores/progress'
 import { type KeyLabels, type TimingWindow, useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
 
@@ -60,7 +61,9 @@ export function Settings() {
   const s = useSettings()
   const device = useDevice()
   const audioState = useAudio()
-  const [confirmReset, setConfirmReset] = useState(false)
+  const progress = useProgress()
+  const [confirm, setConfirm] = useState<'settings' | 'progress'>()
+  const [dataMessage, setDataMessage] = useState<string>()
 
   const cal = s.calibration
   const keys = keyCount(cal?.low, cal?.high)
@@ -309,10 +312,52 @@ export function Settings() {
           <Section id="data" title="Profile and data">
             <p className="m-0 text-body text-ink-muted">
               Everything stays on this computer. Keyline works entirely offline and never sends your progress
-              anywhere. Backing up and restoring your progress arrive with progress tracking in build step 6.
+              anywhere. A backup is a single file you can keep anywhere, or use to move your progress to
+              another computer.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              {confirmReset ? (
+              <Button
+                icon="download"
+                onClick={async () => {
+                  const r = await progress.backup()
+                  setDataMessage(r.saved ? `Saved to ${r.path}.` : undefined)
+                }}
+              >
+                Back up my progress
+              </Button>
+              <Button
+                icon="upload"
+                onClick={async () => {
+                  const r = await progress.restore()
+                  setDataMessage(r.restored ? 'Your progress has been restored.' : r.error)
+                }}
+              >
+                Restore from a backup
+              </Button>
+            </div>
+            {dataMessage && <p className="m-0 text-body-sm text-ink-muted">{dataMessage}</p>}
+            <div className="flex flex-wrap items-center gap-3 border-t border-line-soft pt-4">
+              {confirm === 'progress' ? (
+                <>
+                  <span className="text-body">
+                    Delete every mission, skill, streak and achievement? Back up first if you might want them
+                    back.
+                  </span>
+                  <Button
+                    variant="danger"
+                    onClick={async () => {
+                      await progress.reset()
+                      setConfirm(undefined)
+                      setDataMessage('Your progress has been reset.')
+                    }}
+                  >
+                    Yes, reset progress
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirm(undefined)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : confirm === 'settings' ? (
                 <>
                   <span className="text-body">
                     Reset every setting, including your keyboard measurement? Your progress is not affected.
@@ -321,19 +366,24 @@ export function Settings() {
                     variant="danger"
                     onClick={() => {
                       s.reset()
-                      setConfirmReset(false)
+                      setConfirm(undefined)
                     }}
                   >
                     Yes, reset settings
                   </Button>
-                  <Button variant="ghost" onClick={() => setConfirmReset(false)}>
+                  <Button variant="ghost" onClick={() => setConfirm(undefined)}>
                     Cancel
                   </Button>
                 </>
               ) : (
-                <Button variant="danger" onClick={() => setConfirmReset(true)}>
-                  Reset settings
-                </Button>
+                <>
+                  <Button variant="danger" onClick={() => setConfirm('settings')}>
+                    Reset settings
+                  </Button>
+                  <Button variant="danger" onClick={() => setConfirm('progress')}>
+                    Reset progress
+                  </Button>
+                </>
               )}
             </div>
           </Section>

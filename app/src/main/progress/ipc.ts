@@ -1,0 +1,87 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import type { DailyTask, SessionRecord } from '../../shared/progress'
+import { ProgressStore } from './store'
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function date(value: unknown): string {
+  if (typeof value !== 'string' || !DATE.test(value)) throw new Error('Expected a date as YYYY-MM-DD')
+  return value
+}
+
+/** Opens the progress database in the user's data folder and answers the renderer's progress requests. */
+export function registerProgress(): ProgressStore {
+  const store = new ProgressStore(join(app.getPath('userData'), 'keyline.db'))
+
+  ipcMain.handle('progress:load', (_e, today: unknown) => store.snapshot(date(today)))
+
+  ipcMain.handle('progress:record', (_e, record: SessionRecord) => {
+    if (!record || !Array.isArray(record.exercises)) throw new Error('Not a session record')
+    date(record.date)
+    return store.recordSession(record)
+  })
+
+  ipcMain.handle('progress:chapter', (_e, n: unknown, today: unknown) => {
+    if (typeof n !== 'number' || !Number.isInteger(n)) throw new Error('Expected a chapter number')
+    store.markChapterKnown(n)
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:dailyTasks', (_e, today: unknown, tasks: DailyTask[]) => {
+    if (!Array.isArray(tasks)) throw new Error('Expected a list of tasks')
+    store.setDailyTasks(date(today), tasks)
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:importLegacy', (_e, legacy: unknown, today: unknown) => {
+    if (legacy && typeof legacy === 'object')
+      store.importLegacy(legacy as Parameters<ProgressStore['importLegacy']>[0])
+    return store.snapshot(date(today))
+  })
+
+  ipcMain.handle('progress:backup', async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
+    const stamp = new Date().toISOString().slice(0, 10)
+    const options = {
+      title: 'Back up your Keyline progress',
+      defaultPath: join(app.getPath('documents'), `keyline-progress-${stamp}.json`),
+      filters: [{ name: 'Keyline backup', extensions: ['json'] }],
+    }
+    const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return { saved: false }
+    await writeFile(result.filePath, JSON.stringify(store.exportAll(), null, 1), 'utf8')
+    return { saved: true, path: result.filePath }
+  })
+
+  ipcMain.handle('progress:restore', async (e, today: unknown) => {
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
+    const options = {
+      title: 'Restore Keyline progress from a backup',
+      properties: ['openFile' as const],
+      filters: [{ name: 'Keyline backup', extensions: ['json'] }],
+    }
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
+    const file = result.filePaths[0]
+    if (result.canceled || !file) return { restored: false, snapshot: store.snapshot(date(today)) }
+    try {
+      store.importAll(JSON.parse(await readFile(file, 'utf8')))
+      return { restored: true, snapshot: store.snapshot(date(today)) }
+    } catch (err) {
+      return {
+        restored: false,
+        error: err instanceof SyntaxError ? 'That file isn’t valid JSON.' : (err as Error).message,
+        snapshot: store.snapshot(date(today)),
+      }
+    }
+  })
+
+  ipcMain.handle('progress:reset', (_e, today: unknown) => {
+    store.reset()
+    return store.snapshot(date(today))
+  })
+
+  app.on('will-quit', () => store.close())
+  return store
+}

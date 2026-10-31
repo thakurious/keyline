@@ -169,6 +169,7 @@ export function EngineLab() {
                   mode: 'wait',
                   allowTempo: true,
                   returnTo: '/dev/engine',
+                  kind: 'practice',
                   items: [0, 1, 2].map(() => ({ spec: concept.spec(activeKey) })),
                 },
                 range,

@@ -1,4 +1,6 @@
-import type { SessionConfig } from '@/stores/session'
+import type { SessionKind } from '@shared/progress'
+import { skillLabel, specForSkill } from '@/engine/review'
+import type { SessionConfig, SessionItem } from '@/stores/session'
 import { actOf } from './index'
 import type { Mission } from './types'
 
@@ -19,6 +21,8 @@ export function missionSession(
     subtitle: `${mission.id} · ${act?.title ?? ''}`,
     missionId: mission.id,
     proveIt: options.proveIt,
+    kind: mission.kind,
+    missionItems: mission.items.length,
     mode: 'wait',
     allowTempo: Boolean(mission.allowTempo || options.tempoUnlocked),
     returnTo: `/mission/${mission.id}`,
@@ -28,5 +32,37 @@ export function missionSession(
       mode: item.mode,
       tempo: item.tempo,
     })),
+  }
+}
+
+/**
+ * A session built from skills: a review, a daily task or a drill. Each skill gets `each` exercises with fresh seeds.
+ */
+export function skillSession(options: {
+  title: string
+  subtitle: string
+  skills: string[]
+  kind: SessionKind
+  each?: number
+  taskId?: string
+  returnTo: string
+}): SessionConfig {
+  const items: SessionItem[] = options.skills.flatMap((id) => {
+    const spec = specForSkill(id)
+    if (!spec) return []
+    return Array.from({ length: options.each ?? 1 }, () => ({
+      spec,
+      instruction: `${skillLabel(id)}. Take it at your own pace; getting it right is what counts.`,
+    }))
+  })
+  return {
+    title: options.title,
+    subtitle: options.subtitle,
+    items,
+    mode: 'wait',
+    allowTempo: true,
+    returnTo: options.returnTo,
+    kind: options.kind,
+    taskId: options.taskId,
   }
 }

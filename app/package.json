@@ -48,5 +48,8 @@
     "vite": "8.3.5",
     "vitest": "5.0.5",
     "zustand": "5.0.16"
+  },
+  "dependencies": {
+    "ts-fsrs": "5.4.2"
   }
 }

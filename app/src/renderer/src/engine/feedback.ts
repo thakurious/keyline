@@ -7,6 +7,8 @@ export interface PlayedExercise {
   score: ExerciseScore
   results: TargetResult[]
   attempts: number
+  /** Played in tempo mode (timing graded), the evidence gold needs. */
+  tempo?: boolean
 }
 
 /** What to call a step when talking about it: "the A chord", "F♯", "vii°". */

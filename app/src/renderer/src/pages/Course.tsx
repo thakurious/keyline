@@ -1,3 +1,4 @@
+import { coreSkills } from '@shared/achievements'
 import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useCampaign } from '@/app/useProgressView'
@@ -17,22 +18,6 @@ import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
-
-/** The core set of a key: what the key map measures (docs/03 §3). */
-function coreSkills(key: KeyId): { concept: string; label: string }[] {
-  const minor = key.endsWith('m')
-  return minor
-    ? [
-        { concept: 'scale.naturalMinor', label: 'The natural minor scale' },
-        { concept: 'diatonic.triads', label: 'The chords of the key' },
-        { concept: 'progression.i-♭VI-♭III-♭VII', label: 'The epic minor loop' },
-      ]
-    : [
-        { concept: 'scale.major', label: 'The major scale' },
-        { concept: 'diatonic.triads', label: 'The chords of the key' },
-        { concept: 'progression.I-V-vi-IV', label: 'I–V–vi–IV' },
-      ]
-}
 
 const TIER_SCORE: Record<Tier, number> = { bronze: 0.5, silver: 0.8, gold: 0.95, platinum: 1 }
 
@@ -72,6 +57,7 @@ export function Course() {
         mode: 'wait',
         allowTempo: true,
         returnTo: '/course',
+        kind: 'practice',
         items: [0, 1, 2].map(() => ({ spec: c.spec(key) })),
       },
       calibration ? [calibration.low, calibration.high] : [48, 72],

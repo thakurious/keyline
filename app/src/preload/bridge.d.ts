@@ -1,7 +1,22 @@
+import type { DailyTask, Outcome, SessionRecord, Snapshot } from '../shared/progress'
+
+/** Progress storage, answered by the main process (src/main/progress). Dates are local, as YYYY-MM-DD. */
+export interface ProgressBridge {
+  load(today: string): Promise<Snapshot>
+  record(record: SessionRecord): Promise<Outcome>
+  markChapterKnown(n: number, today: string): Promise<Snapshot>
+  setDailyTasks(today: string, tasks: DailyTask[]): Promise<Snapshot>
+  importLegacy(legacy: unknown, today: string): Promise<Snapshot>
+  backup(): Promise<{ saved: boolean; path?: string }>
+  restore(today: string): Promise<{ restored: boolean; error?: string; snapshot: Snapshot }>
+  reset(today: string): Promise<Snapshot>
+}
+
 /** The API the preload script exposes to the renderer as `window.keyline`. */
 export interface KeylineBridge {
   platform: NodeJS.Platform | string
   versions: { electron: string; chrome: string }
+  progress: ProgressBridge
 }
 
 declare global {

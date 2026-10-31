@@ -1,14 +1,18 @@
 import { createHashHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { AppShell } from './app/AppShell'
 import { MidiAudioBridge } from './app/MidiAudioBridge'
+import { ProgressBridge } from './app/ProgressBridge'
+import { Achievements } from './pages/Achievements'
 import { Calibrate } from './pages/Calibrate'
 import { ComponentGallery } from './pages/ComponentGallery'
 import { Course } from './pages/Course'
 import { EngineLab } from './pages/EngineLab'
 import { MissionBrief } from './pages/MissionBrief'
 import { Placeholder } from './pages/Placeholder'
+import { Progress } from './pages/Progress'
 import { PlayResults } from './pages/play/PlayResults'
 import { PlayView } from './pages/play/PlayView'
+import { Review } from './pages/Review'
 import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
 
@@ -16,6 +20,7 @@ const rootRoute = createRootRoute({
   component: () => (
     <>
       <MidiAudioBridge />
+      <ProgressBridge />
       <Outlet />
     </>
   ),
@@ -49,12 +54,7 @@ const routeTree = rootRoute.addChildren([
       'This is the reading side of Keyline: the Crash Course, Deep Theory and the glossary.',
       'build step 8 (theory courses)',
     ),
-    placeholderRoute(
-      '/review',
-      'Review',
-      'Chords and scales from earlier lessons come back here, just before you would forget them.',
-      'build step 6 (progress and spaced review)',
-    ),
+    createRoute({ getParentRoute: () => shellRoute, path: '/review', component: Review }),
     placeholderRoute(
       '/codex',
       'Mood Codex',
@@ -67,18 +67,8 @@ const routeTree = rootRoute.addChildren([
       'Bring in a MIDI file or a chord progression and practise it like any other lesson.',
       'build step 9 (library)',
     ),
-    placeholderRoute(
-      '/progress',
-      'Progress',
-      'An honest picture of where you are, key by key.',
-      'build step 6 (progress)',
-    ),
-    placeholderRoute(
-      '/achievements',
-      'Achievements',
-      'Everything you have earned so far.',
-      'build step 6 (progress)',
-    ),
+    createRoute({ getParentRoute: () => shellRoute, path: '/progress', component: Progress }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/achievements', component: Achievements }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/components', component: ComponentGallery }),
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/engine', component: EngineLab }),

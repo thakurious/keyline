@@ -1,0 +1,184 @@
+import type { Snapshot, Tier } from './progress'
+import { computeStreak, tierRank } from './rules'
+
+/** The core set of a key: what the key map measures and what "Ring One" asks for (docs/03 §3). */
+export function coreSkills(key: string): { concept: string; label: string }[] {
+  return key.endsWith('m')
+    ? [
+        { concept: 'scale.naturalMinor', label: 'The natural minor scale' },
+        { concept: 'diatonic.triads', label: 'The chords of the key' },
+        { concept: 'progression.i-♭VI-♭III-♭VII', label: 'The epic minor loop' },
+      ]
+    : [
+        { concept: 'scale.major', label: 'The major scale' },
+        { concept: 'diatonic.triads', label: 'The chords of the key' },
+        { concept: 'progression.I-V-vi-IV', label: 'I–V–vi–IV' },
+      ]
+}
+
+export const RING_ONE = ['C', 'G', 'F', 'Am', 'Em', 'Dm']
+
+export interface AchievementContext {
+  snapshot: Snapshot
+  goalMinutes: number
+  today: string
+}
+
+export interface AchievementDef {
+  id: string
+  title: string
+  description: string
+  tier: Exclude<Tier, never>
+  /** An icon name from the app's icon set. */
+  icon: string
+  /** Progress towards it, as [value, target]. Earned when value ≥ target. */
+  progress: (c: AchievementContext) => [number, number]
+}
+
+const count = (c: AchievementContext, key: string) => c.snapshot.counters[key] ?? 0
+const missionsAt = (c: AchievementContext, stars: number) =>
+  Object.values(c.snapshot.missions).filter((m) => m.stars >= stars).length
+const skillsAt = (c: AchievementContext, tier: Tier) =>
+  Object.values(c.snapshot.skills).filter((s) => tierRank(s.tier) >= tierRank(tier)).length
+const coreDoneIn = (c: AchievementContext, key: string) =>
+  coreSkills(key).every((s) => tierRank(c.snapshot.skills[`${s.concept}@${key}`]?.tier) >= 1)
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  {
+    id: 'first-notes',
+    title: 'First Notes',
+    description: 'Complete your first mission.',
+    tier: 'bronze',
+    icon: 'note',
+    progress: (c) => [missionsAt(c, 1), 1],
+  },
+  {
+    id: 'clean-sheet',
+    title: 'Clean Sheet',
+    description: 'Earn three stars on a mission: every step right first time.',
+    tier: 'bronze',
+    icon: 'star',
+    progress: (c) => [missionsAt(c, 3), 1],
+  },
+  {
+    id: 'perfectionist',
+    title: 'Perfectionist',
+    description: 'Earn three stars on five missions.',
+    tier: 'silver',
+    icon: 'star',
+    progress: (c) => [missionsAt(c, 3), 5],
+  },
+  {
+    id: 'proved-it',
+    title: 'Proved It',
+    description: 'Complete a mission with Prove it.',
+    tier: 'bronze',
+    icon: 'check',
+    progress: (c) => [Object.values(c.snapshot.missions).filter((m) => m.testedOut).length, 1],
+  },
+  {
+    id: 'title-card',
+    title: 'Title Card',
+    description: 'Score your first Cue.',
+    tier: 'silver',
+    icon: 'sparkle',
+    progress: (c) => [(c.snapshot.missions['1.C']?.stars ?? 0) > 0 ? 1 : 0, 1],
+  },
+  {
+    id: 'long-road-home',
+    title: 'The Long Road Home',
+    description: 'Score the Cue at the end of Act II.',
+    tier: 'gold',
+    icon: 'sparkle',
+    progress: (c) => [(c.snapshot.missions['2.C']?.stars ?? 0) > 0 ? 1 : 0, 1],
+  },
+  {
+    id: 'hundred-clean',
+    title: 'A Hundred Clean Notes',
+    description: 'Play a hundred notes in exercises with no wrong notes.',
+    tier: 'bronze',
+    icon: 'piano',
+    progress: (c) => [count(c, 'cleanNotes'), 100],
+  },
+  {
+    id: 'thousand-clean',
+    title: 'A Thousand Clean Notes',
+    description: 'Play a thousand notes in exercises with no wrong notes.',
+    tier: 'gold',
+    icon: 'piano',
+    progress: (c) => [count(c, 'cleanNotes'), 1000],
+  },
+  {
+    id: 'silver-lining',
+    title: 'Silver Lining',
+    description: 'Take a skill to silver: clean on three different days.',
+    tier: 'silver',
+    icon: 'layers',
+    progress: (c) => [skillsAt(c, 'silver'), 1],
+  },
+  {
+    id: 'in-time',
+    title: 'In Time',
+    description: 'Take a skill to gold: clean at tempo, twice.',
+    tier: 'gold',
+    icon: 'metronome',
+    progress: (c) => [skillsAt(c, 'gold'), 1],
+  },
+  {
+    id: 'kept',
+    title: 'Kept',
+    description: 'Take a skill to platinum: remembered through a month of reviews.',
+    tier: 'platinum',
+    icon: 'trophy',
+    progress: (c) => [skillsAt(c, 'platinum'), 1],
+  },
+  {
+    id: 'ring-one',
+    title: 'Ring One',
+    description: 'Play the core set of all six Ring 1 keys cleanly.',
+    tier: 'gold',
+    icon: 'map',
+    progress: (c) => [RING_ONE.filter((k) => coreDoneIn(c, k)).length, RING_ONE.length],
+  },
+  {
+    id: 'week-one',
+    title: 'Week One',
+    description: 'Reach your daily goal seven days in a row.',
+    tier: 'silver',
+    icon: 'flame',
+    progress: (c) => [computeStreak(c.snapshot.days, c.goalMinutes, c.today).best, 7],
+  },
+  {
+    id: 'thirty-nights',
+    title: 'Thirty Nights',
+    description: 'Reach your daily goal thirty days in a row.',
+    tier: 'platinum',
+    icon: 'flame',
+    progress: (c) => [computeStreak(c.snapshot.days, c.goalMinutes, c.today).best, 30],
+  },
+  {
+    id: 'back-for-more',
+    title: 'Back for More',
+    description: 'Finish ten review sessions.',
+    tier: 'silver',
+    icon: 'restart',
+    progress: (c) => [count(c, 'reviewSessions'), 10],
+  },
+  {
+    id: 'well-read',
+    title: 'Well Read',
+    description: 'Read, or show you know, five Crash Course chapters.',
+    tier: 'bronze',
+    icon: 'book',
+    progress: (c) => [c.snapshot.chapters.length, 5],
+  },
+]
+
+/** Achievements earned by this snapshot that weren't earned before. */
+export function newlyEarned(c: AchievementContext): string[] {
+  return ACHIEVEMENTS.filter((a) => {
+    if (c.snapshot.achievements[a.id]) return false
+    const [value, target] = a.progress(c)
+    return value >= target
+  }).map((a) => a.id)
+}

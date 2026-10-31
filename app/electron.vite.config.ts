@@ -16,7 +16,10 @@ export default defineConfig({
   },
   renderer: {
     resolve: {
-      alias: { '@': resolve(import.meta.dirname, 'src/renderer/src') },
+      alias: {
+        '@shared': resolve(import.meta.dirname, 'src/shared'),
+        '@': resolve(import.meta.dirname, 'src/renderer/src'),
+      },
     },
     plugins: [react(), tailwindcss()],
   },

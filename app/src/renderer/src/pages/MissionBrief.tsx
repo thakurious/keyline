@@ -9,6 +9,7 @@ import { missionSession } from '@/content/session'
 import { generate } from '@/engine/generators'
 import { keyName, parseKey } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
+import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
@@ -34,7 +35,9 @@ export function MissionBrief() {
   const { status } = useCampaign()
   const calibration = useSettings((s) => s.calibration)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
-  const record = useProgress((s) => (missionId ? s.missions[missionId] : undefined))
+  const budget = useSettings((s) => s.dailyBudgetMin)
+  const newMinutesToday = useProgress((s) => s.snapshot.days[localDate()]?.newMinutes ?? 0)
+  const record = useProgress((s) => (missionId ? s.snapshot.missions[missionId] : undefined))
   const mission = missionId ? missionById(missionId) : undefined
   const state = status.find((s) => s.mission.id === missionId)
 
@@ -155,6 +158,13 @@ export function MissionBrief() {
             </ol>
           </section>
 
+          {newMinutesToday >= budget && state.stars === 0 && (
+            <p className="m-0 max-w-[68ch] rounded-sm border border-warning/40 bg-warning/10 px-4 py-3 text-[15px]">
+              You’ve already had {budget} minutes of new material today. New ideas need time to settle, so
+              this mission will be better tomorrow. Review and practice are open for as long as you like. If
+              you want to carry on anyway, you can.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary" size="lg" icon="play" disabled={locked} onClick={() => play(false)}>
               {state.stars > 0 ? 'Play again' : 'Start mission'}

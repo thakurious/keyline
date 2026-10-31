@@ -9,8 +9,8 @@ The order we build the app in. Each step ends with something that runs.
 | 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; concept catalogue, generators, exercise model; grading for pitch, timing, velocity and legato overlap (see `03-curriculum-engine.md` §9) | Done |
 | 4 | **Play view.** Falling notes driven by a clock, wait and tempo modes, live feedback, results screen | Done |
 | 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content (23 missions), mission briefings with Prove it, course map and key map | Done |
-| 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Next |
-| 7 | **Practice builder** | |
+| 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Done |
+| 7 | **Practice builder** | Next |
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | |

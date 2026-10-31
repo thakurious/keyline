@@ -72,10 +72,10 @@ export function PlayView() {
 
   const onFinish = useCallback(
     (score: ExerciseScore, results: TargetResult[]) => {
-      record(index, score, results)
+      record(index, score, results, mode === 'tempo')
       setDone(score)
     },
-    [index, record],
+    [index, record, mode],
   )
   const player = usePlayer({ exercise, mode, tempo, metronome, run, onFinish })
   const [laneRef, laneHeight] = useHeight<HTMLDivElement>()

@@ -1,7 +1,9 @@
 import { Outlet } from '@tanstack/react-router'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
+import { dueSkills } from '@/engine/review'
 import { keyCount, useDevice } from '@/stores/device'
+import { useProgress } from '@/stores/progress'
 import { useSettings } from '@/stores/settings'
 
 const NAV: NavItem[] = [
@@ -29,10 +31,13 @@ const isMac = window.keyline?.platform === 'darwin'
 export function AppShell() {
   const device = useDevice()
   const calibration = useSettings((s) => s.calibration)
+  const snapshot = useProgress((s) => s.snapshot)
+  const due = dueSkills(snapshot).length
+  const nav = NAV.map((item) => (item.to === '/review' && due ? { ...item, count: due } : item))
   return (
     <div className="flex h-full bg-stage-50">
       <Sidebar
-        items={NAV}
+        items={nav}
         topInset={isMac}
         footer={
           <DeviceChip

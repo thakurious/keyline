@@ -1,11 +1,16 @@
+import { ACHIEVEMENTS } from '@shared/achievements'
+import { levelFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { StarRating } from '@/components/game/rewards'
+import { MasteryBadge, StarRating } from '@/components/game/rewards'
+import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { StatTile } from '@/components/ui/StatTile'
 import { sessionFeedback } from '@/engine/feedback'
-import { missionStars } from '@/engine/grader/score'
+import { missionStars, reviewRating } from '@/engine/grader/score'
+import { skillLabel } from '@/engine/review'
 import { cn } from '@/lib/cn'
+import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
@@ -19,17 +24,44 @@ export function PlayResults() {
   const calibration = useSettings((s) => s.calibration)
   const list = exercises.map((_, i) => played[i]).filter((p) => p !== undefined)
 
-  // Save the session to progress once: mission stars, and evidence for every skill it trained.
+  const lastOutcome = useProgress((s) => s.lastOutcome)
+  const goalMinutes = useSettings((s) => s.dailyBudgetMin)
+
+  // Save the session to progress once: mission stars, every skill it trained, XP, the day's stats and achievements.
   useEffect(() => {
     if (recorded || !config || !list.length) return
+    markRecorded()
     const scores = list.map((p) => p.score)
     const hits = scores.reduce((a, s) => a + s.hits, 0)
     const total = scores.reduce((a, s) => a + s.hits + s.wrongNotes + s.missed, 0)
-    useProgress
-      .getState()
-      .recordSession(config.missionId, missionStars(scores), total ? hits / total : 0, list, config.proveIt)
-    markRecorded()
-  }, [recorded, config, list, markRecorded])
+    void useProgress.getState().record({
+      kind: config.kind,
+      missionId: config.missionId,
+      missionItems: config.missionItems,
+      proveIt: config.proveIt,
+      taskId: config.taskId,
+      stars: missionStars(scores),
+      accuracy: total ? hits / total : 0,
+      date: localDate(),
+      startedAt: new Date(startedAt ?? Date.now()).toISOString(),
+      endedAt: new Date().toISOString(),
+      goalMinutes,
+      exercises: list.map((p) => ({
+        skills: p.exercise.skills,
+        hits: p.score.hits,
+        wrongNotes: p.score.wrongNotes,
+        missed: p.score.missed,
+        clean: p.score.clean && p.score.legatoBreaks === 0,
+        firstTryClean: p.score.firstTryClean,
+        tempo: Boolean(p.tempo),
+        onTime: p.score.onTime,
+        legatoBreaks: p.score.legatoBreaks,
+        rating: reviewRating(p.score),
+        attempts: p.attempts,
+      })),
+    })
+  }, [recorded, config, list, markRecorded, startedAt, goalMinutes])
+  const outcome = recorded ? lastOutcome : undefined
 
   if (!config || !list.length) {
     return (
@@ -77,6 +109,44 @@ export function PlayResults() {
             </p>
           ))}
         </section>
+
+        {outcome && (
+          <section className="flex flex-col gap-4 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100 px-8 py-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <span className="text-label font-semibold text-brass uppercase">Earned</span>
+              <span className="font-mono text-[18px] text-brass">+{outcome.xpGained} XP</span>
+            </div>
+            {levelFor(outcome.xpBefore + outcome.xpGained).level > levelFor(outcome.xpBefore).level && (
+              <p className="m-0 font-display text-display-sm italic">
+                Level {levelFor(outcome.xpBefore + outcome.xpGained).level}. Keep going.
+              </p>
+            )}
+            {outcome.tierUps.length > 0 && (
+              <div className="flex flex-col gap-2">
+                {outcome.tierUps.slice(0, 6).map((t) => (
+                  <div key={t.skill} className="flex flex-wrap items-center gap-3">
+                    <span className="min-w-[220px] flex-1">{skillLabel(t.skill)}</span>
+                    <MasteryBadge tier={t.from ?? 'none'} />
+                    <span className="text-ink-faint">→</span>
+                    <MasteryBadge tier={t.to} />
+                  </div>
+                ))}
+                {outcome.tierUps.length > 6 && (
+                  <span className="text-body-sm text-ink-muted">…and {outcome.tierUps.length - 6} more.</span>
+                )}
+              </div>
+            )}
+            {outcome.achievements.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {outcome.achievements.map((id) => (
+                  <Badge key={id} tone="brass" icon="trophy">
+                    {ACHIEVEMENTS.find((a) => a.id === id)?.title ?? id}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
           <StatTile label="Accuracy" value={total ? ((hits / total) * 100).toFixed(1) : '0'} unit="%" />

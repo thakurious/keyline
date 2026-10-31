@@ -1,76 +1,133 @@
+import { ACHIEVEMENTS } from '@shared/achievements'
+import type { DailyTask } from '@shared/progress'
+import { computeStreak, levelFor, rankFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCampaign } from '@/app/useProgressView'
-import { LevelBar, MasteryBadge, Streak, type StreakDay, type Tier } from '@/components/game/rewards'
+import { AchievementCard, LevelBar, MasteryBadge, Streak } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { SetupNotice } from '@/components/setup/SetupNotice'
-import { ChapterRow } from '@/components/theory/reading'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
+import { Icon, type IconName } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
-import { ProgressBar, ProgressRing } from '@/components/ui/Progress'
+import { ProgressRing } from '@/components/ui/Progress'
 import { actOf } from '@/content'
+import { skillSession } from '@/content/session'
 import { generate } from '@/engine/generators'
+import { dueSkills, skillLabel } from '@/engine/review'
 import { keyName, parseKey } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
+import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
+import { type SessionConfig, useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
 
-// Sample data for the panels that progress tracking fills in build step 6.
-const SAMPLE = {
-  goal: { used: 18, budget: 30 },
-  streak: {
-    days: 23,
-    best: 41,
-    week: ['done', 'done', 'frozen', 'done', 'done', 'today', null] as StreakDay[],
-  },
-  level: { level: 14, rank: 'Arranger', nextRank: 'Orchestrator', xp: 2340, next: 3000 },
-  weakSpots: [
-    { name: 'vii° in B♭ major', notes: 'A C E♭', tier: 'bronze' },
-    { name: 'iii in E major', notes: 'G♯ B D♯', tier: 'bronze' },
-    { name: 'Second inversion, any key', notes: '', tier: 'none' },
-  ] satisfies { name: string; notes: string; tier: Tier }[],
+function greeting(): string {
+  const h = new Date().getHours()
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-const SESSION_STEPS = [
-  { title: 'Warm-up review', detail: '12 chords from earlier lessons. Done, all clean.', state: 'done' },
-  { title: 'Learn', detail: 'Your next mission', state: 'now' },
-  {
-    title: 'Apply',
-    detail: 'Play the lesson’s progression into a string pad, the way you would in a session.',
-    state: 'next',
-  },
-] as const
-
 export function Today() {
-  const { goal, streak, level, weakSpots } = SAMPLE
   const navigate = useNavigate()
   const calibration = useSettings((s) => s.calibration)
+  const budget = useSettings((s) => s.dailyBudgetMin)
+  const snapshot = useProgress((s) => s.snapshot)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const { status } = useCampaign()
+  const today = localDate()
+  const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
+
+  const play = (config: SessionConfig) => {
+    useSession.getState().start(config, range)
+    void navigate({ to: '/play' })
+  }
+
+  // Up next: the current mission, or one waiting only on a chapter.
   const next = status.find((s) => s.state === 'current') ?? status.find((s) => s.needsChapter)
   const mission = next?.mission
   const act = mission && actOf(mission)
-  const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
-
-  // A glimpse of the first thing the mission asks for, drawn on the player's own keyboard.
   const firstItem = mission?.items[0]
   const preview = firstItem ? generate(firstItem.spec, { range, seed: 1 }).targets[0] : undefined
   const previewKeys: Partial<Record<number, KeyState>> = {}
   if (preview && !firstItem?.spec.kind.match(/echo|findNotes/)) {
     for (const n of preview.notes) previewKeys[n.midi] = { role: n.role ?? 'melody', label: n.label }
   }
-  const keys = mission ? [mission.home, ...(mission.apply ?? [])].filter((k): k is string => Boolean(k)) : []
-  const open = () => mission && navigate({ to: '/mission/$missionId', params: { missionId: mission.id } })
+  const missionKeys = mission
+    ? [mission.home, ...(mission.apply ?? [])].filter((k): k is string => Boolean(k))
+    : []
+
+  // The day so far.
+  const day = snapshot.days[today]
+  const minutes = Math.round(day?.minutes ?? 0)
+  const newMinutes = Math.round(day?.newMinutes ?? 0)
+  const budgetLeft = Math.max(0, budget - newMinutes)
+  const due = dueSkills(snapshot)
+  const tasks = snapshot.dailyTasks?.date === today ? snapshot.dailyTasks.tasks : []
+  const tasksDone = tasks.filter((t) => t.done).length
+  const streak = computeStreak(snapshot.days, budget, today)
+  const lvl = levelFor(snapshot.xp)
+  const rank = rankFor(snapshot.xp)
+
+  const weak = Object.entries(snapshot.skills)
+    .filter(([, s]) => s.attempts >= 2 && s.clean / s.attempts < 0.9)
+    .sort(([, a], [, b]) => a.clean / a.attempts - b.clean / b.attempts)
+    .slice(0, 3)
+
+  const recent = Object.entries(snapshot.achievements)
+    .sort(([, a], [, b]) => b.localeCompare(a))
+    .slice(0, 2)
+    .map(([id, at]) => ({ def: ACHIEVEMENTS.find((a) => a.id === id), at }))
+  const closest = ACHIEVEMENTS.filter((a) => !snapshot.achievements[a.id])
+    .map((a) => ({ def: a, p: a.progress({ snapshot, goalMinutes: budget, today }) }))
+    .sort((x, y) => y.p[0] / y.p[1] - x.p[0] / x.p[1])[0]
+
+  const startTask = (t: DailyTask) =>
+    play(
+      skillSession({
+        title: t.title,
+        subtitle: 'Daily task',
+        skills: t.skills,
+        kind: t.kind === 'review' ? 'review' : 'task',
+        each: t.kind === 'review' ? 1 : 2,
+        taskId: t.id,
+        returnTo: '/',
+      }),
+    )
+
+  const intro =
+    due.length > 0
+      ? `You have ${due.length} ${due.length === 1 ? 'skill' : 'skills'} ready for review. Start with those while your hands warm up, then carry on with your next mission.`
+      : 'Your next mission is below. Take it slowly and aim for clean playing rather than speed; the stars follow accuracy.'
+
+  const plan = [
+    {
+      title: 'Review',
+      detail: due.length
+        ? `${due.length} ${due.length === 1 ? 'skill is' : 'skills are'} due.`
+        : 'Nothing is due today.',
+      done: due.length === 0,
+    },
+    {
+      title: 'Learn',
+      detail: mission ? `${mission.id} ${mission.title}` : 'All missions done.',
+      done: !mission,
+    },
+    {
+      title: 'Daily tasks',
+      detail: tasks.length ? `${tasksDone} of ${tasks.length} done.` : 'Setting them out…',
+      done: tasks.length > 0 && tasksDone === tasks.length,
+    },
+  ]
+
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
         eyebrow={new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(
           new Date(),
         )}
-        title="Good evening"
-        intro="Your next mission is below. Take it slowly and aim for clean playing rather than speed; the stars follow accuracy."
-        aside={<Badge tone="warning">Streak, rank and challenges are sample data</Badge>}
+        title={greeting()}
+        intro={intro}
       />
 
       <SetupNotice />
@@ -97,23 +154,38 @@ export function Today() {
                   className="overflow-hidden rounded-sm"
                 />
               )}
+              {budgetLeft === 0 && mission.kind !== 'setup' && (
+                <p className="m-0 rounded-sm border border-warning/40 bg-warning/10 px-4 py-3 text-[15px]">
+                  You’ve reached today’s {budget} minutes of new material. New ideas need time to settle, so
+                  this mission will keep until tomorrow. Practice and review are open for as long as you like.
+                </p>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <Badge icon="clock">{mission.minutes} min</Badge>
-                  {keys.map((k) => (
+                  {missionKeys.map((k) => (
                     <Badge key={k}>{keyName(parseKey(k))}</Badge>
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {next?.needsChapter && (
-                    <Button variant="ghost" onClick={() => markChapterKnown(next.needsChapter as number)}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => void markChapterKnown(next.needsChapter as number)}
+                    >
                       I already know chapter {next.needsChapter}
                     </Button>
                   )}
                   <Link to="/course" className={cn(buttonClass('ghost'), 'no-underline')}>
                     See the course
                   </Link>
-                  <button type="button" onClick={() => void open()} className={buttonClass('primary', 'lg')}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void navigate({ to: '/mission/$missionId', params: { missionId: mission.id } })
+                    }
+                    className={buttonClass('primary', 'lg')}
+                  >
                     {mission.kind === 'setup' ? 'Set up' : 'Open mission'}
                   </button>
                 </div>
@@ -135,28 +207,29 @@ export function Today() {
 
         <div className="flex min-w-0 flex-col gap-5 rounded-md border border-line bg-stage-100 p-6">
           <div className="flex items-center gap-5">
-            <ProgressRing value={goal.used} max={goal.budget} valueText={`${goal.used}m`} label="Today" />
+            <ProgressRing value={minutes} max={budget} valueText={`${minutes}m`} label="Today" />
             <div className="flex flex-col gap-1">
               <div className="text-heading font-semibold">Today’s session</div>
               <div className="text-body-sm text-ink-muted">
-                {goal.used} of your {goal.budget} minutes. About {goal.budget - goal.used} minutes of new
-                material is left for today.
+                {minutes} of your {budget} minutes.{' '}
+                {budgetLeft > 0
+                  ? `About ${budgetLeft} minutes of new material left today.`
+                  : 'New material is done for today; practice is still open.'}
               </div>
             </div>
           </div>
           <ol className="m-0 flex list-none flex-col gap-3 p-0">
-            {SESSION_STEPS.map((s, i) => (
+            {plan.map((s, i) => (
               <li key={s.title} className="flex items-start gap-3">
                 <span
                   className={cn(
                     'grid size-7 shrink-0 place-items-center rounded-full font-mono text-[12px] font-semibold',
-                    s.state === 'done' && 'bg-brass text-on-brass',
-                    s.state === 'now' && 'bg-sky text-on-brass',
-                    s.state === 'next' &&
-                      'bg-stage-0 text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                    s.done
+                      ? 'bg-brass text-on-brass'
+                      : 'bg-stage-0 text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
                   )}
                 >
-                  {i + 1}
+                  {s.done ? <Icon name="check" size={14} /> : i + 1}
                 </span>
                 <div>
                   <div className="font-semibold">{s.title}</div>
@@ -165,57 +238,136 @@ export function Today() {
               </li>
             ))}
           </ol>
-          <p className="m-0 border-t border-line-soft pt-3 text-body-sm text-ink-muted">
-            When your new-material time runs out, Practice stays open. Repeating what you learned today is the
-            best use of any extra time.
-          </p>
+          {due.length > 0 && (
+            <Link to="/review" className={cn(buttonClass('secondary'), 'no-underline')}>
+              Start review
+            </Link>
+          )}
         </div>
       </section>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
         <Panel eyebrow="Streak">
-          <Streak {...streak} />
+          <Streak days={streak.days} best={streak.best} week={streak.week} />
+          <p className="m-0 text-body-sm text-ink-muted">
+            {streak.todayDone
+              ? 'Today counts. See you tomorrow.'
+              : `Reach ${budget} minutes today to keep it going.`}
+            {streak.freezes > 0 &&
+              ` ${streak.freezes} streak ${streak.freezes === 1 ? 'freeze' : 'freezes'} saved up.`}
+          </p>
         </Panel>
         <Panel eyebrow="Rank">
-          <LevelBar {...level} />
-        </Panel>
-        <Panel eyebrow="Read before Unit 2">
-          <ChapterRow
-            number="11"
-            title="How chords pull towards home"
-            summary="Why some chords feel restful and others make you want to move on."
-            minutes={9}
-            unlocks="Unit 2"
+          <LevelBar
+            level={lvl.level}
+            rank={rank.rank}
+            nextRank={rank.next}
+            xp={snapshot.xp - lvl.current}
+            next={lvl.next - lvl.current}
           />
+          <p className="m-0 text-body-sm text-ink-muted">
+            {snapshot.xp.toLocaleString('en-US')} XP in total.
+          </p>
+        </Panel>
+        <Panel eyebrow="Daily tasks">
+          {tasks.map((t) => (
+            <div key={t.id} className="flex items-start gap-3">
+              <span
+                className={cn(
+                  'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full',
+                  t.done
+                    ? 'bg-brass text-on-brass'
+                    : 'text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                )}
+              >
+                {t.done && <Icon name="check" size={13} />}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className={cn('font-semibold', t.done && 'text-ink-muted line-through')}>
+                  {t.title}
+                </span>
+                <span className="text-body-sm text-ink-muted">{t.detail}</span>
+              </div>
+              {!t.done && (
+                <Button size="sm" onClick={() => startTask(t)}>
+                  +{t.xp} XP
+                </Button>
+              )}
+            </div>
+          ))}
         </Panel>
       </section>
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-6">
-        <Panel eyebrow="Weekly challenge" title="The IV chord in every key">
-          <p className="m-0 text-ink-muted">
-            This week, play the IV chord in all twelve major keys in wait mode, without a wrong note. Take
-            your time over it. A clean F♯ major teaches your hands far more than a fast C major.
-          </p>
-          <ProgressBar value={7} max={12} label="Keys cleared" showValue valueText="7 / 12" />
-        </Panel>
         <Panel eyebrow="Worth another look" title="Your weak spots">
-          <p className="m-0 text-ink-muted">
-            These came up in your reviews more than once. None of them are hard. They just need a few slow,
-            careful repetitions.
-          </p>
-          <div className="flex flex-col gap-2.5">
-            {weakSpots.map((w) => (
-              <div key={w.name} className="flex items-center gap-3">
-                <span className="flex-1">
-                  {w.name} <span className="font-mono text-[12px] text-ink-faint">{w.notes}</span>
-                </span>
-                <MasteryBadge tier={w.tier} />
-                <Link to="/practice" className={cn(buttonClass('secondary', 'sm'), 'no-underline')}>
-                  Practise
-                </Link>
-              </div>
-            ))}
-          </div>
+          {weak.length ? (
+            <>
+              <p className="m-0 text-ink-muted">
+                These have tripped you up more than once. None of them are hard. They just need a few slow,
+                careful repetitions.
+              </p>
+              {weak.map(([id, s]) => (
+                <div key={id} className="flex items-center gap-3">
+                  <span className="flex-1">{skillLabel(id)}</span>
+                  <MasteryBadge tier={s.tier ?? 'none'} />
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      play(
+                        skillSession({
+                          title: skillLabel(id),
+                          subtitle: 'Weak spot',
+                          skills: [id],
+                          kind: 'practice',
+                          each: 2,
+                          returnTo: '/',
+                        }),
+                      )
+                    }
+                  >
+                    Practise
+                  </Button>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p className="m-0 text-ink-muted">
+              Nothing stands out yet. When a chord or scale trips you up more than once, it will appear here
+              so you can give it a few careful repetitions.
+            </p>
+          )}
+        </Panel>
+        <Panel
+          eyebrow="Achievements"
+          actions={
+            <Link to="/achievements" className="text-body-sm text-sky">
+              See all
+            </Link>
+          }
+        >
+          {recent.map(
+            ({ def, at }) =>
+              def && (
+                <AchievementCard
+                  key={def.id}
+                  tier={def.tier}
+                  unlocked
+                  icon={def.icon as IconName}
+                  title={def.title}
+                  description={def.description}
+                  date={new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                />
+              ),
+          )}
+          {closest && recent.length < 2 && (
+            <AchievementCard
+              tier={closest.def.tier}
+              icon={closest.def.icon as IconName}
+              title={closest.def.title}
+              description={closest.def.description}
+              progress={[Math.min(closest.p[0], closest.p[1]), closest.p[1]]}
+            />
+          )}
         </Panel>
       </section>
     </div>
