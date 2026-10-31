@@ -103,6 +103,12 @@ const ALL_NAMES = [
   'B',
 ]
 
+function findTitle(names?: string[]): string {
+  if (!names) return 'Find any note'
+  if (names.length <= 3) return `Find ${names.map((n) => noteText(parseNote(n))).join(' and ')}`
+  return names.every((n) => n.length === 1) ? 'Find the white keys' : 'Find these notes'
+}
+
 /** "Find E♭": single notes, any octave. Builds keyboard geography. */
 export function findNotesExercise(spec: FindSpec, ctx: GenContext) {
   const random = rng(ctx.seed)
@@ -120,7 +126,7 @@ export function findNotesExercise(spec: FindSpec, ctx: GenContext) {
   return finish(
     {
       generator: 'findNotes',
-      title: 'Find the notes',
+      title: findTitle(spec.names),
       skills: ['geo.findNotes'],
       targets,
       strictness: { octave: 'pitchClass' },

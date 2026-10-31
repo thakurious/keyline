@@ -1,0 +1,52 @@
+import type { GeneratorSpec } from '@/engine/generators'
+import type { KeyId } from '@/engine/theory/key'
+import type { Rule } from '@/engine/unlock'
+
+/** One exercise in a mission, with what the teacher says before it. */
+export interface MissionItem {
+  spec: GeneratorSpec
+  instruction: string
+  /** Defaults to wait mode. Rhythm work runs in tempo mode. */
+  mode?: 'wait' | 'tempo'
+  tempo?: number
+}
+
+export type MissionKind = 'setup' | 'learn' | 'drill' | 'ear' | 'create' | 'cue'
+
+export interface Mission {
+  /** "1.6", "2.C", "P.1". */
+  id: string
+  act: number
+  kind: MissionKind
+  title: string
+  minutes: number
+  /** Concept ids from the catalogue this mission teaches (engine/concepts.ts). */
+  concepts: string[]
+  /** Where the concept is taught, and the keys it must also be played in to complete the mission. */
+  home?: KeyId
+  apply?: KeyId[]
+  /** Crash Course chapter that must be read (or known) first. */
+  reads?: number
+  /** Keyboard size needed. Every main mission works on 25 keys. */
+  minKeys?: number
+  /** Teacher-voice introduction, one paragraph per entry. */
+  intro: string[]
+  items: MissionItem[]
+  /** Indices of the items that make up "Prove it". Defaults to the last two. */
+  check?: number[]
+  /** Overrides the default unlock rule (previous mission at 1★, plus `reads` and `minKeys`). */
+  unlock?: Rule
+  /** Setup missions complete through a screen rather than a session. */
+  setup?: { route: string; done: 'calibrated' | 'timing' }
+  /** Optional steps never become "Up next" and never block anything. */
+  optional?: boolean
+  allowTempo?: boolean
+}
+
+export interface Act {
+  id: number
+  title: string
+  /** One or two sentences of light composer-career framing (docs/03 §1.5). */
+  framing: string
+  missions: Mission[]
+}

@@ -9,6 +9,9 @@ export interface SessionItem {
   spec: GeneratorSpec
   /** What the teacher says before this exercise. */
   instruction?: string
+  /** Overrides the session's mode for this exercise (rhythm work runs in tempo mode). */
+  mode?: 'wait' | 'tempo'
+  tempo?: number
 }
 
 export interface SessionConfig {
@@ -21,6 +24,9 @@ export interface SessionConfig {
   allowTempo: boolean
   /** Where "Done" goes afterwards. */
   returnTo: string
+  /** The mission this session plays, so results are recorded against it. */
+  missionId?: string
+  proveIt?: boolean
 }
 
 interface SessionState {
@@ -29,6 +35,9 @@ interface SessionState {
   /** The final attempt at each exercise, by index. */
   played: Record<number, PlayedExercise>
   startedAt?: number
+  /** Set once the results have been saved to progress, so a re-render doesn't count them twice. */
+  recorded: boolean
+  markRecorded: () => void
   start: (config: SessionConfig, range: [number, number]) => void
   record: (index: number, score: ExerciseScore, results: TargetResult[]) => void
   restart: (range: [number, number]) => void
@@ -38,6 +47,8 @@ interface SessionState {
 export const useSession = create<SessionState>((set, get) => ({
   exercises: [],
   played: {},
+  recorded: false,
+  markRecorded: () => set({ recorded: true }),
   start: (config, range) => {
     const seed = Math.floor(Math.random() * 1_000_000)
     set({
@@ -45,6 +56,7 @@ export const useSession = create<SessionState>((set, get) => ({
       exercises: config.items.map((item, i) => generate(item.spec, { range, seed: seed + i })),
       played: {},
       startedAt: Date.now(),
+      recorded: false,
     })
   },
   record: (index, score, results) => {

@@ -64,12 +64,13 @@ export function legatoExercise(spec: LegatoSpec, ctx: GenContext) {
   return finish(
     {
       generator: 'legato',
-      title: `Joined-up notes in ${keyName(key)}`,
-      skills: ['touch.legato', `fivefinger@${keyId(key)}`],
+      title: spec.joined === false ? `Five fingers in ${keyName(key)}` : `Joined-up notes in ${keyName(key)}`,
+      skills:
+        spec.joined === false ? [`fivefinger@${keyId(key)}`] : ['touch.legato', `fivefinger@${keyId(key)}`],
       keyId: keyId(key),
       hand: 'right',
       targets,
-      strictness: { octave: 'exact', legato: true },
+      strictness: { octave: 'exact', legato: spec.joined !== false },
     },
     ctx,
   )

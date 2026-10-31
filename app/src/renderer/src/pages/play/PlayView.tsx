@@ -64,6 +64,12 @@ export function PlayView() {
   const tempo = tempoOverride ?? exercise?.tempo ?? 72
   const item = config?.items[index]
 
+  // Each exercise can ask for its own mode and tempo (rhythm work runs in tempo mode).
+  useEffect(() => {
+    setMode(item?.mode ?? config?.mode ?? 'wait')
+    setTempoOverride(item?.tempo)
+  }, [item, config])
+
   const onFinish = useCallback(
     (score: ExerciseScore, results: TargetResult[]) => {
       record(index, score, results)
@@ -78,10 +84,7 @@ export function PlayView() {
   const next = useCallback(() => {
     setDone(undefined)
     if (isLast) void navigate({ to: '/play/results' })
-    else {
-      setIndex(index + 1)
-      setTempoOverride(undefined)
-    }
+    else setIndex(index + 1)
   }, [index, isLast, navigate])
   const again = useCallback(() => {
     setDone(undefined)

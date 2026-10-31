@@ -53,7 +53,8 @@ export type GeneratorSpec =
   | { kind: 'echo'; key: KeyId; length?: number; maxLeap?: number }
   | { kind: 'interval'; root?: string; intervals: IntervalName[]; count?: number }
   | { kind: 'velocity'; note?: string; bands?: ('soft' | 'medium' | 'loud')[]; count?: number }
-  | { kind: 'legato'; key: KeyId; degrees?: number[] }
+  /** A five-finger line. `joined` (default true) grades legato overlap. */
+  | { kind: 'legato'; key: KeyId; degrees?: number[]; joined?: boolean }
   | { kind: 'rhythm'; note?: string; pattern: number[]; repeat?: number; tempo?: number }
 
 export type IntervalName = 'm2' | 'M2' | 'm3' | 'M3' | 'P4' | 'TT' | 'P5' | 'm6' | 'M6' | 'm7' | 'M7' | 'P8'

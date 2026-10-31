@@ -3,7 +3,9 @@ import { AppShell } from './app/AppShell'
 import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { Calibrate } from './pages/Calibrate'
 import { ComponentGallery } from './pages/ComponentGallery'
+import { Course } from './pages/Course'
 import { EngineLab } from './pages/EngineLab'
+import { MissionBrief } from './pages/MissionBrief'
 import { Placeholder } from './pages/Placeholder'
 import { PlayResults } from './pages/play/PlayResults'
 import { PlayView } from './pages/play/PlayView'
@@ -33,12 +35,8 @@ function placeholderRoute(path: string, title: string, intro: string, step: stri
 const routeTree = rootRoute.addChildren([
   shellRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/', component: Today }),
-    placeholderRoute(
-      '/course',
-      'Course',
-      'Foundations comes first. After that, the tracks open up side by side, so you can spend one day on harmony and the next on melody or ear work.',
-      'build step 5 (lessons and course data)',
-    ),
+    createRoute({ getParentRoute: () => shellRoute, path: '/course', component: Course }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/mission/$missionId', component: MissionBrief }),
     placeholderRoute(
       '/practice',
       'Practice',

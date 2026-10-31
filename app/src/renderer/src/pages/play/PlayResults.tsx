@@ -1,10 +1,12 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { StarRating } from '@/components/game/rewards'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { StatTile } from '@/components/ui/StatTile'
 import { sessionFeedback } from '@/engine/feedback'
 import { missionStars } from '@/engine/grader/score'
 import { cn } from '@/lib/cn'
+import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 
@@ -13,9 +15,21 @@ const HEADLINE = ['Let’s take that again', 'A solid start', 'Clean, careful wo
 /** After a session: stars, what happened, and a teacher's comments. */
 export function PlayResults() {
   const navigate = useNavigate()
-  const { config, exercises, played, startedAt, restart } = useSession()
+  const { config, exercises, played, startedAt, restart, recorded, markRecorded } = useSession()
   const calibration = useSettings((s) => s.calibration)
   const list = exercises.map((_, i) => played[i]).filter((p) => p !== undefined)
+
+  // Save the session to progress once: mission stars, and evidence for every skill it trained.
+  useEffect(() => {
+    if (recorded || !config || !list.length) return
+    const scores = list.map((p) => p.score)
+    const hits = scores.reduce((a, s) => a + s.hits, 0)
+    const total = scores.reduce((a, s) => a + s.hits + s.wrongNotes + s.missed, 0)
+    useProgress
+      .getState()
+      .recordSession(config.missionId, missionStars(scores), total ? hits / total : 0, list, config.proveIt)
+    markRecorded()
+  }, [recorded, config, list, markRecorded])
 
   if (!config || !list.length) {
     return (

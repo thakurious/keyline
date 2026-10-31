@@ -8,10 +8,10 @@ The order we build the app in. Each step ends with something that runs.
 | 2 | **MIDI and sound.** Device detection, calibration flow, octave-shift tracking, timing check, built-in sampler (free piano and orchestral samples), Settings page | Done |
 | 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; concept catalogue, generators, exercise model; grading for pitch, timing, velocity and legato overlap (see `03-curriculum-engine.md` §9) | Done |
 | 4 | **Play view.** Falling notes driven by a clock, wait and tempo modes, live feedback, results screen | Done |
-| 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content, course map and key map; vault importer for theory chapters | Next |
-| 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | |
+| 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content (23 missions), mission briefings with Prove it, course map and key map | Done |
+| 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Next |
 | 7 | **Practice builder** | |
-| 8 | **Theory courses.** Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | |
+| 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | |
 
@@ -49,6 +49,14 @@ The order we build the app in. Each step ends with something that runs.
   (`stores/session.ts`). Missions will produce sessions in step 5; for now Today starts a preview of lesson 3.3
   (`content/preview.ts`) and the Engine lab can open any concept. Results feedback is written from the actual
   playing (`engine/feedback.ts`). The play view exposes `data-target-notes` for end-to-end tests.
+- Missions are typed data in `app/src/renderer/src/content/` (one file per Act). `content/content.test.ts` checks
+  every mission: teacher-voice text present, every exercise fits 25 keys, home and apply keys really played, keys
+  only from open rings, claimed concepts actually trained, and the whole campaign completable in order.
+- Until step 6, progress (mission stars, skill evidence, known chapters) lives in local storage
+  (`stores/progress.ts`) behind the `ProgressView` interface the unlock engine reads. Tiers so far: bronze (clean
+  once) and silver (clean on three days); gold and platinum need tempo grading and spaced review.
+- Until step 8, a mission whose only missing requirement is a Crash Course chapter offers "I already know this".
+  The vault importer moved from step 5 to step 8, next to the screens that show its output.
 - Web MIDI in Electron needs the `midiSysex` permission even for plain note messages: current Chromium gates all
   Web MIDI behind it. Both `midi` and `midiSysex` are allowed in `src/main/index.ts`; nothing else is.
 - The renderer runs sandboxed with context isolation. The preload is CommonJS because sandboxed preloads must be.

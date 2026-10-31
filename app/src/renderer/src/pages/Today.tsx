@@ -1,31 +1,23 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useCampaign } from '@/app/useProgressView'
 import { LevelBar, MasteryBadge, Streak, type StreakDay, type Tier } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { SetupNotice } from '@/components/setup/SetupNotice'
 import { ChapterRow } from '@/components/theory/reading'
 import { Badge } from '@/components/ui/Badge'
-import { buttonClass } from '@/components/ui/Button'
+import { Button, buttonClass } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/Panel'
 import { ProgressBar, ProgressRing } from '@/components/ui/Progress'
-import { PREVIEW_LESSON } from '@/content/preview'
+import { actOf } from '@/content'
+import { generate } from '@/engine/generators'
+import { keyName, parseKey } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
-import { useSession } from '@/stores/session'
+import { useProgress } from '@/stores/progress'
 import { useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
 
-// Sample data until lessons and progress tracking are built (build steps 5 and 6).
+// Sample data for the panels that progress tracking fills in build step 6.
 const SAMPLE = {
-  nextLesson: {
-    track: 'Track 3 · Diatonic Harmony · Unit 1 · Lesson 3.3',
-    title: 'First inversion: smoother moves',
-    intro:
-      'So far you have played every chord with its root at the bottom. That works, but it makes your hand jump from place to place. In this lesson you will learn to turn a chord over so its third sits at the bottom, and you will hear how much more smoothly one chord leads into the next. This is how a string section moves between chords, and once it is in your hand you will do it without thinking.',
-    keys: {
-      54: { role: 'third', label: '3', finger: 1 },
-      57: { role: 'fifth', label: '5', finger: 2 },
-      62: { role: 'root', label: 'R', finger: 5 },
-    } satisfies Record<number, KeyState>,
-  },
   goal: { used: 18, budget: 30 },
   streak: {
     days: 23,
@@ -42,7 +34,7 @@ const SAMPLE = {
 
 const SESSION_STEPS = [
   { title: 'Warm-up review', detail: '12 chords from earlier lessons. Done, all clean.', state: 'done' },
-  { title: 'Learn', detail: 'First inversion: smoother moves', state: 'now' },
+  { title: 'Learn', detail: 'Your next mission', state: 'now' },
   {
     title: 'Apply',
     detail: 'Play the lesson’s progression into a string pad, the way you would in a session.',
@@ -51,13 +43,25 @@ const SESSION_STEPS = [
 ] as const
 
 export function Today() {
-  const { nextLesson, goal, streak, level, weakSpots } = SAMPLE
+  const { goal, streak, level, weakSpots } = SAMPLE
   const navigate = useNavigate()
   const calibration = useSettings((s) => s.calibration)
-  const startLesson = () => {
-    useSession.getState().start(PREVIEW_LESSON, calibration ? [calibration.low, calibration.high] : [48, 72])
-    void navigate({ to: '/play' })
+  const markChapterKnown = useProgress((s) => s.markChapterKnown)
+  const { status } = useCampaign()
+  const next = status.find((s) => s.state === 'current') ?? status.find((s) => s.needsChapter)
+  const mission = next?.mission
+  const act = mission && actOf(mission)
+  const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
+
+  // A glimpse of the first thing the mission asks for, drawn on the player's own keyboard.
+  const firstItem = mission?.items[0]
+  const preview = firstItem ? generate(firstItem.spec, { range, seed: 1 }).targets[0] : undefined
+  const previewKeys: Partial<Record<number, KeyState>> = {}
+  if (preview && !firstItem?.spec.kind.match(/echo|findNotes/)) {
+    for (const n of preview.notes) previewKeys[n.midi] = { role: n.role ?? 'melody', label: n.label }
   }
+  const keys = mission ? [mission.home, ...(mission.apply ?? [])].filter((k): k is string => Boolean(k)) : []
+  const open = () => mission && navigate({ to: '/mission/$missionId', params: { missionId: mission.id } })
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
@@ -65,41 +69,68 @@ export function Today() {
           new Date(),
         )}
         title="Good evening"
-        intro="Yesterday you got first-inversion chords clean in G major. Today we take the same idea into D major, where the F♯ changes the shape of your hand a little. Your warm-up is already done, so you can go straight into the lesson."
-        aside={<Badge tone="warning">Sample data</Badge>}
+        intro="Your next mission is below. Take it slowly and aim for clean playing rather than speed; the stars follow accuracy."
+        aside={<Badge tone="warning">Streak, rank and challenges are sample data</Badge>}
       />
 
       <SetupNotice />
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-6">
         <div className="col-span-2 flex min-w-0 flex-col gap-5 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_30%,var(--color-line))] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_12%,var(--color-stage-100))_0%,var(--color-stage-100)_55%)] p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="sky">Up next</Badge>
-            <span className="text-body-sm text-ink-muted">{nextLesson.track}</span>
-          </div>
-          <h2 className="m-0 font-display text-[34px]/10 font-medium">{nextLesson.title}</h2>
-          <p className="m-0 max-w-[64ch] text-[16px]/[26px]">{nextLesson.intro}</p>
-          <Keyboard
-            keys={nextLesson.keys}
-            labels="active"
-            height={112}
-            className="overflow-hidden rounded-sm"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              <Badge icon="clock">14 min</Badge>
-              <Badge>Wait mode</Badge>
-              <Badge>D major</Badge>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/theory" className={cn(buttonClass('ghost'), 'no-underline')}>
-                Read about inversions first
-              </Link>
-              <button type="button" onClick={startLesson} className={buttonClass('primary', 'lg')}>
-                Start lesson
-              </button>
-            </div>
-          </div>
+          {mission ? (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="sky">Up next</Badge>
+                <span className="text-body-sm text-ink-muted">
+                  {mission.id} · {act?.id === 0 ? 'Prologue' : `Act ${act?.id}`} · {act?.title}
+                </span>
+              </div>
+              <h2 className="m-0 font-display text-[34px]/10 font-medium">{mission.title}</h2>
+              <p className="m-0 max-w-[64ch] text-[16px]/[26px]">{mission.intro[0]}</p>
+              {Object.keys(previewKeys).length > 0 && (
+                <Keyboard
+                  low={range[0]}
+                  high={range[1]}
+                  keys={previewKeys}
+                  labels="active"
+                  height={112}
+                  className="overflow-hidden rounded-sm"
+                />
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  <Badge icon="clock">{mission.minutes} min</Badge>
+                  {keys.map((k) => (
+                    <Badge key={k}>{keyName(parseKey(k))}</Badge>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  {next?.needsChapter && (
+                    <Button variant="ghost" onClick={() => markChapterKnown(next.needsChapter as number)}>
+                      I already know chapter {next.needsChapter}
+                    </Button>
+                  )}
+                  <Link to="/course" className={cn(buttonClass('ghost'), 'no-underline')}>
+                    See the course
+                  </Link>
+                  <button type="button" onClick={() => void open()} className={buttonClass('primary', 'lg')}>
+                    {mission.kind === 'setup' ? 'Set up' : 'Open mission'}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              <Badge tone="success">All caught up</Badge>
+              <h2 className="m-0 font-display text-[34px]/10 font-medium">
+                Every written mission is complete
+              </h2>
+              <p className="m-0 max-w-[64ch] text-[16px]/[26px]">
+                The next Acts arrive with later content. Until then, the key map is the best place to spend
+                your time: pick a dim key and drill its core set.
+              </p>
+            </>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-5 rounded-md border border-line bg-stage-100 p-6">

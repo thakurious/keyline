@@ -53,11 +53,11 @@ export function LessonNode({
   return (
     <button
       type="button"
-      disabled={disabled}
+      disabled={disabled && !onClick}
       onClick={onClick}
       className={cn(
         'flex w-full min-w-0 items-center gap-4 rounded-md border border-line px-4 py-3 text-left',
-        disabled ? 'cursor-default bg-transparent' : 'bg-stage-100 hover:bg-stage-200',
+        disabled ? 'bg-transparent hover:bg-stage-100/60' : 'bg-stage-100 hover:bg-stage-200',
         state === 'current' &&
           'border-[color-mix(in_oklab,var(--color-sky)_55%,var(--color-line))] bg-stage-200',
       )}
