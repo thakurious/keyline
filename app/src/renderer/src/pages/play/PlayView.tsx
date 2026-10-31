@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { audio } from '@/audio/engine'
+import { CueCard } from '@/components/game/CueCard'
 import { StarRating } from '@/components/game/rewards'
 import { ChordReadout } from '@/components/music/ChordReadout'
 import { Judgement } from '@/components/music/Judgement'
@@ -50,7 +51,7 @@ function laneState(result: TargetResult | undefined, index: number, current: num
 /** The full-screen play view: falling notes over the player's own keyboard. */
 export function PlayView() {
   const navigate = useNavigate()
-  const { config, exercises, record } = useSession()
+  const { config, exercises, record, played } = useSession()
   const calibration = useSettings((s) => s.calibration)
   const showFingers = useSettings((s) => s.showFingers)
   const middleC = useSettings((s) => s.middleC)
@@ -81,7 +82,7 @@ export function PlayView() {
     },
     [index, record, mode],
   )
-  const player = usePlayer({ exercise, mode, tempo, metronome, run, onFinish })
+  const player = usePlayer({ exercise, mode, tempo, metronome, run, accompany: item?.accompany, onFinish })
   const [laneRef, laneHeight] = useHeight<HTMLDivElement>()
 
   const isLast = index >= exercises.length - 1
@@ -155,7 +156,7 @@ export function PlayView() {
   const ghostNotes: LaneNote[] = (exercise.ghosts ?? []).map((g) => ({
     ...g,
     state: 'ghost',
-    role: 'melody',
+    role: g.role ?? 'melody',
   }))
   const targetNotes: LaneNote[] = exercise.targets.flatMap((t, i) => {
     if (!reveal && i >= player.current) return []
@@ -206,6 +207,10 @@ export function PlayView() {
     <div
       className="flex h-full flex-col gap-3 bg-stage-0 px-6 pt-2 pb-4"
       data-target-notes={target && !player.finished ? target.notes.map((n) => n.midi).join(' ') : ''}
+      data-target-start={target && !player.finished ? target.start : ''}
+      data-target-velocity={target?.velocity && !player.finished ? target.velocity.join(' ') : ''}
+      data-playhead={player.at.toFixed(3)}
+      data-mode={mode}
     >
       <header className="app-drag flex shrink-0 flex-wrap items-center gap-4 pt-1 pr-36">
         <Link to={config.returnTo} className={cn(buttonClass('ghost', 'sm'), 'app-no-drag')}>
@@ -239,7 +244,7 @@ export function PlayView() {
               }}
             />
           ) : (
-            <Badge>Wait mode</Badge>
+            mode === 'wait' && <Badge>Wait mode</Badge>
           )}
           {mode === 'tempo' && (
             <div className="flex items-center gap-1">
@@ -284,152 +289,196 @@ export function PlayView() {
         </div>
       </header>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-5 py-3.5">
-        <Icon name={exercise.hidden ? 'ear' : 'piano'} size={22} className="text-sky" />
-        <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-1">
-          <p className="m-0 text-[16px]/[25px]">
-            {item?.instruction ??
-              (exercise.hidden
-                ? 'Listen to the phrase, then play it back. Press the speaker button to hear it again.'
-                : hints === 'name'
-                  ? `${exercise.title}. Play each step from its name alone; the notes appear once you have played them.`
-                  : hints === 'first'
-                    ? `${exercise.title}. The first ${HINTED_STEPS} steps show their notes. After that, play from the name alone.`
-                    : `${exercise.title}. Play each step when it reaches the line.`)}
-          </p>
-          {exercise.adaptations.map((a) => (
-            <span key={a} className="text-body-sm text-warning">
-              {a}
-            </span>
-          ))}
-        </div>
-      </div>
+      <div className="flex min-h-0 flex-1 gap-4">
+        {config.cue && (
+          <aside className="flex w-[340px] shrink-0 flex-col overflow-y-auto">
+            <CueCard
+              eyebrow="Cue · Boss challenge"
+              title={config.title}
+              tags={[
+                ...(exercise.keyId ? [keyName(parseKey(exercise.keyId))] : []),
+                `${config.cue.tempo} BPM`,
+                `${config.cue.passes.length - 1} passes`,
+              ]}
+              passes={config.cue.passes.map((p, i) => ({
+                ...p,
+                status: played[i] ? 'done' : i === index ? 'current' : undefined,
+                stars: played[i] ? missionStars([played[i].score]) : undefined,
+              }))}
+            />
+          </aside>
+        )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-5 py-3.5">
+            <Icon name={exercise.hidden ? 'ear' : 'piano'} size={22} className="text-sky" />
+            <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-1">
+              <p className="m-0 text-[16px]/[25px]">
+                {item?.instruction ??
+                  (exercise.hidden
+                    ? 'Listen to the phrase, then play it back. Press the speaker button to hear it again.'
+                    : hints === 'name'
+                      ? `${exercise.title}. Play each step from its name alone; the notes appear once you have played them.`
+                      : hints === 'first'
+                        ? `${exercise.title}. The first ${HINTED_STEPS} steps show their notes. After that, play from the name alone.`
+                        : `${exercise.title}. Play each step when it reaches the line.`)}
+              </p>
+              {exercise.adaptations.map((a) => (
+                <span key={a} className="text-body-sm text-warning">
+                  {a}
+                </span>
+              ))}
+            </div>
+          </div>
 
-      {octaveProblem && (
-        <div className="flex shrink-0 items-center gap-3 rounded-md border border-warning/40 bg-warning/10 px-5 py-3 text-[15px]">
-          <Icon name="piano" size={18} className="text-warning" />
-          {exercise.octaveHint === 0
-            ? `Your octave buttons are set ${shift > 0 ? 'up' : 'down'} by ${Math.abs(shift)}. This exercise is about register, so set them back to the middle.`
-            : `This passage needs your octave buttons set ${exercise.octaveHint > 0 ? 'up' : 'down'} by ${Math.abs(exercise.octaveHint)}.`}
-        </div>
-      )}
+          {octaveProblem && (
+            <div className="flex shrink-0 items-center gap-3 rounded-md border border-warning/40 bg-warning/10 px-5 py-3 text-[15px]">
+              <Icon name="piano" size={18} className="text-warning" />
+              {exercise.octaveHint === 0
+                ? `Your octave buttons are set ${shift > 0 ? 'up' : 'down'} by ${Math.abs(shift)}. This exercise is about register, so set them back to the middle.`
+                : `This passage needs your octave buttons set ${exercise.octaveHint > 0 ? 'up' : 'down'} by ${Math.abs(exercise.octaveHint)}.`}
+            </div>
+          )}
 
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-line">
-        <div ref={laneRef} className="min-h-0 flex-1">
-          {laneHeight > 0 && (
-            <NoteLane
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-line">
+            <div ref={laneRef} className="min-h-0 flex-1">
+              {laneHeight > 0 && (
+                <NoteLane
+                  low={range[0]}
+                  high={range[1]}
+                  notes={laneNotes}
+                  at={player.at}
+                  height={laneHeight}
+                  pxPerBeat={Math.max(48, laneHeight / 6)}
+                  beatsPerBar={exercise.beatsPerBar}
+                />
+              )}
+            </div>
+            <Keyboard
               low={range[0]}
               high={range[1]}
-              notes={laneNotes}
-              at={player.at}
-              height={laneHeight}
-              pxPerBeat={Math.max(48, laneHeight / 6)}
-              beatsPerBar={exercise.beatsPerBar}
+              keys={keys}
+              middleC={middleC}
+              labels="active"
+              height={150}
             />
-          )}
-        </div>
-        <Keyboard low={range[0]} high={range[1]} keys={keys} middleC={middleC} labels="active" height={150} />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
-          {target?.chord && reveal && showNotes ? (
-            <ChordReadout
-              // The overlay lets clicks through to the lane; the readout itself can be hovered for an explanation.
-              className="pointer-events-auto"
-              name={target.chord.symbol}
-              numeral={target.chord.numeral}
-              keyName={exercise.keyId ? keyName(parseKey(exercise.keyId)) : undefined}
-            />
-          ) : (
-            <div className="font-display text-display-md font-medium text-ink">
-              {player.finished
-                ? ''
-                : exercise.hidden
-                  ? 'Your turn'
-                  : (target?.prompt ?? (showNotes ? '' : exercise.title))}
-            </div>
-          )}
-          {player.last && (
-            <Judgement key={player.last.id} grade={player.last.grade} detail={player.last.detail} />
-          )}
-        </div>
-
-        {player.countIn > 0 && mode === 'tempo' && (
-          <div className="pointer-events-none absolute inset-0 z-[5] grid place-items-center">
-            <span className="font-display text-[120px] leading-none font-medium text-brass/80">
-              {player.countIn}
-            </span>
-          </div>
-        )}
-
-        {done && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-stage-0/70 backdrop-blur-[2px]">
-            <div className="flex w-[440px] flex-col items-center gap-4 rounded-lg border border-line bg-stage-100 p-7 text-center shadow-raised">
-              <StarRating stars={missionStars([done])} size={28} />
-              <div className="font-display text-display-sm font-medium">
-                {done.clean
-                  ? 'Clean. Nicely done.'
-                  : done.accuracy >= 0.9
-                    ? 'Nearly there.'
-                    : 'Let’s take that again.'}
-              </div>
-              <div className="font-mono text-data text-ink-muted">
-                {Math.round(done.accuracy * 100)}% · {done.wrongNotes} wrong
-                {done.missed ? ` · ${done.missed} missed` : ''}
-                {done.legatoBreaks ? ` · ${done.legatoBreaks} detached` : ''}
-              </div>
-              <div className="flex gap-3">
-                <Button onClick={again} icon="restart">
-                  Again
-                </Button>
-                <Button variant="primary" onClick={next}>
-                  {isLast ? 'See results' : 'Next exercise'}
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-4">
-        <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-          {exercise.targets.map((t, i) => (
-            <li
-              // biome-ignore lint/suspicious/noArrayIndexKey: steps are positional
-              key={i}
-              className={cn(
-                'rounded-sm border px-2 py-1 font-mono text-[12px]',
-                i < doneSteps && 'border-brass/40 bg-brass/10 text-brass',
-                i === player.current && !player.finished && 'border-sky bg-stage-200 text-ink',
-                i > player.current && 'border-line text-ink-faint',
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
+              {target?.chord && reveal && showNotes ? (
+                <ChordReadout
+                  // The overlay lets clicks through to the lane; the readout itself can be hovered for an explanation.
+                  className="pointer-events-auto"
+                  name={target.chord.symbol}
+                  numeral={target.chord.numeral}
+                  keyName={exercise.keyId ? keyName(parseKey(exercise.keyId)) : undefined}
+                />
+              ) : (
+                <div className="font-display text-display-md font-medium text-ink">
+                  {player.finished
+                    ? ''
+                    : exercise.hidden
+                      ? 'Your turn'
+                      : (target?.prompt ?? (showNotes ? '' : exercise.title))}
+                </div>
               )}
-            >
-              {reveal || i < player.current
-                ? (t.chord?.numeral ?? t.notes.map((n) => n.label).join(' '))
-                : '?'}
-            </li>
-          ))}
-        </ol>
-        <div className="flex gap-6 text-body-sm text-ink-muted">
-          <span>
-            Steps{' '}
-            <strong className="font-mono text-[15px] text-ink">
-              {doneSteps} / {exercise.targets.length}
-            </strong>
-          </span>
-          <span>
-            Wrong notes <strong className="font-mono text-[15px] text-ink">{player.wrongNotes}</strong>
-          </span>
-          {avgOffset !== undefined && (
-            <span>
-              Average timing{' '}
-              <strong className="font-mono text-[15px] text-ink">
-                {avgOffset > 0 ? '+' : ''}
-                {avgOffset} ms
-              </strong>
-            </span>
+              {player.last && (
+                <Judgement key={player.last.id} grade={player.last.grade} detail={player.last.detail} />
+              )}
+            </div>
+
+            {player.countIn > 0 && mode === 'tempo' && (
+              <div className="pointer-events-none absolute inset-0 z-[5] grid place-items-center">
+                <span className="font-display text-[120px] leading-none font-medium text-brass/80">
+                  {player.countIn}
+                </span>
+              </div>
+            )}
+
+            {done && (
+              <div className="absolute inset-0 z-10 grid place-items-center bg-stage-0/70 backdrop-blur-[2px]">
+                <div className="flex w-[440px] flex-col items-center gap-4 rounded-lg border border-line bg-stage-100 p-7 text-center shadow-raised">
+                  <StarRating stars={missionStars([done])} size={28} />
+                  <div className="font-display text-display-sm font-medium">
+                    {done.clean
+                      ? 'Clean. Nicely done.'
+                      : done.accuracy >= 0.9
+                        ? 'Nearly there.'
+                        : 'Let’s take that again.'}
+                  </div>
+                  <div className="font-mono text-data text-ink-muted">
+                    {Math.round(done.accuracy * 100)}% · {done.wrongNotes} wrong
+                    {done.missed ? ` · ${done.missed} missed` : ''}
+                    {done.legatoBreaks ? ` · ${done.legatoBreaks} detached` : ''}
+                  </div>
+                  <div className="flex gap-3">
+                    <Button onClick={again} icon="restart">
+                      Again
+                    </Button>
+                    <Button variant="primary" onClick={next}>
+                      {isLast ? 'See results' : 'Next exercise'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {config.cue && (
+            <div className="flex shrink-0 flex-wrap items-center gap-5 text-body-sm text-ink-muted">
+              <span className="flex items-center gap-2">
+                <span className="inline-block h-3 w-5 rounded-[3px] border border-dashed border-ink-muted" />
+                Earlier passes, playing back
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="inline-block h-3 w-5 rounded-[3px] bg-note-melody" />
+                Your part
+              </span>
+              <span className="font-mono text-[12px]">
+                Wait mode first, then once at {config.cue.tempo} BPM
+              </span>
+            </div>
           )}
+          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-4">
+            <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+              {exercise.targets.map((t, i) => (
+                <li
+                  // biome-ignore lint/suspicious/noArrayIndexKey: steps are positional
+                  key={i}
+                  className={cn(
+                    'rounded-sm border px-2 py-1 font-mono text-[12px]',
+                    i < doneSteps && 'border-brass/40 bg-brass/10 text-brass',
+                    i === player.current && !player.finished && 'border-sky bg-stage-200 text-ink',
+                    i > player.current && 'border-line text-ink-faint',
+                  )}
+                >
+                  {reveal || i < player.current
+                    ? (t.chord?.numeral ?? t.notes.map((n) => n.label).join(' '))
+                    : '?'}
+                </li>
+              ))}
+            </ol>
+            <div className="flex gap-6 text-body-sm text-ink-muted">
+              <span>
+                Steps{' '}
+                <strong className="font-mono text-[15px] text-ink">
+                  {doneSteps} / {exercise.targets.length}
+                </strong>
+              </span>
+              <span>
+                Wrong notes <strong className="font-mono text-[15px] text-ink">{player.wrongNotes}</strong>
+              </span>
+              {avgOffset !== undefined && (
+                <span>
+                  Average timing{' '}
+                  <strong className="font-mono text-[15px] text-ink">
+                    {avgOffset > 0 ? '+' : ''}
+                    {avgOffset} ms
+                  </strong>
+                </span>
+              )}
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
     </div>
   )
 }

@@ -386,9 +386,10 @@ export const ACT_2: Act = {
       concepts: ['progression.I-vi-IV-V'],
       home: 'D',
       allowTempo: true,
+      tempo: 72,
       intro: [
         'Dusk. After everything, the hero sees the lights of the village again. The strings carry the moment, and the melody arrives just as the camera finds the house.',
-        'The progression is I–vi–IV–V in D major. You will build it in four passes, the way you would in your own sessions: bass, harmony, melody, then a counter-line for the horn.',
+        'The progression is I–vi–IV–V in D major. You will build it in four passes, the way you would in your own sessions: bass, harmony, melody, then a counter-line for the horn. Each pass you record plays back under the next, and at the end you play the horn line once more at 72 BPM over the whole cue.',
       ],
       items: [
         {
@@ -400,11 +401,13 @@ export const ACT_2: Act = {
           },
           instruction:
             'Pass 1, celli and basses. The roots: D, B, G, A, a whole bar each. Hold each one right up to the next.',
+          pass: { name: 'Bass pass', instrument: 'Celli and basses · roots' },
         },
         {
           spec: { kind: 'progression', key: 'D', numerals: ['I', 'vi', 'IV', 'V'], startInversion: 1 },
           instruction:
-            'Pass 2, violas. The four chords, voice-led from a first-inversion D. Keep shared notes held.',
+            'Pass 2, violas. Your bass line plays back as you go. The four chords, voice-led from a first-inversion D. Keep shared notes held.',
+          pass: { name: 'Harmony pass', instrument: 'Violas · voice-led chords' },
         },
         {
           spec: {
@@ -414,12 +417,14 @@ export const ACT_2: Act = {
             tokens: '5/h 3/q 4/q | 3/h 1/h | 6_/q 1/q 2/q 1/q | 2/w',
           },
           instruction:
-            'Pass 3, the violin melody. Join every note to the next, and give the long notes their full length.',
+            'Pass 3, the violin melody. The bass and violas play back under you. Join every note to the next, and give the long notes their full length.',
+          pass: { name: 'Melody pass', instrument: 'Violins I · legato' },
         },
         {
           spec: { kind: 'melody', key: 'D', title: 'Pass 4 · French horn', tokens: '3/w | 3/w | 4/w | 4/w' },
           instruction:
             'Pass 4, the horn. Just two notes, F♯ and G, a whole bar each. Over the A chord, that G adds a gentle tension that resolves when the scene returns home.',
+          pass: { name: 'Counter-line', instrument: 'French horn' },
         },
       ],
     },

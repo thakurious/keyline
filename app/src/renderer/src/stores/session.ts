@@ -16,6 +16,19 @@ export interface SessionItem {
   tempo?: number
   /** Overrides whether the octave matters (Practice lets the player choose). */
   octave?: 'exact' | 'pitchClass'
+  /** Other items of the session drawn as ghost notes behind this one (a Cue's earlier passes). */
+  ghostsFrom?: number[]
+  /** Play the ghost notes as the player goes, so the earlier passes accompany them. */
+  accompany?: boolean
+  /** The mission this item checks, in a warm-up that can test out of several missions at once. */
+  missionId?: string
+}
+
+/** A Cue (docs/03 §4): the passes, named for the card beside the lane. */
+export interface CueInfo {
+  passes: { name: string; instrument?: string }[]
+  /** The tempo of the final take. */
+  tempo: number
 }
 
 export interface SessionConfig {
@@ -44,6 +57,9 @@ export interface SessionConfig {
   hints?: 'all' | 'first' | 'name'
   /** A piece from My music, and the section this session plays, so its progress is recorded. */
   piece?: { id: string; unit: string }
+  cue?: CueInfo
+  /** A playing warm-up: each mission whose items all reach the two-star standard is completed (tested out). */
+  testOut?: boolean
 }
 
 interface SessionState {
@@ -60,6 +76,20 @@ interface SessionState {
   restart: (range: [number, number]) => void
 }
 
+/** Items that take their ghosts from other items get those items' notes, as generated for this keyboard. */
+export function withGhosts(items: SessionItem[], exercises: Exercise[]): Exercise[] {
+  return exercises.map((exercise, i) => {
+    const from = items[i]?.ghostsFrom
+    if (!from?.length) return exercise
+    const ghosts = from.flatMap((j) =>
+      (exercises[j]?.targets ?? []).flatMap((t) =>
+        t.notes.map((n) => ({ midi: n.midi, start: t.start, dur: t.dur, role: n.role })),
+      ),
+    )
+    return { ...exercise, ghosts, accompaniment: ghosts }
+  })
+}
+
 /** The practice session being played. Missions (step 5) and Practice (step 7) create these. */
 export const useSession = create<SessionState>((set, get) => ({
   exercises: [],
@@ -70,12 +100,15 @@ export const useSession = create<SessionState>((set, get) => ({
     const seed = Math.floor(Math.random() * 1_000_000)
     set({
       config,
-      exercises: config.items.map((item, i) => {
-        const exercise = generate(item.spec, { range, seed: seed + i })
-        return item.octave
-          ? { ...exercise, strictness: { ...exercise.strictness, octave: item.octave } }
-          : exercise
-      }),
+      exercises: withGhosts(
+        config.items,
+        config.items.map((item, i) => {
+          const exercise = generate(item.spec, { range, seed: seed + i })
+          return item.octave
+            ? { ...exercise, strictness: { ...exercise.strictness, octave: item.octave } }
+            : exercise
+        }),
+      ),
       played: {},
       startedAt: Date.now(),
       recorded: false,

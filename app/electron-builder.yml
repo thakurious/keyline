@@ -23,6 +23,9 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
 linux:
-  target: [AppImage, deb]
+  # deb needs a homepage and a maintainer email in package.json before it can be built.
+  target: [AppImage]
   category: Audio
   maintainer: Keyline
+  executableName: keyline
+  syncDesktopName: true

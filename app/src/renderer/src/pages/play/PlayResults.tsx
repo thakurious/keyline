@@ -6,15 +6,16 @@ import { MasteryBadge, StarRating } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { StatTile } from '@/components/ui/StatTile'
+import { missionById } from '@/content'
 import { sessionFeedback } from '@/engine/feedback'
-import { missionStars, reviewRating } from '@/engine/grader/score'
+import { type ExerciseScore, missionStars, reviewRating } from '@/engine/grader/score'
 import { skillLabel } from '@/engine/review'
 import type { Take } from '@/engine/take'
 import { takesToMidi } from '@/engine/take'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
-import { useSession } from '@/stores/session'
+import { type SessionConfig, useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 
 const HEADLINE = ['Let’s take that again', 'A solid start', 'Clean, careful work', 'Beautifully played']
@@ -43,6 +44,7 @@ export function PlayResults() {
       proveIt: config.proveIt,
       taskId: config.taskId,
       piece: config.piece,
+      testOuts: config.testOut ? provedMissions(config, list) : undefined,
       stars: missionStars(scores),
       accuracy: total ? hits / total : 0,
       date: localDate(),
@@ -180,6 +182,8 @@ export function PlayResults() {
           ))}
         </section>
 
+        {config.testOut && <ProvedMissions ids={provedMissions(config, list)} total={config.items.length} />}
+
         <TakeExport title={config.title} list={list} saved={saved} onSaved={setSaved} />
 
         <footer className="flex flex-wrap justify-center gap-3">
@@ -251,6 +255,37 @@ function TakeExport({
       <Button icon="download" onClick={save} disabled={busy} data-export-take="">
         {saved?.path ? 'Save again' : 'Save as MIDI'}
       </Button>
+    </section>
+  )
+}
+
+/** Missions whose every warm-up item reached the two-star standard. */
+function provedMissions(
+  config: SessionConfig,
+  list: { exercise: { id: string }; score: ExerciseScore }[],
+): string[] {
+  const byMission = new Map<string, boolean>()
+  const exercises = useSession.getState().exercises
+  config.items.forEach((item, i) => {
+    if (!item.missionId) return
+    const played = list.find((p) => p.exercise.id === exercises[i]?.id)
+    const ok = played !== undefined && missionStars([played.score]) >= 2
+    byMission.set(item.missionId, (byMission.get(item.missionId) ?? true) && ok)
+  })
+  return [...byMission].filter(([, ok]) => ok).map(([id]) => id)
+}
+
+function ProvedMissions({ ids, total }: { ids: string[]; total: number }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-md border border-line bg-stage-100 px-6 py-5">
+      <span className="text-label font-semibold text-brass uppercase">What you proved</span>
+      <p className="m-0 max-w-[70ch] text-[16px]/[26px]">
+        {ids.length === 0
+          ? 'None of the checks reached the two-star standard this time, so the course starts you at the beginning of Act I. That is no bad thing: the early missions are quick when your hands already know the way, and you can try any of them with Prove it whenever you like.'
+          : ids.length === total
+            ? 'You proved every mission in Act I, so they are all complete. Your next step on the course is the first Cue, Title Card, where you put a bass line and a theme together.'
+            : `You proved ${ids.length} of the ${total} Act I missions, so those are complete: ${ids.map((id) => `${id} (${missionById(id)?.title ?? ''})`).join(', ')}. ${total - ids.length === 1 ? 'The one left is waiting on the course map, and it has Prove it if you want another go.' : 'The others are waiting on the course map, and each one has Prove it if you want another go.'}`}
+      </p>
     </section>
   )
 }

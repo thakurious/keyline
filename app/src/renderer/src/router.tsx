@@ -29,6 +29,7 @@ import { ChapterPage } from './pages/theory/ChapterPage'
 import { Glossary } from './pages/theory/Glossary'
 import { Placement } from './pages/theory/Placement'
 import { DeepPart, Theory } from './pages/theory/Theory'
+import { Welcome } from './pages/Welcome'
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -96,6 +97,7 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/engine', component: EngineLab }),
   ]),
   // Full-window screens.
+  createRoute({ getParentRoute: () => rootRoute, path: '/welcome', component: Welcome }),
   createRoute({ getParentRoute: () => rootRoute, path: '/setup/calibrate', component: Calibrate }),
   createRoute({ getParentRoute: () => rootRoute, path: '/play', component: PlayView }),
   createRoute({ getParentRoute: () => rootRoute, path: '/play/results', component: PlayResults }),

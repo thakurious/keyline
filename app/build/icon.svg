@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 26 26">
+  <title>Keyline</title>
+  <!-- The Keyline mark on the stage colour, inset like a macOS app tile. -->
+  <rect x="0.8" y="0.8" width="24.4" height="24.4" rx="5.4" fill="#12151d"/>
+  <g transform="translate(13 13) scale(0.72) translate(-13 -13.25)">
+    <rect x="3" y="3" width="9.5" height="17" rx="1.5" fill="#e9e3d6"/>
+    <rect x="13.5" y="3" width="9.5" height="17" rx="1.5" fill="#e9e3d6"/>
+    <rect x="9.5" y="3" width="7" height="10.5" rx="1" fill="#16181f"/>
+    <rect x="3" y="21.5" width="20" height="2" rx="1" fill="#e8ae5c"/>
+  </g>
+</svg>

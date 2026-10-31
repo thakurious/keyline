@@ -9,6 +9,8 @@ export interface MissionItem {
   /** Defaults to wait mode. Rhythm work runs in tempo mode. */
   mode?: 'wait' | 'tempo'
   tempo?: number
+  /** Cues: the pass this item records, for the card beside the lane. */
+  pass?: { name: string; instrument: string }
 }
 
 export type MissionKind = 'setup' | 'learn' | 'drill' | 'ear' | 'create' | 'cue'
@@ -41,6 +43,8 @@ export interface Mission {
   /** Optional steps never become "Up next" and never block anything. */
   optional?: boolean
   allowTempo?: boolean
+  /** Cues: the tempo of the final take, played once over everything recorded. */
+  tempo?: number
 }
 
 export interface Act {

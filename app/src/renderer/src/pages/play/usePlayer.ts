@@ -59,6 +59,8 @@ interface Options {
   metronome: boolean
   /** Bump to restart the same exercise. */
   run: number
+  /** Play the exercise's accompaniment (earlier passes, other parts) along with the player. */
+  accompany?: boolean
   /** Called once the exercise is over, with the grading and everything the player actually played. */
   onFinish: (score: ExerciseScore, results: TargetResult[], take: Take) => void
 }
@@ -67,7 +69,15 @@ interface Options {
  * Runs one exercise: a frame clock for the lane, the right grader for the mode, MIDI routed into it, and a
  * callback once it is finished.
  */
-export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: Options): PlayerState {
+export function usePlayer({
+  exercise,
+  mode,
+  tempo,
+  metronome,
+  run,
+  accompany,
+  onFinish,
+}: Options): PlayerState {
   const grader = useRef<WaitGrader | TempoGrader | undefined>(undefined)
   const finishedRef = useRef(false)
   const onFinishRef = useRef(onFinish)
@@ -95,6 +105,23 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
     // The take: every key and pedal event of this attempt, kept for export as a MIDI file.
     const events: TakeEvent[] = []
     let zero: number | undefined
+    const backing = accompany ? (ex.accompaniment ?? []) : []
+    const beatSec = beatMs / 1000
+    // In wait mode the backing follows the player: striking a step plays the backing up to the next step.
+    const accompanyStep = (k: number) => {
+      const from = ex.targets[k]?.start ?? 0
+      const to = ex.targets[k + 1]?.start ?? Number.POSITIVE_INFINITY
+      const notes = backing.filter((b) => b.start >= from - 1e-6 && b.start < to - 1e-6)
+      if (notes.length)
+        audio.playPassage(
+          notes.map((b) => ({
+            midi: b.midi,
+            start: (b.start - from) * beatSec,
+            dur: b.dur * beatSec * 0.95,
+            velocity: 58,
+          })),
+        )
+    }
 
     finishedRef.current = false
     setCurrent(0)
@@ -135,12 +162,23 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
       }
       raf = requestAnimationFrame(loop)
     } else {
-      const beatSec = beatMs / 1000
       const countBeats = ex.beatsPerBar
       const ctxStart = audio.currentTime + 0.4
       const totalBeats = countBeats + Math.ceil(endBeat)
       for (let i = 0; i < (metronome ? totalBeats : countBeats); i++) {
         cancels.push(audio.click(ctxStart + i * beatSec, i % ex.beatsPerBar === 0))
+      }
+      // The backing is scheduled on the same clock as the clicks.
+      if (backing.length) {
+        const lead = ctxStart + countBeats * beatSec - (audio.currentTime + 0.05)
+        audio.playPassage(
+          backing.map((b) => ({
+            midi: b.midi,
+            start: lead + b.start * beatSec,
+            dur: b.dur * beatSec * 0.95,
+            velocity: 58,
+          })),
+        )
       }
       // Beat 0 is when the first note should be heard; the grader adds the player's own measured delay.
       const startTime = audio.toPerformanceTime(ctxStart + countBeats * beatSec) + audio.outputLatencyMs()
@@ -176,7 +214,9 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
       events.push(e.type === 'sustain' ? { type: 'sustain', on: e.on, time: e.time } : { ...e })
       if (e.type === 'sustain') return
       const played = { note: e.note, velocity: e.velocity, time: e.time }
+      const before = g.current
       const fb = e.type === 'noteon' ? g.noteOn(played) : g.noteOff(played)
+      if (backing.length && g instanceof WaitGrader) for (let k = before; k < g.current; k++) accompanyStep(k)
       const j = judge(fb)
       if (j) setLast(j)
       if (fb.some((f) => f.kind === 'wrong')) setWrongNotes((n) => n + 1)
@@ -189,8 +229,10 @@ export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: O
       cancelAnimationFrame(raf)
       stop()
       for (const c of cancels) c()
+      // Backing notes already scheduled would otherwise carry on into the next exercise.
+      if (backing.length) audio.allNotesOff()
     }
-  }, [exercise, mode, tempo, metronome, run])
+  }, [exercise, mode, tempo, metronome, run, accompany])
 
   return { at, current, last, finished, wrongNotes, countIn, results }
 }

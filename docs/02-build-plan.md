@@ -13,7 +13,8 @@ The order we build the app in. Each step ends with something that runs.
 | 7 | **Practice builder.** Chords, scales, progressions, ear and melody drills in any keys; positions, voicing, tempo, length; difficulty as hint levels; saved drills in the database; Surprise me | Done |
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
-| 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Next |
+| 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | Next |
 
 ## Stack (step 1)
 
@@ -113,4 +114,28 @@ The order we build the app in. Each step ends with something that runs.
   process (`src/main/files.ts`).
 - Backups now include `codex_unlock` and `piece`; older backups without them still restore.
 - The play view's overlays sit above the lane (`z-10`), since ghost notes could otherwise cover the summary card.
+- **Cues** (`content/session.ts` `cueSession`): a Cue plays its passes in wait mode, each with the earlier passes
+  drawn as ghosts (in their role colours) and playing back underneath, then one final take of the last pass at the
+  Cue's `tempo` over everything. Items say where their ghosts come from (`ghostsFrom`) and whether they are heard
+  (`accompany`); `withGhosts` in `stores/session.ts` fills them in once every pass is generated for the keyboard. In
+  wait mode the backing follows the player: striking a step plays the backing up to the next step. In tempo mode it
+  is scheduled on the click's clock. My music uses the same backing at the parts' real pitch. The play view shows a
+  CueCard with each pass's status beside the lane; the briefing shows the same card with "Score this cue". Cue
+  missions name their passes (`pass` on each item). A test checks that every Cue's passes are the same length.
+- **Welcome** (`pages/Welcome.tsx`, `/welcome`): name and level, connect and measure the keyboard (the calibrate
+  screen returns to it), the timing check, then a start that suits the level: Crash Course chapter 1, the placement
+  test, or the playing warm-up. Every step can be skipped. A fresh install is sent there from the app shell; anyone
+  with progress or a calibration from before is marked as onboarded instead. Settings has the name and "Run the
+  welcome again". Today greets the player by name.
+- **Playing warm-up** (`warmUpSession`): the final check of every main Act I mission in one session. Each mission
+  whose check reaches the two-star standard is completed as tested out (`testOuts` on the session record), the way
+  Prove it completes one mission. The full Act exam (Cue plus mixed drill, docs/03 §9.6) is still to come.
+- The play view exposes `data-target-start`, `data-target-velocity`, `data-playhead` and `data-mode` beside
+  `data-target-notes`, so end-to-end tests can play tempo-mode and dynamics exercises properly.
+- **Packaging:** `build/icon.svg` (rendered to `build/icon.png`, 1024 px) is the mark on a stage-colour tile;
+  electron-builder makes the macOS and Windows icons from it. `desktopName` and `syncDesktopName` link the Linux window
+  to its launcher. Built on Linux: the AppImage (run and checked: welcome, samples through `keyline-asset://`,
+  SQLite progress), the Windows NSIS installer and an Apple Silicon `.app` zip (both built, neither run). Nothing is
+  code-signed, so macOS Gatekeeper and Windows SmartScreen will warn. **Outstanding:** the `.deb` needs a homepage
+  and maintainer email in `package.json`; the `.dmg` and signing need a Mac.
 

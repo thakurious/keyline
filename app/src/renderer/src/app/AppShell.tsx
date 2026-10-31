@@ -1,4 +1,5 @@
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { dueSkills } from '@/engine/review'
@@ -32,6 +33,23 @@ export function AppShell() {
   const device = useDevice()
   const calibration = useSettings((s) => s.calibration)
   const snapshot = useProgress((s) => s.snapshot)
+  const loaded = useProgress((s) => s.loaded)
+  const onboarded = useSettings((s) => s.onboarded)
+  const navigate = useNavigate()
+
+  // A first run goes to the welcome. Anyone with progress from before the welcome existed has clearly started.
+  useEffect(() => {
+    if (!loaded || onboarded) return
+    const started =
+      calibration !== undefined ||
+      snapshot.chapters.length > 0 ||
+      Object.keys(snapshot.missions).length > 0 ||
+      Object.keys(snapshot.skills).length > 0 ||
+      Object.keys(snapshot.theory).length > 0
+    if (started) useSettings.getState().update({ onboarded: true })
+    else void navigate({ to: '/welcome' })
+  }, [loaded, onboarded, calibration, snapshot, navigate])
+
   const due = dueSkills(snapshot).length
   const newEntries = Object.values(snapshot.codex).filter((c) => !c.seen).length
   const nav = NAV.map((item) =>

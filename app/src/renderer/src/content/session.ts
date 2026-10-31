@@ -1,6 +1,7 @@
 import type { SessionKind } from '@shared/progress'
 import { skillLabel, specForSkill } from '@/engine/review'
 import type { SessionConfig, SessionItem } from '@/stores/session'
+import { ACT_1 } from './act1'
 import { actOf } from './index'
 import type { Mission } from './types'
 
@@ -16,6 +17,7 @@ export function missionSession(
   const items = options.proveIt
     ? check.map((i) => mission.items[i]).filter((i) => i !== undefined)
     : mission.items
+  if (mission.kind === 'cue' && !options.proveIt) return cueSession(mission)
   return {
     title: options.proveIt ? `Prove it: ${mission.title}` : mission.title,
     subtitle: `${mission.id} · ${act?.title ?? ''}`,
@@ -32,6 +34,56 @@ export function missionSession(
       mode: item.mode,
       tempo: item.tempo,
     })),
+  }
+}
+
+/**
+ * A Cue as a session (docs/03 §8): the passes in wait mode, each with the passes before it drawn as ghosts and
+ * playing back underneath, then one final take of the last pass at tempo over everything else.
+ */
+export function cueSession(mission: Mission): SessionConfig {
+  const act = actOf(mission)
+  const tempo = mission.tempo ?? 72
+  const passes: SessionItem[] = mission.items.map((item, i) => ({
+    spec: item.spec,
+    instruction: item.instruction,
+    ghostsFrom: Array.from({ length: i }, (_, j) => j),
+    accompany: true,
+  }))
+  const last = mission.items.at(-1)
+  const lastName = last?.pass?.name.toLowerCase() ?? 'last pass'
+  const final: SessionItem[] = last
+    ? [
+        {
+          spec: last.spec,
+          instruction: `The final take. Everything you have recorded plays back at ${tempo} BPM, and you play the ${lastName} over it once, in time. Listen to the count-in and come in on the first beat. Don’t chase a note you missed; keep going, the way you would if the orchestra were really playing.`,
+          mode: 'tempo',
+          tempo,
+          ghostsFrom: mission.items.slice(0, -1).map((_, j) => j),
+          accompany: true,
+        },
+      ]
+    : []
+  return {
+    title: mission.title,
+    subtitle: `${mission.id} · ${act?.title ?? ''} · Cue`,
+    missionId: mission.id,
+    kind: 'cue',
+    missionItems: mission.items.length,
+    mode: 'wait',
+    allowTempo: false,
+    returnTo: `/mission/${mission.id}`,
+    items: [...passes, ...final],
+    cue: {
+      tempo,
+      passes: [
+        ...mission.items.map((item, i) => ({
+          name: item.pass?.name ?? `Pass ${i + 1}`,
+          instrument: item.pass?.instrument,
+        })),
+        { name: 'Final take', instrument: `Everything at ${tempo} BPM` },
+      ],
+    },
   }
 }
 
@@ -64,5 +116,38 @@ export function skillSession(options: {
     returnTo: options.returnTo,
     kind: options.kind,
     taskId: options.taskId,
+  }
+}
+
+/**
+ * The playing warm-up offered at the start to players who can already play a little: the final check of each
+ * main Act I mission, one after another. Every mission whose check reaches the two-star standard is completed,
+ * the way "Prove it" completes a single mission.
+ */
+export function warmUpSession(): SessionConfig {
+  const missions = ACT_1.missions.filter((m) => m.kind !== 'cue' && m.kind !== 'setup' && !m.optional)
+  const items: SessionItem[] = missions.flatMap((m) => {
+    const index = (m.check ?? [m.items.length - 1]).at(-1) ?? m.items.length - 1
+    const item = m.items[index]
+    if (!item) return []
+    return [
+      {
+        spec: item.spec,
+        instruction: `From mission ${m.id}, ${m.title}. ${item.instruction}`,
+        mode: item.mode,
+        tempo: item.tempo,
+        missionId: m.id,
+      },
+    ]
+  })
+  return {
+    title: 'Playing warm-up',
+    subtitle: 'Act I · test out what you already know',
+    items,
+    mode: 'wait',
+    allowTempo: false,
+    returnTo: '/course',
+    kind: 'practice',
+    testOut: true,
   }
 }

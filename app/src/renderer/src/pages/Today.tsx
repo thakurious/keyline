@@ -32,6 +32,7 @@ export function Today() {
   const navigate = useNavigate()
   const calibration = useSettings((s) => s.calibration)
   const budget = useSettings((s) => s.dailyBudgetMin)
+  const playerName = useSettings((s) => s.playerName)
   const snapshot = useProgress((s) => s.snapshot)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const { status } = useCampaign()
@@ -126,7 +127,7 @@ export function Today() {
         eyebrow={new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(
           new Date(),
         )}
-        title={greeting()}
+        title={playerName ? `${greeting()}, ${playerName}` : greeting()}
         intro={intro}
       />
 

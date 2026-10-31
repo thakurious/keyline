@@ -33,6 +33,14 @@ export interface Settings {
   showFingers: boolean
   gradeVelocity: boolean
   colourBlindNotes: boolean
+  /** What the player asked to be called. */
+  playerName?: string
+  /** What they told us at the start: new to theory, theory but not playing, or playing a little. */
+  level?: 'new' | 'theory' | 'some'
+  /** The first-run welcome is finished (or was never needed: progress from before it existed). */
+  onboarded?: boolean
+  /** Where the welcome is up to, so measuring the keyboard on its own screen can come back to it. */
+  welcomeStep?: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {

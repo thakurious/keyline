@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { audio, useAudio } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
@@ -7,7 +7,7 @@ import { TimingCheck } from '@/components/setup/TimingCheck'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
-import { SegmentedControl, Select, Slider, Switch } from '@/components/ui/inputs'
+import { SegmentedControl, Select, Slider, Switch, TextField } from '@/components/ui/inputs'
 import { cn } from '@/lib/cn'
 import { type MiddleC, noteName } from '@/lib/music'
 import { resetOctaveShift, selectInput } from '@/midi/service'
@@ -58,6 +58,7 @@ const SECTIONS = [
 ] as const
 
 export function Settings() {
+  const navigate = useNavigate()
   const s = useSettings()
   const device = useDevice()
   const audioState = useAudio()
@@ -310,6 +311,24 @@ export function Settings() {
           </Section>
 
           <Section id="data" title="Profile and data">
+            <div className="flex flex-wrap items-end gap-3">
+              <TextField
+                label="Your name"
+                className="w-[260px]"
+                value={s.playerName ?? ''}
+                placeholder="What should we call you?"
+                onChange={(e) => s.update({ playerName: e.target.value || undefined })}
+              />
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  s.update({ onboarded: false, welcomeStep: 0 })
+                  void navigate({ to: '/welcome' })
+                }}
+              >
+                Run the welcome again
+              </Button>
+            </div>
             <p className="m-0 text-body text-ink-muted">
               Everything stays on this computer. Keyline works entirely offline and never sends your progress
               anywhere. A backup is a single file you can keep anywhere, or use to move your progress to

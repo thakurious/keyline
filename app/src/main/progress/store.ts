@@ -386,6 +386,19 @@ export class ProgressStore {
         )
       }
 
+      // A warm-up proves several missions at once. Like "Prove it", each is completed at two stars.
+      for (const id of record.testOuts ?? []) {
+        if (typeof id !== 'string' || id === record.missionId) continue
+        this.run(
+          `insert into mission_progress (id, stars, best_accuracy, attempts, last_played, tested_out) values (?, 2, ?, 1, ?, 1)
+           on conflict(id) do update set stars = max(stars, 2), best_accuracy = max(best_accuracy, excluded.best_accuracy),
+             attempts = attempts + 1, last_played = excluded.last_played, tested_out = 1`,
+          id,
+          record.accuracy,
+          iso,
+        )
+      }
+
       // XP, the session log and every attempt.
       let xp = sessionXp({
         kind: record.kind,

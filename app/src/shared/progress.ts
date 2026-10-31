@@ -193,6 +193,8 @@ export interface SessionRecord {
   exercises: ExerciseRecord[]
   /** A piece from My music, and which part of it (a section and pass) this session played. */
   piece?: { id: string; unit: string }
+  /** Missions this session proved at the two-star standard (a playing warm-up), completed as tested out. */
+  testOuts?: string[]
 }
 
 export interface TierUp {

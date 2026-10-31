@@ -111,9 +111,11 @@ export function CueCard({
           ) : (
             <span />
           )}
-          <Button variant="primary" icon="play" onClick={onStart}>
-            {action ?? 'Score this cue'}
-          </Button>
+          {onStart && (
+            <Button variant="primary" icon="play" onClick={onStart}>
+              {action ?? 'Score this cue'}
+            </Button>
+          )}
         </div>
       </div>
     </article>

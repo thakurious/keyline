@@ -246,6 +246,7 @@ export function ComponentGallery() {
             scene="Dusk. The hero sees the village again. Strings carry I – vi – IV – V in D major, then the melody arrives."
             tags={['D major', '72 BPM', '4 passes']}
             reward="+450 XP · Celesta unlocked"
+            onStart={() => {}}
             passes={[
               { name: 'Bass pass', instrument: 'Celli and basses · roots', status: 'done', stars: 3 },
               { name: 'Harmony pass', instrument: 'Violas · inversions', status: 'done', stars: 2 },

@@ -60,7 +60,9 @@ export interface Exercise {
   /** Plain-language notes about how the exercise was adapted to the player's keyboard. */
   adaptations: string[]
   /** Other parts of the music, drawn faintly in the lane and heard with "Hear it" (My music passes). */
-  ghosts?: { midi: number; start: number; dur: number }[]
+  ghosts?: { midi: number; start: number; dur: number; role?: NoteRole }[]
+  /** What plays along while the player plays, at its real pitch. Ghosts are sometimes moved to fit the keyboard. */
+  accompaniment?: { midi: number; start: number; dur: number }[]
 }
 
 export interface GenContext {

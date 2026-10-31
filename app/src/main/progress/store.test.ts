@@ -199,4 +199,14 @@ describe('ProgressStore', () => {
     store.importAll(backup)
     expect(store.snapshot().pieces[0]?.best).toEqual({ 's0:p0': 0.8 })
   })
+
+  it('completes every mission a warm-up proves at two stars, and never lowers three', () => {
+    store = new ProgressStore(':memory:')
+    store.recordSession(session({ missionId: '1.6', stars: 3 }))
+    const out = store.recordSession(
+      session({ kind: 'practice', missionId: undefined, stars: 2, accuracy: 0.97, testOuts: ['1.2', '1.6'] }),
+    )
+    expect(out.snapshot.missions['1.2']).toMatchObject({ stars: 2, testedOut: true })
+    expect(out.snapshot.missions['1.6']).toMatchObject({ stars: 3, testedOut: true })
+  })
 })

@@ -90,5 +90,6 @@ export function passageExercise(spec: PassageSpec, ctx: GenContext) {
       seen.add(id)
       return true
     })
-  return { ...exercise, ghosts }
+  const accompaniment = (spec.ghosts ?? []).map((g) => ({ midi: g.midi, start: g.start, dur: g.dur }))
+  return { ...exercise, ghosts, accompaniment }
 }

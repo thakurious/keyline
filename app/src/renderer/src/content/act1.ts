@@ -388,9 +388,10 @@ export const ACT_1: Act = {
       minutes: 15,
       concepts: ['melody.degrees'],
       home: 'C',
+      tempo: 72,
       intro: [
         'Your first Cue. A film opens on a quiet title card, and the music has to set the scene in a few bars: a steady bass underneath, a simple theme on top.',
-        'You will record it the way an orchestral cue is built, one part at a time. First the low strings hold the roots. Then the theme goes on top.',
+        'You will record it the way an orchestral cue is built, one part at a time. First the low strings hold the roots. Then the theme goes on top, and you will hear your bass line playing back underneath you as you play it. To finish, you play the theme once more at 72 BPM over everything, the way you would record the final take in a session.',
       ],
       items: [
         {
@@ -402,6 +403,7 @@ export const ACT_1: Act = {
           },
           instruction:
             'Pass 1, the low strings. Four long notes, each held for a whole bar: C, then F and G below it, then C again. Hold each one right up to the next.',
+          pass: { name: 'Low strings', instrument: 'Celli and basses · roots' },
         },
         {
           spec: {
@@ -411,7 +413,8 @@ export const ACT_1: Act = {
             tokens: '5/q 3/q 4/q 5/q | 6/h 5/h | 4/q 3/q 2/q 3/q | 1/w',
           },
           instruction:
-            'Pass 2, the theme. Play it with a gentle, singing touch, and join the notes so it sounds like one breath.',
+            'Pass 2, the theme. Your low strings play back underneath you as you go, so listen to how each note of the theme sits over the bass. Play it with a gentle, singing touch, and join the notes so it sounds like one breath.',
+          pass: { name: 'Theme', instrument: 'Violins · legato' },
         },
       ],
     },

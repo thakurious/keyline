@@ -1,5 +1,7 @@
+import { MISSION_XP } from '@shared/rules'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useCampaign } from '@/app/useProgressView'
+import { CueCard } from '@/components/game/CueCard'
 import { StarRating } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -138,7 +140,30 @@ export function MissionBrief() {
         </Link>
       ) : (
         <>
-          <section className="flex flex-col gap-2">
+          {mission.kind === 'cue' && (
+            <div className="max-w-[560px]">
+              <CueCard
+                eyebrow={`${act?.id === 0 ? 'Prologue' : `Act ${act?.id}`} Cue · Boss challenge`}
+                title={mission.title}
+                tags={[
+                  ...keys.map((k) => keyName(parseKey(k))),
+                  `${mission.tempo ?? 72} BPM`,
+                  `${mission.items.length} passes`,
+                ]}
+                passes={[
+                  ...mission.items.map((item, i) => ({
+                    name: item.pass?.name ?? `Pass ${i + 1}`,
+                    instrument: item.pass?.instrument,
+                  })),
+                  { name: 'Final take', instrument: `Everything at ${mission.tempo ?? 72} BPM` },
+                ]}
+                reward={`+${MISSION_XP.cue ?? 0} XP · opens the next Act`}
+                action={state.stars > 0 ? 'Score it again' : 'Score this cue'}
+                onStart={locked ? undefined : () => play(false)}
+              />
+            </div>
+          )}
+          <section className={cn('flex flex-col gap-2', mission.kind === 'cue' && 'hidden')}>
             <h2 className="m-0 text-label font-semibold text-ink-muted uppercase">What you’ll play</h2>
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {mission.items.map((item, i) => {
@@ -170,7 +195,7 @@ export function MissionBrief() {
               you want to carry on anyway, you can.
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className={cn('flex flex-wrap items-center gap-3', mission.kind === 'cue' && 'hidden')}>
             <Button variant="primary" size="lg" icon="play" disabled={locked} onClick={() => play(false)}>
               {state.stars > 0 ? 'Play again' : 'Start mission'}
             </Button>
