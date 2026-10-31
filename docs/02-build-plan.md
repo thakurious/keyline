@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: Act III done, Act IV next |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: Acts III and IV done, Act V next |
 
 ## Stack (step 1)
 
@@ -155,4 +155,12 @@ The order we build the app in. Each step ends with something that runs.
 - Accompaniments now play by default; an item can still silence one with `accompany: false`.
 - `data-create-chord`, `data-create-scale`, `data-create-tonic` and `data-create-last` let end-to-end tests improvise
   to a brief.
+- **Act IV, Colour** (`content/act4.ts`): nine missions and Cue IV, Dawn over the Ridge (D Lydian, four passes: pad,
+  rising bass, theme, shimmer, then a final take at 70 BPM). Sevenths, ii7–V7–Imaj7 in C, D and B♭, sus chords and
+  their resolutions, add9 and 6 chords, slash chords and pedals (both hands: bass plus chord), borrowed chords, the
+  epic loop and its cousins in four minor keys, Dorian and Lydian with short tunes over their chord beds.
+- **Spread voicings:** chord drills take `voicing: 'open'`: root and fifth at the bottom, the other notes in their
+  nearest places above the fifth (Cadd9 is C G D E, F6 is F C D A), placed as low as the keyboard allows and graded
+  in the exact octave. On 25 keys they are played with two hands.
+- Slash-chord and pedal bass notes are labelled with their note name.
 

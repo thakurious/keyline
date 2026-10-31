@@ -120,7 +120,7 @@ export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
     const notes = v.notes.map((n) => ({ midi: n.midi, role: n.role, label: n.label }))
     if (chord.bass) {
       const top = (v.notes[0]?.midi ?? low + 12) - 1
-      notes.unshift({ midi: midiAtOrAbove(chord.bass, top - 11), role: 'root', label: 'B' })
+      notes.unshift({ midi: midiAtOrAbove(chord.bass, top - 11), role: 'root', label: noteText(chord.bass) })
     }
     const numeral = chord.bass
       ? `${numeralOf(chord, key)}/${noteText(chord.bass)}`

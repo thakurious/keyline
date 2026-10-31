@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { noteName } from '@/lib/music'
 import { allMidis, fitsRange } from '../exercise'
+import type { Quality } from '../theory/chord'
 import { ALL_KEYS, parseKey } from '../theory/key'
 import { parseNumeral } from '../theory/numeral'
 import { type GeneratorSpec, generate } from './index'
@@ -176,4 +178,27 @@ describe('every key fits a 25-key keyboard', () => {
       }
     })
   }
+})
+
+describe('spread (open) voicings', () => {
+  const spread = (root: string, quality: Quality) =>
+    generate(
+      { kind: 'chords', roots: [root], qualities: [quality], count: 1, voicing: 'open' },
+      { range: [48, 72] },
+    ).targets[0]?.notes.map((n) => noteName(n.midi))
+
+  it('puts root and fifth at the bottom and the colour notes above, inside 25 keys', () => {
+    expect(spread('C', 'add9')).toEqual(['C2', 'G2', 'D3', 'E3'])
+    expect(spread('F', 'six')).toEqual(['F2', 'C3', 'D3', 'A3'])
+    expect(spread('C', 'maj7')).toEqual(['C2', 'G2', 'B2', 'E3'])
+  })
+
+  it('grades the octave, since the spread is the point', () => {
+    const ex = generate(
+      { kind: 'chords', roots: ['C'], qualities: ['add9'], voicing: 'open' },
+      { range: [48, 72] },
+    )
+    expect(ex.strictness.octave).toBe('exact')
+    expect(ex.targets[0]?.prompt).toBe('C added ninth, spread')
+  })
 })

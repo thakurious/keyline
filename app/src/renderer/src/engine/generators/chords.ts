@@ -4,13 +4,15 @@ import {
   type Chord,
   chordName,
   chordSymbol,
+  chordTones,
   INVERSION_NAME,
   inversionCount,
   type Quality,
+  type VoicedNote,
   voiceClose,
 } from '../theory/chord'
 import { keyId, keyName, parseKey } from '../theory/key'
-import { noteId, parseNote } from '../theory/note'
+import { midiAtOrAbove, noteId, parseNote } from '../theory/note'
 import { diatonicChord, numeralOf } from '../theory/numeral'
 import { finish, sequence } from './common'
 import type { GeneratorSpec } from './spec'
@@ -39,6 +41,33 @@ function placeChord(chord: Chord, inversion: number, range: [number, number]) {
     }
   }
   return best
+}
+
+/**
+ * An open (spread) voicing: root and fifth at the bottom, every other note an octave or so above, the way a pad or a
+ * string section spreads a chord. Placed as low as the keyboard allows, since the spread is about weight.
+ */
+export function voiceOpen(chord: Chord, range: [number, number]): VoicedNote[] {
+  const tones = chordTones(chord)
+  const fifth = tones.find((t) => t.role === 'fifth')
+  const upper = tones.filter((t) => t.role !== 'root' && t !== fifth)
+  for (let floor = range[0]; floor <= range[1]; floor++) {
+    const root = midiAtOrAbove(chord.root, floor)
+    const out: VoicedNote[] = [{ midi: root, note: chord.root, role: 'root', label: 'R' }]
+    if (fifth) {
+      const m = midiAtOrAbove(fifth.note, root + 1)
+      out.push({ midi: m, note: fifth.note, role: fifth.role, label: fifth.label })
+    }
+    // Everything else goes above the fifth, each note in its nearest place there: the gap stays at the bottom.
+    const top = out.at(-1)?.midi ?? root
+    for (const t of upper) {
+      const m = midiAtOrAbove(t.note, top + 1)
+      out.push({ midi: m, note: t.note, role: t.role, label: t.label })
+    }
+    out.sort((x, y) => x.midi - y.midi)
+    if ((out.at(-1)?.midi ?? 0) <= range[1]) return out
+  }
+  return voiceClose(chord, 0, range[0])
 }
 
 /** A chord voiced in close position inside the keyboard, as one target. */
@@ -90,13 +119,21 @@ export function chordsExercise(spec: ChordsSpec, ctx: GenContext) {
     ),
   )
   const series = pickSeries(random, combos, spec.count ?? 10)
+  const open = spec.voicing === 'open'
+  const targets = series.map((c) => {
+    const target = chordTarget(c.chord, c.inversion, ctx.range)
+    if (!open) return target
+    const notes = voiceOpen(c.chord, ctx.range).map((v) => ({ midi: v.midi, role: v.role, label: v.label }))
+    return { ...target, notes, prompt: `${chordName(c.chord)}, spread` }
+  })
   return finish(
     {
       generator: 'chords',
-      title: 'Chord drill',
+      title: open ? 'Spread chords' : 'Chord drill',
       skills: [...new Set(series.map((c) => chordSkill(c.chord, c.inversion)))],
-      targets: sequence(series.map((c) => chordTarget(c.chord, c.inversion, ctx.range))),
-      strictness: { octave: 'pitchClass' },
+      targets: sequence(targets),
+      // A spread voicing is about register, so the octave counts.
+      strictness: { octave: open ? 'exact' : 'pitchClass' },
     },
     ctx,
   )

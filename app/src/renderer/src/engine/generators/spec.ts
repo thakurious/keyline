@@ -18,7 +18,15 @@ export type GeneratorSpec =
     }
   | { kind: 'findNotes'; names?: string[]; count?: number }
   | { kind: 'chord'; root: string; quality: Quality; inversion?: number }
-  | { kind: 'chords'; roots: string[]; qualities: Quality[]; inversions?: number[]; count?: number }
+  | {
+      kind: 'chords'
+      roots: string[]
+      qualities: Quality[]
+      inversions?: number[]
+      count?: number
+      /** `open`: root and fifth low, the other notes an octave up, the spread voicing of a string pad. */
+      voicing?: 'close' | 'open'
+    }
   | {
       kind: 'diatonic'
       key: KeyId

@@ -35,7 +35,8 @@ function chordStep(chord: Chord, inversion: number, floor: number, label: string
     role: n.role,
     label: n.label,
   }))
-  if (chord.bass) notes.unshift({ midi: midiAtOrAbove(chord.bass, floor - 12), role: 'root', label: 'B' })
+  if (chord.bass)
+    notes.unshift({ midi: midiAtOrAbove(chord.bass, floor - 12), role: 'root', label: noteText(chord.bass) })
   return { label, sub, notes, together: true }
 }
 
@@ -114,7 +115,11 @@ export function figureView(spec: FigureSpec): FigureView {
       })
       // A pedal or slash bass sits about an octave below the chord.
       if (chord.bass)
-        notes.unshift({ midi: midiAtOrAbove(chord.bass, Math.min(...midis) - 19), role: 'root', label: 'B' })
+        notes.unshift({
+          midi: midiAtOrAbove(chord.bass, Math.min(...midis) - 19),
+          role: 'root',
+          label: noteText(chord.bass),
+        })
       return {
         label: numerals[i]?.replace(/^b/, '♭') ?? '',
         sub: chordSymbol(chord),
