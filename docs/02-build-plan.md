@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | Next |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: Act III done, Act IV next |
 
 ## Stack (step 1)
 
@@ -138,4 +138,21 @@ The order we build the app in. Each step ends with something that runs.
   SQLite progress), the Windows NSIS installer and an Apple Silicon `.app` zip (both built, neither run). Nothing is
   code-signed, so macOS Gatekeeper and Windows SmartScreen will warn. **Outstanding:** the `.deb` needs a homepage
   and maintainer email in `package.json`; the `.dmg` and signing need a Mac.
+- **Act III, The Theme** (`content/act3.ts`): eight missions and Cue III, The Letter (F major, three passes and a
+  final take at 66 BPM). The tunes come from the Play System vault's public-domain melody library, written out with
+  their rhythms (the vault keeps rhythms only in staff images, and some of its degree shapes are shortened).
+- **Melodies over a chord bed:** a melody spec can carry `chords` (a numeral per bar). Notes that belong to the
+  bar's chord take its role colour and passing notes stay plain; the bed is voiced below the tune and heard. A
+  melody can also be `hidden`, for playing known tunes back by ear.
+- **Create exercises** (`generators/create.ts`, `grader/create.ts`): a backing loop plays in tempo mode and the
+  player makes up a line over it, briefed as `improvise`, `questionAnswer` or `theme`. `assessCreation` checks only
+  what docs/03 §8 allows: every note in the key or scale, a chord note as each chord arrives (when something is
+  played there), no empty bars, an open question and a closing answer, a theme that ends at home. Out-of-key notes
+  are wrong notes; the other checks count as missed, per bar, so stars work as usual. The play view outlines the
+  current chord's in-scale notes on the keyboard and shows the chord above the lane. The teacher's comments come
+  from the report (`createFeedback`), never about taste. New concepts: `create.improvise`, `create.questionAnswer`,
+  `create.theme`.
+- Accompaniments now play by default; an item can still silence one with `accompany: false`.
+- `data-create-chord`, `data-create-scale`, `data-create-tonic` and `data-create-last` let end-to-end tests improvise
+  to a brief.
 

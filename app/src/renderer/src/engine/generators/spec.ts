@@ -49,6 +49,25 @@ export type GeneratorSpec =
       tokens: string
       title?: string
       beatsPerBar?: number
+      /**
+       * A chord bed under the tune, one numeral per bar, repeating. Notes that belong to the chord of their bar are
+       * coloured by their role in it, so chord notes and passing notes look different.
+       */
+      chords?: string[]
+      /** Ear work: hear it first, the notes appear only afterwards. */
+      hidden?: boolean
+    }
+  /** Play freely over a backing, to a brief; checked for key and chord fit (Create missions). */
+  | {
+      kind: 'create'
+      key: KeyId
+      numerals: string[]
+      brief: 'improvise' | 'questionAnswer' | 'theme'
+      /** Defaults to the key's own scale. */
+      scale?: ScaleName
+      repeat?: number
+      beatsPerChord?: number
+      tempo?: number
     }
   | { kind: 'echo'; key: KeyId; length?: number; maxLeap?: number }
   | { kind: 'interval'; root?: string; intervals: IntervalName[]; count?: number }

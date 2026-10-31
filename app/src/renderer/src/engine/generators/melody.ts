@@ -1,9 +1,12 @@
 import type { GenContext } from '../exercise'
 import { pick, rng } from '../random'
+import { type Chord, chordName, chordSymbol, chordTones } from '../theory/chord'
 import { type Key, keyId, keyName, keyScale, parseKey } from '../theory/key'
-import { midiAtOrAbove, noteText, parseNote, transpose } from '../theory/note'
+import { midiAtOrAbove, mod12, noteText, parseNote, pc, transpose } from '../theory/note'
+import { numeralOf } from '../theory/numeral'
 import { degreeSemitones } from '../theory/scale'
 import { finish, sequence } from './common'
+import { parseStep, voiceLead } from './progression'
 import { type GeneratorSpec, INTERVALS } from './spec'
 
 const DURATION: Record<string, number> = { w: 4, h: 2, q: 1, e: 0.5, s: 0.25 }
@@ -55,38 +58,60 @@ export function melodyExercise(spec: MelodySpec, ctx: GenContext) {
   const notes = parseMelody(spec.tokens, key.mode)
   const base = midiAtOrAbove(key.tonic, 55)
   const scale = degreeSemitones(keyScale(key))
+  const beatsPerBar = spec.beatsPerBar ?? 4
+  const bed = spec.chords?.map((n) => parseStep(n, key))
+  const chordAt = (beat: number) => bed?.[Math.floor(beat / beatsPerBar + 1e-6) % bed.length]
   let t = 0
   const targets = notes.flatMap((n) => {
     const start = t
     t += n.beats
     if (n.semitones === undefined || n.degree === undefined) return []
     const spelled = transpose(key.tonic, n.degree - 1, (scale[n.degree - 1] ?? 0) + n.alter)
+    const midi = base + n.semitones
+    // Over a chord bed, a note that belongs to the chord takes that chord tone's colour; passing notes stay plain.
+    const chord = chordAt(start)
+    const tone = chord ? chordTones(chord).find((c) => mod12(pc(c.note) - midi) === 0) : undefined
     return [
       {
         notes: [
           {
-            midi: base + n.semitones,
-            role: n.degree === 1 ? ('root' as const) : ('melody' as const),
+            midi,
+            role: tone ? tone.role : !chord && n.degree === 1 ? ('root' as const) : ('melody' as const),
             label: noteText(spelled),
           },
         ],
         start,
         dur: n.beats,
+        ...(chord
+          ? { chord: { symbol: chordSymbol(chord), numeral: numeralOf(chord, key), name: chordName(chord) } }
+          : {}),
       },
     ]
   })
-  return finish(
+  const exercise = finish(
     {
       generator: 'melody',
       title: spec.title ?? `A melody in ${keyName(key)}`,
       skills: [`melody.degrees@${keyId(key)}`],
       keyId: keyId(key),
       targets,
-      beatsPerBar: spec.beatsPerBar ?? 4,
-      strictness: { octave: 'exact' },
+      beatsPerBar,
+      hidden: spec.hidden,
+      strictness: { octave: spec.hidden ? 'pitchClass' : 'exact' },
     },
     ctx,
   )
+  if (!bed) return exercise
+  // The bed sits below the tune, voice-led from bar to bar. It is heard, not played, so it may go below the keyboard.
+  const low = Math.min(...exercise.targets.flatMap((x) => x.notes.map((nn) => nn.midi)))
+  const end = Math.max(...exercise.targets.map((x) => x.start + x.dur))
+  const bars = Math.ceil(end / beatsPerBar - 1e-6)
+  const chords = Array.from({ length: bars }, (_, b) => chordAt(b * beatsPerBar) as Chord)
+  const voicings = voiceLead(chords, [low - 17, low - 1])
+  const accompaniment = voicings.flatMap((v, b) =>
+    v.notes.map((nn) => ({ midi: nn.midi, start: b * beatsPerBar, dur: beatsPerBar })),
+  )
+  return { ...exercise, accompaniment }
 }
 
 type EchoSpec = Extract<GeneratorSpec, { kind: 'echo' }>

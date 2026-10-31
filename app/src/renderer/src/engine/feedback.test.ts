@@ -33,4 +33,32 @@ describe('sessionFeedback', () => {
   it('explains legato breaks in producer terms', () => {
     expect(sessionFeedback([played(undefined, 2)], 2).join(' ')).toMatch(/Legato string patches/)
   })
+
+  it('talks about a made-up line only in terms of key, landings, bars and shape', () => {
+    const exercise = generate({
+      kind: 'create',
+      key: 'C',
+      brief: 'questionAnswer',
+      numerals: ['I', 'V', 'V', 'I'],
+    })
+    const results = exercise.targets.map(() => emptyResult())
+    const score = {
+      ...scoreExercise(exercise, results),
+      create: {
+        inKey: 9,
+        outOfKey: ['F♯'],
+        emptyBars: [],
+        landings: { ok: 2, total: 3, off: ['G'] },
+        questionOpen: false,
+        answerHome: true,
+      },
+    }
+    const text = sessionFeedback([{ exercise, results, score, attempts: 1 }], 1).join(' ')
+    expect(text).toMatch(/F♯ is outside it/)
+    expect(text).toMatch(/2 times out of 3\. On G your first note/)
+    expect(text).toMatch(/Your question ended on C/)
+    expect(text).not.toMatch(/answer didn’t come home/)
+    // A session of only Create exercises has no "steps right" summary: there were no steps to get right.
+    expect(text).not.toMatch(/steps was right/)
+  })
 })

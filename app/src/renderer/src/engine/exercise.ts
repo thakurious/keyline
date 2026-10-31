@@ -63,6 +63,22 @@ export interface Exercise {
   ghosts?: { midi: number; start: number; dur: number; role?: NoteRole }[]
   /** What plays along while the player plays, at its real pitch. Ghosts are sometimes moved to fit the keyboard. */
   accompaniment?: { midi: number; start: number; dur: number }[]
+  /** Create exercises: the player plays freely to a brief, and this is what they are checked against. */
+  create?: CreateBrief
+}
+
+/** What a Create exercise checks (docs/03 §8): key and chord fit, never taste. */
+export interface CreateBrief {
+  brief: 'improvise' | 'questionAnswer' | 'theme'
+  /** Pitch classes that belong: the key's scale, or the pentatonic being practised. */
+  scale: number[]
+  /** "C major", "the A minor pentatonic", for the teacher's comments. */
+  scaleName: string
+  tonic: number
+  tonicName: string
+  /** The backing's chords, in beats, with their tones as pitch classes. */
+  chords: { start: number; dur: number; tones: number[]; symbol: string; numeral: string }[]
+  bars: number
 }
 
 export interface GenContext {

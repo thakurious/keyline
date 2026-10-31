@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { audio } from '@/audio/engine'
 import type { Grade } from '@/components/music/Judgement'
 import type { Exercise } from '@/engine/exercise'
+import { CreateGrader } from '@/engine/grader/create'
 import { type ExerciseScore, scoreExercise } from '@/engine/grader/score'
 import { TempoGrader } from '@/engine/grader/tempo'
 import type { Feedback, TargetResult } from '@/engine/grader/types'
@@ -59,7 +60,7 @@ interface Options {
   metronome: boolean
   /** Bump to restart the same exercise. */
   run: number
-  /** Play the exercise's accompaniment (earlier passes, other parts) along with the player. */
+  /** Set false to silence the exercise's accompaniment (earlier passes, other parts, a chord bed). */
   accompany?: boolean
   /** Called once the exercise is over, with the grading and everything the player actually played. */
   onFinish: (score: ExerciseScore, results: TargetResult[], take: Take) => void
@@ -78,7 +79,7 @@ export function usePlayer({
   accompany,
   onFinish,
 }: Options): PlayerState {
-  const grader = useRef<WaitGrader | TempoGrader | undefined>(undefined)
+  const grader = useRef<WaitGrader | TempoGrader | CreateGrader | undefined>(undefined)
   const finishedRef = useRef(false)
   const onFinishRef = useRef(onFinish)
   onFinishRef.current = onFinish
@@ -105,7 +106,8 @@ export function usePlayer({
     // The take: every key and pedal event of this attempt, kept for export as a MIDI file.
     const events: TakeEvent[] = []
     let zero: number | undefined
-    const backing = accompany ? (ex.accompaniment ?? []) : []
+    // Whatever comes with an accompaniment (a Cue's earlier passes, a chord bed, a Create backing) is heard.
+    const backing = accompany === false ? [] : (ex.accompaniment ?? [])
     const beatSec = beatMs / 1000
     // In wait mode the backing follows the player: striking a step plays the backing up to the next step.
     const accompanyStep = (k: number) => {
@@ -130,12 +132,14 @@ export function usePlayer({
     setWrongNotes(0)
     setResults([])
 
-    const finish = (g: WaitGrader | TempoGrader) => {
+    const finish = (g: WaitGrader | TempoGrader | CreateGrader) => {
       if (finishedRef.current) return
       finishedRef.current = true
       setFinished(true)
       setResults([...g.results])
-      onFinishRef.current(scoreExercise(ex, g.results, windowMs), g.results, {
+      const score = scoreExercise(ex, g.results, windowMs)
+      if (g instanceof CreateGrader) score.create = g.report
+      onFinishRef.current(score, g.results, {
         events: [...events],
         zero,
         end: performance.now(),
@@ -184,18 +188,22 @@ export function usePlayer({
       const startTime = audio.toPerformanceTime(ctxStart + countBeats * beatSec) + audio.outputLatencyMs()
       // In the take, beat 1 is where the player's own measured delay puts it, so what they played lines up.
       zero = startTime + (settings.inputOffsetMs ?? 0)
-      const g = new TempoGrader(ex, {
-        startTime,
-        windowMs,
-        inputOffsetMs: settings.inputOffsetMs ?? 0,
-        octaveOffset,
-      })
+      const g = ex.create
+        ? new CreateGrader(ex, { startTime, inputOffsetMs: settings.inputOffsetMs ?? 0 })
+        : new TempoGrader(ex, {
+            startTime,
+            windowMs,
+            inputOffsetMs: settings.inputOffsetMs ?? 0,
+            octaveOffset,
+          })
       grader.current = g
       const loop = (now: number) => {
         const pos = (now - startTime) / beatMs
         setAt(pos)
         setCountIn(pos < 0 ? Math.ceil(-pos) : 0)
         const fb = g.tick(now)
+        // A Create exercise follows the bar on the clock, so the chord above the lane is always the one sounding.
+        if (g instanceof CreateGrader) setCurrent(g.current)
         if (fb.length) {
           const j = judge(fb)
           if (j) setLast(j)

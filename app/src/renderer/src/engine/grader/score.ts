@@ -1,4 +1,5 @@
 import type { Exercise } from '../exercise'
+import type { CreateReport } from './create'
 import type { TargetResult } from './types'
 
 export interface ExerciseScore {
@@ -19,6 +20,8 @@ export interface ExerciseScore {
   medianResponseMs?: number
   legatoBreaks: number
   velocityMisses: number
+  /** Create exercises: what the made-up line did, for the teacher's comments. */
+  create?: CreateReport
 }
 
 function median(values: number[]): number | undefined {

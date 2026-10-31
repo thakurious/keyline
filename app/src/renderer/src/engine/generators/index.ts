@@ -1,5 +1,6 @@
 import { DEFAULT_CONTEXT, type Exercise, type GenContext } from '../exercise'
 import { chordExercise, chordsExercise, diatonicExercise } from './chords'
+import { createExercise } from './create'
 import { echoExercise, intervalExercise, melodyExercise } from './melody'
 import { passageExercise } from './passage'
 import { progressionExercise } from './progression'
@@ -39,5 +40,7 @@ export function generate(spec: GeneratorSpec, ctx: Partial<GenContext> = {}): Ex
       return rhythmExercise(spec, c)
     case 'passage':
       return passageExercise(spec, c)
+    case 'create':
+      return createExercise(spec, c)
   }
 }

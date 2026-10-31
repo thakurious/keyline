@@ -173,6 +173,16 @@ export function PlayView() {
   const laneNotes = [...ghostNotes, ...targetNotes]
 
   const keys: Partial<Record<number, KeyState>> = {}
+  const create = exercise.create
+  const createChord = create?.chords.find((c) => player.at >= c.start - 0.25 && player.at < c.start + c.dur)
+  if (create && createChord && !player.finished) {
+    // The notes of the chord now sounding are outlined: the safest places to land.
+    for (let m = range[0]; m <= range[1]; m++) {
+      const i = createChord.tones.indexOf(mod12(m))
+      if (i >= 0 && create.scale.includes(mod12(m)))
+        keys[m] = { status: 'target', role: (['root', 'third', 'fifth', 'seventh'] as const)[i] ?? 'ext' }
+    }
+  }
   if (target && reveal && !player.finished) {
     for (const n of target.notes) {
       keys[n.midi] = {
@@ -188,7 +198,9 @@ export function PlayView() {
     exercise.strictness.octave === 'exact' ? a === b : mod12(a - b) === 0
   for (const played of device.held) {
     const physical = played - 12 * (shift - exercise.octaveHint)
-    const inTarget = target?.notes.some((n) => sameKey(n.midi, physical))
+    const inTarget = create
+      ? create.scale.includes(mod12(physical))
+      : target?.notes.some((n) => sameKey(n.midi, physical))
     const fromPrevious = previous?.notes.some((n) => sameKey(n.midi, physical))
     keys[physical] = {
       ...keys[physical],
@@ -211,6 +223,10 @@ export function PlayView() {
       data-target-velocity={target?.velocity && !player.finished ? target.velocity.join(' ') : ''}
       data-playhead={player.at.toFixed(3)}
       data-mode={mode}
+      data-create-chord={createChord && !player.finished ? createChord.tones.join(' ') : undefined}
+      data-create-scale={create ? create.scale.join(' ') : undefined}
+      data-create-tonic={create ? create.tonic : undefined}
+      data-create-last={create ? String(player.current === exercise.targets.length - 1) : undefined}
     >
       <header className="app-drag flex shrink-0 flex-wrap items-center gap-4 pt-1 pr-36">
         <Link to={config.returnTo} className={cn(buttonClass('ghost', 'sm'), 'app-no-drag')}>
