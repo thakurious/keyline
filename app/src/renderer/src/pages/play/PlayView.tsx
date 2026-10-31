@@ -170,7 +170,10 @@ export function PlayView() {
       state,
     }))
   })
-  const laneNotes = [...ghostNotes, ...targetNotes]
+  // Notes are written at the pitch they must sound. A passage that needs the octave buttons is drawn where the
+  // player's fingers go, the written pitch less the octaves the buttons add.
+  const hintSemis = 12 * exercise.octaveHint
+  const laneNotes = [...ghostNotes, ...targetNotes].map((n) => ({ ...n, midi: n.midi - hintSemis }))
 
   const keys: Partial<Record<number, KeyState>> = {}
   const create = exercise.create
@@ -223,6 +226,7 @@ export function PlayView() {
       data-target-velocity={target?.velocity && !player.finished ? target.velocity.join(' ') : ''}
       data-playhead={player.at.toFixed(3)}
       data-mode={mode}
+      data-octave-hint={exercise.octaveHint}
       data-create-chord={createChord && !player.finished ? createChord.tones.join(' ') : undefined}
       data-create-scale={create ? create.scale.join(' ') : undefined}
       data-create-tonic={create ? create.tonic : undefined}
@@ -314,7 +318,7 @@ export function PlayView() {
               tags={[
                 ...(exercise.keyId ? [keyName(parseKey(exercise.keyId))] : []),
                 `${config.cue.tempo} BPM`,
-                `${config.cue.passes.length - 1} passes`,
+                `${config.cue.passes.length - (config.cue.atTempo ? 0 : 1)} passes`,
               ]}
               passes={config.cue.passes.map((p, i) => ({
                 ...p,
@@ -351,7 +355,9 @@ export function PlayView() {
               <Icon name="piano" size={18} className="text-warning" />
               {exercise.octaveHint === 0
                 ? `Your octave buttons are set ${shift > 0 ? 'up' : 'down'} by ${Math.abs(shift)}. This exercise is about register, so set them back to the middle.`
-                : `This passage needs your octave buttons set ${exercise.octaveHint > 0 ? 'up' : 'down'} by ${Math.abs(exercise.octaveHint)}.`}
+                : `This passage needs your octave buttons set ${exercise.octaveHint > 0 ? 'up' : 'down'} by ${Math.abs(exercise.octaveHint)}.`}{' '}
+              {/* The buttons send nothing, so the shift is seen only when a note falls outside the old range. */}
+              {`Then play your ${exercise.octaveHint < shift ? 'lowest' : 'highest'} key once, so Keyline can tell.`}
             </div>
           )}
 
@@ -372,7 +378,11 @@ export function PlayView() {
             <Keyboard
               low={range[0]}
               high={range[1]}
-              keys={keys}
+              keys={
+                hintSemis
+                  ? Object.fromEntries(Object.entries(keys).map(([m, k]) => [Number(m) - hintSemis, k]))
+                  : keys
+              }
               middleC={middleC}
               labels="active"
               height={150}
@@ -449,7 +459,9 @@ export function PlayView() {
                 Your part
               </span>
               <span className="font-mono text-[12px]">
-                Wait mode first, then once at {config.cue.tempo} BPM
+                {config.cue.atTempo
+                  ? `Every pass at ${config.cue.tempo} BPM`
+                  : `Wait mode first, then once at ${config.cue.tempo} BPM`}
               </span>
             </div>
           )}

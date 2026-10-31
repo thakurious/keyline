@@ -157,7 +157,8 @@ describe('theory content', () => {
   })
 
   it('links the Crash Course to the missions it opens', () => {
-    expect(missionsUnlockedBy(1)).toEqual(['1.1', '1.2', '1.3', '1.4'])
+    // 5.8, Shaping a phrase, comes back to touch and so reads chapter 1 again.
+    expect(missionsUnlockedBy(1)).toEqual(['1.1', '1.2', '1.3', '1.4', '5.8'])
     expect(missionsUnlockedBy(9)).toContain('2.4')
   })
 })

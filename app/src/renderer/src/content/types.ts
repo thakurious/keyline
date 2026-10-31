@@ -11,6 +11,8 @@ export interface MissionItem {
   tempo?: number
   /** Cues: the pass this item records, for the card beside the lane. */
   pass?: { name: string; instrument: string }
+  /** Earlier items of the mission to draw as ghosts and play underneath (parts built up in passes). */
+  ghostsFrom?: number[]
 }
 
 export type MissionKind = 'setup' | 'learn' | 'drill' | 'ear' | 'create' | 'cue'
@@ -45,6 +47,10 @@ export interface Mission {
   allowTempo?: boolean
   /** Cues: the tempo of the final take, played once over everything recorded. */
   tempo?: number
+  /** Cues: every pass at `tempo`, with no wait-mode passes and no separate final take (Cue V). */
+  cueAtTempo?: boolean
+  /** Deep Theory chapters behind the mission, recommended rather than required ("Theory behind this"). */
+  theory?: string[]
 }
 
 export interface Act {

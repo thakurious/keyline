@@ -64,6 +64,12 @@ export type GeneratorSpec =
       chords?: string[]
       /** Ear work: hear it first, the notes appear only afterwards. */
       hidden?: boolean
+      /** Double every note an octave above (a melody in octaves) or below (a bass in octaves). */
+      double?: 'up' | 'down'
+      /** Dynamics, one per note (rests excluded): p, mf or f. Each note must land in its velocity band. */
+      dynamics?: ('p' | 'mf' | 'f')[]
+      /** The MIDI note degree 1 sounds at, kept in that register (orchestration): the octave buttons may be needed. */
+      register?: number
     }
   /** Play freely over a backing, to a brief; checked for key and chord fit (Create missions). */
   | {
@@ -94,6 +100,10 @@ export type GeneratorSpec =
       beatsPerBar?: number
       tempo?: number
       hand?: 'right' | 'left'
+      /** Keep the notes in the register written (orchestration exercises), using the octave buttons if needed. */
+      keepRegister?: boolean
+      /** Skill ids the passage trains, when it belongs to the course rather than to the player's own music. */
+      skills?: string[]
     }
 
 export interface PassageNote {

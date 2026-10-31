@@ -215,6 +215,7 @@ export function usePlayer({
       raf = requestAnimationFrame(loop)
     }
 
+    let lastShift = useDevice.getState().octaveShift
     // Keyboard input goes straight to this exercise's grader.
     const stop = onMidi((e) => {
       const g = grader.current
@@ -222,6 +223,13 @@ export function usePlayer({
       events.push(e.type === 'sustain' ? { type: 'sustain', on: e.on, time: e.time } : { ...e })
       if (e.type === 'sustain') return
       const played = { note: e.note, velocity: e.velocity, time: e.time }
+      // The shift was just inferred from this very note, so read it now rather than when the exercise began.
+      const shift = useDevice.getState().octaveShift
+      if (!(g instanceof CreateGrader)) g.octaveOffset = 12 * (shift - ex.octaveHint)
+      // A key played only to show Keyline the new octave (it moved the shift, and isn't in this step) isn't graded.
+      const shiftChanged = shift !== lastShift
+      lastShift = shift
+      if (e.type === 'noteon' && shiftChanged && g instanceof WaitGrader && !g.inCurrentStep(e.note)) return
       const before = g.current
       const fb = e.type === 'noteon' ? g.noteOn(played) : g.noteOff(played)
       if (backing.length && g instanceof WaitGrader) for (let k = before; k < g.current; k++) accompanyStep(k)

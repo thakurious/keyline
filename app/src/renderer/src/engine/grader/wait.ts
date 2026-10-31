@@ -23,7 +23,11 @@ export class WaitGrader implements Grader {
   current = 0
   private held = new Map<number, number>() // played note -> time pressed
   private startedAt?: number
-  private readonly octaveOffset: number
+  /**
+   * Semitones between where the player's keyboard is shifted and where the exercise is written. It changes while
+   * an exercise runs, as the octave buttons are pressed (the shift is inferred from the notes played).
+   */
+  octaveOffset: number
 
   constructor(
     readonly exercise: Exercise,
@@ -50,6 +54,12 @@ export class WaitGrader implements Grader {
     return target.notes.every((tn) =>
       heldNotes.some((h) => matches(h, tn, this.exercise.strictness, this.octaveOffset)),
     )
+  }
+
+  /** Whether a note belongs to the step being played, at the current octave offset. */
+  inCurrentStep(note: number): boolean {
+    const target = this.target()
+    return Boolean(target?.notes.some((tn) => matches(note, tn, this.exercise.strictness, this.octaveOffset)))
   }
 
   noteOn(played: Played): Feedback[] {

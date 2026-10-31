@@ -60,6 +60,15 @@ export class TempoGrader implements Grader {
     )
   }
 
+  /** The octave buttons can change mid-exercise; the player view keeps this up to date (see WaitGrader). */
+  get octaveOffset(): number {
+    return this.options.octaveOffset
+  }
+
+  set octaveOffset(value: number) {
+    this.options.octaveOffset = value
+  }
+
   /** The time a target's notes should be played, in ms. */
   expectedTime(target: number): number {
     const t = this.exercise.targets[target]

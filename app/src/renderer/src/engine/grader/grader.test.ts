@@ -166,3 +166,24 @@ describe('stars and review ratings', () => {
     expect(reviewRating({ ...base, medianResponseMs: 700 })).toBe('easy')
   })
 })
+
+describe('octave buttons during an exercise', () => {
+  it('follows a shift made after the exercise began', () => {
+    const ex = generate(
+      {
+        kind: 'passage',
+        title: 'Low C',
+        key: 'C',
+        notes: [{ midi: 36, start: 0, dur: 1 }],
+        keepRegister: true,
+      },
+      { range: [48, 72] },
+    )
+    expect(ex.octaveHint).toBe(-1)
+    // At the start the buttons are in the middle; the player presses octave down, then plays the low C.
+    const g = new WaitGrader(ex, { octaveOffset: 12 * (0 - ex.octaveHint) })
+    g.octaveOffset = 12 * (-1 - ex.octaveHint)
+    expect(g.noteOn({ note: 36, velocity: 80, time: 0 })[0]?.kind).not.toBe('wrong')
+    expect(g.finished).toBe(true)
+  })
+})

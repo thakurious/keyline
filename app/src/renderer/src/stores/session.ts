@@ -29,6 +29,8 @@ export interface CueInfo {
   passes: { name: string; instrument?: string }[]
   /** The tempo of the final take. */
   tempo: number
+  /** Every pass is played at tempo (no wait-mode passes, no final take). */
+  atTempo?: boolean
 }
 
 export interface SessionConfig {

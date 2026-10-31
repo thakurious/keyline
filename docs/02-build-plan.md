@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: Acts III and IV done, Act V next |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) is complete; style paths, side quests and hardware branches next |
 
 ## Stack (step 1)
 
@@ -163,4 +163,25 @@ The order we build the app in. Each step ends with something that runs.
   nearest places above the fifth (Cadd9 is C G D E, F6 is F C D A), placed as low as the keyboard allows and graded
   in the exact octave. On 25 keys they are played with two hands.
 - Slash-chord and pedal bass notes are labelled with their note name.
+- **Act V, The Score** (`content/act5.ts`): nine missions and Cue V, Main Titles (D minor, five passes all at 84 BPM:
+  low strings, string chords, ostinato, horn theme, counter-line). Registers, spacing, four-part strings built in
+  passes, doubling, moving bass lines, ostinatos at tempo over the epic loop, brass fifths and spread chords, shaping
+  a phrase with dynamics, and building a cue (bass and harmony given, melody and counter-line made up, exportable).
+  With it the main campaign is complete: 47 main missions and five Cues.
+- **Register:** melodies take `register` (the MIDI note degree 1 sounds at) and passages take `keepRegister`; such
+  exercises are never moved to fit and set `octaveHint` instead. The content check allows Act V up to two octave
+  presses and requires the music to fit once they are made; earlier Acts must fit as they are. The play view draws
+  these passages where the fingers go (written pitch less the octave hint).
+- **Octave buttons mid-exercise:** the buttons send no MIDI, so the shift is inferred from notes outside the old
+  range. The graders now take the current shift before every note (it used to be fixed when the exercise began, which
+  would have marked every note wrong after a press). A key that moves the shift and isn't in the current step isn't
+  graded, and the octave message tells the player to press the button and then play their lowest or highest key
+  once, which is what lets Keyline see the change.
+- **Melodies** can be doubled an octave up or down (`double`), and carry per-note dynamics (`dynamics`: p, mf, f)
+  graded against the velocity bands; the step shows Soft, Medium or Loud above the lane.
+- **Missions** can draw earlier items as ghosts (`ghostsFrom`, used for four-part strings and building a cue), a Cue
+  can run every pass at tempo with no final take (`cueAtTempo`), and `theory` lists Deep Theory chapters shown on the
+  briefing as "Theory behind this" (recommended, not required).
+- New concepts: `orchestration.register`, `orchestration.spacing`, `orchestration.doubling` and `touch.shaping`, in
+  a new `orchestration` family (technique concepts, not tied to a key).
 

@@ -110,6 +110,29 @@ export function MissionBrief() {
         ))}
       </section>
 
+      {mission.theory && mission.theory.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="m-0 text-label font-semibold text-ink-muted uppercase">Theory behind this</h2>
+          <p className="m-0 max-w-[68ch] text-[15px]/6 text-ink-muted">
+            These Deep Theory chapters go further into what this mission plays. They aren’t required, but
+            reading one before you start will make the mission make more sense.
+          </p>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {mission.theory.map((id) => (
+              <li key={id}>
+                <Link
+                  to="/theory/$chapterId"
+                  params={{ chapterId: id }}
+                  className={cn(buttonClass('secondary', 'sm'), 'no-underline')}
+                >
+                  <Icon name="book" size={14} /> {chapterHead(id)?.label} {chapterHead(id)?.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {locked && (
         <div className="flex flex-wrap items-center gap-4 rounded-md border border-line-control bg-stage-100 px-5 py-4">
           <Icon name={state.state === 'hardware' ? 'piano' : 'lock'} size={20} className="text-ink-muted" />
@@ -155,7 +178,9 @@ export function MissionBrief() {
                     name: item.pass?.name ?? `Pass ${i + 1}`,
                     instrument: item.pass?.instrument,
                   })),
-                  { name: 'Final take', instrument: `Everything at ${mission.tempo ?? 72} BPM` },
+                  ...(mission.cueAtTempo
+                    ? []
+                    : [{ name: 'Final take', instrument: `Everything at ${mission.tempo ?? 72} BPM` }]),
                 ]}
                 reward={`+${MISSION_XP.cue ?? 0} XP · opens the next Act`}
                 action={state.stars > 0 ? 'Score it again' : 'Score this cue'}

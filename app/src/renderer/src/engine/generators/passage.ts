@@ -52,18 +52,21 @@ export function groupSteps(notes: PassageNote[], key?: Key): Target[] {
  */
 export function passageExercise(spec: PassageSpec, ctx: GenContext) {
   const key = spec.key ? parseKey(spec.key) : undefined
-  const fit = fitToRange(
-    spec.notes.map((n) => n.midi),
-    ctx.range,
-  )
+  const fit = spec.keepRegister
+    ? { shift: 0, fits: true }
+    : fitToRange(
+        spec.notes.map((n) => n.midi),
+        ctx.range,
+      )
   const shifted = spec.notes.map((n) => ({ ...n, midi: n.midi + fit.shift }))
   const exercise = finish(
     {
       generator: 'passage',
       title: spec.title,
-      skills: [],
+      skills: spec.skills ?? [],
       keyId: key ? keyId(key) : undefined,
       targets: groupSteps(shifted, key),
+      keepRegister: spec.keepRegister,
       strictness: { octave: 'exact' },
       tempo: spec.tempo,
       beatsPerBar: spec.beatsPerBar,

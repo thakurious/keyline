@@ -33,6 +33,8 @@ export function missionSession(
       instruction: item.instruction,
       mode: item.mode,
       tempo: item.tempo,
+      // Prove it plays a subset, so earlier passes it refers to may not be there.
+      ghostsFrom: options.proveIt ? undefined : item.ghostsFrom,
     })),
   }
 }
@@ -44,13 +46,15 @@ export function missionSession(
 export function cueSession(mission: Mission): SessionConfig {
   const act = actOf(mission)
   const tempo = mission.tempo ?? 72
+  const atTempo = Boolean(mission.cueAtTempo)
   const passes: SessionItem[] = mission.items.map((item, i) => ({
     spec: item.spec,
     instruction: item.instruction,
     ghostsFrom: Array.from({ length: i }, (_, j) => j),
     accompany: true,
+    ...(atTempo ? { mode: 'tempo' as const, tempo } : {}),
   }))
-  const last = mission.items.at(-1)
+  const last = atTempo ? undefined : mission.items.at(-1)
   const lastName = last?.pass?.name.toLowerCase() ?? 'last pass'
   const final: SessionItem[] = last
     ? [
@@ -81,8 +85,9 @@ export function cueSession(mission: Mission): SessionConfig {
           name: item.pass?.name ?? `Pass ${i + 1}`,
           instrument: item.pass?.instrument,
         })),
-        { name: 'Final take', instrument: `Everything at ${tempo} BPM` },
+        ...(atTempo ? [] : [{ name: 'Final take', instrument: `Everything at ${tempo} BPM` }]),
       ],
+      atTempo,
     },
   }
 }

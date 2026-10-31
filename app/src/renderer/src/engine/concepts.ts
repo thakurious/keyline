@@ -20,6 +20,7 @@ export type Family =
   | 'progressions'
   | 'melody'
   | 'ear'
+  | 'orchestration'
 
 /**
  * How a concept relates to keys:
@@ -237,6 +238,51 @@ export const CONCEPTS: Concept[] = [
     modes: BOTH,
     path: 'main',
     spec: (key) => ({ kind: 'melody', key, tokens: '1/q 2/q 3/q 5/q | 4/q 3/q 2/h | 3/q 2/q 1/h' }),
+  },
+  // Orchestration (Act V)
+  {
+    id: 'orchestration.register',
+    label: 'The same music in different registers',
+    family: 'orchestration',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'melody', key: 'C', tokens: '1/q 3/q 5/q 3/q | 4/q 2/q 1/h', register: 48 }),
+  },
+  {
+    id: 'orchestration.spacing',
+    label: 'Spacing a chord like an orchestra',
+    family: 'orchestration',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({
+      kind: 'passage',
+      title: 'C major spaced like an orchestra',
+      key: 'C',
+      notes: [48, 55, 64, 67, 72].map((midi) => ({ midi, start: 0, dur: 4 })),
+      keepRegister: true,
+      skills: ['orchestration.spacing'],
+    }),
+  },
+  {
+    id: 'orchestration.doubling',
+    label: 'Doubling a line in octaves',
+    family: 'orchestration',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'melody', key: 'C', tokens: '1/q 2/q 3/q 2/q | 1/w', double: 'up' }),
+  },
+  {
+    id: 'touch.shaping',
+    label: 'Shaping a phrase with dynamics',
+    family: 'touch',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({
+      kind: 'melody',
+      key: 'C',
+      tokens: '1/q 2/q 3/q 4/q | 5/q 6/q 7/q 1^/q',
+      dynamics: ['p', 'p', 'mf', 'mf', 'mf', 'f', 'f', 'f'],
+    }),
   },
   {
     id: 'create.improvise',

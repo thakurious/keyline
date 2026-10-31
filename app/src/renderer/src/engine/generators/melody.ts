@@ -1,4 +1,4 @@
-import type { GenContext } from '../exercise'
+import { type GenContext, VELOCITY_BANDS } from '../exercise'
 import { pick, rng } from '../random'
 import { type Chord, chordName, chordSymbol, chordTones } from '../theory/chord'
 import { type Key, keyId, keyName, keyScale, parseKey } from '../theory/key'
@@ -53,10 +53,14 @@ export function parseMelody(tokens: string, mode: 'major' | 'minor'): MelodyNote
 
 type MelodySpec = Extract<GeneratorSpec, { kind: 'melody' }>
 
+const DYNAMIC_NAME = { p: 'Soft', mf: 'Medium', f: 'Loud' }
+
 export function melodyExercise(spec: MelodySpec, ctx: GenContext) {
   const key: Key = parseKey(spec.key)
   const notes = parseMelody(spec.tokens, key.mode)
-  const base = midiAtOrAbove(key.tonic, 55)
+  const base = spec.register ?? midiAtOrAbove(key.tonic, 55)
+  const BAND = { p: VELOCITY_BANDS.soft, mf: VELOCITY_BANDS.medium, f: VELOCITY_BANDS.loud }
+  let sounding = -1
   const scale = degreeSemitones(keyScale(key))
   const beatsPerBar = spec.beatsPerBar ?? 4
   const bed = spec.chords?.map((n) => parseStep(n, key))
@@ -68,20 +72,23 @@ export function melodyExercise(spec: MelodySpec, ctx: GenContext) {
     if (n.semitones === undefined || n.degree === undefined) return []
     const spelled = transpose(key.tonic, n.degree - 1, (scale[n.degree - 1] ?? 0) + n.alter)
     const midi = base + n.semitones
+    sounding++
+    const dynamic = spec.dynamics?.[sounding]
     // Over a chord bed, a note that belongs to the chord takes that chord tone's colour; passing notes stay plain.
     const chord = chordAt(start)
     const tone = chord ? chordTones(chord).find((c) => mod12(pc(c.note) - midi) === 0) : undefined
+    const note = {
+      midi,
+      role: tone ? tone.role : !chord && n.degree === 1 ? ('root' as const) : ('melody' as const),
+      label: noteText(spelled),
+    }
+    const doubled = spec.double ? { ...note, midi: midi + (spec.double === 'up' ? 12 : -12) } : undefined
     return [
       {
-        notes: [
-          {
-            midi,
-            role: tone ? tone.role : !chord && n.degree === 1 ? ('root' as const) : ('melody' as const),
-            label: noteText(spelled),
-          },
-        ],
+        notes: doubled ? [note, doubled].sort((x, y) => x.midi - y.midi) : [note],
         start,
         dur: n.beats,
+        ...(dynamic ? { velocity: BAND[dynamic], prompt: DYNAMIC_NAME[dynamic] } : {}),
         ...(chord
           ? { chord: { symbol: chordSymbol(chord), numeral: numeralOf(chord, key), name: chordName(chord) } }
           : {}),
@@ -92,12 +99,18 @@ export function melodyExercise(spec: MelodySpec, ctx: GenContext) {
     {
       generator: 'melody',
       title: spec.title ?? `A melody in ${keyName(key)}`,
-      skills: [`melody.degrees@${keyId(key)}`],
+      skills: [
+        `melody.degrees@${keyId(key)}`,
+        ...(spec.double ? ['orchestration.doubling'] : []),
+        ...(spec.dynamics ? ['touch.shaping'] : []),
+        ...(spec.register !== undefined ? ['orchestration.register'] : []),
+      ],
       keyId: keyId(key),
       targets,
       beatsPerBar,
       hidden: spec.hidden,
-      strictness: { octave: spec.hidden ? 'pitchClass' : 'exact' },
+      keepRegister: spec.register !== undefined,
+      strictness: { octave: spec.hidden ? 'pitchClass' : 'exact', velocity: Boolean(spec.dynamics) },
     },
     ctx,
   )

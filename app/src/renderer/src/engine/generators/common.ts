@@ -22,6 +22,11 @@ export interface Draft {
   hand?: 'right' | 'left'
   hidden?: boolean
   adaptations?: string[]
+  /**
+   * The notes are written in the register they must sound in (orchestration). They are never moved to fit; if they
+   * lie outside the keyboard, the exercise asks for the octave buttons instead.
+   */
+  keepRegister?: boolean
 }
 
 /** A stable id for an exercise: generator, title and seed. */
@@ -37,7 +42,7 @@ function exerciseId(draft: Draft, seed: number): string {
 export function finish(draft: Draft, ctx: GenContext): Exercise {
   const strictness = { ...LENIENT, ...draft.strictness }
   const adaptations = [...(draft.adaptations ?? [])]
-  const fit = fitToRange(allMidis(draft.targets), ctx.range)
+  const fit = draft.keepRegister ? { shift: 0, fits: true } : fitToRange(allMidis(draft.targets), ctx.range)
   const targets = shiftTargets(draft.targets, fit.shift)
   let octaveHint = 0
   if (!fit.fits) {

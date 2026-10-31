@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { campaignStatus, unlockRule } from '@/engine/campaign'
-import { fitsRange } from '@/engine/exercise'
+import { fitsRange, shiftTargets } from '@/engine/exercise'
 import { generate } from '@/engine/generators'
 import { ringOf } from '@/engine/theory/key'
 import type { ProgressView } from '@/engine/unlock'
@@ -40,8 +40,12 @@ describe('campaign content', () => {
 
       it('fits every exercise on a 25-key keyboard', () => {
         exercises.forEach((ex, i) => {
-          expect(fitsRange(ex.targets, KEYS25), `item ${i}: ${ex.title}`).toBe(true)
-          expect(ex.octaveHint, `item ${i}`).toBe(0)
+          // Orchestration (Act V) writes some music in the register it must sound in, and asks for the octave
+          // buttons: at most two presses, and then it must fit. Everything earlier fits as it is.
+          const pressed = shiftTargets(ex.targets, -12 * ex.octaveHint)
+          expect(fitsRange(pressed, KEYS25), `item ${i}: ${ex.title}`).toBe(true)
+          if (mission.act < 5) expect(ex.octaveHint, `item ${i}`).toBe(0)
+          else expect(Math.abs(ex.octaveHint), `item ${i}`).toBeLessThanOrEqual(2)
         })
       })
 
