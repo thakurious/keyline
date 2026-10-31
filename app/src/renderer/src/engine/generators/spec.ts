@@ -1,0 +1,75 @@
+import type { Quality } from '../theory/chord'
+import type { KeyId } from '../theory/key'
+import type { ScaleName } from '../theory/scale'
+
+/**
+ * What a mission asks for. Specs are plain data, so missions can be written as JSON-like objects and a seed
+ * turns a spec into a concrete exercise.
+ */
+export type GeneratorSpec =
+  | {
+      kind: 'scale'
+      key: KeyId
+      /** Defaults to the key's own scale (major or natural minor). */
+      scale?: ScaleName
+      octaves?: 1 | 2
+      hand?: 'right' | 'left'
+      direction?: 'up' | 'down' | 'updown'
+    }
+  | { kind: 'findNotes'; names?: string[]; count?: number }
+  | { kind: 'chord'; root: string; quality: Quality; inversion?: number }
+  | { kind: 'chords'; roots: string[]; qualities: Quality[]; inversions?: number[]; count?: number }
+  | {
+      kind: 'diatonic'
+      key: KeyId
+      degrees?: number[]
+      size?: 'triad' | 'seventh'
+      inversions?: number[]
+      order?: 'up' | 'down' | 'random'
+      count?: number
+      /** Minor keys: use the harmonic minor's raised 7th (major V, vii°). */
+      raisedSeventh?: boolean
+      /** Show the chord name, the numeral, or both. */
+      call?: 'symbol' | 'numeral' | 'both'
+    }
+  | {
+      kind: 'progression'
+      key: KeyId
+      numerals: string[]
+      voicing?: 'block' | 'voiceLed'
+      beatsPerChord?: number
+      repeat?: number
+      /** Inversion of the first chord when voice-led. */
+      startInversion?: number
+    }
+  | {
+      kind: 'melody'
+      key: KeyId
+      /** Scale-degree tokens, in the vault's melody grammar: "3/q 3/q 4/q 5/q | 5/q 4/q 3/q 2/q". */
+      tokens: string
+      title?: string
+      beatsPerBar?: number
+    }
+  | { kind: 'echo'; key: KeyId; length?: number; maxLeap?: number }
+  | { kind: 'interval'; root?: string; intervals: IntervalName[]; count?: number }
+  | { kind: 'velocity'; note?: string; bands?: ('soft' | 'medium' | 'loud')[]; count?: number }
+  | { kind: 'legato'; key: KeyId; degrees?: number[] }
+  | { kind: 'rhythm'; note?: string; pattern: number[]; repeat?: number; tempo?: number }
+
+export type IntervalName = 'm2' | 'M2' | 'm3' | 'M3' | 'P4' | 'TT' | 'P5' | 'm6' | 'M6' | 'm7' | 'M7' | 'P8'
+
+/** Letter steps and semitones for each interval, so the upper note is spelled correctly. */
+export const INTERVALS: Record<IntervalName, { steps: number; semitones: number; name: string }> = {
+  m2: { steps: 1, semitones: 1, name: 'minor 2nd' },
+  M2: { steps: 1, semitones: 2, name: 'major 2nd' },
+  m3: { steps: 2, semitones: 3, name: 'minor 3rd' },
+  M3: { steps: 2, semitones: 4, name: 'major 3rd' },
+  P4: { steps: 3, semitones: 5, name: 'perfect 4th' },
+  TT: { steps: 3, semitones: 6, name: 'tritone' },
+  P5: { steps: 4, semitones: 7, name: 'perfect 5th' },
+  m6: { steps: 5, semitones: 8, name: 'minor 6th' },
+  M6: { steps: 5, semitones: 9, name: 'major 6th' },
+  m7: { steps: 6, semitones: 10, name: 'minor 7th' },
+  M7: { steps: 6, semitones: 11, name: 'major 7th' },
+  P8: { steps: 7, semitones: 12, name: 'octave' },
+}

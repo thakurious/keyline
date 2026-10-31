@@ -1,0 +1,154 @@
+import type { GenContext, Target } from '../exercise'
+import { pickSeries, rng, shuffle } from '../random'
+import {
+  type Chord,
+  chordName,
+  chordSymbol,
+  INVERSION_NAME,
+  inversionCount,
+  type Quality,
+  voiceClose,
+} from '../theory/chord'
+import { keyId, keyName, parseKey } from '../theory/key'
+import { noteId, parseNote } from '../theory/note'
+import { diatonicChord, numeralOf } from '../theory/numeral'
+import { finish, sequence } from './common'
+import type { GeneratorSpec } from './spec'
+
+/** Skill id for a chord shape: triad.minor.inv1@Eb. */
+export function chordSkill(chord: Chord, inversion: number): string {
+  const family = ['major', 'minor', 'dim', 'aug'].includes(chord.quality) ? 'triad' : 'chord'
+  return `${family}.${chord.quality}${inversion ? `.inv${inversion}` : ''}@${noteId(chord.root)}`
+}
+
+/** The close voicing that sits inside the keyboard, nearest its middle. */
+function placeChord(chord: Chord, inversion: number, range: [number, number]) {
+  const [lo, hi] = range
+  const centre = (lo + hi) / 2
+  let best = voiceClose(chord, inversion, lo)
+  let bestScore = Number.POSITIVE_INFINITY
+  for (let floor = lo; floor <= hi; floor++) {
+    const v = voiceClose(chord, inversion, floor)
+    const first = v[0]?.midi ?? 0
+    const last = v.at(-1)?.midi ?? 0
+    if (first !== floor || last > hi) continue
+    const score = Math.abs((first + last) / 2 - centre)
+    if (score < bestScore) {
+      best = v
+      bestScore = score
+    }
+  }
+  return best
+}
+
+/** A chord voiced in close position inside the keyboard, as one target. */
+export function chordTarget(
+  chord: Chord,
+  inversion: number,
+  range: [number, number],
+  numeral?: string,
+): Omit<Target, 'start'> {
+  const voiced = placeChord(chord, inversion, range)
+  const bass = voiced[0]?.note
+  const symbol = chordSymbol({ ...chord, bass: inversion ? bass : undefined })
+  return {
+    notes: voiced.map((v) => ({ midi: v.midi, role: v.role, label: v.label })),
+    dur: 2,
+    chord: { symbol, numeral, name: chordName(chord) },
+    prompt: `${chordName(chord)}${inversion ? `, ${INVERSION_NAME[inversion]}` : ''}`,
+  }
+}
+
+type ChordSpec = Extract<GeneratorSpec, { kind: 'chord' }>
+
+export function chordExercise(spec: ChordSpec, ctx: GenContext) {
+  const chord: Chord = { root: parseNote(spec.root), quality: spec.quality }
+  const inversion = spec.inversion ?? 0
+  const target = chordTarget(chord, inversion, ctx.range)
+  return finish(
+    {
+      generator: 'chord',
+      title: target.prompt ?? chordSymbol(chord),
+      skills: [chordSkill(chord, inversion)],
+      targets: sequence([target]),
+      strictness: { octave: 'pitchClass' },
+    },
+    ctx,
+  )
+}
+
+type ChordsSpec = Extract<GeneratorSpec, { kind: 'chords' }>
+
+/** A drill of chord shapes from any root: "Any major or minor chord". */
+export function chordsExercise(spec: ChordsSpec, ctx: GenContext) {
+  const random = rng(ctx.seed)
+  const combos = spec.roots.flatMap((root) =>
+    spec.qualities.flatMap((quality) =>
+      (spec.inversions ?? [0])
+        .filter((inv) => inv <= inversionCount(quality))
+        .map((inversion) => ({ chord: { root: parseNote(root), quality } as Chord, inversion })),
+    ),
+  )
+  const series = pickSeries(random, combos, spec.count ?? 10)
+  return finish(
+    {
+      generator: 'chords',
+      title: 'Chord drill',
+      skills: [...new Set(series.map((c) => chordSkill(c.chord, c.inversion)))],
+      targets: sequence(series.map((c) => chordTarget(c.chord, c.inversion, ctx.range))),
+      strictness: { octave: 'pitchClass' },
+    },
+    ctx,
+  )
+}
+
+type DiatonicSpec = Extract<GeneratorSpec, { kind: 'diatonic' }>
+
+/** The chords of a key, called by name, numeral or both. */
+export function diatonicExercise(spec: DiatonicSpec, ctx: GenContext) {
+  const key = parseKey(spec.key)
+  const size = spec.size ?? 'triad'
+  const degrees = spec.degrees ?? [1, 2, 3, 4, 5, 6, 7]
+  const inversions = spec.inversions ?? [0]
+  const random = rng(ctx.seed)
+
+  let steps = degrees.flatMap((degree) => inversions.map((inversion) => ({ degree, inversion })))
+  if (spec.order === 'down') steps = steps.reverse()
+  if (spec.order === 'random') steps = shuffle(random, steps)
+  if (spec.count)
+    steps = Array.from({ length: spec.count }, (_, i) => steps[i % steps.length] as (typeof steps)[number])
+
+  const call = spec.call ?? 'both'
+  const targets = steps.flatMap(({ degree, inversion }) => {
+    // In minor keys the raised seventh only changes V and vii°.
+    const raise = Boolean(spec.raisedSeventh) && key.mode === 'minor' && (degree === 5 || degree === 7)
+    const chord = diatonicChord(key, degree, size, raise)
+    if (!chord) return []
+    const numeral = numeralOf(chord, key, inversion)
+    const target = chordTarget(chord, inversion, ctx.range, numeral)
+    const prompt =
+      call === 'numeral'
+        ? numeral
+        : call === 'symbol'
+          ? (target.chord?.symbol ?? '')
+          : `${numeral} · ${target.chord?.symbol}`
+    return [{ ...target, prompt }]
+  })
+
+  return finish(
+    {
+      generator: 'diatonic',
+      title: `The ${size === 'triad' ? 'chords' : 'seventh chords'} of ${keyName(key)}`,
+      skills: [
+        `diatonic.${size}s@${keyId(key)}`,
+        ...(inversions.some((i) => i > 0) ? [`inversions.${size}s@${keyId(key)}`] : []),
+      ],
+      keyId: keyId(key),
+      targets: sequence(targets),
+      strictness: { octave: 'pitchClass' },
+    },
+    ctx,
+  )
+}
+
+export type { Quality }

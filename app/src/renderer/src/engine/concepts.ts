@@ -1,0 +1,266 @@
+import type { GeneratorSpec } from './generators/spec'
+import type { Quality } from './theory/chord'
+import { ALL_KEYS, type KeyId, parseKey } from './theory/key'
+import { noteId } from './theory/note'
+import type { ScaleName } from './theory/scale'
+
+/**
+ * The concept catalogue: everything the course can teach, as data.
+ * A skill is a concept in a key (docs/03 §9.1); `spec` turns the concept into exercises for that key.
+ */
+
+export type Family =
+  | 'geography'
+  | 'touch'
+  | 'rhythm'
+  | 'scales'
+  | 'intervals'
+  | 'chords'
+  | 'harmony'
+  | 'progressions'
+  | 'melody'
+  | 'ear'
+
+/**
+ * How a concept relates to keys:
+ * - `none`: the same everywhere (touch, intervals);
+ * - `key`: practised in a key (scales, progressions);
+ * - `root`: a chord shape built on a root note (major triad on E♭).
+ */
+export type Keying = 'none' | 'key' | 'root'
+
+export interface Concept {
+  /** Prefix of the skill ids its exercises produce. */
+  id: string
+  label: string
+  family: Family
+  keying: Keying
+  /** For `key` concepts: major keys, minor keys or both. */
+  modes?: ('major' | 'minor')[]
+  /** Main campaign or side quest (docs/03 §4, §6). */
+  path: 'main' | 'side'
+  spec: (key: KeyId) => GeneratorSpec
+}
+
+const MAJOR: ('major' | 'minor')[] = ['major']
+const MINOR: ('major' | 'minor')[] = ['minor']
+const BOTH: ('major' | 'minor')[] = ['major', 'minor']
+
+/** Root note id of a key, for chord-shape concepts: "Ebm" → "Eb". */
+export function rootOf(key: KeyId): string {
+  return noteId(parseKey(key).tonic)
+}
+
+function scaleConcept(
+  scale: ScaleName,
+  label: string,
+  modes: ('major' | 'minor')[],
+  path: 'main' | 'side',
+): Concept {
+  return {
+    id: `scale.${scale}`,
+    label,
+    family: 'scales',
+    keying: 'key',
+    modes,
+    path,
+    spec: (key) => ({ kind: 'scale', key, scale }),
+  }
+}
+
+function chordConcept(id: string, quality: Quality, label: string, path: 'main' | 'side'): Concept {
+  return {
+    id,
+    label,
+    family: 'chords',
+    keying: 'root',
+    path,
+    spec: (key) => ({
+      kind: 'chords',
+      roots: [rootOf(key)],
+      qualities: [quality],
+      inversions: [0],
+      count: 4,
+    }),
+  }
+}
+
+function progression(
+  numerals: string[],
+  label: string,
+  modes: ('major' | 'minor')[],
+  path: 'main' | 'side',
+): Concept {
+  return {
+    id: `progression.${numerals.join('-')}`,
+    label,
+    family: 'progressions',
+    keying: 'key',
+    modes,
+    path,
+    spec: (key) => ({ kind: 'progression', key, numerals, repeat: 2 }),
+  }
+}
+
+export const CONCEPTS: Concept[] = [
+  // Geography, touch and time
+  {
+    id: 'geo.findNotes',
+    label: 'Finding any note',
+    family: 'geography',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'findNotes', count: 12 }),
+  },
+  {
+    id: 'touch.velocity',
+    label: 'Soft, medium and loud',
+    family: 'touch',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'velocity', count: 9 }),
+  },
+  {
+    id: 'touch.legato',
+    label: 'Joined-up (legato) playing',
+    family: 'touch',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'legato', key: 'C' }),
+  },
+  {
+    id: 'rhythm.pulse',
+    label: 'Playing to a click',
+    family: 'rhythm',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'rhythm', pattern: [1, 1, 2], repeat: 4 }),
+  },
+
+  // Scales
+  scaleConcept('major', 'The major scale', MAJOR, 'main'),
+  scaleConcept('naturalMinor', 'The natural minor scale', MINOR, 'main'),
+  scaleConcept('harmonicMinor', 'The harmonic minor scale', MINOR, 'side'),
+  scaleConcept('melodicMinor', 'The melodic minor scale', MINOR, 'side'),
+  scaleConcept('majorPentatonic', 'The major pentatonic', MAJOR, 'main'),
+  scaleConcept('minorPentatonic', 'The minor pentatonic', MINOR, 'main'),
+  scaleConcept('dorian', 'Dorian', MINOR, 'main'),
+  scaleConcept('lydian', 'Lydian', MAJOR, 'main'),
+  scaleConcept('mixolydian', 'Mixolydian', MAJOR, 'side'),
+  scaleConcept('phrygian', 'Phrygian', MINOR, 'side'),
+  scaleConcept('locrian', 'Locrian', MINOR, 'side'),
+
+  // Intervals
+  {
+    id: 'interval',
+    label: 'Steps and leaps',
+    family: 'intervals',
+    keying: 'none',
+    path: 'main',
+    spec: () => ({ kind: 'interval', intervals: ['M2', 'M3', 'm3', 'P5', 'P8'], count: 8 }),
+  },
+
+  // Chord shapes on any root
+  chordConcept('triad.major', 'major', 'The major triad', 'main'),
+  chordConcept('triad.minor', 'minor', 'The minor triad', 'main'),
+  chordConcept('triad.dim', 'dim', 'The diminished triad', 'main'),
+  chordConcept('triad.aug', 'aug', 'The augmented triad', 'side'),
+  chordConcept('chord.maj7', 'maj7', 'The major seventh', 'main'),
+  chordConcept('chord.m7', 'm7', 'The minor seventh', 'main'),
+  chordConcept('chord.dom7', 'dom7', 'The dominant seventh', 'main'),
+  chordConcept('chord.sus2', 'sus2', 'The sus2 chord', 'main'),
+  chordConcept('chord.sus4', 'sus4', 'The sus4 chord', 'main'),
+  chordConcept('chord.add9', 'add9', 'The add9 chord', 'main'),
+  chordConcept('chord.power', 'power', 'Open fifths', 'main'),
+  chordConcept('chord.m7b5', 'm7b5', 'The half-diminished seventh', 'side'),
+  chordConcept('chord.dim7', 'dim7', 'The diminished seventh', 'side'),
+  chordConcept('chord.mMaj7', 'mMaj7', 'The minor-major seventh', 'side'),
+
+  // The chords of a key
+  {
+    id: 'diatonic.triads',
+    label: 'The seven chords of a key',
+    family: 'harmony',
+    keying: 'key',
+    modes: BOTH,
+    path: 'main',
+    spec: (key) => ({ kind: 'diatonic', key, raisedSeventh: key.endsWith('m') }),
+  },
+  {
+    id: 'diatonic.sevenths',
+    label: 'The seventh chords of a key',
+    family: 'harmony',
+    keying: 'key',
+    modes: BOTH,
+    path: 'main',
+    spec: (key) => ({ kind: 'diatonic', key, size: 'seventh' }),
+  },
+  {
+    id: 'inversions.triads',
+    label: 'Triads in every position',
+    family: 'harmony',
+    keying: 'key',
+    modes: BOTH,
+    path: 'main',
+    spec: (key) => ({ kind: 'diatonic', key, inversions: [0, 1, 2], order: 'random', count: 12 }),
+  },
+  {
+    id: 'voiceLeading',
+    label: 'Moving smoothly between chords',
+    family: 'harmony',
+    keying: 'key',
+    modes: MAJOR,
+    path: 'main',
+    spec: (key) => ({ kind: 'progression', key, numerals: ['I', 'IV', 'V', 'I'], repeat: 2 }),
+  },
+
+  // Progressions
+  progression(['I', 'V', 'vi', 'IV'], 'I–V–vi–IV', MAJOR, 'main'),
+  progression(['vi', 'IV', 'I', 'V'], 'vi–IV–I–V', MAJOR, 'main'),
+  progression(['I', 'vi', 'IV', 'V'], 'I–vi–IV–V', MAJOR, 'main'),
+  progression(['ii', 'V', 'I'], 'ii–V–I', MAJOR, 'main'),
+  progression(['ii7', 'V7', 'Imaj7'], 'ii7–V7–Imaj7', MAJOR, 'main'),
+  progression(['I', 'iv', 'I'], 'The borrowed iv', MAJOR, 'main'),
+  progression(['I', '♭VI', '♭VII', 'I'], '♭VI–♭VII–I', MAJOR, 'main'),
+  progression(['i', '♭VI', '♭III', '♭VII'], 'The epic minor loop', MINOR, 'main'),
+  progression(['i', 'iv', 'V', 'i'], 'i–iv–V–i', MINOR, 'main'),
+  progression(['i', '♭VII', '♭VI', 'V'], 'The Andalusian descent', MINOR, 'main'),
+  progression(['i', 'IV'], 'The Dorian lift', MINOR, 'main'),
+  progression(['I', 'II'], 'The Lydian lift', MAJOR, 'main'),
+
+  // Melody and ear
+  {
+    id: 'melody.degrees',
+    label: 'Melodies from scale degrees',
+    family: 'melody',
+    keying: 'key',
+    modes: BOTH,
+    path: 'main',
+    spec: (key) => ({ kind: 'melody', key, tokens: '1/q 2/q 3/q 5/q | 4/q 3/q 2/h | 3/q 2/q 1/h' }),
+  },
+  {
+    id: 'ear.echo',
+    label: 'Hear it, play it back',
+    family: 'ear',
+    keying: 'key',
+    modes: BOTH,
+    path: 'main',
+    spec: (key) => ({ kind: 'echo', key, length: 4 }),
+  },
+]
+
+export function conceptById(id: string): Concept | undefined {
+  return CONCEPTS.find((c) => c.id === id)
+}
+
+/** The keys a concept can be practised in. Root-keyed concepts use the twelve major tonics. */
+export function keysFor(concept: Concept): KeyId[] {
+  if (concept.keying === 'none') return []
+  if (concept.keying === 'root') return ALL_KEYS.filter((k) => !k.endsWith('m'))
+  return ALL_KEYS.filter((k) => (concept.modes ?? BOTH).includes(k.endsWith('m') ? 'minor' : 'major'))
+}
+
+export function skillId(concept: Concept, key?: KeyId): string {
+  if (concept.keying === 'none' || !key) return concept.id
+  return `${concept.id}@${concept.keying === 'root' ? rootOf(key) : key}`
+}

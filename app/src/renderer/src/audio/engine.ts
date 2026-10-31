@@ -222,6 +222,15 @@ class AudioEngine {
     for (const n of notes) this.release(n, t + seconds, this.def.release)
   }
 
+  /** Plays a passage: each event starts `start` seconds from now and lasts `dur` seconds. */
+  playPassage(events: { midi: number; start: number; dur: number; velocity?: number }[]): void {
+    const t0 = this.context().currentTime + 0.05
+    for (const e of [...events].sort((a, b) => a.start - b.start)) {
+      this.noteOn(e.midi, e.velocity ?? 85, t0 + e.start)
+      this.release(e.midi, t0 + e.start + e.dur, this.def.release)
+    }
+  }
+
   /** A metronome click at an exact AudioContext time. */
   click(time: number, accent = false): void {
     const ctx = this.context()

@@ -16,7 +16,10 @@ const NAV: NavItem[] = [
   { to: '/achievements', label: 'Achievements', icon: 'trophy', group: 'You' },
   { to: '/settings', label: 'Settings', icon: 'sliders', group: 'You' },
   ...(import.meta.env.DEV
-    ? [{ to: '/dev/components', label: 'Components', icon: 'layers', group: 'Developer' } as const]
+    ? [
+        { to: '/dev/components', label: 'Components', icon: 'layers', group: 'Developer' } as const,
+        { to: '/dev/engine', label: 'Engine lab', icon: 'piano', group: 'Developer' } as const,
+      ]
     : []),
 ]
 

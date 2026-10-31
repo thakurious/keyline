@@ -1,0 +1,194 @@
+import { describe, expect, it } from 'vitest'
+import { isBlack } from '@/lib/music'
+import { chordSymbol, chordTones, voiceClose } from './chord'
+import { ALL_KEYS, CIRCLE, keyName, parseKey, relative, signature } from './key'
+import { noteText, parseNote, pc, toMidi, transpose } from './note'
+import { diatonicChord, numeralOf, parseNumeral } from './numeral'
+import { leftHandFingering, rightHandFingering, scaleNotes } from './scale'
+
+const spell = (notes: { letter: string; acc: number }[]) =>
+  notes.map((n) => noteText(n as Parameters<typeof noteText>[0])).join(' ')
+
+describe('notes', () => {
+  it('parses and prints every spelling', () => {
+    expect(noteText(parseNote('F#'))).toBe('F♯')
+    expect(noteText(parseNote('Bb'))).toBe('B♭')
+    expect(noteText(parseNote('E♭'))).toBe('E♭')
+    expect(noteText(parseNote('Cs'))).toBe('C♯')
+    expect(noteText(parseNote('Fx'))).toBe('F𝄪')
+  })
+
+  it('spells by letter, not by key', () => {
+    expect(noteText(transpose(parseNote('D'), 2, 4))).toBe('F♯') // a major 3rd above D
+    expect(noteText(transpose(parseNote('E♭'), 2, 3))).toBe('G♭') // a minor 3rd above E♭
+  })
+
+  it('places notes in octaves, including B♯ and C♭', () => {
+    expect(toMidi(parseNote('C'), 4)).toBe(60)
+    expect(toMidi(parseNote('B#'), 3)).toBe(60)
+    expect(toMidi(parseNote('Cb'), 4)).toBe(59)
+  })
+})
+
+describe('scales', () => {
+  it('spells major and minor scales correctly', () => {
+    expect(spell(scaleNotes(parseNote('D'), 'major'))).toBe('D E F♯ G A B C♯')
+    expect(spell(scaleNotes(parseNote('Eb'), 'major'))).toBe('E♭ F G A♭ B♭ C D')
+    expect(spell(scaleNotes(parseNote('F#'), 'major'))).toBe('F♯ G♯ A♯ B C♯ D♯ E♯')
+    expect(spell(scaleNotes(parseNote('C'), 'naturalMinor'))).toBe('C D E♭ F G A♭ B♭')
+    expect(spell(scaleNotes(parseNote('A'), 'harmonicMinor'))).toBe('A B C D E F G♯')
+    expect(spell(scaleNotes(parseNote('D'), 'dorian'))).toBe('D E F G A B C')
+    expect(spell(scaleNotes(parseNote('F'), 'lydian'))).toBe('F G A B C D E')
+  })
+
+  it('keeps pentatonic spelling from the parent scale', () => {
+    expect(spell(scaleNotes(parseNote('A'), 'minorPentatonic'))).toBe('A C D E G')
+    expect(spell(scaleNotes(parseNote('Bb'), 'majorPentatonic'))).toBe('B♭ C D F G')
+  })
+})
+
+describe('right-hand fingering', () => {
+  // The reference table from the user's vault (music-theory-system/tools/build4.py, RH_FING).
+  const VAULT: Record<string, string> = {
+    C: '1 2 3 1 2 3 4 5',
+    G: '1 2 3 1 2 3 4 5',
+    D: '1 2 3 1 2 3 4 5',
+    A: '1 2 3 1 2 3 4 5',
+    E: '1 2 3 1 2 3 4 5',
+    B: '1 2 3 1 2 3 4 5',
+    F: '1 2 3 4 1 2 3 4',
+    Bb: '2 1 2 3 1 2 3 4',
+    Eb: '3 1 2 3 4 1 2 3',
+    Ab: '3 4 1 2 3 1 2 3',
+    Db: '2 3 1 2 3 4 1 2',
+    Gb: '2 3 4 1 2 3 1 2',
+  }
+
+  for (const [tonic, expected] of Object.entries(VAULT)) {
+    it(`matches the vault for ${tonic} major`, () => {
+      expect(rightHandFingering(parseNote(tonic), 'major')?.join(' ')).toBe(expected)
+    })
+  }
+
+  it('never puts the thumb on a black key, in any key', () => {
+    for (const id of ALL_KEYS) {
+      const key = parseKey(id)
+      const scale = key.mode === 'major' ? 'major' : 'naturalMinor'
+      const notes = scaleNotes(key.tonic, scale)
+      const fingers = rightHandFingering(key.tonic, scale)
+      expect(fingers, id).toBeDefined()
+      fingers?.slice(0, 7).forEach((f, i) => {
+        // E♯ and B♯ are white keys, so the thumb may take them.
+        if (f === 1 && notes[i]) expect(isBlack(pc(notes[i])), `${id} degree ${i + 1}`).toBe(false)
+      })
+    }
+  })
+
+  it('gives the standard minor fingerings', () => {
+    expect(rightHandFingering(parseNote('A'), 'naturalMinor')?.join(' ')).toBe('1 2 3 1 2 3 4 5')
+    expect(rightHandFingering(parseNote('F#'), 'naturalMinor')?.join(' ')).toBe('3 4 1 2 3 1 2 3')
+  })
+
+  it('only gives left-hand fingering where the common pattern fits', () => {
+    expect(leftHandFingering(parseNote('G'), 'major')?.join(' ')).toBe('5 4 3 2 1 3 2 1')
+    expect(leftHandFingering(parseNote('Eb'), 'major')).toBeUndefined()
+  })
+})
+
+describe('keys', () => {
+  it('names keys and counts their signatures', () => {
+    expect(keyName(parseKey('F#m'))).toBe('F♯ minor')
+    expect(signature(parseKey('A'))).toBe(3)
+    expect(signature(parseKey('Eb'))).toBe(-3)
+    expect(signature(parseKey('Gm'))).toBe(-2)
+  })
+
+  it('finds relative keys', () => {
+    expect(keyName(relative(parseKey('Eb')))).toBe('C minor')
+    expect(keyName(relative(parseKey('Bm')))).toBe('D major')
+  })
+
+  it('has all 24 keys in its rings and circle', () => {
+    expect(new Set(ALL_KEYS).size).toBe(24)
+    for (const { major, minor } of CIRCLE) {
+      expect(ALL_KEYS).toContain(major)
+      expect(ALL_KEYS).toContain(minor)
+      // At the bottom of the circle the minor is shown enharmonically (E♭ minor beside F♯ major).
+      expect(pc(relative(parseKey(major)).tonic)).toBe(pc(parseKey(minor).tonic))
+    }
+  })
+})
+
+describe('chords', () => {
+  it('spells chord tones', () => {
+    const tones = (root: string, quality: Parameters<typeof chordTones>[0]['quality']) =>
+      spell(chordTones({ root: parseNote(root), quality }).map((t) => t.note))
+    expect(tones('D', 'm7')).toBe('D F A C')
+    expect(tones('F#', 'dim')).toBe('F♯ A C')
+    expect(tones('Bb', 'dom7')).toBe('B♭ D F A♭')
+    expect(tones('C', 'dim7')).toBe('C E♭ G♭ B𝄫')
+    expect(tones('E', 'sus4')).toBe('E A B')
+    expect(tones('G', 'add9')).toBe('G A B D')
+  })
+
+  it('writes chord symbols', () => {
+    expect(chordSymbol({ root: parseNote('D'), quality: 'm7' })).toBe('Dm7')
+    expect(chordSymbol({ root: parseNote('Ab'), quality: 'major' })).toBe('A♭')
+    expect(chordSymbol({ root: parseNote('C'), quality: 'major', bass: parseNote('E') })).toBe('C/E')
+  })
+
+  it('voices inversions in close position', () => {
+    const c = { root: parseNote('C'), quality: 'major' as const }
+    expect(voiceClose(c, 0, 60).map((v) => v.midi)).toEqual([60, 64, 67])
+    expect(voiceClose(c, 1, 60).map((v) => v.midi)).toEqual([64, 67, 72])
+    expect(voiceClose(c, 2, 60).map((v) => v.midi)).toEqual([67, 72, 76])
+    expect(voiceClose(c, 1, 60).map((v) => v.role)).toEqual(['third', 'fifth', 'root'])
+  })
+})
+
+describe('numerals', () => {
+  const C = parseKey('C')
+  const Am = parseKey('Am')
+
+  it('builds the seven chords of a major key', () => {
+    const symbols = [1, 2, 3, 4, 5, 6, 7].map((d) => chordSymbol(diatonicChord(C, d) as never))
+    expect(symbols.join(' ')).toBe('C Dm Em F G Am B°')
+    const numerals = [1, 2, 3, 4, 5, 6, 7].map((d) => numeralOf(diatonicChord(C, d) as never, C))
+    expect(numerals.join(' ')).toBe('I ii iii IV V vi vii°')
+  })
+
+  it('builds minor-key chords, with the raised seventh for V', () => {
+    const natural = [1, 3, 5, 6, 7].map((d) => numeralOf(diatonicChord(Am, d) as never, Am))
+    expect(natural.join(' ')).toBe('i ♭III v ♭VI ♭VII')
+    expect(chordSymbol(diatonicChord(Am, 5, 'triad', true) as never)).toBe('E')
+  })
+
+  it('builds diatonic sevenths', () => {
+    const sevenths = [1, 2, 5, 7].map((d) => chordSymbol(diatonicChord(C, d, 'seventh') as never))
+    expect(sevenths.join(' ')).toBe('Cmaj7 Dm7 G7 Bm7♭5')
+  })
+
+  it('parses numerals in any key', () => {
+    const sym = (n: string, k: string) => chordSymbol(parseNumeral(n, parseKey(k)))
+    expect(sym('ii7', 'C')).toBe('Dm7')
+    expect(sym('♭VI', 'C')).toBe('A♭')
+    expect(sym('bVII', 'Dm')).toBe('C')
+    expect(sym('♭III', 'Am')).toBe('C')
+    expect(sym('V7', 'Eb')).toBe('B♭7')
+    expect(sym('vii°', 'G')).toBe('F♯°')
+    expect(sym('iv', 'C')).toBe('Fm')
+    expect(sym('Imaj7', 'F')).toBe('Fmaj7')
+    expect(sym('iiø7', 'Am')).toBe('Bm7♭5')
+    expect(sym('Vsus4', 'D')).toBe('Asus4')
+  })
+
+  it('round-trips numerals, with inversion figures', () => {
+    const D = parseKey('D')
+    for (const n of ['I', 'ii', 'IV', 'V7', 'vi', 'vii°', '♭VI', '♭VII', 'iv']) {
+      expect(numeralOf(parseNumeral(n, D), D)).toBe(n)
+    }
+    expect(numeralOf(parseNumeral('I', D), D, 1)).toBe('I6')
+    expect(numeralOf(parseNumeral('V7', D), D, 1)).toBe('V65')
+    expect(numeralOf(parseNumeral('V7', D), D, 3)).toBe('V42')
+  })
+})

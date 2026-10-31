@@ -11,6 +11,7 @@ import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { buttonClass } from './components/ui/Button'
 import { Calibrate } from './pages/Calibrate'
 import { ComponentGallery } from './pages/ComponentGallery'
+import { EngineLab } from './pages/EngineLab'
 import { Placeholder } from './pages/Placeholder'
 import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
@@ -88,6 +89,7 @@ const routeTree = rootRoute.addChildren([
     ),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/components', component: ComponentGallery }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/dev/engine', component: EngineLab }),
   ]),
   // Full-window screens.
   createRoute({ getParentRoute: () => rootRoute, path: '/setup/calibrate', component: Calibrate }),

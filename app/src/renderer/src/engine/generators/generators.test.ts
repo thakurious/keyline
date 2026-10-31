@@ -1,0 +1,179 @@
+import { describe, expect, it } from 'vitest'
+import { allMidis, fitsRange } from '../exercise'
+import { ALL_KEYS, parseKey } from '../theory/key'
+import { parseNumeral } from '../theory/numeral'
+import { type GeneratorSpec, generate } from './index'
+import { movement, voiceLead } from './progression'
+
+const KEYS25: [number, number] = [48, 72]
+const labels = (ex: ReturnType<typeof generate>) =>
+  ex.targets.map((t) => t.notes.map((n) => n.label).join('+')).join(' ')
+
+describe('scale generator', () => {
+  it('writes the D major scale with fingering', () => {
+    const ex = generate({ kind: 'scale', key: 'D' })
+    expect(labels(ex)).toBe('D E F♯ G A B C♯ D')
+    expect(ex.targets.map((t) => t.notes[0]?.finger).join(' ')).toBe('1 2 3 1 2 3 4 5')
+    expect(ex.skills).toEqual(['scale.major@D'])
+    expect(ex.strictness.octave).toBe('exact')
+  })
+
+  it('goes up and back down', () => {
+    const ex = generate({ kind: 'scale', key: 'Am', direction: 'updown' })
+    expect(labels(ex)).toBe('A B C D E F G A G F E D C B A')
+  })
+
+  it('plays two octaves of C on 25 keys, and one octave of D with a note saying why', () => {
+    expect(generate({ kind: 'scale', key: 'C', octaves: 2 }, { range: KEYS25 }).targets).toHaveLength(15)
+    const d = generate({ kind: 'scale', key: 'D', octaves: 2 }, { range: KEYS25 })
+    expect(d.targets).toHaveLength(8)
+    expect(d.adaptations[0]).toMatch(/one octave/)
+  })
+
+  it('continues the fingering cycle across two octaves', () => {
+    const ex = generate({ kind: 'scale', key: 'C', octaves: 2 }, { range: [36, 84] })
+    expect(ex.targets.map((t) => t.notes[0]?.finger).join('')).toBe('123123412312345')
+  })
+})
+
+describe('chord generators', () => {
+  it('builds the seven chords of a key with numerals', () => {
+    const ex = generate({ kind: 'diatonic', key: 'G' })
+    expect(ex.targets.map((t) => t.chord?.symbol).join(' ')).toBe('G Am Bm C D Em F♯°')
+    expect(ex.targets.map((t) => t.chord?.numeral).join(' ')).toBe('I ii iii IV V vi vii°')
+  })
+
+  it('names inverted chords as slash chords', () => {
+    const ex = generate({ kind: 'chord', root: 'D', quality: 'minor', inversion: 1 })
+    expect(ex.targets[0]?.chord?.symbol).toBe('Dm/F')
+    expect(ex.targets[0]?.notes.map((n) => n.role)).toEqual(['third', 'fifth', 'root'])
+    expect(ex.skills).toEqual(['triad.minor.inv1@D'])
+  })
+
+  it('uses the major V in minor keys when asked', () => {
+    const ex = generate({ kind: 'diatonic', key: 'Am', degrees: [1, 4, 5], raisedSeventh: true })
+    expect(ex.targets.map((t) => t.chord?.symbol).join(' ')).toBe('Am Dm E')
+  })
+
+  it('drills chord shapes without repeating one back to back', () => {
+    const ex = generate(
+      { kind: 'chords', roots: ['C', 'F', 'G'], qualities: ['major', 'minor'], count: 20 },
+      { seed: 7 },
+    )
+    const symbols = ex.targets.map((t) => t.chord?.symbol)
+    expect(symbols).toHaveLength(20)
+    for (let i = 1; i < symbols.length; i++) expect(symbols[i]).not.toBe(symbols[i - 1])
+  })
+})
+
+describe('progressions', () => {
+  it('voice-leads I–IV–V–I with the smallest hand movement', () => {
+    const ex = generate({ kind: 'progression', key: 'C', numerals: ['I', 'IV', 'V', 'I'] }, { range: KEYS25 })
+    expect(ex.targets.map((t) => t.notes.map((n) => n.midi))).toEqual([
+      [60, 64, 67],
+      [60, 65, 69],
+      [59, 62, 67],
+      [60, 64, 67],
+    ])
+    expect(ex.targets.map((t) => t.chord?.numeral).join(' ')).toBe('I IV64 V6 I')
+  })
+
+  it('never moves further than a block-chord version would', () => {
+    const key = parseKey('Eb')
+    const chords = ['I', 'vi', 'IV', 'V'].map((n) => parseNumeral(n, key))
+    const led = voiceLead(chords, KEYS25)
+    for (let i = 1; i < led.length; i++) {
+      const a = led[i - 1]?.notes.map((n) => n.midi) ?? []
+      const b = led[i]?.notes.map((n) => n.midi) ?? []
+      expect(movement(a, b)).toBeLessThanOrEqual(8)
+    }
+  })
+
+  it('handles the epic minor loop', () => {
+    const ex = generate({ kind: 'progression', key: 'Dm', numerals: ['i', '♭VI', '♭III', '♭VII'] })
+    expect(ex.targets.map((t) => t.chord?.name).join(', ')).toBe('D minor, B♭ major, F major, C major')
+  })
+})
+
+describe('melodies and ear', () => {
+  it('reads the vault melody grammar', () => {
+    const ex = generate({
+      kind: 'melody',
+      key: 'C',
+      tokens: '3/q 3/q 4/q 5/q | 5/q 4/q 3/q 2/q | 1/q 1/q 2/q 3/q | 3/q. 2/e 2/h',
+    })
+    expect(labels(ex)).toBe('E E F G G F E D C C D E E D D')
+    expect(ex.targets.slice(-3).map((t) => [t.start, t.dur])).toEqual([
+      [12, 1.5],
+      [13.5, 0.5],
+      [14, 2],
+    ])
+  })
+
+  it('transposes the same melody to any key', () => {
+    const ex = generate({ kind: 'melody', key: 'Eb', tokens: '1/q 2/q 3/q 4/q 5/h' })
+    expect(labels(ex)).toBe('E♭ F G A♭ B♭')
+  })
+
+  it('handles altered degrees, octave marks, ties and rests', () => {
+    const ex = generate({ kind: 'melody', key: 'C', tokens: 'b7/q r/q 5^/h~ 5^/q #4/q' })
+    expect(labels(ex)).toBe('B♭ G F♯')
+    expect(ex.targets[1]?.dur).toBe(3)
+  })
+
+  it('makes repeatable ear phrases that end on a stable note', () => {
+    const a = generate({ kind: 'echo', key: 'G', length: 5 }, { seed: 3 })
+    const b = generate({ kind: 'echo', key: 'G', length: 5 }, { seed: 3 })
+    expect(labels(a)).toBe(labels(b))
+    expect(a.hidden).toBe(true)
+    expect(['G', 'B', 'D']).toContain(a.targets.at(-1)?.notes[0]?.label)
+  })
+
+  it('spells intervals correctly', () => {
+    const ex = generate({ kind: 'interval', root: 'D', intervals: ['M3'], count: 1 })
+    expect(labels(ex)).toBe('D F♯')
+  })
+})
+
+describe('touch and rhythm', () => {
+  it('gives every velocity step a band', () => {
+    const ex = generate({ kind: 'velocity', count: 6 })
+    expect(ex.targets.every((t) => t.velocity)).toBe(true)
+    expect(ex.strictness.velocity).toBe(true)
+  })
+
+  it('grades legato on joined-up lines', () => {
+    const ex = generate({ kind: 'legato', key: 'C' })
+    expect(ex.strictness.legato).toBe(true)
+    expect(labels(ex)).toBe('C D E F G F E D C')
+  })
+
+  it('lays out rhythms in beats', () => {
+    const ex = generate({ kind: 'rhythm', pattern: [1, 1, 2], repeat: 2 })
+    expect(ex.targets.map((t) => t.start)).toEqual([0, 1, 2, 4, 5, 6])
+    expect(ex.strictness.timing).toBe(true)
+  })
+})
+
+describe('every key fits a 25-key keyboard', () => {
+  for (const key of ALL_KEYS) {
+    it(key, () => {
+      const specs: GeneratorSpec[] = [
+        { kind: 'scale', key },
+        { kind: 'diatonic', key, inversions: [0, 1, 2] },
+        {
+          kind: 'progression',
+          key,
+          numerals: key.endsWith('m') ? ['i', '♭VI', '♭III', '♭VII'] : ['I', 'V', 'vi', 'IV'],
+        },
+        { kind: 'melody', key, tokens: '1/q 3/q 5/q 8/q 5/q 3/q 1/h' },
+        { kind: 'legato', key },
+      ]
+      for (const spec of specs) {
+        const ex = generate(spec, { range: KEYS25 })
+        expect(fitsRange(ex.targets, KEYS25), `${spec.kind}: ${allMidis(ex.targets).join(',')}`).toBe(true)
+        expect(ex.octaveHint).toBe(0)
+      }
+    })
+  }
+})
