@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Glossary</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+.term{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:6px;background:transparent;color:#ece6da;text-align:left;cursor:pointer;font:500 15px/20px "Hanken Grotesk",sans-serif}
+.term:hover{background:#12151d}
+.term[aria-current="true"]{background:#1a1e29}
+.term:focus-visible{outline:2px solid #7aa8ff;outline-offset:-2px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="theory" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px;">
+
+    <header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px;">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 640px;">
+        <nav aria-label="Breadcrumb" style="font-size: 13px; color: var(--ink-muted);"><a href="Theory.dc.html" style="color: var(--ink-muted);">Theory</a> › Glossary</nav>
+        <h1 style="margin: 0; font: 500 40px/46px var(--font-display);">Glossary</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 25px; color: var(--ink-muted);">Every symbol and word Keyline uses, explained properly. You will see the same explanations when you hover over a term anywhere else in the app.</p>
+      </div>
+      <div class="kl-field" style="width: 320px;">
+        <label class="kl-field-label" for="q">Search</label>
+        <input id="q" type="search" value="sus" style="height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--sky); background: var(--stage-200); color: var(--ink); font: 500 15px/18px var(--font-sans);">
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">
+      <nav aria-label="Matching terms" style="flex: 1 1 260px; max-width: 320px; display: flex; flex-direction: column; gap: 2px;">
+        <span class="kl-panel-eyebrow">4 terms match “sus”</span>
+        <sc-for list="{{terms}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="term" aria-current="{{t.current}}" onClick="{{t.pick}}"><span class="kl-num" style="color: var(--brass);">{{t.sym}}</span><span style="font-size: 13px; color: var(--ink-muted);">{{t.name}}</span></button>
+        </sc-for>
+        <span class="kl-panel-eyebrow" style="margin-top: 20px;">Browse</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+          <sc-for list="{{letters}}" as="l" hint-placeholder-count="26">
+            <a href="Glossary.dc.html" class="kl-num" style="width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; background: var(--stage-100); color: var(--ink-muted); text-decoration: none; font-size: 12px;">{{l}}</a>
+          </sc-for>
+        </div>
+      </nav>
+
+      <article style="flex: 999 1 520px; min-width: 0; max-width: 760px; display: flex; flex-direction: column; gap: 18px; padding: 28px 32px; border-radius: var(--radius-lg); background: var(--stage-100); border: 1px solid var(--line);">
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: baseline;">
+          <h2 style="margin: 0; font: 500 44px/48px var(--font-display);">sus4</h2>
+          <span style="font: italic 400 19px/24px var(--font-display); color: var(--ink-muted);">“suspended four”</span>
+        </div>
+        <div class="kl-prose" style="max-width: none;">
+          <p>In a sus4 chord, the third is taken out and the fourth note above the root goes in its place. In C, that gives you C, F and G instead of C, E and G. The third is the note that tells your ear whether a chord is major or minor, so without it a sus4 chord sounds as though it hasn’t quite made up its mind.</p>
+          <p>The name comes from older music, where the fourth was a note held over from the chord before, which then fell down a step to the third. Composers still use it that way. Play Csus4, then let the F drop to E, and you will feel the tension let go.</p>
+          <p>Producers also like sus chords on their own, left unresolved, for an open, modern sound that is neither happy nor sad. They sit especially well in pads and in the middle of a string section.</p>
+        </div>
+        <x-import component-from-global-scope="Keyline.KeyboardFigure" title="Csus4, then C" numeral="sus4 → 3" low="{{low}}" high="{{high}}" keys="{{keys}}" caption="The F (marked 4) wants to fall to E. Hold it for a beat longer than feels comfortable before you let it go."></x-import>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; padding-top: 6px; border-top: 1px solid var(--line-soft);">
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="kl-field-label">Also written as</span>
+            <span class="kl-num" style="font-size: 14px;">Csus · C(sus4)</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="kl-field-label">Taught in</span>
+            <a href="Chapter.dc.html" style="font-size: 14px;">Crash Course 8 · Reading chord symbols</a>
+            <a href="Chapter.dc.html" style="font-size: 14px;">Deep Theory III · Suspended chords</a>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <span class="kl-field-label">Related</span>
+            <span style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <x-import component-from-global-scope="Keyline.TheoryTerm" term="sus2" reads="suspended two" definition="The third is replaced by the second note above the root. In C: C, D and G. It sounds more open and airy than sus4."></x-import>
+              <x-import component-from-global-scope="Keyline.TheoryTerm" term="7sus4" reads="seven sus four" definition="A sus4 chord with a minor seventh added. In C: C, F, G and B♭. It is a softer stand-in for the V7 chord."></x-import>
+              <x-import component-from-global-scope="Keyline.TheoryTerm" term="add9" reads="add nine" definition="A triad with the ninth added on top and no seventh. In C: C, E, G and D."></x-import>
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'sus4' }; }
+  renderVals() {
+    const list = [['sus2', 'Suspended second'], ['sus4', 'Suspended fourth'], ['7sus4', 'Dominant seven sus four'], ['Suspension', 'A held note that resolves']];
+    return {
+      low: 60, high: 76,
+      keys: { 60: { role: 'root', label: 'R' }, 64: { role: 'third', status: 'target', label: '3' }, 65: { role: 'ext', label: '4' }, 67: { role: 'fifth', label: '5' } },
+      terms: list.map(([sym, name]) => ({ sym, name, current: this.state.sel === sym, pick: () => this.setState({ sel: sym }) })),
+      letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

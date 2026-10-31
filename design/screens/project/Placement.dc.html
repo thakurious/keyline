@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Placement test</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans); padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 28px;">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px;">
+    <a href="Theory.dc.html" class="kl-btn kl-btn-ghost kl-btn-sm" style="text-decoration: none;">← Save and leave</a>
+    <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px;">
+      <span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">Crash Course</span>
+      <span style="font: 500 22px/26px var(--font-display);">Placement test</span>
+    </div>
+    <div style="flex: 0 1 280px; min-width: 200px;">
+      <x-import component-from-global-scope="Keyline.ProgressBar" value="{{q}}" max="{{qTotal}}" label="Question" show-value="{{yes}}" value-text="11 / 24" tone="sky"></x-import>
+    </div>
+    <x-import component-from-global-scope="Keyline.DeviceChip" name="MPK Mini 4" keys="{{k25}}"></x-import>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; justify-content: center;">
+    <section style="flex: 999 1 560px; max-width: 820px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+      <x-import component-from-global-scope="Keyline.QuizCard" eyebrow="Play it · Chords" count="11 / 24" mode="play" question="Play a D minor chord. Any position is fine." play-prompt="Listening… two of three notes are down"></x-import>
+      <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{keys}}" labels="active" height="{{kbH}}" style="display: block; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line);"></x-import>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;">
+        <x-import component-from-global-scope="Keyline.Button" variant="secondary">I’m not sure</x-import>
+        <span style="font-size: 13px; color: var(--ink-muted);">There’s no time limit. Take as long as you need.</span>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+        <span class="kl-panel-eyebrow" style="margin: 0;">A note before you go on</span>
+        <p style="margin: 0; font-size: 14px; line-height: 22px;">Please don’t guess. If you aren’t sure of an answer, press “I’m not sure”. It costs you nothing, and we would much rather teach you something you half know than let you skip past it and get stuck later.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+        <span class="kl-panel-eyebrow">Sections</span>
+        <sc-for list="{{sections}}" as="s" hint-placeholder-count="7">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft);">
+            <span style="flex: 1; font-size: 14px; color: {{s.color}}; font-weight: {{s.weight}};">{{s.name}}</span>
+            <span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">{{s.ch}}</span>
+            <x-import component-from-global-scope="Keyline.Badge" tone="{{s.tone}}">{{s.state}}</x-import>
+          </div>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sec = (name, ch, state) => ({
+      name, ch, state,
+      tone: state === 'Passed' ? 'success' : state === 'Now' ? 'sky' : state === 'Learn it' ? 'warning' : 'neutral',
+      color: state === 'Next' ? 'var(--ink-muted)' : 'var(--ink)',
+      weight: state === 'Now' ? 600 : 400
+    });
+    return {
+      yes: true, q: 11, qTotal: 24, k25: 25, low: 48, high: 72, kbH: 170,
+      keys: { 50: { status: 'correct', label: 'D' }, 53: { status: 'correct', label: 'F' } },
+      sections: [
+        sec('The keyboard and note names', 'Ch. 1–2', 'Passed'),
+        sec('Intervals', 'Ch. 3', 'Passed'),
+        sec('Scales', 'Ch. 4–5', 'Passed'),
+        sec('Keys and the circle of fifths', 'Ch. 6', 'Learn it'),
+        sec('Chords and chord symbols', 'Ch. 7–8', 'Now'),
+        sec('Roman numerals and function', 'Ch. 9–11', 'Next'),
+        sec('Rhythm', 'Ch. 12', 'Next')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

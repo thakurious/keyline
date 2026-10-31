@@ -21,10 +21,10 @@ export interface SidebarProps { items: SidebarItem[]; active?: string; defaultAc
 export interface DeviceChipProps { name?: string; keys?: 25 | 32 | 37 | 49 | 61 | 76 | 88 | number; octave?: number; connected?: boolean }
 export interface KeyState { role?: NoteRole; status?: 'target' | 'held' | 'correct' | 'wrong'; finger?: 1 | 2 | 3 | 4 | 5; label?: string }
 /** low and high are MIDI note numbers of white keys. */
-export interface KeyboardProps { low?: number; high?: number; keys?: Record<number, KeyState>; labels?: 'c' | 'all' | 'active' | 'none'; middleC?: 3 | 4; playable?: [number, number]; height?: number; ariaLabel?: string }
+export interface KeyboardProps { low?: number; high?: number; keys?: Record<number, KeyState>; labels?: 'c' | 'all' | 'active' | 'none'; middleC?: 3 | 4 | 5; playable?: [number, number]; height?: number; ariaLabel?: string }
 export interface LaneNote { midi: number; start: number; dur: number; role?: NoteRole; state?: 'upcoming' | 'active' | 'hit' | 'missed' | 'ghost'; label?: string }
 export interface NoteLaneProps { low?: number; high?: number; notes: LaneNote[]; at?: number; height?: number; pxPerBeat?: number; beatsPerBar?: number; showBars?: boolean; hitLine?: boolean }
-export interface PlaySurfaceProps { low?: number; high?: number; notes: LaneNote[]; at?: number; keys?: Record<number, KeyState>; labels?: KeyboardProps['labels']; middleC?: 3 | 4; playable?: [number, number]; laneHeight?: number; keyboardHeight?: number; pxPerBeat?: number; beatsPerBar?: number; hud?: ReactNode }
+export interface PlaySurfaceProps { low?: number; high?: number; notes: LaneNote[]; at?: number; keys?: Record<number, KeyState>; labels?: KeyboardProps['labels']; middleC?: 3 | 4 | 5; playable?: [number, number]; laneHeight?: number; keyboardHeight?: number; pxPerBeat?: number; beatsPerBar?: number; hud?: ReactNode }
 export interface ChordReadoutProps { name: string; numeral?: string; keyName?: string; notes?: { degree: string; name: string; role: NoteRole }[]; mood?: string }
 export interface JudgementProps { grade: 'perfect' | 'good' | 'early' | 'late' | 'soft' | 'hard' | 'miss' | 'wrong'; detail?: string; word?: string }
 export interface StarRatingProps { stars: number; max?: number; size?: number }

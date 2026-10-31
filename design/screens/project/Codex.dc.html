@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Mood Codex</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+.mood{height:30px;padding:0 12px;border-radius:999px;border:1px solid #646d86;background:transparent;color:#a4a8b4;font:500 13px/1 "Hanken Grotesk",sans-serif;cursor:pointer}
+.mood[aria-pressed="true"]{background:#ece6da;border-color:#ece6da;color:#12151d}
+.mood:focus-visible{outline:2px solid #7aa8ff;outline-offset:2px}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="codex" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px;">
+
+    <header style="display: flex; flex-direction: column; gap: 8px; max-width: 740px;">
+      <h1 style="margin: 0; font: 500 40px/46px var(--font-display);">Mood Codex</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 25px; color: var(--ink-muted);">This is your library of sounds that mean something. Each entry is a chord, a move or a mode that composers reach for when they want a particular feeling, with an explanation of why it works. New entries appear as you learn them in the course, so the Codex grows with you.</p>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+      <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+        <sc-for list="{{moods}}" as="m" hint-placeholder-count="8">
+          <button type="button" class="mood" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.name}}</button>
+        </sc-for>
+      </div>
+      <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{kinds}}" default-value="all" label="Kind"></x-import>
+    </div>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; border-radius: var(--radius-lg); background: radial-gradient(120% 140% at 100% 0%, #1f1a2e 0%, var(--stage-100) 60%); border: 1px solid var(--line);">
+      <div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; gap: 8px; align-items: center;"><x-import component-from-global-scope="Keyline.Badge" tone="brass" icon="sparkle">Newly unlocked</x-import><span class="kl-num" style="font-size: 12px; color: var(--ink-muted);">Chromatic mediant</span></div>
+        <h2 style="margin: 0; font: 500 34px/40px var(--font-display);">I to ♭VI: the sudden wide shot</h2>
+        <p style="margin: 0; font: italic 400 19px/27px var(--font-display); color: var(--ink-muted);">Awe, wonder, a change of scene you didn’t see coming.</p>
+        <p style="margin: 0; font-size: 15px; line-height: 25px;">Play C major, then A♭ major. Only one note is shared between the two chords, the C, and the other two notes slide in by a semitone each. Your ear expects the music to stay in the key, and suddenly it is somewhere else, yet it doesn’t sound wrong, because that shared C holds the two chords together. That mix of surprise and smoothness is why film composers use this move when the camera pulls back to reveal something enormous.</p>
+        <p style="margin: 0; font-size: 15px; line-height: 25px; color: var(--ink-muted);">Try holding the C with your thumb the whole time and moving only the other two fingers. You will feel how little your hand has to do for such a big change in colour.</p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <x-import component-from-global-scope="Keyline.Button" variant="primary" icon="volume">Hear it in strings</x-import>
+          <a href="Practice.dc.html" class="kl-btn kl-btn-secondary" style="text-decoration: none;">Practise it in every key</a>
+          <a href="Chapter.dc.html" class="kl-btn kl-btn-ghost" style="text-decoration: none;">Read the theory</a>
+        </div>
+      </div>
+      <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+        <x-import component-from-global-scope="Keyline.KeyboardFigure" title="C major" numeral="I" low="{{fLow}}" high="{{fHigh}}" keys="{{cMaj}}" height="{{fH}}"></x-import>
+        <x-import component-from-global-scope="Keyline.KeyboardFigure" title="A♭ major" numeral="♭VI" low="{{fLow}}" high="{{fHigh}}" keys="{{abMaj}}" height="{{fH}}" caption="The C stays where it is. E falls to E♭, and G falls to A♭."></x-import>
+      </div>
+    </section>
+
+    <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
+      <sc-for list="{{entries}}" as="e" hint-placeholder-count="8">
+        <article style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line); opacity: {{e.opacity}};">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+            <span class="kl-num" style="font-size: 13px; color: var(--brass);">{{e.num}}</span>
+            <span style="font-size: 12px; color: var(--ink-muted);">{{e.kind}}</span>
+          </div>
+          <h3 style="margin: 0; font: 500 21px/26px var(--font-display);">{{e.name}}</h3>
+          <p style="margin: 0; font: italic 400 15px/21px var(--font-display); color: var(--ink-muted);">{{e.mood}}</p>
+          <x-import component-from-global-scope="Keyline.Keyboard" low="{{e.low}}" high="{{e.high}}" keys="{{e.keys}}" labels="none" height="{{e.h}}" style="display: block; border-radius: 4px; overflow: hidden;"></x-import>
+          <p style="margin: 0; font-size: 13px; line-height: 19px; color: var(--ink-muted); flex: 1;">{{e.use}}</p>
+        </article>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mood: 'All' }; }
+  renderVals() {
+    const ks = (notes) => { const o = {}; notes.forEach(([m, r]) => { o[m] = { role: r }; }); return o; };
+    const e = (num, kind, name, mood, use, notes, locked) => ({ num, kind, name, mood, use, keys: ks(notes), low: 60, high: 79, h: 56, opacity: locked ? 0.5 : 1 });
+    const moodNames = ['All', 'Hopeful', 'Epic', 'Wistful', 'Tense', 'Mysterious', 'Triumphant', 'Dark'];
+    return {
+      fLow: 60, fHigh: 76, fH: 84,
+      cMaj: { 60: { role: 'root', label: 'C' }, 64: { role: 'third', label: 'E' }, 67: { role: 'fifth', label: 'G' } },
+      abMaj: { 60: { role: 'third', label: 'C' }, 63: { role: 'fifth', label: 'E♭' }, 68: { role: 'root', label: 'A♭' } },
+      kinds: [{ value: 'all', label: 'All' }, { value: 'chords', label: 'Chords' }, { value: 'moves', label: 'Moves' }, { value: 'modes', label: 'Modes' }],
+      moods: moodNames.map((n) => ({ name: n, on: this.state.mood === n, pick: () => this.setState({ mood: n }) })),
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ],
+      entries: [
+        e('i – ♭VI – ♭III – ♭VII', 'Progression', 'The epic minor loop', 'Determined and heroic, with sadness underneath.', 'Use it when a battle is building, or for the last minute of a trailer. It works because it never lands on V, so it never quite resolves.', [[69, 'root'], [72, 'third'], [76, 'fifth']]),
+        e('I – II', 'Move', 'The Lydian lift', 'Wonder, floating, the first moment of flight.', 'The II chord brings in the raised fourth note of the scale, which is what makes it feel weightless. Lovely under a slow reveal.', [[62, 'root'], [66, 'third'], [69, 'fifth']]),
+        e('I – iv – I', 'Move', 'The borrowed four', 'Bittersweet, looking back at something lost.', 'A minor iv borrowed from the minor key. Just one note changes, A drops to A♭ in C, and the whole scene turns nostalgic.', [[65, 'root'], [68, 'third'], [72, 'fifth']]),
+        e('i … I', 'Ending', 'The Picardy third', 'Light breaking through at the very last moment.', 'A piece in minor that ends on a major chord. Save it for the final bar of a cue, when the story turns out all right after all.', [[69, 'root'], [73, 'third'], [76, 'fifth']]),
+        e('i – ♭II', 'Move', 'The Phrygian step', 'Threat, heat, something ancient in the desert.', 'The chord a semitone above home sounds dark and exotic straight away. Keep it slow and low for the most menace.', [[65, 'root'], [69, 'third'], [72, 'fifth']]),
+        e('i – IV', 'Move', 'The Dorian lift', 'Hopeful, but with your feet on the ground.', 'A major IV inside a minor key. It brightens the music without fully leaving the darker mood behind.', [[67, 'root'], [71, 'third'], [74, 'fifth']]),
+        e('sus4 – 3', 'Chord', 'Suspension and release', 'A held breath, then letting go.', 'Play Csus4, then let the F fall to E. The ear waits for that fall, so the longer you hold the 4th, the stronger the release.', [[60, 'root'], [65, 'ext'], [67, 'fifth']]),
+        e('1 + 5', 'Chord', 'Open fifths', 'Vast, ancient, neither happy nor sad.', 'Unlocks in Track 7. Leave out the third and the chord loses its mood, which makes it sound enormous in low brass and strings.', [[60, 'root'], [67, 'fifth']], true)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

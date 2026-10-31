@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Welcome</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07080c}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px solid #272d3c;background:#12151d;cursor:pointer}
+.opt:has(input:checked){border-color:#7aa8ff;background:#1a1e29}
+.opt input{margin-top:3px;accent-color:#7aa8ff}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: radial-gradient(80% 90% at 85% 10%, #1d1810 0%, var(--stage-0) 60%); color: var(--ink); font-family: var(--font-sans); padding: 40px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center; justify-content: center;">
+
+  <section style="flex: 1 1 520px; max-width: 620px; display: flex; flex-direction: column; gap: 24px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <x-import component-from-global-scope="Keyline.Mark" size="{{s34}}"></x-import>
+      <span class="kl-wordmark" style="font-size: 30px;">Keyline</span>
+    </div>
+    <h1 style="margin: 0; font: 500 52px/58px var(--font-display); letter-spacing: -0.01em; text-wrap: balance;">Welcome. Let’s get you playing.</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 28px; color: var(--ink);">Keyline is here to make you comfortable at a MIDI keyboard: playing the chords you want, finding the melody you can hear in your head, and knowing which notes will give you the sound you are after. We won’t try to turn you into a concert pianist. Everything here is aimed at the moment you sit down in your DAW and want to play an idea in.</p>
+    <p style="margin: 0; font-size: 16px; line-height: 26px; color: var(--ink-muted);">Before we start, tell us a little about yourself, so the first lessons are neither too easy nor too hard. You can change any of this later in Settings.</p>
+
+    <form style="display: flex; flex-direction: column; gap: 18px;">
+      <div class="kl-field" style="max-width: 360px;">
+        <label class="kl-field-label" for="name">What should we call you?</label>
+        <input id="name" type="text" value="Alex" style="height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-control); background: var(--stage-200); color: var(--ink); font: 500 15px/18px var(--font-sans);">
+      </div>
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+        <legend class="kl-field-label" style="margin-bottom: 8px;">Which sounds most like you?</legend>
+        <label class="opt"><input type="radio" name="lvl" value="new"><span><strong style="display: block;">I’m new to music theory</strong><span style="font-size: 14px; color: var(--ink-muted);">We’ll start the Crash Course alongside your first playing lessons.</span></span></label>
+        <label class="opt"><input type="radio" name="lvl" value="theory" checked><span><strong style="display: block;">I know some theory, but I can’t really play</strong><span style="font-size: 14px; color: var(--ink-muted);">We’ll offer you the placement test, so you can skip the chapters you already know.</span></span></label>
+        <label class="opt"><input type="radio" name="lvl" value="some"><span><strong style="display: block;">I can already play a little</strong><span style="font-size: 14px; color: var(--ink-muted);">We’ll check your playing with a short warm-up and start you further along.</span></span></label>
+      </fieldset>
+    </form>
+
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <a href="Calibrate.dc.html" class="kl-btn kl-btn-primary kl-btn-lg" style="text-decoration: none;">Continue</a>
+      <span style="font-size: 13px; color: var(--ink-muted);">Next, we’ll connect your keyboard.</span>
+    </div>
+  </section>
+
+  <section aria-hidden="true" style="flex: 1 1 420px; max-width: 560px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow-raised);">
+    <x-import component-from-global-scope="Keyline.NoteLane" low="{{low}}" high="{{high}}" notes="{{notes}}" at="{{at}}" height="{{laneH}}" px-per-beat="{{ppb}}" show-bars="{{no}}" style="display: block;"></x-import>
+    <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{keys}}" labels="none" height="{{kbH}}" style="display: block;"></x-import>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const n = (midi, start, dur, role) => ({ midi, start, dur, role });
+    return {
+      no: false, s34: 34, low: 48, high: 72, at: 0.2, laneH: 520, ppb: 52, kbH: 130,
+      notes: [
+        n(50, 0, 4, 'root'), n(57, 0, 4, 'fifth'), n(65, 0, 2, 'third'), n(69, 0, 1, 'melody'), n(67, 1, 1, 'melody'),
+        n(65, 2, 1, 'melody'), n(64, 3, 1, 'melody'),
+        n(46 + 2, 4, 4, 'root'), n(55, 4, 4, 'fifth'), n(62, 4, 2, 'third'), n(64, 5, 1, 'melody'), n(65, 6, 2, 'melody'),
+        n(53, 8, 2, 'root'), n(60, 8, 2, 'fifth'), n(69, 8, 2, 'melody')
+      ],
+      keys: { 50: { role: 'root', status: 'held' }, 57: { role: 'fifth', status: 'held' }, 65: { role: 'third', status: 'held' }, 69: { role: 'melody', status: 'held' } }
+    };
+  }
+}
+</script>
+</body>
+</html>

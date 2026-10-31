@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Settings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0c0e14}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+.sub{display:block;padding:8px 12px;border-radius:6px;color:#a4a8b4;text-decoration:none;font:500 14px/18px "Hanken Grotesk",sans-serif}
+.sub:hover{color:#ece6da;background:#12151d}
+.sub.on{color:#ece6da;background:#1a1e29}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: var(--stage-50); color: var(--ink); font-family: var(--font-sans);">
+  <x-import component-from-global-scope="Keyline.Sidebar" items="{{nav}}" default-active="settings" style="flex: 0 0 232px; align-self: stretch;"></x-import>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1240px;">
+    <h1 style="margin: 0; font: 500 40px/46px var(--font-display);">Settings</h1>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+      <nav aria-label="Settings sections" style="flex: 0 0 200px; display: flex; flex-direction: column; gap: 2px;">
+        <a class="sub on" href="#midi">Keyboard and MIDI</a>
+        <a class="sub" href="#sound">Sound</a>
+        <a class="sub" href="#time">Daily time</a>
+        <a class="sub" href="#grading">Lessons and grading</a>
+        <a class="sub" href="#data">Profile and data</a>
+      </nav>
+
+      <div style="flex: 999 1 520px; min-width: 0; max-width: 780px; display: flex; flex-direction: column; gap: 20px;">
+
+        <section id="midi" style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+            <h2 style="margin: 0; font: 600 18px/24px var(--font-sans);">Keyboard and MIDI</h2>
+            <x-import component-from-global-scope="Keyline.DeviceChip" name="Akai MPK Mini 4" keys="{{k25}}"></x-import>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+            <x-import component-from-global-scope="Keyline.Select" id="dev" label="MIDI input" options="{{devices}}" default-value="mpk"></x-import>
+            <x-import component-from-global-scope="Keyline.Select" id="out" label="MIDI output (optional)" options="{{outs}}" default-value="off"></x-import>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--stage-0);">
+            <span style="font-size: 14px;">25 keys, C2 to C4, calibrated on 14 October.</span>
+            <a href="Calibrate.dc.html" class="kl-btn kl-btn-secondary kl-btn-sm" style="text-decoration: none;">Calibrate again</a>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--stage-0);">
+            <span style="font-size: 14px;">Measured delay between your key and the sound: <strong class="kl-num">8 ms</strong>. Anything under 15 ms feels immediate.</span>
+            <x-import component-from-global-scope="Keyline.Button" variant="secondary" size="sm">Test latency</x-import>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="kl-field-label">Middle C naming</span>
+            <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{oct}}" default-value="c3" label="Middle C naming"></x-import>
+          </div>
+        </section>
+
+        <section id="sound" style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <h2 style="margin: 0; font: 600 18px/24px var(--font-sans);">Sound</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+            <x-import component-from-global-scope="Keyline.Select" id="inst" label="Instrument" options="{{instruments}}" default-value="strings"></x-import>
+            <x-import component-from-global-scope="Keyline.Select" id="aout" label="Audio output" options="{{audio}}" default-value="default"></x-import>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+            <x-import component-from-global-scope="Keyline.Slider" id="vol" label="Instrument volume" min="{{zero}}" max="{{hundred}}" default-value="{{v80}}" format="{{pct}}"></x-import>
+            <x-import component-from-global-scope="Keyline.Slider" id="met" label="Metronome volume" min="{{zero}}" max="{{hundred}}" default-value="{{v45}}" format="{{pct}}"></x-import>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 19px; color: var(--ink-muted);">Lessons may switch instrument to suit what you are playing, for example celli for a bass pass. Your choice here is used everywhere else.</p>
+        </section>
+
+        <section id="time" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <h2 style="margin: 0; font: 600 18px/24px var(--font-sans);">Daily time</h2>
+          <x-import component-from-global-scope="Keyline.Slider" id="budget" label="New material each day" min="{{b20}}" max="{{b60}}" step="{{b5}}" default-value="{{b30}}" format="{{mins}}" ticks="{{ticks}}"></x-import>
+          <p style="margin: 0; font-size: 15px; line-height: 24px;">This is how much of each day goes on new lessons and chapters. We suggest 30 minutes. New ideas need time between sessions to settle, and more than an hour of new material in one day tends to slip away by the next morning. When you reach your limit, Practice and Review stay open for as long as you like, and that is the best way to spend extra time.</p>
+          <x-import component-from-global-scope="Keyline.Switch" id="remind" label="Remind me at 19:30 if I haven’t practised" default-checked="{{yes}}"></x-import>
+        </section>
+
+        <section id="grading" style="display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <h2 style="margin: 0; font: 600 18px/24px var(--font-sans);">Lessons and grading</h2>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="kl-field-label">Timing window in tempo mode</span>
+            <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{windows}}" default-value="standard" label="Timing window"></x-import>
+            <span style="font-size: 13px; color: var(--ink-muted);">How early or late a note can be and still count as on time. Wrong notes are always wrong, whatever you choose here.</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="kl-field-label">Note names on the keys</span>
+            <x-import component-from-global-scope="Keyline.SegmentedControl" options="{{labels}}" default-value="c" label="Note names"></x-import>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <x-import component-from-global-scope="Keyline.Switch" id="fing" label="Show finger numbers" default-checked="{{yes}}"></x-import>
+            <x-import component-from-global-scope="Keyline.Switch" id="vel" label="Grade how hard I play (velocity) in lessons about dynamics" default-checked="{{yes}}"></x-import>
+            <x-import component-from-global-scope="Keyline.Switch" id="cb" label="Colour-blind-friendly note colours"></x-import>
+          </div>
+        </section>
+
+        <section id="data" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-md); background: var(--stage-100); border: 1px solid var(--line);">
+          <h2 style="margin: 0; font: 600 18px/24px var(--font-sans);">Profile and data</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 21px; color: var(--ink-muted);">Everything stays on this computer. Keyline works entirely offline and never sends your progress anywhere.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <x-import component-from-global-scope="Keyline.Button" variant="secondary" icon="download">Back up my progress</x-import>
+            <x-import component-from-global-scope="Keyline.Button" variant="secondary" icon="upload">Restore from a backup</x-import>
+            <x-import component-from-global-scope="Keyline.Button" variant="danger">Reset all progress</x-import>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      yes: true, k25: 25, zero: 0, hundred: 100, v80: 80, v45: 45, b20: 20, b60: 60, b5: 5, b30: 30,
+      pct: (v) => v + '%', mins: (v) => v + ' min',
+      ticks: ['20', '30', '40', '50', '60'],
+      devices: [{ value: 'mpk', label: 'Akai MPK Mini 4' }, { value: 'none', label: 'Computer keyboard (for testing)' }],
+      outs: [{ value: 'off', label: 'Off' }, { value: 'virtual', label: 'Keyline Out (virtual port)' }],
+      oct: [{ value: 'c3', label: 'C3 · Ableton, Logic, Cubase' }, { value: 'c4', label: 'C4 · Scientific' }, { value: 'c5', label: 'C5 · FL Studio' }],
+      instruments: [{ value: 'piano', label: 'Grand piano' }, { value: 'strings', label: 'Strings ensemble' }, { value: 'cello', label: 'Solo cello' }, { value: 'horns', label: 'French horns' }, { value: 'choir', label: 'Choir' }],
+      audio: [{ value: 'default', label: 'System default' }, { value: 'iface', label: 'USB audio interface' }],
+      windows: [{ value: 'relaxed', label: 'Relaxed · ±120 ms' }, { value: 'standard', label: 'Standard · ±80 ms' }, { value: 'tight', label: 'Tight · ±40 ms' }],
+      labels: [{ value: 'none', label: 'None' }, { value: 'c', label: 'C only' }, { value: 'all', label: 'All notes' }],
+      nav: [
+        { id: 'home', label: 'Today', icon: 'home' },
+        { id: 'course', label: 'Course', icon: 'map' },
+        { id: 'practice', label: 'Practice', icon: 'target' },
+        { id: 'theory', label: 'Theory', icon: 'book' },
+        { id: 'review', label: 'Review', icon: 'restart', count: 12 },
+        { id: 'codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+        { id: 'songs', label: 'My music', icon: 'upload', group: 'Library' },
+        { id: 'progress', label: 'Progress', icon: 'chart', group: 'You' },
+        { id: 'awards', label: 'Achievements', icon: 'trophy', group: 'You' },
+        { id: 'settings', label: 'Settings', icon: 'sliders', group: 'You' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

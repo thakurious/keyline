@@ -32,9 +32,9 @@
 
   function pc(m) { return ((m % 12) + 12) % 12; }
   function isBlack(m) { return !!BLACK[pc(m)]; }
-  // middleC 3 = DAW naming (MIDI 60 is C3: Ableton, Logic, Cubase). middleC 4 = scientific (MIDI 60 is C4).
+  // middleC 3 = DAW naming (MIDI 60 is C3: Ableton, Logic, Cubase). 4 = scientific (C4). 5 = FL Studio (C5).
   function noteName(m, middleC) {
-    var oct = Math.floor(m / 12) - (middleC === 4 ? 1 : 2);
+    var oct = Math.floor(m / 12) - (middleC === 5 ? 0 : middleC === 4 ? 1 : 2);
     return SHARP[pc(m)] + oct;
   }
   function roleStyle(role) {

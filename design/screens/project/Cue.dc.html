@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keyline · Cue: The Long Road Home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/keyline/tokens.css">
+<link rel="stylesheet" href="ds/keyline/components/bundle.css">
+<script src="ds/keyline/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#07080c}
+a{color:#7aa8ff}a:hover{color:#ece6da}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; background: radial-gradient(70% 70% at 80% 0%, #241c10 0%, var(--stage-0) 65%); color: var(--ink); font-family: var(--font-sans); padding: 24px 40px 48px; display: flex; flex-direction: column; gap: 28px;">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+    <a href="Course.dc.html" class="kl-btn kl-btn-ghost kl-btn-sm" style="text-decoration: none;">← Course</a>
+    <span class="kl-num" style="font-size: 12px; color: var(--ink-muted); flex: 1;">Track 3 · Diatonic Harmony · Unit 1 Cue</span>
+    <x-import component-from-global-scope="Keyline.DeviceChip" name="MPK Mini 4" keys="{{k25}}"></x-import>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+    <div style="flex: 1 1 400px; max-width: 520px; min-width: 0;">
+      <x-import component-from-global-scope="Keyline.CueCard" eyebrow="Unit 1 Cue · Boss challenge" title="The Long Road Home" scene="Dusk. After everything, the hero sees the lights of the village again. The strings carry the moment, and the melody arrives just as the camera finds the house." tags="{{tags}}" passes="{{passes}}" reward="+450 XP · Celesta unlocked" action="Record the melody pass"></x-import>
+    </div>
+
+    <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <span class="kl-panel-eyebrow" style="margin: 0; color: var(--brass);">Pass 3 of 4 · Violins I</span>
+        <h1 style="margin: 0; font: 500 34px/40px var(--font-display);">Now the tune</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 26px; max-width: 66ch;">Your bass line and the violas are already recorded, and you will hear them under you as you play. This pass is just the melody, so let your hand settle near the top of the keyboard with your thumb on E. The whole tune lies within five notes, E up to B, one finger for each, so your hand doesn’t need to move at all.</p>
+        <p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); max-width: 66ch;">Listen for the B over the second chord. It is the highest note of the cue and the most emotional moment, so give it a little more weight than the notes around it.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <sc-for list="{{chords}}" as="c" hint-placeholder-count="4">
+          <span style="display: inline-flex; flex-direction: column; gap: 2px; min-width: 80px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--stage-100); border: 1px solid var(--line);">
+            <span style="font: 500 18px/22px var(--font-display);">{{c.name}}</span>
+            <span class="kl-num" style="font-size: 12px; color: var(--brass);">{{c.num}}</span>
+          </span>
+        </sc-for>
+        <span style="align-self: center; font-size: 13px; color: var(--ink-muted); margin-left: 8px;">I – vi – IV – V in D major, twice</span>
+      </div>
+
+      <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line);">
+        <x-import component-from-global-scope="Keyline.NoteLane" low="{{low}}" high="{{high}}" notes="{{notes}}" at="{{at}}" height="{{laneH}}" px-per-beat="{{ppb}}" style="display: block;"></x-import>
+        <x-import component-from-global-scope="Keyline.Keyboard" low="{{low}}" high="{{high}}" keys="{{keys}}" labels="active" height="{{kbH}}" style="display: block;"></x-import>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: var(--ink-muted);">
+        <span style="display: inline-flex; align-items: center; gap: 8px;"><span style="width: 16px; height: 10px; border-radius: 2px; border: 1px dashed var(--note-root);"></span>Earlier passes, playing back</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px;"><span style="width: 16px; height: 10px; border-radius: 2px; background: var(--note-melody);"></span>Your melody</span>
+        <span style="margin-left: auto;" class="kl-num">Wait mode first, then once at 72 BPM</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const g = (midi, start, role) => ({ midi, start, dur: 2, role, state: 'ghost' });
+    const m = (midi, start, dur, label, state) => ({ midi, start, dur, role: 'melody', label, state });
+    return {
+      k25: 25, low: 48, high: 72, at: 0.35, laneH: 380, ppb: 46, kbH: 130,
+      tags: ['D major', '72 BPM', '4 passes', 'Strings'],
+      passes: [
+        { name: 'Bass pass', instrument: 'Celli and basses · roots', status: 'done', stars: 3 },
+        { name: 'Harmony pass', instrument: 'Violas · first inversions', status: 'done', stars: 2 },
+        { name: 'Melody pass', instrument: 'Violins I · legato', status: 'current' },
+        { name: 'Counter-line', instrument: 'French horn' }
+      ],
+      chords: [{ name: 'D', num: 'I' }, { name: 'Bm', num: 'vi' }, { name: 'G', num: 'IV' }, { name: 'A', num: 'V' }],
+      notes: [
+        g(54, 0, 'third'), g(57, 0, 'fifth'), g(62, 0, 'root'),
+        g(54, 2, 'fifth'), g(59, 2, 'root'), g(62, 2, 'third'),
+        g(55, 4, 'root'), g(59, 4, 'third'), g(62, 4, 'fifth'),
+        g(57, 6, 'root'), g(61, 6, 'third'), g(64, 6, 'fifth'),
+        m(66, 0, 1, 'F♯', 'active'), m(69, 1, 1, 'A'), m(71, 2, 1.5, 'B'), m(69, 3.5, 0.5, 'A'),
+        m(67, 4, 1, 'G'), m(66, 5, 1, 'F♯'), m(64, 6, 1, 'E'), m(66, 7, 1, 'F♯')
+      ],
+      keys: { 64: { role: 'melody', finger: 1, label: 'E' }, 66: { status: 'target', role: 'melody', finger: 2 }, 67: { role: 'melody', finger: 3, label: 'G' }, 69: { role: 'melody', finger: 4, label: 'A' }, 71: { role: 'melody', finger: 5, label: 'B' } }
+    };
+  }
+}
+</script>
+</body>
+</html>
