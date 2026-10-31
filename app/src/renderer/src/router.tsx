@@ -1,18 +1,12 @@
-import {
-  createHashHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Link,
-  Outlet,
-} from '@tanstack/react-router'
+import { createHashHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
 import { AppShell } from './app/AppShell'
 import { MidiAudioBridge } from './app/MidiAudioBridge'
-import { buttonClass } from './components/ui/Button'
 import { Calibrate } from './pages/Calibrate'
 import { ComponentGallery } from './pages/ComponentGallery'
 import { EngineLab } from './pages/EngineLab'
 import { Placeholder } from './pages/Placeholder'
+import { PlayResults } from './pages/play/PlayResults'
+import { PlayView } from './pages/play/PlayView'
 import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
 
@@ -93,24 +87,8 @@ const routeTree = rootRoute.addChildren([
   ]),
   // Full-window screens.
   createRoute({ getParentRoute: () => rootRoute, path: '/setup/calibrate', component: Calibrate }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/play',
-    component: () => (
-      <div className="flex h-full flex-col items-center justify-center gap-4 bg-stage-0 p-10 text-center">
-        <div className="app-drag fixed inset-x-0 top-0 h-9" />
-        <h1 className="m-0 font-display text-display-md font-medium">
-          The play view arrives in build step 4
-        </h1>
-        <p className="m-0 max-w-[56ch] text-ink-muted">
-          It needs your keyboard (step 2) and the grading engine (step 3) first.
-        </p>
-        <Link to="/" className={buttonClass('secondary')}>
-          Back to Today
-        </Link>
-      </div>
-    ),
-  }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/play', component: PlayView }),
+  createRoute({ getParentRoute: () => rootRoute, path: '/play/results', component: PlayResults }),
 ])
 
 export const router = createRouter({ routeTree, history: createHashHistory(), defaultPreload: 'intent' })

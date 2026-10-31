@@ -1,3 +1,4 @@
+import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '@/audio/engine'
 import { StarRating } from '@/components/game/rewards'
@@ -17,6 +18,7 @@ import { keyName, parseKey } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
 import { onMidi } from '@/midi/service'
 import { useDevice } from '@/stores/device'
+import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
 
@@ -38,6 +40,7 @@ function judge(fb: Feedback[]): Judged | undefined {
 
 /** Developer page: generate any concept in any key and play it through the real wait-mode grader. */
 export function EngineLab() {
+  const navigate = useNavigate()
   const calibration = useSettings((s) => s.calibration)
   const middleC = useSettings((s) => s.middleC)
   const held = useDevice((s) => s.held)
@@ -153,6 +156,27 @@ export function EngineLab() {
           </Button>
           <Button icon="volume" onClick={hear}>
             Hear it
+          </Button>
+          <Button
+            variant="primary"
+            icon="play"
+            onClick={() => {
+              if (!concept) return
+              useSession.getState().start(
+                {
+                  title: concept.label,
+                  subtitle: `Engine lab · ${keys.length ? keyName(parseKey(activeKey)) : 'any key'}`,
+                  mode: 'wait',
+                  allowTempo: true,
+                  returnTo: '/dev/engine',
+                  items: [0, 1, 2].map(() => ({ spec: concept.spec(activeKey) })),
+                },
+                range,
+              )
+              void navigate({ to: '/play' })
+            }}
+          >
+            Open in play view
           </Button>
         </div>
       </div>

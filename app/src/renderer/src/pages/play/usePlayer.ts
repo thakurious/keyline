@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from 'react'
+import { audio } from '@/audio/engine'
+import type { Grade } from '@/components/music/Judgement'
+import type { Exercise } from '@/engine/exercise'
+import { type ExerciseScore, scoreExercise } from '@/engine/grader/score'
+import { TempoGrader } from '@/engine/grader/tempo'
+import type { Feedback, TargetResult } from '@/engine/grader/types'
+import { WaitGrader } from '@/engine/grader/wait'
+import { onMidi } from '@/midi/service'
+import { useDevice } from '@/stores/device'
+import { TIMING_WINDOW_MS, useSettings } from '@/stores/settings'
+
+export type PlayMode = 'wait' | 'tempo'
+
+export interface Judged {
+  grade: Grade
+  detail?: string
+  /** Changes every time, so the same word twice still re-animates. */
+  id: number
+}
+
+let judgeId = 0
+
+function judge(feedback: Feedback[]): Judged | undefined {
+  for (const f of [...feedback].reverse()) {
+    if (f.kind === 'wrong')
+      return { grade: 'wrong', detail: 'That key isn’t part of this step', id: ++judgeId }
+    if (f.kind === 'missed') return { grade: 'miss', id: ++judgeId }
+    if (f.kind === 'velocity')
+      return { grade: f.want === 'softer' ? 'hard' : 'soft', detail: `velocity ${f.velocity}`, id: ++judgeId }
+    if (f.kind === 'detached')
+      return { grade: 'late', detail: 'Hold each note until the next one sounds', id: ++judgeId }
+    if (f.kind === 'correct') {
+      const detail =
+        f.offsetMs === undefined ? undefined : `${f.offsetMs > 0 ? '+' : ''}${Math.round(f.offsetMs)} ms`
+      return { grade: f.grade, detail, id: ++judgeId }
+    }
+  }
+  return undefined
+}
+
+export interface PlayerState {
+  /** Playhead in beats; negative during a count-in. */
+  at: number
+  current: number
+  last?: Judged
+  finished: boolean
+  wrongNotes: number
+  /** Beats left in the count-in (tempo mode), or 0. */
+  countIn: number
+  results: TargetResult[]
+}
+
+interface Options {
+  exercise?: Exercise
+  mode: PlayMode
+  tempo: number
+  metronome: boolean
+  /** Bump to restart the same exercise. */
+  run: number
+  onFinish: (score: ExerciseScore, results: TargetResult[]) => void
+}
+
+/**
+ * Runs one exercise: a frame clock for the lane, the right grader for the mode, MIDI routed into it, and a
+ * callback once it is finished.
+ */
+export function usePlayer({ exercise, mode, tempo, metronome, run, onFinish }: Options): PlayerState {
+  const grader = useRef<WaitGrader | TempoGrader | undefined>(undefined)
+  const finishedRef = useRef(false)
+  const onFinishRef = useRef(onFinish)
+  onFinishRef.current = onFinish
+
+  const [at, setAt] = useState(0)
+  const [current, setCurrent] = useState(0)
+  const [last, setLast] = useState<Judged>()
+  const [finished, setFinished] = useState(false)
+  const [wrongNotes, setWrongNotes] = useState(0)
+  const [countIn, setCountIn] = useState(0)
+  const [results, setResults] = useState<TargetResult[]>([])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `run` is a restart counter; changing it re-runs the exercise
+  useEffect(() => {
+    if (!exercise) return
+    const ex: Exercise = { ...exercise, tempo }
+    const beatMs = 60000 / tempo
+    const settings = useSettings.getState()
+    const windowMs = TIMING_WINDOW_MS[settings.timingWindow]
+    const octaveOffset = 12 * (useDevice.getState().octaveShift - ex.octaveHint)
+    const endBeat = Math.max(...ex.targets.map((t) => t.start + t.dur))
+    const cancels: (() => void)[] = []
+    let raf = 0
+
+    finishedRef.current = false
+    setCurrent(0)
+    setLast(undefined)
+    setFinished(false)
+    setWrongNotes(0)
+    setResults([])
+
+    const finish = (g: WaitGrader | TempoGrader) => {
+      if (finishedRef.current) return
+      finishedRef.current = true
+      setFinished(true)
+      setResults([...g.results])
+      onFinishRef.current(scoreExercise(ex, g.results, windowMs), g.results)
+    }
+
+    if (mode === 'wait') {
+      const g = new WaitGrader(ex, { octaveOffset })
+      grader.current = g
+      // Start two beats above the line, then fall at a little over the tempo and stop at each step. If the player
+      // gets ahead (plays a step before it reaches the line), catch up quickly so the lane never lags behind them.
+      let pos = (ex.targets[0]?.start ?? 0) - 2
+      let prev = performance.now()
+      setCountIn(0)
+      const loop = (now: number) => {
+        const dt = now - prev
+        prev = now
+        const goal = g.finished ? endBeat : (ex.targets[g.current]?.start ?? endBeat)
+        const cruise = (dt / beatMs) * 1.5
+        const catchUp = ((goal - pos) * dt) / 120
+        if (pos < goal) pos = Math.min(goal, pos + Math.max(cruise, catchUp))
+        setAt(pos)
+        raf = requestAnimationFrame(loop)
+      }
+      raf = requestAnimationFrame(loop)
+    } else {
+      const beatSec = beatMs / 1000
+      const countBeats = ex.beatsPerBar
+      const ctxStart = audio.currentTime + 0.4
+      const totalBeats = countBeats + Math.ceil(endBeat)
+      for (let i = 0; i < (metronome ? totalBeats : countBeats); i++) {
+        cancels.push(audio.click(ctxStart + i * beatSec, i % ex.beatsPerBar === 0))
+      }
+      // Beat 0 is when the first note should be heard; the grader adds the player's own measured delay.
+      const startTime = audio.toPerformanceTime(ctxStart + countBeats * beatSec) + audio.outputLatencyMs()
+      const g = new TempoGrader(ex, {
+        startTime,
+        windowMs,
+        inputOffsetMs: settings.inputOffsetMs ?? 0,
+        octaveOffset,
+      })
+      grader.current = g
+      const loop = (now: number) => {
+        const pos = (now - startTime) / beatMs
+        setAt(pos)
+        setCountIn(pos < 0 ? Math.ceil(-pos) : 0)
+        const fb = g.tick(now)
+        if (fb.length) {
+          const j = judge(fb)
+          if (j) setLast(j)
+          setCurrent(g.current)
+        }
+        if (g.finished && pos > endBeat) finish(g)
+        else raf = requestAnimationFrame(loop)
+      }
+      raf = requestAnimationFrame(loop)
+    }
+
+    // Keyboard input goes straight to this exercise's grader.
+    const stop = onMidi((e) => {
+      const g = grader.current
+      if (!g || e.type === 'sustain' || finishedRef.current) return
+      const played = { note: e.note, velocity: e.velocity, time: e.time }
+      const fb = e.type === 'noteon' ? g.noteOn(played) : g.noteOff(played)
+      const j = judge(fb)
+      if (j) setLast(j)
+      if (fb.some((f) => f.kind === 'wrong')) setWrongNotes((n) => n + 1)
+      setCurrent(g.current)
+      setResults([...g.results])
+      if (g instanceof WaitGrader && g.finished) finish(g)
+    })
+
+    return () => {
+      cancelAnimationFrame(raf)
+      stop()
+      for (const c of cancels) c()
+    }
+  }, [exercise, mode, tempo, metronome, run])
+
+  return { at, current, last, finished, wrongNotes, countIn, results }
+}

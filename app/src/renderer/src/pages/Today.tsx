@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { LevelBar, MasteryBadge, Streak, type StreakDay, type Tier } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { SetupNotice } from '@/components/setup/SetupNotice'
@@ -7,7 +7,10 @@ import { Badge } from '@/components/ui/Badge'
 import { buttonClass } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/Panel'
 import { ProgressBar, ProgressRing } from '@/components/ui/Progress'
+import { PREVIEW_LESSON } from '@/content/preview'
 import { cn } from '@/lib/cn'
+import { useSession } from '@/stores/session'
+import { useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
 
 // Sample data until lessons and progress tracking are built (build steps 5 and 6).
@@ -49,6 +52,12 @@ const SESSION_STEPS = [
 
 export function Today() {
   const { nextLesson, goal, streak, level, weakSpots } = SAMPLE
+  const navigate = useNavigate()
+  const calibration = useSettings((s) => s.calibration)
+  const startLesson = () => {
+    useSession.getState().start(PREVIEW_LESSON, calibration ? [calibration.low, calibration.high] : [48, 72])
+    void navigate({ to: '/play' })
+  }
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
@@ -86,9 +95,9 @@ export function Today() {
               <Link to="/theory" className={cn(buttonClass('ghost'), 'no-underline')}>
                 Read about inversions first
               </Link>
-              <Link to="/play" className={cn(buttonClass('primary', 'lg'), 'no-underline')}>
+              <button type="button" onClick={startLesson} className={buttonClass('primary', 'lg')}>
                 Start lesson
-              </Link>
+              </button>
             </div>
           </div>
         </div>

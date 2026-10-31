@@ -231,10 +231,10 @@ class AudioEngine {
     }
   }
 
-  /** A metronome click at an exact AudioContext time. */
-  click(time: number, accent = false): void {
+  /** A metronome click at an exact AudioContext time. Returns a function that cancels it. */
+  click(time: number, accent = false): () => void {
     const ctx = this.context()
-    if (!this.clickBus) return
+    if (!this.clickBus) return () => {}
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.frequency.value = accent ? 1760 : 1320
@@ -244,6 +244,7 @@ class AudioEngine {
     osc.connect(gain).connect(this.clickBus)
     osc.start(time)
     osc.stop(time + 0.06)
+    return () => gain.disconnect()
   }
 }
 

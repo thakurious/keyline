@@ -1,0 +1,113 @@
+import { Link, useNavigate } from '@tanstack/react-router'
+import { StarRating } from '@/components/game/rewards'
+import { Button, buttonClass } from '@/components/ui/Button'
+import { StatTile } from '@/components/ui/StatTile'
+import { sessionFeedback } from '@/engine/feedback'
+import { missionStars } from '@/engine/grader/score'
+import { cn } from '@/lib/cn'
+import { useSession } from '@/stores/session'
+import { useSettings } from '@/stores/settings'
+
+const HEADLINE = ['Let’s take that again', 'A solid start', 'Clean, careful work', 'Beautifully played']
+
+/** After a session: stars, what happened, and a teacher's comments. */
+export function PlayResults() {
+  const navigate = useNavigate()
+  const { config, exercises, played, startedAt, restart } = useSession()
+  const calibration = useSettings((s) => s.calibration)
+  const list = exercises.map((_, i) => played[i]).filter((p) => p !== undefined)
+
+  if (!config || !list.length) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-4 bg-stage-50 p-10">
+        <div className="app-drag fixed inset-x-0 top-0 h-9" />
+        <p className="m-0 text-ink-muted">There are no results to show yet.</p>
+        <Link to="/" className={buttonClass('secondary')}>
+          Back to Today
+        </Link>
+      </div>
+    )
+  }
+
+  const scores = list.map((p) => p.score)
+  const stars = missionStars(scores)
+  const hits = scores.reduce((a, s) => a + s.hits, 0)
+  const total = scores.reduce((a, s) => a + s.hits + s.wrongNotes + s.missed, 0)
+  const steps = list.reduce((a, p) => a + p.exercise.targets.length, 0)
+  const cleanSteps = list.reduce(
+    (a, p) => a + p.results.filter((r) => r.wrongNotes === 0 && r.missed === 0).length,
+    0,
+  )
+  const offsets = list.flatMap((p) => p.results.flatMap((r) => r.offsetsMs))
+  const avgOffset = offsets.length
+    ? Math.round(offsets.reduce((a, b) => a + b, 0) / offsets.length)
+    : undefined
+  const minutes = startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 60000)) : undefined
+  const feedback = sessionFeedback(list, stars)
+
+  return (
+    <div className="h-full overflow-y-auto bg-[radial-gradient(90%_60%_at_50%_0%,color-mix(in_oklab,var(--color-brass)_10%,var(--color-stage-50))_0%,var(--color-stage-50)_70%)]">
+      <div className="app-drag fixed inset-x-0 top-0 h-9" />
+      <div className="mx-auto flex max-w-[1080px] flex-col gap-7 px-10 py-12">
+        <header className="flex flex-col items-center gap-3.5 text-center">
+          <span className="text-label font-semibold text-brass uppercase">{config.title} · complete</span>
+          <StarRating stars={stars} size={40} />
+          <h1 className="m-0 font-display text-[48px]/[54px] font-medium">{HEADLINE[stars]}</h1>
+        </header>
+
+        <section className="flex flex-col gap-3.5 rounded-lg border border-line bg-stage-100 px-8 py-7">
+          <span className="text-label font-semibold text-ink-muted uppercase">How it went</span>
+          {feedback.map((p) => (
+            <p key={p} className="m-0 max-w-[70ch] text-[17px]/7">
+              {p}
+            </p>
+          ))}
+        </section>
+
+        <section className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
+          <StatTile label="Accuracy" value={total ? ((hits / total) * 100).toFixed(1) : '0'} unit="%" />
+          <StatTile label="Clean steps" value={cleanSteps} unit={`/ ${steps}`} />
+          {avgOffset !== undefined ? (
+            <StatTile label="Average timing" value={`${avgOffset > 0 ? '+' : ''}${avgOffset}`} unit="ms" />
+          ) : (
+            <StatTile label="Exercises" value={list.length} unit={`/ ${exercises.length}`} />
+          )}
+          {minutes && <StatTile label="Time" value={minutes} unit="min" />}
+        </section>
+
+        <section className="flex flex-col gap-2">
+          {list.map((p, i) => (
+            <div
+              key={p.exercise.id}
+              className="flex flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-5 py-3"
+            >
+              <span className="font-mono text-[12px] text-ink-faint">{i + 1}</span>
+              <span className="min-w-[200px] flex-1 font-semibold">{p.exercise.title}</span>
+              <span className="font-mono text-data text-ink-muted">
+                {Math.round(p.score.accuracy * 100)}% · {p.score.wrongNotes} wrong
+                {p.attempts > 1 ? ` · ${p.attempts} tries` : ''}
+              </span>
+              <StarRating stars={missionStars([p.score])} size={14} />
+            </div>
+          ))}
+        </section>
+
+        <footer className="flex flex-wrap justify-center gap-3">
+          <Button
+            size="lg"
+            icon="restart"
+            onClick={() => {
+              restart(calibration ? [calibration.low, calibration.high] : [48, 72])
+              void navigate({ to: '/play' })
+            }}
+          >
+            Play it again
+          </Button>
+          <Link to={config.returnTo} className={cn(buttonClass('primary', 'lg'), 'no-underline')}>
+            Done
+          </Link>
+        </footer>
+      </div>
+    </div>
+  )
+}

@@ -7,8 +7,8 @@ The order we build the app in. Each step ends with something that runs.
 | 1 | **App skeleton.** Electron + Vite + React + TypeScript + Tailwind, the design system as React components, app shell, routing, component gallery | Done |
 | 2 | **MIDI and sound.** Device detection, calibration flow, octave-shift tracking, timing check, built-in sampler (free piano and orchestral samples), Settings page | Done |
 | 3 | **Theory engine and grading.** Note spelling, chords, scales, keys; concept catalogue, generators, exercise model; grading for pitch, timing, velocity and legato overlap (see `03-curriculum-engine.md` §9) | Done |
-| 4 | **Play view.** Falling notes driven by a clock, wait and tempo modes, live feedback, results screen | Next |
-| 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content, course map and key map; vault importer for theory chapters | |
+| 4 | **Play view.** Falling notes driven by a clock, wait and tempo modes, live feedback, results screen | Done |
+| 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content, course map and key map; vault importer for theory chapters | Next |
 | 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | |
 | 7 | **Practice builder** | |
 | 8 | **Theory courses.** Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | |
@@ -45,6 +45,10 @@ The order we build the app in. Each step ends with something that runs.
   graders, scoring, stars, review ratings) and `concepts.ts` (the catalogue). Right-hand scale fingering is derived
   from rules and tested against the vault's table for all 12 major keys. The developer Engine lab page
   (`#/dev/engine`) plays any concept through the real grader.
+- The play view (`pages/play/`) runs a **session**: a list of generator specs with teacher-voice instructions
+  (`stores/session.ts`). Missions will produce sessions in step 5; for now Today starts a preview of lesson 3.3
+  (`content/preview.ts`) and the Engine lab can open any concept. Results feedback is written from the actual
+  playing (`engine/feedback.ts`). The play view exposes `data-target-notes` for end-to-end tests.
 - Web MIDI in Electron needs the `midiSysex` permission even for plain note messages: current Chromium gates all
   Web MIDI behind it. Both `midi` and `midiSysex` are allowed in `src/main/index.ts`; nothing else is.
 - The renderer runs sandboxed with context isolation. The preload is CommonJS because sandboxed preloads must be.
