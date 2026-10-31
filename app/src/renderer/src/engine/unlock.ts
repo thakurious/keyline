@@ -71,7 +71,7 @@ export function whatIsMissing(rule: Rule, view: ProgressView): string | undefine
     return `Unlocks after ${rule.mission}${title ? ` (${title})` : ''}${stars}`
   }
   if ('skill' in rule) return `Needs ${rule.skill} at ${rule.tier} in ${rule.keys ?? 1} keys`
-  if ('chapter' in rule) return `Read chapter ${rule.chapter} first`
+  if ('chapter' in rule) return `Read Crash Course chapter ${rule.chapter} first`
   if ('ring' in rule) return 'These keys open after the next Cue'
   if ('minKeys' in rule) return `Needs ${rule.minKeys}+ keys`
   return rule.setup === 'calibrated' ? 'Measure your keyboard first' : 'Check your timing first'

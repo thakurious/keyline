@@ -11,6 +11,8 @@ import {
   type SessionRecord,
   type SkillProgress,
   type Snapshot,
+  type TheoryOutcome,
+  type TheoryProgress,
   type TierUp,
 } from '../../shared/progress'
 import { addDays, earnedTier, maxTier, sessionXp, tierRank } from '../../shared/rules'
@@ -38,6 +40,8 @@ create table if not exists chapter (n integer primary key, at text not null);
 create table if not exists achievement (id text primary key, at text not null);
 create table if not exists counter (key text primary key, value integer not null);
 create table if not exists xp_ledger (id integer primary key, at text not null, amount integer not null, reason text);
+create table if not exists theory_progress (id text primary key, state text not null, score real, at text not null);
+create table if not exists placement (id integer primary key, date text not null, passed text not null);
 create table if not exists practice_preset (id text primary key, name text not null, data text not null,
   created_at text not null);
 create table if not exists daily_task (date text not null, id text not null, data text not null,
@@ -145,6 +149,20 @@ export class ProgressStore {
       days,
       counters,
       dailyTasks,
+      theory: Object.fromEntries(
+        this.all('select * from theory_progress').map((r): [string, TheoryProgress] => [
+          String(r.id),
+          {
+            state: r.state === 'passed' ? 'passed' : 'read',
+            score: r.score === null ? null : Number(r.score),
+            at: String(r.at),
+          },
+        ]),
+      ),
+      placement: (() => {
+        const r = this.all('select * from placement order by id desc limit 1')[0]
+        return r ? { date: String(r.date), passed: JSON.parse(String(r.passed)) as number[] } : null
+      })(),
       presets: this.all('select * from practice_preset order by created_at desc').map((r) => ({
         id: String(r.id),
         name: String(r.name),
@@ -396,6 +414,80 @@ export class ProgressStore {
     return { ...outcome, xpBefore: before.xp, snapshot: this.snapshot(record.date) }
   }
 
+  // ---------------------------------------------------------------- Theory
+
+  /**
+   * Records a chapter finished (`read`) or its check questions passed. A passed chapter never goes back to read.
+   * Crash Course chapters also open the missions that need them. XP is given once per chapter and state.
+   */
+  recordTheory(
+    id: string,
+    state: 'read' | 'passed',
+    score: number | null,
+    today: string,
+    goalMinutes: number,
+    now = new Date(),
+  ): TheoryOutcome {
+    const before = this.snapshot(today)
+    const iso = now.toISOString()
+    const result = this.transaction(() => {
+      const existing = before.theory[id]
+      const upgrade = !existing || (existing.state === 'read' && state === 'passed')
+      let xp = 0
+      if (upgrade) {
+        this.run(
+          `insert into theory_progress (id, state, score, at) values (?, ?, ?, ?)
+           on conflict(id) do update set state = excluded.state, score = excluded.score, at = excluded.at`,
+          id,
+          state,
+          score,
+          iso,
+        )
+        const crash = /^cc\.(\d+)$/.exec(id)
+        if (crash) this.markChapterKnown(Number(crash[1]), now)
+        xp = crash ? (state === 'passed' ? 60 : 30) : 20
+        if (existing) xp = state === 'passed' && crash ? 30 : 0
+        if (xp)
+          this.run(
+            'insert into xp_ledger (at, amount, reason) values (?, ?, ?)',
+            iso,
+            xp,
+            `theory:${id}:${state}`,
+          )
+      } else if (existing && score !== null && score > (existing.score ?? 0)) {
+        this.run('update theory_progress set score = ? where id = ?', score, id)
+      }
+      const after = this.snapshot(today)
+      const earned = newlyEarned({ snapshot: after, goalMinutes, today })
+      for (const a of earned) this.run('insert into achievement (id, at) values (?, ?)', a, iso)
+      return { xpGained: xp, achievements: earned }
+    })
+    return { ...result, xpBefore: before.xp, snapshot: this.snapshot(today) }
+  }
+
+  /** Stores a placement test: every Crash Course chapter it proved is marked passed. */
+  recordPlacement(passed: number[], today: string, goalMinutes: number, now = new Date()): TheoryOutcome {
+    const before = this.snapshot(today)
+    const iso = now.toISOString()
+    const earned = this.transaction(() => {
+      this.run('insert into placement (date, passed) values (?, ?)', today, JSON.stringify(passed))
+      for (const n of passed) {
+        this.run(
+          `insert into theory_progress (id, state, score, at) values (?, 'passed', null, ?)
+           on conflict(id) do update set state = 'passed', at = excluded.at`,
+          `cc.${n}`,
+          iso,
+        )
+        this.markChapterKnown(n, now)
+      }
+      const after = this.snapshot(today)
+      const list = newlyEarned({ snapshot: after, goalMinutes, today })
+      for (const a of list) this.run('insert into achievement (id, at) values (?, ?)', a, iso)
+      return list
+    })
+    return { xpGained: 0, xpBefore: before.xp, achievements: earned, snapshot: this.snapshot(today) }
+  }
+
   markChapterKnown(n: number, now = new Date()): void {
     this.run('insert or ignore into chapter (n, at) values (?, ?)', n, now.toISOString())
   }
@@ -479,6 +571,8 @@ export class ProgressStore {
     'counter',
     'xp_ledger',
     'daily_task',
+    'theory_progress',
+    'placement',
     'practice_preset',
   ]
 

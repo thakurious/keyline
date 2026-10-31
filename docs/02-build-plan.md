@@ -11,8 +11,8 @@ The order we build the app in. Each step ends with something that runs.
 | 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content (23 missions), mission briefings with Prove it, course map and key map | Done |
 | 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Done |
 | 7 | **Practice builder.** Chords, scales, progressions, ear and melody drills in any keys; positions, voicing, tempo, length; difficulty as hint levels; saved drills in the database; Surprise me | Done |
-| 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Next |
-| 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | |
+| 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
+| 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Next |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | |
 
 ## Stack (step 1)
@@ -52,11 +52,30 @@ The order we build the app in. Each step ends with something that runs.
 - Missions are typed data in `app/src/renderer/src/content/` (one file per Act). `content/content.test.ts` checks
   every mission: teacher-voice text present, every exercise fits 25 keys, home and apply keys really played, keys
   only from open rings, claimed concepts actually trained, and the whole campaign completable in order.
-- Until step 6, progress (mission stars, skill evidence, known chapters) lives in local storage
-  (`stores/progress.ts`) behind the `ProgressView` interface the unlock engine reads. Tiers so far: bronze (clean
-  once) and silver (clean on three days); gold and platinum need tempo grading and spaced review.
-- Until step 8, a mission whose only missing requirement is a Crash Course chapter offers "I already know this".
-  The vault importer moved from step 5 to step 8, next to the screens that show its output.
+- Progress lives in SQLite in the main process (`src/main/progress/store.ts`): one transaction per session, FSRS
+  review scheduling, tiers bronze to platinum, XP, streaks, daily tasks, achievements, saved Practice drills and
+  theory progress. Backups are a single JSON file; "Reset progress" keeps saved drills.
+- Theory content: `pnpm theory` (`app/scripts/import-theory.mjs`) builds
+  `src/renderer/src/content/theory/generated/` from two sources, using the parser in `content/theory/parse.ts`:
+  - The **Crash Course** is written for Keyline in `app/content/crash/*.md`: frontmatter, callouts
+    (`> [!keys]`, `> [!orchestra]`, `> [!warning]`, `> [!summary]`), live figures (`::figure chord="Dm7"`,
+    `scale="Am" scaleName="harmonicMinor"`, `progression="ii7-V7-Imaj7" key="C"`, `notes="C E G"`, `circle="true"`)
+    and a ```` ```questions ```` JSON block (`choice`, or `play` answered on the keyboard, with an optional `bass`).
+  - **Deep Theory** is imported from the vaults (`THEORY_VAULTS`, default `~/Projects/music-theory-system/3-Obsidian-Vaults`).
+    The importer resolves wikilinks to chapter links, turns "Builds on" and "comes later" callouts into links,
+    drops the "In one line" abstracts, the Links sections and nav footers, and redraws keyboard images (scales,
+    modes, chord roles, per-key chords and sevenths, progressions, the circle of fifths) as live figures. Infographics
+    and staff notation are left out. Generated JSON is committed, so the app builds without the vaults.
+  - **Outstanding:** the teacher-voice editing pass on Deep Theory (docs/01 §4b point 3). The import is faithful to
+    the vaults, so much of it still reads in the vault's clipped style, and chapters open straight into their first
+    section because the abstracts are dropped. The pass should be done part by part, as edits in the vaults
+    themselves, then re-imported.
+- A Crash Course chapter is passed at 75% on its check questions; finishing it below that counts as read. Either opens
+  the missions that need it (`reads` in the mission data). The placement test asks two questions per chapter and
+  passes a chapter only when both are right first time; "I'm not sure" is always allowed.
+- The everywhere-glossary: `content/theory/glossary.ts` holds hand-written entries; `terms.ts` explains any chord
+  symbol or numeral from the entry for its quality. `<Term text="Dm7" />` wraps a label in a hover explanation; it is
+  used in chapters, the play view's chord readout and the Practice preview.
 - Web MIDI in Electron needs the `midiSysex` permission even for plain note messages: current Chromium gates all
   Web MIDI behind it. Both `midi` and `midiSysex` are allowed in `src/main/index.ts`; nothing else is.
 - The renderer runs sandboxed with context isolation. The preload is CommonJS because sandboxed preloads must be.

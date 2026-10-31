@@ -176,6 +176,15 @@ export function Today() {
                       I already know chapter {next.needsChapter}
                     </Button>
                   )}
+                  {next?.needsChapter && (
+                    <Link
+                      to="/theory/$chapterId"
+                      params={{ chapterId: `cc.${next.needsChapter}` }}
+                      className={cn(buttonClass('secondary'), 'no-underline')}
+                    >
+                      Read chapter {next.needsChapter}
+                    </Link>
+                  )}
                   <Link to="/course" className={cn(buttonClass('ghost'), 'no-underline')}>
                     See the course
                   </Link>

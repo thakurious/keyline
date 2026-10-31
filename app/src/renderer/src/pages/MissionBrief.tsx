@@ -6,6 +6,7 @@ import { Button, buttonClass } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { actOf, missionById } from '@/content'
 import { missionSession } from '@/content/session'
+import { chapterHead } from '@/content/theory'
 import { generate } from '@/engine/generators'
 import { keyName, parseKey } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
@@ -113,12 +114,16 @@ export function MissionBrief() {
           <span className="flex-1 text-[15px]">{state.lockedBecause}.</span>
           {state.needsChapter && (
             <>
-              <span className="text-body-sm text-ink-muted">
-                The theory chapters arrive in a later build.
-              </span>
-              <Button onClick={() => markChapterKnown(state.needsChapter as number)}>
-                I already know chapter {state.needsChapter}
+              <Button variant="ghost" onClick={() => markChapterKnown(state.needsChapter as number)}>
+                I already know this
               </Button>
+              <Link
+                to="/theory/$chapterId"
+                params={{ chapterId: `cc.${state.needsChapter}` }}
+                className={buttonClass('primary')}
+              >
+                Read chapter {state.needsChapter}: {chapterHead(`cc.${state.needsChapter}`)?.title}
+              </Link>
             </>
           )}
         </div>

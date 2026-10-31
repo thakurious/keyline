@@ -1,4 +1,12 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router'
+import {
+  createHashHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  useParams,
+  useSearch,
+} from '@tanstack/react-router'
 import { AppShell } from './app/AppShell'
 import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { ProgressBridge } from './app/ProgressBridge'
@@ -16,6 +24,10 @@ import { PlayView } from './pages/play/PlayView'
 import { Review } from './pages/Review'
 import { Settings } from './pages/Settings'
 import { Today } from './pages/Today'
+import { ChapterPage } from './pages/theory/ChapterPage'
+import { Glossary } from './pages/theory/Glossary'
+import { Placement } from './pages/theory/Placement'
+import { DeepPart, Theory } from './pages/theory/Theory'
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -44,12 +56,34 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/course', component: Course }),
     createRoute({ getParentRoute: () => shellRoute, path: '/mission/$missionId', component: MissionBrief }),
     createRoute({ getParentRoute: () => shellRoute, path: '/practice', component: Practice }),
-    placeholderRoute(
-      '/theory',
-      'Theory',
-      'This is the reading side of Keyline: the Crash Course, Deep Theory and the glossary.',
-      'build step 8 (theory courses)',
-    ),
+    createRoute({ getParentRoute: () => shellRoute, path: '/theory', component: Theory }),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/theory/glossary',
+      validateSearch: (search: Record<string, unknown>): { q?: string } =>
+        typeof search.q === 'string' && search.q ? { q: search.q } : {},
+      component: function GlossaryRoute() {
+        const { q } = useSearch({ strict: false }) as { q?: string }
+        return <Glossary q={q} />
+      },
+    }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/theory/placement', component: Placement }),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/theory/deep/$part',
+      component: function DeepPartRoute() {
+        const { part } = useParams({ strict: false }) as { part: string }
+        return <DeepPart part={part} />
+      },
+    }),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/theory/$chapterId',
+      component: function ChapterRoute() {
+        const { chapterId } = useParams({ strict: false }) as { chapterId: string }
+        return <ChapterPage key={chapterId} chapterId={chapterId} />
+      },
+    }),
     createRoute({ getParentRoute: () => shellRoute, path: '/review', component: Review }),
     placeholderRoute(
       '/codex',

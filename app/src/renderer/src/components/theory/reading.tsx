@@ -285,6 +285,11 @@ export function ChapterOutline({
         <a
           key={s.id}
           href={`#${s.id}`}
+          // The app routes by hash, so in-page links scroll instead of navigating.
+          onClick={(e) => {
+            e.preventDefault()
+            document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }}
           className={cn(
             'block border-l-2 px-3 py-1.5 text-body-sm no-underline hover:text-ink',
             i === current

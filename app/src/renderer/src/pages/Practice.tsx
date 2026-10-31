@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useMemo, useState } from 'react'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
+import { Term } from '@/components/theory/Term'
 import { Button } from '@/components/ui/Button'
 import {
   FieldLabel,
@@ -506,7 +507,9 @@ export function Practice() {
                       key={i}
                       className="inline-flex flex-col gap-0.5 rounded-[6px] border border-line bg-stage-200 px-2.5 py-1.5"
                     >
-                      <span className="font-display text-[16px]/5 font-medium">{c.name}</span>
+                      <span className="font-display text-[16px]/5 font-medium">
+                        {draft.kind === 'chords' ? <Term text={c.name} variant="subtle" /> : c.name}
+                      </span>
                       {c.sub && <span className="font-mono text-[11px] text-brass">{c.sub}</span>}
                     </span>
                   ))}

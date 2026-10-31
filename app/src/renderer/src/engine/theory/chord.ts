@@ -1,5 +1,5 @@
 import type { NoteRole } from '@/lib/music'
-import { midiAtOrAbove, type Note, noteText, pc, transpose } from './note'
+import { midiAtOrAbove, type Note, noteText, parseNote, pc, transpose } from './note'
 
 /** A chord tone: how many letters and semitones above the root, its role and its degree label. */
 interface Tone {
@@ -110,3 +110,61 @@ export function inversionCount(quality: Quality): number {
 }
 
 export const INVERSION_NAME = ['root position', 'first inversion', 'second inversion', 'third inversion']
+
+/** Ways chord symbols are written, longest first so "m7♭5" wins over "m7" and "m". */
+const SUFFIXES: [string, Quality][] = (
+  [
+    ['m(maj7)', 'mMaj7'],
+    ['mMaj7', 'mMaj7'],
+    ['m(add9)', 'madd9'],
+    ['madd9', 'madd9'],
+    ['m7♭5', 'm7b5'],
+    ['m7b5', 'm7b5'],
+    ['ø7', 'm7b5'],
+    ['ø', 'm7b5'],
+    ['7sus4', '7sus4'],
+    ['maj7', 'maj7'],
+    ['Maj7', 'maj7'],
+    ['Δ7', 'maj7'],
+    ['M7', 'maj7'],
+    ['Δ', 'maj7'],
+    ['dim7', 'dim7'],
+    ['°7', 'dim7'],
+    ['o7', 'dim7'],
+    ['add9', 'add9'],
+    ['sus2', 'sus2'],
+    ['sus4', 'sus4'],
+    ['sus', 'sus4'],
+    ['min', 'minor'],
+    ['dim', 'dim'],
+    ['aug', 'aug'],
+    ['m7', 'm7'],
+    ['m6', 'm6'],
+    ['°', 'dim'],
+    ['o', 'dim'],
+    ['+', 'aug'],
+    ['7', 'dom7'],
+    ['6', 'six'],
+    ['5', 'power'],
+    ['m', 'minor'],
+    ['', 'major'],
+  ] as [string, Quality][]
+).sort((a, b) => b[0].length - a[0].length)
+
+/** Reads a chord symbol: "Dm7", "F♯°", "B♭maj7", "Csus4", "C/E". Undefined if it isn't one. */
+export function parseChordSymbol(text: string): Chord | undefined {
+  const m = /^([A-G](?:♯|♭|#|b)?)(.*?)(?:\/([A-G](?:♯|♭|#|b)?))?$/.exec(text.trim())
+  if (!m) return undefined
+  const suffix = m[2] ?? ''
+  const match = SUFFIXES.find(([s]) => s === suffix)
+  if (!match) return undefined
+  try {
+    return {
+      root: parseNote(m[1] ?? ''),
+      quality: match[1],
+      bass: m[3] ? parseNote(m[3]) : undefined,
+    }
+  } catch {
+    return undefined
+  }
+}

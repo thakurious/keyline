@@ -153,7 +153,7 @@ Not included: Vault 3 (Reading Music) and staff-notation figures, since Keyline 
 ### Content pipeline
 The vaults are clean, structured Markdown (`NN.MM` teaching order, "Builds on" prerequisites, typed callouts,
 tables, wikilinks), so we **import rather than rewrite**:
-1. A build-time importer (`tools/import-vault`) parses each note: frontmatter `order`, callouts → `Callout` kinds
+1. A build-time importer (`app/scripts/import-theory.mjs`, run with `pnpm theory`) parses each note: frontmatter `order`, callouts → `Callout` kinds
    (`abstract` → summary, `tip` "At the keyboard" → keys, `info` "In the score" → orchestra, `info-` "Builds on" → prereq,
    `warning-` "Mentions things that come later" → later), tables, wikilinks → in-app chapter links.
 2. **Figures are redrawn, not copied.** The vault PNGs are cream print-style images with their own colour scheme.

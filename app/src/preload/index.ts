@@ -12,6 +12,9 @@ const bridge: KeylineBridge = {
     record: (record) => ipcRenderer.invoke('progress:record', record),
     markChapterKnown: (n, today) => ipcRenderer.invoke('progress:chapter', n, today),
     setDailyTasks: (today, tasks) => ipcRenderer.invoke('progress:dailyTasks', today, tasks),
+    theory: (id, state, score, today, goal) =>
+      ipcRenderer.invoke('progress:theory', id, state, score, today, goal),
+    placement: (passed, today, goal) => ipcRenderer.invoke('progress:placement', passed, today, goal),
     savePreset: (name, drill, today) => ipcRenderer.invoke('progress:savePreset', name, drill, today),
     deletePreset: (id, today) => ipcRenderer.invoke('progress:deletePreset', id, today),
     importLegacy: (legacy, today) => ipcRenderer.invoke('progress:importLegacy', legacy, today),

@@ -126,4 +126,30 @@ describe('ProgressStore', () => {
     store.importAll(backup)
     expect(store.snapshot().presets).toHaveLength(1)
   })
+
+  it('records theory chapters once, upgrades read to passed, and opens Crash Course gates', () => {
+    store = new ProgressStore(':memory:')
+    const read = store.recordTheory('cc.3', 'read', null, '2026-10-31', 30)
+    expect(read.xpGained).toBe(30)
+    expect(read.snapshot.chapters).toEqual([3])
+    expect(read.snapshot.theory['cc.3']).toMatchObject({ state: 'read', score: null })
+    expect(store.recordTheory('cc.3', 'read', null, '2026-10-31', 30).xpGained).toBe(0)
+    const passed = store.recordTheory('cc.3', 'passed', 0.8, '2026-10-31', 30)
+    expect(passed.xpGained).toBe(30)
+    expect(passed.snapshot.theory['cc.3']).toMatchObject({ state: 'passed', score: 0.8 })
+    // Passing never goes back to read.
+    store.recordTheory('cc.3', 'read', null, '2026-10-31', 30)
+    expect(store.snapshot().theory['cc.3']?.state).toBe('passed')
+    expect(store.recordTheory('dt.v1-04.02', 'read', null, '2026-10-31', 30).xpGained).toBe(20)
+    expect(store.snapshot().chapters).toEqual([3])
+  })
+
+  it('marks every chapter a placement test proves, and earns Well Read', () => {
+    store = new ProgressStore(':memory:')
+    const out = store.recordPlacement([1, 2, 3, 4, 5, 6], '2026-10-31', 30)
+    expect(out.snapshot.chapters).toEqual([1, 2, 3, 4, 5, 6])
+    expect(out.snapshot.placement).toEqual({ date: '2026-10-31', passed: [1, 2, 3, 4, 5, 6] })
+    expect(out.snapshot.theory['cc.6']?.state).toBe('passed')
+    expect(out.achievements).toContain('well-read')
+  })
 })

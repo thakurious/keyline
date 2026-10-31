@@ -319,6 +319,8 @@ export function PlayView() {
         <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
           {target?.chord && reveal && showNotes ? (
             <ChordReadout
+              // The overlay lets clicks through to the lane; the readout itself can be hovered for an explanation.
+              className="pointer-events-auto"
               name={target.chord.symbol}
               numeral={target.chord.numeral}
               keyName={exercise.keyId ? keyName(parseKey(exercise.keyId)) : undefined}

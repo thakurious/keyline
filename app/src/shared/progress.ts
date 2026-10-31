@@ -80,6 +80,26 @@ export interface Snapshot {
   dailyTasks: { date: string; tasks: DailyTask[] } | null
   /** Saved Practice drills, newest first. */
   presets: PracticePreset[]
+  /** Theory chapters by id (`cc.9`, `dt.v1-04.02`). */
+  theory: Record<string, TheoryProgress>
+  /** The last placement test. */
+  placement: { date: string; passed: number[] } | null
+}
+
+export interface TheoryProgress {
+  /** `read`: finished the chapter. `passed`: answered its check questions well, or proved it in the placement test. */
+  state: 'read' | 'passed'
+  /** Share of check questions right, when they were answered. */
+  score: number | null
+  at: string
+}
+
+/** What finishing a chapter earned. */
+export interface TheoryOutcome {
+  xpGained: number
+  xpBefore: number
+  achievements: string[]
+  snapshot: Snapshot
 }
 
 /** A Practice drill the player saved. `drill` is the Practice page's settings, kept as plain JSON. */
@@ -100,6 +120,8 @@ export const EMPTY_SNAPSHOT: Snapshot = {
   counters: {},
   dailyTasks: null,
   presets: [],
+  theory: {},
+  placement: null,
 }
 
 /** One graded exercise, as the renderer reports it. */

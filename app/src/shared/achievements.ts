@@ -172,6 +172,26 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: 'book',
     progress: (c) => [c.snapshot.chapters.length, 5],
   },
+  {
+    id: 'top-of-the-class',
+    title: 'Top of the Class',
+    description: 'Pass the check questions of all twelve Crash Course chapters.',
+    tier: 'gold',
+    icon: 'star',
+    progress: (c) => [
+      Object.entries(c.snapshot.theory).filter(([id, t]) => id.startsWith('cc.') && t.state === 'passed')
+        .length,
+      12,
+    ],
+  },
+  {
+    id: 'scholar',
+    title: 'Scholar',
+    description: 'Read twenty-five chapters of Deep Theory.',
+    tier: 'silver',
+    icon: 'book',
+    progress: (c) => [Object.keys(c.snapshot.theory).filter((id) => id.startsWith('dt.')).length, 25],
+  },
 ]
 
 /** Achievements earned by this snapshot that weren't earned before. */

@@ -21,7 +21,8 @@
     "package:linux": "electron-vite build && electron-builder --linux",
     "package:mac": "electron-vite build && electron-builder --mac",
     "package:win": "electron-vite build && electron-builder --win",
-    "samples": "node scripts/fetch-samples.mjs"
+    "samples": "node scripts/fetch-samples.mjs",
+    "theory": "node scripts/import-theory.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.4",

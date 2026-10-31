@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
 import { ACTS, UPCOMING_ACTS } from '@/content'
+import { chapterHead } from '@/content/theory'
 import { conceptById } from '@/engine/concepts'
 import { ALL_KEYS, type KeyId, keyName, parseKey, ringOf } from '@/engine/theory/key'
 import type { Tier } from '@/engine/unlock'
@@ -162,8 +163,24 @@ export function Course() {
                   />
                   {s.needsChapter && (
                     <div className="ml-14 flex flex-wrap items-center gap-3 text-body-sm text-ink-muted">
-                      This mission builds on Crash Course chapter {s.needsChapter}.
-                      <Button size="sm" onClick={() => markChapterKnown(s.needsChapter as number)}>
+                      This mission builds on Crash Course chapter {s.needsChapter},{' '}
+                      {chapterHead(`cc.${s.needsChapter}`)?.title}.
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          void navigate({
+                            to: '/theory/$chapterId',
+                            params: { chapterId: `cc.${s.needsChapter}` },
+                          })
+                        }
+                      >
+                        Read it
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => markChapterKnown(s.needsChapter as number)}
+                      >
                         I already know this
                       </Button>
                     </div>

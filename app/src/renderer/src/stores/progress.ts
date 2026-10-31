@@ -4,9 +4,11 @@ import {
   type Outcome,
   type SessionRecord,
   type Snapshot,
+  type TheoryOutcome,
 } from '@shared/progress'
 import { create } from 'zustand'
 import { localDate } from '@/lib/dates'
+import { useSettings } from './settings'
 
 const LEGACY_KEY = 'keyline.progress'
 
@@ -19,6 +21,13 @@ interface ProgressState {
   record: (record: SessionRecord) => Promise<Outcome | undefined>
   markChapterKnown: (n: number) => Promise<void>
   setDailyTasks: (tasks: DailyTask[]) => Promise<void>
+  /** Finishing a chapter or passing its questions. */
+  recordTheory: (
+    id: string,
+    state: 'read' | 'passed',
+    score: number | null,
+  ) => Promise<TheoryOutcome | undefined>
+  recordPlacement: (passed: number[]) => Promise<TheoryOutcome | undefined>
   savePreset: (name: string, drill: Record<string, unknown>) => Promise<void>
   deletePreset: (id: string) => Promise<void>
   backup: () => Promise<{ saved: boolean; path?: string }>
@@ -76,6 +85,22 @@ export const useProgress = create<ProgressState>((set) => ({
   setDailyTasks: async (tasks) => {
     const api = bridge()
     if (api) set({ snapshot: await api.setDailyTasks(localDate(), tasks) })
+  },
+
+  recordTheory: async (id, state, score) => {
+    const api = bridge()
+    if (!api) return undefined
+    const outcome = await api.theory(id, state, score, localDate(), useSettings.getState().dailyBudgetMin)
+    set({ snapshot: outcome.snapshot })
+    return outcome
+  },
+
+  recordPlacement: async (passed) => {
+    const api = bridge()
+    if (!api) return undefined
+    const outcome = await api.placement(passed, localDate(), useSettings.getState().dailyBudgetMin)
+    set({ snapshot: outcome.snapshot })
+    return outcome
   },
 
   savePreset: async (name, drill) => {

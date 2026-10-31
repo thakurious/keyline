@@ -35,6 +35,27 @@ export function registerProgress(): ProgressStore {
     return store.snapshot(date(today))
   })
 
+  ipcMain.handle(
+    'progress:theory',
+    (_e, id: unknown, state: unknown, score: unknown, today: unknown, goal: unknown) => {
+      if (typeof id !== 'string' || !/^(cc|dt)\.[\w.-]+$/.test(id)) throw new Error('Expected a chapter id')
+      if (state !== 'read' && state !== 'passed') throw new Error('Expected read or passed')
+      return store.recordTheory(
+        id,
+        state,
+        typeof score === 'number' ? score : null,
+        date(today),
+        typeof goal === 'number' ? goal : 30,
+      )
+    },
+  )
+
+  ipcMain.handle('progress:placement', (_e, passed: unknown, today: unknown, goal: unknown) => {
+    if (!Array.isArray(passed) || !passed.every((n) => Number.isInteger(n) && n >= 1 && n <= 12))
+      throw new Error('Expected chapter numbers')
+    return store.recordPlacement(passed as number[], date(today), typeof goal === 'number' ? goal : 30)
+  })
+
   ipcMain.handle('progress:savePreset', (_e, name: unknown, drill: unknown, today: unknown) => {
     if (typeof name !== 'string' || !drill || typeof drill !== 'object')
       throw new Error('Expected a named drill')

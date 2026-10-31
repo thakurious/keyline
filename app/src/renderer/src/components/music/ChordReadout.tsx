@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Term } from '@/components/theory/Term'
 import { cn } from '@/lib/cn'
 import { type NoteRole, ROLE_COLOR } from '@/lib/music'
 
@@ -22,8 +23,14 @@ export function ChordReadout({ name, numeral, keyName, notes, mood, className }:
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       <div className="flex flex-wrap items-baseline gap-3">
-        <span className="font-display text-display-lg font-medium text-ink">{name}</span>
-        {numeral && <span className="font-mono text-[15px]/[18px] font-semibold text-brass">{numeral}</span>}
+        <span className="font-display text-display-lg font-medium text-ink">
+          <Term text={name} variant="subtle" />
+        </span>
+        {numeral && (
+          <span className="font-mono text-[15px]/[18px] font-semibold text-brass">
+            <Term text={numeral} variant="subtle" />
+          </span>
+        )}
         {keyName && <span className="text-body-sm text-ink-muted">in {keyName}</span>}
       </div>
       {notes && (
