@@ -1,0 +1,18 @@
+<!-- @dsCard group="Theory" height=520 subtitle="Summary, at the keyboard, in the orchestra, warning, builds on, later" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Callout</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{maxWidth:640}},
+  h(K.Callout,{kind:'prereq'},'04.01 Chords · 04.06 Inversions'),
+  h(K.Callout,{kind:'summary'},'Describe a chord by its job in the key rather than its letter name. ii–V–I means the same thing in all twelve keys.'),
+  h(K.Callout,{kind:'keys'},'Play C–E–G with fingers 1, 3, 5. Move only finger 3 down one key to E♭. Move it back. Do this twenty times.'),
+  h(K.Callout,{kind:'orchestra'},'Give the root to celli and basses, the third to violas. The third decides the mood, so it must never be buried.'),
+  h(K.Callout,{kind:'warning',title:'The three that catch people out'},'C7 is not Cmaj7. Plain 7 always means the flat seventh.'),
+  h(K.Callout,{kind:'later'},'05.10 Secondary Dominants · 07.09 Transposing Instruments. You do not need these yet.')));
+</script>
+</body>
+</html>

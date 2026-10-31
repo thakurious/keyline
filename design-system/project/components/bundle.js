@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Keyline","components":[{"name":"Icon"},{"name":"Button"},{"name":"Badge"},{"name":"Panel"},{"name":"ProgressBar"},{"name":"ProgressRing"},{"name":"SegmentedControl"},{"name":"Switch"},{"name":"Slider"},{"name":"Select"},{"name":"StatTile"},{"name":"Sidebar"},{"name":"DeviceChip"},{"name":"Keyboard"},{"name":"NoteLane"},{"name":"PlaySurface"},{"name":"ChordReadout"},{"name":"Judgement"},{"name":"StarRating"},{"name":"MasteryBadge"},{"name":"LevelBar"},{"name":"Streak"},{"name":"AchievementCard"},{"name":"LessonNode"},{"name":"CueCard"},{"name":"MasteryHeatmap"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Keyline","components":[{"name":"Icon"},{"name":"Button"},{"name":"Badge"},{"name":"Panel"},{"name":"ProgressBar"},{"name":"ProgressRing"},{"name":"SegmentedControl"},{"name":"Switch"},{"name":"Slider"},{"name":"Select"},{"name":"StatTile"},{"name":"Sidebar"},{"name":"DeviceChip"},{"name":"Keyboard"},{"name":"NoteLane"},{"name":"PlaySurface"},{"name":"ChordReadout"},{"name":"Judgement"},{"name":"StarRating"},{"name":"MasteryBadge"},{"name":"LevelBar"},{"name":"Streak"},{"name":"AchievementCard"},{"name":"LessonNode"},{"name":"CueCard"},{"name":"MasteryHeatmap"},{"name":"Prose"},{"name":"Callout"},{"name":"TheoryTerm"},{"name":"KeyboardFigure"},{"name":"ChapterRow"},{"name":"QuizCard"},{"name":"ChapterOutline"},{"name":"ChapterPager"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -446,7 +446,7 @@
   function LessonNode(props) {
     var state = props.state || 'available';
     var disabled = state === 'locked' || state === 'hardware';
-    var kindBadge = props.kind === 'cue' ? h(Badge, { tone: 'brass', icon: 'sparkle' }, 'Cue') : props.kind === 'review' ? h(Badge, { tone: 'sky', icon: 'restart' }, 'Review') : null;
+    var kindBadge = props.kind === 'cue' ? h(Badge, { tone: 'brass', icon: 'sparkle' }, 'Cue') : props.kind === 'review' ? h(Badge, { tone: 'sky', icon: 'restart' }, 'Review') : props.kind === 'reading' ? h(Badge, { tone: 'neutral', icon: 'book' }, 'Read first') : null;
     return h('button', { type: 'button', disabled: disabled, onClick: props.onClick, className: cx('kl-lesson', 'is-' + state, props.kind === 'cue' && 'is-cue', props.className) },
       h('span', { className: 'kl-lesson-glyph', 'aria-hidden': true }, h(Icon, { name: LESSON_GLYPH[state], size: 16 })),
       h('span', { className: 'kl-lesson-body' },
@@ -516,6 +516,132 @@
         })) : null);
   }
 
+  // ---------------------------------------------------------------- Theory reading: Prose
+
+  function Prose(props) {
+    return h('article', { className: cx('kl-prose', props.className) }, props.children);
+  }
+
+  // ---------------------------------------------------------------- Callout
+
+  // Maps the vault's callouts: abstract = summary, tip "At the keyboard" = keys, info "In the score" = orchestra,
+  // info- "Builds on" = prereq, warning- "Mentions things that come later" = later.
+  var CALLOUT = {
+    summary: { icon: 'sparkle', title: 'In one line' },
+    keys: { icon: 'piano', title: 'At the keyboard' },
+    orchestra: { icon: 'layers', title: 'In the orchestra' },
+    warning: { icon: 'lock', title: 'Watch out' },
+    example: { icon: 'note', title: 'Example' },
+    prereq: { icon: 'book', title: 'Builds on', collapsible: true },
+    later: { icon: 'chevronRight', title: 'Mentions things that come later', collapsible: true }
+  };
+  function Callout(props) {
+    var kind = props.kind || 'summary', def = CALLOUT[kind] || CALLOUT.summary;
+    var collapsible = props.collapsible != null ? props.collapsible : !!def.collapsible;
+    var st = useState(props.defaultOpen != null ? props.defaultOpen : !collapsible);
+    var open = !collapsible || st[0];
+    return h('aside', { className: cx('kl-callout', 'kl-callout-' + kind, collapsible && 'is-collapsible', open && 'is-open', props.className) },
+      h(collapsible ? 'button' : 'div', { className: 'kl-callout-head', type: collapsible ? 'button' : undefined, 'aria-expanded': collapsible ? open : undefined, onClick: collapsible ? function () { st[1](!open); } : undefined },
+        h(Icon, { name: def.icon, size: 16 }),
+        h('span', { className: 'kl-callout-title' }, props.title || def.title),
+        collapsible ? h(Icon, { name: 'chevronDown', size: 16, className: 'kl-callout-caret' }) : null),
+      open ? h('div', { className: 'kl-callout-body' }, props.children) : null);
+  }
+
+  // ---------------------------------------------------------------- TheoryTerm
+
+  // An inline symbol (Dm7, ii7, vii°, sus4) that explains itself on hover or focus, anywhere in the app.
+  function TheoryTerm(props) {
+    var st = useState(!!props.defaultOpen);
+    var open = st[0];
+    return h('span', { className: cx('kl-term', open && 'is-open', props.className), onMouseEnter: function () { st[1](true); }, onMouseLeave: function () { st[1](!!props.defaultOpen); } },
+      h('button', { type: 'button', className: 'kl-term-token', 'aria-expanded': open, onFocus: function () { st[1](true); }, onBlur: function () { st[1](!!props.defaultOpen); } }, props.children || props.term),
+      open ? h('span', { className: 'kl-term-pop', role: 'tooltip' },
+        h('span', { className: 'kl-term-head' },
+          h('span', { className: 'kl-term-name' }, props.term),
+          props.reads ? h('span', { className: 'kl-term-reads' }, '“' + props.reads + '”') : null),
+        h('span', { className: 'kl-term-def' }, props.definition),
+        props.keys ? h(Keyboard, { low: props.low != null ? props.low : 60, high: props.high != null ? props.high : 76, keys: props.keys, labels: 'active', height: 64 }) : null,
+        props.chapter ? h('span', { className: 'kl-term-link' }, h(Icon, { name: 'book', size: 14 }), props.chapter) : null) : null);
+  }
+
+  // ---------------------------------------------------------------- KeyboardFigure
+
+  // A live diagram that replaces the vault's static keyboard images: it can be heard and played along with.
+  function KeyboardFigure(props) {
+    return h('figure', { className: cx('kl-figure', props.className) },
+      props.title || props.numeral ? h('div', { className: 'kl-figure-head' },
+        h('div', null,
+          props.title ? h('div', { className: 'kl-figure-title' }, props.title) : null,
+          props.numeral ? h('div', { className: 'kl-chord-numeral' }, props.numeral) : null),
+        h('div', { className: 'kl-figure-actions' },
+          props.listening ? h(Badge, { tone: 'sky', icon: 'piano' }, 'Play it on your keyboard') : null,
+          h(Button, { size: 'sm', variant: 'secondary', icon: 'volume' }, 'Hear it'))) : null,
+      h(Keyboard, { low: props.low, high: props.high, keys: props.keys, labels: props.labels || 'active', height: props.height || 110, middleC: props.middleC }),
+      props.caption ? h('figcaption', { className: 'kl-figure-cap' }, props.caption) : null);
+  }
+
+  // ---------------------------------------------------------------- ChapterRow
+
+  var CHAPTER_GLYPH = { unread: 'book', reading: 'book', read: 'check', passed: 'star', locked: 'lock' };
+  function ChapterRow(props) {
+    var state = props.state || 'unread';
+    return h('button', { type: 'button', disabled: state === 'locked', onClick: props.onClick, className: cx('kl-chapter', 'is-' + state, props.className) },
+      h('span', { className: 'kl-chapter-num' }, props.number),
+      h('span', { className: 'kl-lesson-body' },
+        h('span', { className: 'kl-lesson-title' }, props.title),
+        props.summary ? h('span', { className: 'kl-chapter-sum' }, props.summary) : null,
+        h('span', { className: 'kl-lesson-meta' },
+          props.minutes ? h('span', null, h(Icon, { name: 'clock', size: 12 }), ' ' + props.minutes + ' min read') : null,
+          props.quiz ? h('span', null, props.quiz + ' check questions') : null,
+          props.unlocks ? h(Badge, { tone: 'brass' }, 'Unlocks ' + props.unlocks) : null)),
+      h('span', { className: 'kl-lesson-side' },
+        state === 'reading' && props.progress != null ? h('span', { style: { width: 72 } }, h(ProgressBar, { value: props.progress, tone: 'sky' })) : null,
+        h('span', { className: 'kl-chapter-glyph', 'aria-label': state }, h(Icon, { name: CHAPTER_GLYPH[state], size: 16 }))));
+  }
+
+  // ---------------------------------------------------------------- QuizCard
+
+  function QuizCard(props) {
+    var st = useState(props.selected != null ? props.selected : null);
+    var sel = st[0], answered = sel != null;
+    return h('div', { className: cx('kl-quiz', props.className) },
+      h('div', { className: 'kl-quiz-head' },
+        h('span', { className: 'kl-panel-eyebrow' }, props.eyebrow || 'Check'),
+        props.count ? h('span', { className: 'kl-num', style: { fontSize: 12, color: 'var(--ink-muted)' } }, props.count) : null),
+      h('div', { className: 'kl-quiz-q' }, props.question),
+      props.mode === 'play' ? h('div', { className: 'kl-quiz-play' }, h(Icon, { name: 'piano', size: 18 }), h('span', null, props.playPrompt || 'Play your answer on the keyboard')) :
+      h('div', { className: 'kl-quiz-opts', role: 'radiogroup' },
+        (props.options || []).map(function (o, i) {
+          var isSel = sel === i, isRight = i === props.answer;
+          var state = answered ? (isRight ? 'is-right' : isSel ? 'is-wrong' : 'is-dim') : '';
+          return h('button', { key: i, type: 'button', role: 'radio', 'aria-checked': isSel, disabled: answered, className: cx('kl-quiz-opt', state), onClick: function () { st[1](i); } },
+            h('span', { className: 'kl-quiz-key' }, String.fromCharCode(65 + i)), h('span', null, o),
+            answered && isRight ? h(Icon, { name: 'check', size: 16 }) : null);
+        })),
+      answered && props.explanation ? h('div', { className: cx('kl-quiz-exp', sel === props.answer ? 'is-right' : 'is-wrong') },
+        h('strong', null, sel === props.answer ? 'Correct. ' : 'Not quite. '), props.explanation) : null);
+  }
+
+  // ---------------------------------------------------------------- ChapterOutline + ChapterPager
+
+  function ChapterOutline(props) {
+    return h('nav', { className: cx('kl-outline', props.className), 'aria-label': 'On this page' },
+      h('div', { className: 'kl-panel-eyebrow' }, props.title || 'On this page'),
+      (props.sections || []).map(function (s, i) {
+        return h('a', { key: i, href: '#' + (s.id || i), className: cx('kl-outline-item', props.current === i && 'is-current', s.done && 'is-done') }, s.label);
+      }),
+      props.progress != null ? h(ProgressBar, { value: props.progress, tone: 'sky', label: 'Read', showValue: true }) : null);
+  }
+
+  function ChapterPager(props) {
+    return h('div', { className: cx('kl-pager', props.className) },
+      props.prev ? h('button', { type: 'button', className: 'kl-pager-btn', onClick: props.onPrev },
+        h('span', { className: 'kl-panel-eyebrow' }, 'Previous'), h('span', { className: 'kl-pager-title' }, props.prev)) : h('span'),
+      props.next ? h('button', { type: 'button', className: 'kl-pager-btn is-next', onClick: props.onNext },
+        h('span', { className: 'kl-panel-eyebrow' }, 'Next'), h('span', { className: 'kl-pager-title' }, props.next)) : null);
+  }
+
   var api = {
     Icon: Icon, Button: Button, Badge: Badge, Panel: Panel, ProgressBar: ProgressBar, ProgressRing: ProgressRing,
     SegmentedControl: SegmentedControl, Switch: Switch, Slider: Slider, Select: Select, StatTile: StatTile,
@@ -523,6 +649,8 @@
     ChordReadout: ChordReadout, Judgement: Judgement, StarRating: StarRating, MasteryBadge: MasteryBadge,
     LevelBar: LevelBar, Streak: Streak, AchievementCard: AchievementCard, LessonNode: LessonNode, CueCard: CueCard,
     MasteryHeatmap: MasteryHeatmap, Mark: Mark,
+    Prose: Prose, Callout: Callout, TheoryTerm: TheoryTerm, KeyboardFigure: KeyboardFigure, ChapterRow: ChapterRow,
+    QuizCard: QuizCard, ChapterOutline: ChapterOutline, ChapterPager: ChapterPager,
     util: { noteName: noteName, isBlack: isBlack, keyLayout: keyLayout, ICON_NAMES: ICON_NAMES }
   };
   window.Keyline = assign(window.Keyline || {}, api);

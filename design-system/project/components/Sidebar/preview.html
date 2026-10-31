@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=520 subtitle="App navigation with brand, groups, device" -->
+<!-- @dsCard group="Navigation" height=560 subtitle="App navigation with brand, groups, device" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Sidebar</title></head>
@@ -6,13 +6,14 @@
 <div id="root"></div>
 <script>
   var K = window.Keyline, h = React.createElement;
-  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{height:520,display:'flex'}},
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{height:560,display:'flex'}},
   h(K.Sidebar,{defaultActive:'course',items:[
     {id:'home',label:'Today',icon:'home'},
     {id:'course',label:'Course',icon:'map'},
     {id:'practice',label:'Practice',icon:'target'},
+    {id:'theory',label:'Theory',icon:'book'},
     {id:'review',label:'Review',icon:'restart',count:12},
-    {id:'codex',label:'Mood Codex',icon:'book',group:'Library'},
+    {id:'codex',label:'Mood Codex',icon:'sparkle',group:'Library'},
     {id:'songs',label:'My music',icon:'upload',group:'Library'},
     {id:'progress',label:'Progress',icon:'chart',group:'You'},
     {id:'awards',label:'Achievements',icon:'trophy',group:'You'},

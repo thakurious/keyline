@@ -1,0 +1,15 @@
+<!-- @dsCard group="Theory" height=240 subtitle="Live, playable diagram replacing static keyboard images" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>KeyboardFigure</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{maxWidth:640}},
+  h(K.KeyboardFigure,{title:'D minor seventh',numeral:'ii7 in C major',listening:true,low:60,high:76,
+    keys:{62:{role:'root',label:'R'},65:{role:'third',label:'b3'},69:{role:'fifth',label:'5'},72:{role:'seventh',label:'b7'}},
+    caption:'A minor triad with a minor seventh on top. Soft and unresolved: it wants to move to G7.'})));
+</script>
+</body>
+</html>

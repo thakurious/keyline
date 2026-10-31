@@ -1,4 +1,4 @@
-<!-- @dsCard group="Course" height=380 subtitle="Mastered, complete, current, locked, cue, needs bigger keyboard" -->
+<!-- @dsCard group="Course" height=430 subtitle="Mastered, complete, current, locked, cue, needs bigger keyboard" -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>LessonNode</title></head>
@@ -7,6 +7,7 @@
 <script>
   var K = window.Keyline, h = React.createElement;
   ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{maxWidth:620}},
+  h(K.LessonNode,{number:'C.8',kind:'reading',title:'Roman numerals',state:'complete',stars:3,minutes:8}),
   h(K.LessonNode,{number:'3.1',title:'Triads of a major key',state:'mastered',stars:3,minutes:12}),
   h(K.LessonNode,{number:'3.2',title:'Roman numerals on the keys',state:'complete',stars:2,minutes:15}),
   h(K.LessonNode,{number:'3.3',title:'First inversion: smoother moves',state:'current',minutes:14,detail:'Wait mode'}),

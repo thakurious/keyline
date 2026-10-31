@@ -48,6 +48,15 @@ Keyline teaches producers to play a MIDI keyboard well enough to perform chords,
 - Text pairs meet 4.5:1 on their named grounds; controls and focus rings meet 3:1.
 - The whole app is operable from the computer keyboard as well as the MIDI keyboard.
 
+## Theory chapters
+- Keyline has a reading side as well as a playing side: the **Crash Course** (what you must know before the playing course) and **Deep Theory** (the full reference course). Both use the same reading layout.
+- Set chapters in `Prose`: a 68-character column, `h1` in the display face, a display-italic lede, `h2` sections. Body text is 16/27, larger than interface text, because people read it for minutes at a time.
+- Open every chapter with a `Callout` of kind `summary` ("In one line"). Put a `keys` callout ("At the keyboard") after every concept that can be played, and an `orchestra` callout where there is a producer application.
+- Diagrams are live `KeyboardFigure`s using the note-role colours, never static images of keyboards. They can be heard and played along with.
+- Staff notation never appears. Rhythm and voice-leading figures use the piano-roll language of the `NoteLane`.
+- Every chord symbol or numeral a beginner may not know is a `TheoryTerm` the first time it appears on any screen, chapters and play view alike.
+- Chapters end with check questions (`QuizCard`), playable ones whenever the answer is a note or chord.
+
 ## Iconography
 - Keyline's own stroke set (the `Icon` component): a 24px grid, 1.75 stroke, round caps and joins, drawn in `currentColor`. The set covers transport, practice, course and reward concepts; extend it in the same style.
 - No emoji anywhere in the UI.

@@ -1,0 +1,24 @@
+<!-- @dsCard group="Theory" height=560 subtitle="Long-form theory text: headings, lede, tables, symbols" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Prose</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{padding:24}},h(K.Prose,null,
+  h('h1',null,'Triads'),
+  h('p',{className:'kl-prose-lede'},'Three notes: root, third, fifth. Two stacked thirds, each either major or minor, giving exactly four possible triads.'),
+  h('h2',null,'The four'),
+  h('div',{className:'kl-table-wrap'},h('table',null,
+    h('thead',null,h('tr',null,h('th',null,'Triad'),h('th',null,'Semitones'),h('th',null,'Symbol'),h('th',null,'Character'))),
+    h('tbody',null,
+      h('tr',null,h('td',null,h('strong',null,'Major')),h('td',{className:'kl-num'},'0 4 7'),h('td',null,h('code',null,'C')),h('td',null,'bright, at rest')),
+      h('tr',null,h('td',null,h('strong',null,'Minor')),h('td',{className:'kl-num'},'0 3 7'),h('td',null,h('code',null,'Cm')),h('td',null,'sad, warm, inward')),
+      h('tr',null,h('td',null,h('strong',null,'Diminished')),h('td',{className:'kl-num'},'0 3 6'),h('td',null,h('code',null,'C°')),h('td',null,'anxious, unstable')),
+      h('tr',null,h('td',null,h('strong',null,'Augmented')),h('td',{className:'kl-num'},'0 4 8'),h('td',null,h('code',null,'C+')),h('td',null,'dreamlike, rootless'))))),
+  h('h2',null,'Why two of them are unstable'),
+  h('p',null,h('strong',null,'Diminished'),' contains a tritone between root and fifth. The tritone is the least consonant interval available, so a chord built around one ',h('em',null,'cannot rest'),'. It is nearly always passing through.'))));
+</script>
+</body>
+</html>
