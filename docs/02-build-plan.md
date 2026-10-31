@@ -40,7 +40,6 @@ The order we build the app in. Each step ends with something that runs.
   octave that explains it (`app/src/renderer/src/midi/octave.ts`).
 - The MPK mini IV exposes five ports; only "MIDI Port" carries the keys. Port choice skips DAW, plugin, software
   control and loop-back ports (`midi/devices.ts`).
-
 - Web MIDI in Electron needs the `midiSysex` permission even for plain note messages: current Chromium gates all
   Web MIDI behind it. Both `midi` and `midiSysex` are allowed in `src/main/index.ts`; nothing else is.
 - The renderer runs sandboxed with context isolation. The preload is CommonJS because sandboxed preloads must be.
