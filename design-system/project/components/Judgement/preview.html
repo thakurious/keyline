@@ -1,0 +1,17 @@
+<!-- @dsCard group="Play" height=96 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Judgement</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-row',style:{gap:36,justifyContent:'flex-start'}},
+  h(K.Judgement,{grade:'perfect',detail:'±4 ms'}),
+  h(K.Judgement,{grade:'good',detail:'+22 ms'}),
+  h(K.Judgement,{grade:'late',detail:'+96 ms'}),
+  h(K.Judgement,{grade:'soft',detail:'vel 41 → 64'}),
+  h(K.Judgement,{grade:'wrong',detail:'F♯ for F'})));
+</script>
+</body>
+</html>

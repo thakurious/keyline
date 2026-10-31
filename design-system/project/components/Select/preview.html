@@ -1,0 +1,14 @@
+<!-- @dsCard group="Inputs" height=100 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Select</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-row',style:{alignItems:'flex-end'}},
+  h('div',{style:{width:200}},h(K.Select,{id:'se1',label:'Key',options:['C major','G major','D minor','E♭ major','F♯ minor'],defaultValue:'D minor'})),
+  h('div',{style:{width:220}},h(K.Select,{id:'se2',label:'Chord qualities',options:['Triads','Triads + 7ths','Sus & add','All'],defaultValue:'Triads + 7ths'}))));
+</script>
+</body>
+</html>

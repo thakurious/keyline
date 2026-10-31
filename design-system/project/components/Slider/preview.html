@@ -1,0 +1,14 @@
+<!-- @dsCard group="Inputs" height=150 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Slider</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{maxWidth:380}},
+  h(K.Slider,{id:'sl1',label:'Tempo',min:40,max:140,defaultValue:72,format:function(v){return v+' BPM';}}),
+  h(K.Slider,{id:'sl2',label:'Daily new-material budget',min:20,max:60,step:5,defaultValue:30,format:function(v){return v+' min';},ticks:['20','30','40','50','60']})));
+</script>
+</body>
+</html>

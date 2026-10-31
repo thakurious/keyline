@@ -1,0 +1,8 @@
+# Keyline
+
+A cross-platform (Electron) app that teaches producers to play a MIDI keyboard: chords, voicings, melodies and the
+theory behind them, from a producer's perspective, adapting to keyboards from 25 to 88 keys.
+
+- `docs/01-product-scope.md`: product scope, curriculum and decisions
+- `design-system/project/`: the Keyline design system (tokens, brand book, components), published at
+  a private Claude Design canvas

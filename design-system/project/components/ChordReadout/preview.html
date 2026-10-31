@@ -1,0 +1,14 @@
+<!-- @dsCard group="Play" height=150 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChordReadout</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-row',style:{gap:48,alignItems:'flex-start'}},
+  h(K.ChordReadout,{name:'Dm7',numeral:'ii7',keyName:'C major',notes:[{degree:'R',name:'D',role:'root'},{degree:'b3',name:'F',role:'third'},{degree:'5',name:'A',role:'fifth'},{degree:'b7',name:'C',role:'seventh'}],mood:'Soft, yearning, wants to move'}),
+  h(K.ChordReadout,{name:'A♭',numeral:'♭VI',keyName:'C minor',notes:[{degree:'R',name:'A♭',role:'root'},{degree:'3',name:'C',role:'third'},{degree:'5',name:'E♭',role:'fifth'}],mood:'Epic lift, the trailer chord'})));
+</script>
+</body>
+</html>

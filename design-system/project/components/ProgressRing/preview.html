@@ -1,0 +1,15 @@
+<!-- @dsCard group="Progress" height=170 subtitle="Daily goal ring; turns success when complete" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ProgressRing</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-row',style:{gap:32}},
+  h(K.ProgressRing,{value:18,max:30,label:'Daily goal',valueText:'18m'}),
+  h(K.ProgressRing,{value:30,max:30,label:'Done',valueText:'30m'}),
+  h(K.ProgressRing,{value:0.91,max:1,size:96,stroke:6,label:'Accuracy'})));
+</script>
+</body>
+</html>

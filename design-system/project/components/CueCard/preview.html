@@ -1,0 +1,14 @@
+<!-- @dsCard group="Course" height=470 subtitle="Boss challenge played in passes" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CueCard</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{maxWidth:560}},
+  h(K.CueCard,{eyebrow:'Unit 3 Cue · Boss challenge',title:'The Long Road Home',scene:'Dusk. The hero sees the village again. Strings carry I – vi – IV – V in D major, then the melody arrives.',tags:['D major','72 BPM','Wait → Tempo','4 passes'],reward:'+450 XP · Celesta unlocked',
+    passes:[{name:'Bass pass',instrument:'Celli & basses · roots',status:'done',stars:3},{name:'Harmony pass',instrument:'Violas · inversions',status:'done',stars:2},{name:'Melody pass',instrument:'Violins I',status:'current'},{name:'Counter-line',instrument:'French horn'}]})));
+</script>
+</body>
+</html>

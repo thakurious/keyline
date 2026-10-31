@@ -1,0 +1,23 @@
+<!-- @dsCard group="Actions" height=120 subtitle="Primary / secondary / ghost / danger, three sizes, icon-only" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Button</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack'},
+  h('div',{className:'kl-row',style:{padding:0}},
+    h(K.Button,{variant:'primary',icon:'play'},'Start lesson'),
+    h(K.Button,{variant:'secondary',icon:'loop'},'Loop section'),
+    h(K.Button,{variant:'ghost',icon:'sliders'},'Settings'),
+    h(K.Button,{variant:'danger'},'Reset progress'),
+    h(K.Button,{variant:'primary',disabled:true},'Disabled')),
+  h('div',{className:'kl-row',style:{padding:0}},
+    h(K.Button,{variant:'primary',size:'lg',icon:'play'},'Score this cue'),
+    h(K.Button,{variant:'secondary',size:'sm',icon:'restart'},'Retry'),
+    h(K.Button,{variant:'secondary',icon:'metronome',label:'Metronome'}),
+    h(K.Button,{variant:'ghost',size:'sm',icon:'pause',label:'Pause'}))));
+</script>
+</body>
+</html>

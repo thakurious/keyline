@@ -1,0 +1,41 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Cover</title>
+<style>
+  html, body { margin: 0; background: var(--stage-50); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--stage-50); }
+  .cover svg { position: absolute; inset: 0; }
+  .ivory { fill: var(--key-ivory); }
+  .ebony { fill: var(--key-ebony); }
+  .brass { fill: var(--brass); }
+  .rose { fill: var(--note-third); }
+  .sky { fill: var(--sky); }
+  .note { rx: var(--radius-xs); }
+  .key { rx: var(--radius-xs); }
+  .text { position: absolute; left: 48px; bottom: 40px; max-width: 440px; }
+  .name { margin: 0; font: italic 500 112px/0.95 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+  .tag { margin: 12px 0 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: key-ivory keyboard strip 480x104 (10 white keys at 48 = space-7) with key-ebony black keys; brass, note-third and sky falling notes 36 wide
+      arrangement: one horizontal keyboard band along the bottom right, notes falling onto a brass hit line, two bleeding off the top edge
+      pattern: literal motif, the play view itself; Keyline teaches by notes falling onto keys, so the keys and lanes are the brand's shape
+      steps and radii: lane pitch space-7 (48px), note inset 5px, hit line 4px, radius-xs on notes and key bottoms
+    -->
+    <rect class="ivory key" x="480" y="184" width="46" height="110"/><rect class="ivory key" x="528" y="184" width="46" height="110"/><rect class="ivory key" x="576" y="184" width="46" height="110"/><rect class="ivory key" x="624" y="184" width="46" height="110"/><rect class="ivory key" x="672" y="184" width="46" height="110"/><rect class="ivory key" x="720" y="184" width="46" height="110"/><rect class="ivory key" x="768" y="184" width="46" height="110"/><rect class="ivory key" x="816" y="184" width="46" height="110"/><rect class="ivory key" x="864" y="184" width="46" height="110"/><rect class="ivory key" x="912" y="184" width="46" height="110"/>
+    <rect class="ebony key" x="514" y="184" width="28" height="62"/><rect class="ebony key" x="562" y="184" width="28" height="62"/><rect class="ebony key" x="658" y="184" width="28" height="62"/><rect class="ebony key" x="706" y="184" width="28" height="62"/><rect class="ebony key" x="754" y="184" width="28" height="62"/><rect class="ebony key" x="850" y="184" width="28" height="62"/><rect class="ebony key" x="898" y="184" width="28" height="62"/>
+    <rect class="brass" x="480" y="178" width="480" height="4"/>
+    <rect class="brass note" x="485" y="20" width="36" height="158"/><rect class="rose note" x="581" y="64" width="36" height="114"/><rect class="sky note" x="677" y="100" width="36" height="78"/><rect class="sky note" x="821" y="10" width="36" height="52"/><rect class="brass note" x="917" y="-30" width="36" height="58"/>
+  </svg>
+  <div class="text">
+    <h1 class="name">Keyline</h1>
+    <p class="tag">Learn the keyboard the way producers use it.</p>
+  </div>
+</div>
+</body>
+</html>

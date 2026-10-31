@@ -1,0 +1,16 @@
+<!-- @dsCard group="Progress" height=250 subtitle="Unlocked, in progress, hidden" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>AchievementCard</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-stack',style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}},
+  h(K.AchievementCard,{tier:'gold',unlocked:true,icon:'layers',title:'Divisi',description:'Record a four-voice string chord in four clean passes.',date:'Oct 28'}),
+  h(K.AchievementCard,{tier:'platinum',unlocked:true,icon:'flame',title:'Thirty Nights',description:'Practise 30 days in a row.',date:'Oct 12'}),
+  h(K.AchievementCard,{tier:'silver',unlocked:false,icon:'ear',title:'Perfect Pitch, Almost',description:'Find 100 sung melodies by ear without a wrong note.',progress:[64,100]}),
+  h(K.AchievementCard,{tier:'bronze',unlocked:false,title:'Circle Complete',description:'Clear diatonic triads in all 12 major keys.'})));
+</script>
+</body>
+</html>

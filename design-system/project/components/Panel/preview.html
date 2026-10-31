@@ -1,0 +1,17 @@
+<!-- @dsCard group="Layout" height=230 subtitle="Default, raised, inset" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Panel</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-row',style:{alignItems:'stretch'}},
+  h(K.Panel,{eyebrow:'Today',title:'Diatonic triads in G major',actions:h(K.Button,{size:'sm',variant:'ghost',icon:'chevronRight',label:'Open'}),style:{flex:'1 1 260px'}},
+    h('p',{style:{margin:0,color:'var(--ink-muted)'}},'Play every chord of G major in root position, then in first inversion. Wait mode, no tempo.'),
+    h(K.ProgressBar,{value:4,max:7,label:'Chords cleared',showValue:true,valueText:'4 / 7'})),
+  h(K.Panel,{tone:'raised',title:'Raised',style:{flex:'1 1 160px'}},h('span',{style:{color:'var(--ink-muted)'}},'Dialogs and popovers.')),
+  h(K.Panel,{tone:'inset',title:'Inset',style:{flex:'1 1 160px'}},h('span',{style:{color:'var(--ink-muted)'}},'Wells inside a panel.'))));
+</script>
+</body>
+</html>

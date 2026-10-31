@@ -1,0 +1,12 @@
+<!-- @dsCard group="Progress" height=64 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MasteryBadge</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{className:'kl-row'},['none','bronze','silver','gold','platinum'].map(function(t){return h(K.MasteryBadge,{key:t,tier:t});})));
+</script>
+</body>
+</html>

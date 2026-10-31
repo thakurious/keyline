@@ -1,0 +1,30 @@
+<!-- @dsCard group="Play" height=520 subtitle="Lane + keyboard + HUD: the core play view" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>PlaySurface</title></head>
+<body>
+<div id="root"></div>
+<script>
+  var K = window.Keyline, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{padding:16}},
+  h(K.PlaySurface,{low:48,high:72,at:0.35,laneHeight:340,pxPerBeat:46,
+    hud:h(React.Fragment,null,
+      h(K.ChordReadout,{name:'C',numeral:'I',keyName:'C major'}),
+      h(K.Judgement,{grade:'good',detail:'+14 ms · vel 84'})),
+    notes:[
+      {midi:48,start:0,dur:2,role:'root',state:'ghost',label:'C'},
+      {midi:53,start:2,dur:2,role:'root',state:'ghost',label:'F'},
+      {midi:55,start:4,dur:2,role:'root',state:'ghost',label:'G'},
+      {midi:60,start:0,dur:2,role:'root',state:'active',label:'R'},
+      {midi:64,start:0,dur:2,role:'third',state:'active',label:'3'},
+      {midi:67,start:0,dur:2,role:'fifth',state:'active',label:'5'},
+      {midi:60,start:2,dur:2,role:'fifth',label:'5'},
+      {midi:65,start:2,dur:2,role:'root',label:'R'},
+      {midi:69,start:2,dur:2,role:'third',label:'3'},
+      {midi:59,start:4,dur:2,role:'third',label:'3'},
+      {midi:62,start:4,dur:2,role:'fifth',label:'5'},
+      {midi:67,start:4,dur:2,role:'root',label:'R'}],
+    keys:{60:{status:'correct'},64:{status:'correct'},67:{status:'target',role:'fifth',finger:5}}})));
+</script>
+</body>
+</html>
