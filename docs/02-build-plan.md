@@ -16,6 +16,33 @@ The order we build the app in. Each step ends with something that runs.
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
 | 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) is complete; style paths, side quests and hardware branches next |
 
+## Where we are (2026-11-01)
+
+Steps 1–10 are done. In step 11 the main campaign (Acts I–V, 47 missions and five Cues) is complete. Work through the
+rest of step 11 in this order, one part per commit:
+
+1. **Style paths** (`03-curriculum-engine.md` §5): Epic / Trailer, Wonder / Fantasy, Tension / Horror and Drama /
+   Romance, five missions and a Cue each, opening after Cue IV. Add them as data like the Acts (`content/`), with
+   unlock rules (`unlock` on the mission). Their missions mostly reuse what exists: borrowed chords, mediants
+   (`I-♭VI`, `I-III`), clusters (`add9`), suspensions, pedals (`IV/1`), open fifths (`I5`), spread voicings, Create
+   briefs and Cues. The Course page lists Acts only, so it needs a place for paths.
+2. **Side quests** (§6): circle sweeps, rare modes, other scales, chord collection, harmony lab, ear and tempo trials,
+   melody library. Never blocking.
+3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
+4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
+   the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
+
+Also outstanding, outside step 11:
+- The teacher-voice editing pass on Deep Theory (see the theory note below), and Deep Theory chapters on chromatic
+  mediants and clusters for the Mood Codex.
+- A left-hand mode in Settings (`01-product-scope.md` §5).
+- Release: the `.deb` needs a homepage and maintainer email in `package.json` (waiting on the user); the macOS `.dmg`
+  and code signing need a Mac.
+
+How each part has been checked: Biome, `pnpm typecheck`, `pnpm test` and `pnpm build`, then the real app driven with
+Playwright `_electron` (fresh `--user-data-dir`, notes sent with `aseqsend -p 14:0` into "Midi Through", progress
+seeded through `window.keyline.progress` to reach later missions), screenshots looked at, docs updated, one commit.
+
 ## Stack (step 1)
 
 | Part | Choice |
