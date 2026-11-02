@@ -1,4 +1,5 @@
-import type { Act } from './types'
+import { TUNES } from './melodies'
+import type { Act, MissionItem } from './types'
 
 /**
  * Hardware branches (docs/03 §7): optional missions for a bigger keyboard, listed beside the style paths. Each needs
@@ -212,4 +213,200 @@ export const TWO_HANDS: Act = {
   ],
 }
 
-export const HARDWARE_BRANCHES: Act[] = [TWO_HANDS]
+/** A tune of the library as a sketch: its right hand, and the left hand's accompaniment under it. */
+function sketch(
+  tune: string,
+  key: string,
+  pattern: 'block' | 'rock' | 'arpeggio',
+  instruction: string,
+  extra: Partial<MissionItem> = {},
+): MissionItem {
+  const t = TUNES.find((x) => x.id === tune)
+  if (!t) throw new Error(`Unknown tune ${tune}`)
+  return {
+    spec: {
+      kind: 'sketch',
+      key,
+      title: `${t.title}, ${pattern === 'block' ? 'block chords' : pattern === 'rock' ? 'a rocking left hand' : 'arpeggios'}`,
+      tokens: t.tokens,
+      chords: t.chords,
+      beatsPerBar: t.beatsPerBar,
+      pattern,
+    },
+    instruction,
+    ...extra,
+  }
+}
+
+export const PIANO_SKETCH: Act = {
+  id: 202,
+  path: 'K',
+  hardware: 61,
+  title: 'Piano Sketch',
+  framing:
+    'With five octaves, one pianist can be a whole band: the tune in the right hand, the harmony in the left. This is how a composer sketches an idea at the piano before it ever sees an orchestra.',
+  missions: [
+    {
+      id: 'K.1',
+      act: 202,
+      kind: 'learn',
+      title: 'A tune over chords',
+      minutes: 14,
+      concepts: ['sketch.block'],
+      home: 'C',
+      apply: ['G', 'F'],
+      minKeys: 61,
+      unlock: { all: [{ mission: '3.C' }, { minKeys: 61 }] },
+      intro: [
+        'The simplest accompaniment is also the oldest: the left hand plays a chord on the first beat of each bar and lets it ring, while the right hand plays the tune over it. Everything you learned in Acts II and III comes together: the chord under each bar, and the melody above it.',
+        'You will play Ode to Joy with a chord for each bar. Where the hands meet, on the first beat, strike them together. Between those moments the right hand has the tune to itself.',
+      ],
+      items: [
+        sketch(
+          'ode-to-joy',
+          'C',
+          'block',
+          'Ode to Joy in C. The left hand plays C for three bars and G7 for the fourth, twice through; the right hand plays the tune. Where they meet, they land together.',
+        ),
+        sketch(
+          'ode-to-joy',
+          'G',
+          'block',
+          'The same sketch in G. Both hands have moved to the same degrees of the new key, so the shapes feel familiar.',
+        ),
+        sketch(
+          'ode-to-joy',
+          'F',
+          'block',
+          'And in F, with a B♭ in the right hand and a left hand that moves down a little.',
+        ),
+      ],
+    },
+    {
+      id: 'K.2',
+      act: 202,
+      kind: 'learn',
+      title: 'The rocking left hand',
+      minutes: 14,
+      concepts: ['sketch.rock'],
+      home: 'C',
+      apply: ['G', 'F'],
+      minKeys: 61,
+      intro: [
+        'A chord struck once and left to ring sounds still. If you break it up into its notes and play them one at a time, the chord starts to move. The oldest pattern is the Alberti bass: the lowest note, then the highest, then the middle, then the highest again. It rocks, and it has carried piano music since Mozart.',
+        'The left hand now plays one note on every beat, rocking through the chord of the bar, while the right hand carries the tune. Keep the left hand quiet and even; it is the cradle for the tune, not the tune itself.',
+      ],
+      items: [
+        sketch(
+          'twinkle',
+          'C',
+          'rock',
+          'Twinkle, twinkle with a rocking left hand: C, G, E, G in the first bar. Keep the left hand soft and steady while the right hand sings.',
+        ),
+        sketch(
+          'twinkle',
+          'G',
+          'rock',
+          'The same rocking pattern in G: G, D, B, D, then the chords of the tune. The pattern never changes; only the notes under it do.',
+        ),
+        sketch(
+          'ode-to-joy',
+          'F',
+          'rock',
+          'Ode to Joy in F with the same left hand. Notice how the rocking makes the tune sound as if it were being sung.',
+        ),
+      ],
+    },
+    {
+      id: 'K.3',
+      act: 202,
+      kind: 'learn',
+      title: 'Arpeggios under a melody',
+      minutes: 14,
+      concepts: ['sketch.arpeggio'],
+      home: 'C',
+      apply: ['G', 'F'],
+      minKeys: 61,
+      intro: [
+        'An arpeggio is a chord played as a rising line, one note at a time. Under a slow tune in three beats to a bar it is the sound of a lullaby or a film cue: root, third, fifth, a bar at a time, with the tune floating above.',
+        'Here the left hand plays up through the chord on the three beats of each bar, and the right hand sings the tune. Let the arpeggio flow like a harp. The wrist rolls gently upward, and the thumb stays loose.',
+      ],
+      items: [
+        sketch(
+          'amazing-grace',
+          'C',
+          'arpeggio',
+          'Amazing Grace in C. The left hand rises through the chord, one note to a beat, while the right hand sings. The first bar is the pick-up, so the left hand begins with the first full bar.',
+        ),
+        sketch(
+          'amazing-grace',
+          'G',
+          'arpeggio',
+          'The same in G. Keep the arpeggio even and the tune a little louder than the harmony.',
+        ),
+        sketch(
+          'silent-night',
+          'F',
+          'arpeggio',
+          'Silent Night in F, three beats to a bar. The tune lilts above; the arpeggio is a slow, steady pulse underneath.',
+        ),
+      ],
+    },
+    {
+      id: 'K.4',
+      act: 202,
+      kind: 'drill',
+      title: 'Three ways to play one tune',
+      minutes: 12,
+      concepts: ['sketch.block', 'sketch.rock', 'sketch.arpeggio'],
+      home: 'C',
+      minKeys: 61,
+      intro: [
+        'The same tune and the same chords can be dressed three ways. Block chords are plain and strong. The rocking left hand moves and sings. The arpeggio floats. A pianist picks the one that suits the moment, and a composer sketching a cue tries them all.',
+        'Play Ode to Joy in C three times, once in each style, and listen to what changes. The right hand is identical each time; the whole mood comes from the left.',
+      ],
+      items: [
+        sketch('ode-to-joy', 'C', 'block', 'Block chords: strong, plain, ceremonial.'),
+        sketch(
+          'ode-to-joy',
+          'C',
+          'rock',
+          'The rocking left hand: the same tune sounds as if it were being sung.',
+        ),
+        sketch('ode-to-joy', 'C', 'arpeggio', 'Arpeggios: lighter, more fluid, more like a harp.'),
+      ],
+    },
+    {
+      id: 'K.5',
+      act: 202,
+      kind: 'learn',
+      title: 'Sketching an idea in one take',
+      minutes: 15,
+      concepts: ['sketch.rock'],
+      home: 'D',
+      minKeys: 61,
+      allowTempo: true,
+      intro: [
+        'A sketch is a whole idea played from beginning to end, in time, without stopping. It does not have to be perfect, but it has to keep going, because the point is to hear whether the idea works. When a composer plays a theme at the piano for a director, it is one take.',
+        'You will play Ode to Joy, tune and accompaniment, at a steady tempo. Wait mode first, so you know what is coming, and then once through with a count-in, and with no stopping if you slip.',
+      ],
+      items: [
+        sketch(
+          'ode-to-joy',
+          'D',
+          'rock',
+          'Ode to Joy in D, tune and rocking left hand, in wait mode first. Take it as slowly as you need.',
+        ),
+        sketch(
+          'ode-to-joy',
+          'D',
+          'rock',
+          'Now the take: one count-in, then the whole sketch at 66 beats a minute, both hands, without stopping. If you slip, keep going; the idea matters more than the note.',
+          { mode: 'tempo', tempo: 66 },
+        ),
+      ],
+    },
+  ],
+}
+
+export const HARDWARE_BRANCHES: Act[] = [TWO_HANDS, PIANO_SKETCH]

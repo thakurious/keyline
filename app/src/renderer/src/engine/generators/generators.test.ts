@@ -384,3 +384,74 @@ describe('progressions with a left hand', () => {
     expect(ex.targets[1]?.notes[0]?.label).toBe('B')
   })
 })
+
+describe('sketches: a tune over an accompaniment', () => {
+  const KEYS61: [number, number] = [36, 96]
+  const ODE = '3/q 3/q 4/q 5/q | 5/q 4/q 3/q 2/q | 1/q 1/q 2/q 3/q | 3/q. 2/e 2/h'
+  const sketch = (pattern: 'block' | 'rock' | 'arpeggio', over: Record<string, unknown> = {}) =>
+    generate(
+      {
+        kind: 'sketch',
+        key: 'C',
+        pattern,
+        tokens: ODE,
+        chords: ['I', 'I', 'I', 'V7'],
+        ...over,
+      } as GeneratorSpec,
+      { range: KEYS61 },
+    )
+
+  it('strikes the chord once a bar, together with the tune where they meet', () => {
+    const ex = sketch('block')
+    // 15 notes in the tune; the chord lands with the first note of each bar, which makes four steps with both hands.
+    expect(ex.targets).toHaveLength(15)
+    const first = ex.targets[0]
+    // The left hand's tones are labelled by their place in the chord, the tune's note by its name.
+    expect(first?.notes.map((n) => n.label)).toEqual(['R', '3', '5', 'E'])
+    expect(first?.chord?.symbol).toBe('C')
+    // The left hand is below the right, and the tune stays in the upper half of the keyboard.
+    expect((first?.notes[2]?.midi ?? 0) < (first?.notes[3]?.midi ?? 0)).toBe(true)
+    expect(ex.targets.filter((t) => t.notes.length > 1)).toHaveLength(4)
+    expect(ex.skills).toEqual(['sketch.block@C', 'melody.degrees@C'])
+  })
+
+  it('rocks the chord low, high, middle, high on every beat', () => {
+    const ex = sketch('rock')
+    const bar1 = ex.targets
+      .filter((t) => t.start < 4)
+      .map((t) => t.notes.filter((n) => n.midi < 60)[0]?.label)
+    expect(bar1).toEqual(['R', '5', '3', '5'])
+    expect(ex.targets).toHaveLength(17)
+  })
+
+  it('plays a rising arpeggio, and fits the beats of a three-beat bar', () => {
+    const ex = generate(
+      {
+        kind: 'sketch',
+        key: 'C',
+        pattern: 'arpeggio',
+        beatsPerBar: 3,
+        tokens: '1/h 3/e 1/e | 3/h 2/q | 1/h.',
+        chords: ['I', 'I', 'I'],
+      },
+      { range: KEYS61 },
+    )
+    const low = ex.targets.map((t) => t.notes.filter((n) => n.midi < 60).map((n) => n.label)[0])
+    expect(low.filter(Boolean)).toEqual(['R', '3', '5', 'R', '3', '5', 'R', '3', '5'])
+  })
+
+  it('fits 61 keys from every key, in every pattern', () => {
+    for (const key of ALL_KEYS.filter((k) => !k.endsWith('m'))) {
+      for (const pattern of ['block', 'rock', 'arpeggio'] as const) {
+        const ex = sketch(pattern, { key })
+        for (const t of ex.targets) {
+          for (const n of t.notes) {
+            expect(n.midi, `${key} ${pattern}`).toBeGreaterThanOrEqual(36)
+            expect(n.midi, `${key} ${pattern}`).toBeLessThanOrEqual(96)
+          }
+        }
+        expect(ex.octaveHint).toBe(0)
+      }
+    }
+  })
+})

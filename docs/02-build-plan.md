@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests complete (all eight quest lines: 9 + 4 + 6 + 9 + 6 + 4 + 5 + 5 quests); hardware branches under way (Two Hands done) |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests complete (all eight quest lines: 9 + 4 + 6 + 9 + 6 + 4 + 5 + 5 quests); hardware branches under way (Two Hands and Piano Sketch done) |
 
 ## Where we are (2026-11-02)
 
@@ -41,7 +41,7 @@ rest of step 11 in this order, one part per commit:
    Side quests are complete: eight quest lines, 48 quests, 19 achievements.
 3. **Hardware branches** (§7), using `minKeys`, one branch per commit:
    1. ~~**Two Hands** (37+)~~ Done (2026-11-02). `content/hardware.ts`: L.1–L.5.
-   2. Piano Sketch (61+).
+   2. ~~**Piano Sketch** (61+)~~ Done (2026-11-02). `content/hardware.ts`: K.1–K.5.
    3. Orchestral Reduction (88).
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -396,3 +396,14 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     exercise shows the plain numeral then, since a figured inversion (IV64) would describe the right hand and not the
     bass. Missions: a root under every chord; bass octaves (`melody` with `double: 'down'` and a `register`); both hands
     through I–V–vi–IV; both hands in the minor; a bass line that walks (slash chords, `V/7`, `I/5`).
+  - **Piano Sketch** (opens after Cue III, needs 61): a new generator, `sketch` (`engine/generators/sketch.ts`): a tune
+    from the melody library in the right hand and a left-hand accompaniment, one chord per bar, as a single exercise in
+    which notes struck at the same moment are one step, so both hands are played together. The patterns are `block`
+    (the chord once a bar), `rock` (an Alberti bass: lowest, highest, middle, highest, a tone to the beat) and `arpeggio`
+    (rising). The tune sits in the upper half of the calibrated range, from the tonic at or above its middle, and the
+    left hand below it; every tune, key and pattern is tested on 61 keys. The tunes are the library's
+    (`TUNES`), so a pick-up bar still lines the chords up. Concepts `sketch.block`, `sketch.rock` and
+    `sketch.arpeggio` carry a new `minKeys` (the concept test checks them on 61 keys). Missions: a tune over chords, the
+    rocking left hand, arpeggios under a melody, three ways to play one tune, and sketching an idea in one take (the last
+    exercise runs in tempo mode at 66 BPM). Reviews of these skills need the big keyboard; `dueSkills` does not yet skip
+    them on a small one.

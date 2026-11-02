@@ -41,6 +41,8 @@ export interface Concept {
   modes?: ('major' | 'minor')[]
   /** Main campaign or side quest (docs/03 §4, §6). */
   path: 'main' | 'side'
+  /** Keyboard size the concept needs, for the hardware branches (docs/03 §7); every other concept works on 25 keys. */
+  minKeys?: number
   spec: (key: KeyId) => GeneratorSpec
 }
 
@@ -286,6 +288,30 @@ export const CONCEPTS: Concept[] = [
         chords: tune.chords,
         beatsPerBar: tune.beatsPerBar,
         tune: tune.id,
+      }),
+    }),
+  ),
+
+  // Piano Sketch (docs/03 §7): a tune in the right hand over an accompaniment in the left
+  ...(['block', 'rock', 'arpeggio'] as const).map(
+    (pattern): Concept => ({
+      id: `sketch.${pattern}`,
+      label: {
+        block: 'A tune over block chords',
+        rock: 'A tune over a rocking left hand',
+        arpeggio: 'A tune over arpeggios',
+      }[pattern],
+      family: 'melody',
+      keying: 'key',
+      modes: MAJOR,
+      path: 'side',
+      minKeys: 61,
+      spec: (key) => ({
+        kind: 'sketch',
+        key,
+        pattern,
+        tokens: '3/q 3/q 4/q 5/q | 5/q 4/q 3/q 2/q | 1/q 1/q 2/q 3/q | 3/q. 2/e 2/h',
+        chords: ['I', 'I', 'I', 'V7'],
       }),
     }),
   ),

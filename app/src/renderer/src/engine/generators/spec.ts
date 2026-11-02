@@ -84,6 +84,21 @@ export type GeneratorSpec =
       /** The MIDI note degree 1 sounds at, kept in that register (orchestration): the octave buttons may be needed. */
       register?: number
     }
+  /**
+   * A tune in the right hand over an accompaniment in the left (the Piano Sketch branch): `block` strikes each bar's
+   * chord once, `rock` plays it broken low-high-middle-high (an Alberti bass), `arpeggio` plays it rising, one tone to
+   * the beat. One chord per bar, as for a melody over a chord bed.
+   */
+  | {
+      kind: 'sketch'
+      key: KeyId
+      title?: string
+      tokens: string
+      chords: string[]
+      pattern: 'block' | 'rock' | 'arpeggio'
+      beatsPerBar?: number
+      tempo?: number
+    }
   /** Play freely over a backing, to a brief; checked for key and chord fit (Create missions). */
   | {
       kind: 'create'

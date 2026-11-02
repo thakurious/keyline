@@ -4,6 +4,8 @@ import { fitsRange } from './exercise'
 import { generate } from './generators'
 
 const KEYS25: [number, number] = [48, 72]
+// The keyboard a concept needs: 61 keys for the Piano Sketch branch.
+const rangeFor = (minKeys = 25): [number, number] => (minKeys >= 61 ? [36, 96] : KEYS25)
 
 describe('concept catalogue', () => {
   it('has unique ids', () => {
@@ -16,9 +18,12 @@ describe('concept catalogue', () => {
       const keys = concept.keying === 'none' ? [undefined] : keysFor(concept)
       expect(keys.length).toBeGreaterThan(0)
       for (const key of keys) {
-        const ex = generate(concept.spec(key ?? 'C'), { range: KEYS25, seed: 11 })
+        const range = rangeFor(concept.minKeys)
+        const ex = generate(concept.spec(key ?? 'C'), { range, seed: 11 })
         expect(ex.targets.length, `${concept.id}@${key}`).toBeGreaterThan(0)
-        expect(fitsRange(ex.targets, KEYS25), `${concept.id}@${key} fits 25 keys`).toBe(true)
+        expect(fitsRange(ex.targets, range), `${concept.id}@${key} fits ${concept.minKeys ?? 25} keys`).toBe(
+          true,
+        )
         expect(
           ex.skills.some((s) => s === skillId(concept, key) || s.startsWith(`${concept.id}.`)),
           `${concept.id}@${key} produced ${ex.skills.join(', ')}`,
