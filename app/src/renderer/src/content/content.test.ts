@@ -4,9 +4,17 @@ import { fitsRange, shiftTargets } from '@/engine/exercise'
 import { generate } from '@/engine/generators'
 import { ringOf } from '@/engine/theory/key'
 import type { ProgressView } from '@/engine/unlock'
-import { ACTS, COURSE, MISSIONS, STYLE_PATHS } from './index'
+import { ACTS, COURSE, HARDWARE_BRANCHES, MISSIONS, STYLE_PATHS } from './index'
 
 const KEYS25: [number, number] = [48, 72]
+
+/** The keyboard a mission is checked on: 25 keys, or the size of the hardware branch it needs. */
+function rangeFor(mission: { minKeys?: number }): [number, number] {
+  if ((mission.minKeys ?? 0) >= 88) return [21, 108]
+  if ((mission.minKeys ?? 0) >= 61) return [36, 96]
+  if ((mission.minKeys ?? 0) >= 37) return [36, 72]
+  return KEYS25
+}
 
 function viewWith(stars: Record<string, number>, overrides: Partial<ProgressView> = {}): ProgressView {
   return {
@@ -30,7 +38,8 @@ describe('campaign content', () => {
 
   for (const mission of MISSIONS.filter((m) => m.kind !== 'setup')) {
     describe(`${mission.id} ${mission.title}`, () => {
-      const exercises = mission.items.map((item) => generate(item.spec, { range: KEYS25, seed: 5 }))
+      const range = rangeFor(mission)
+      const exercises = mission.items.map((item) => generate(item.spec, { range, seed: 5 }))
 
       it('has a teacher-voice intro and an instruction for every exercise', () => {
         expect(mission.intro.length).toBeGreaterThan(0)
@@ -43,7 +52,7 @@ describe('campaign content', () => {
           // Orchestration (Act V) writes some music in the register it must sound in, and asks for the octave
           // buttons: at most two presses, and then it must fit. Everything earlier fits as it is.
           const pressed = shiftTargets(ex.targets, -12 * ex.octaveHint)
-          expect(fitsRange(pressed, KEYS25), `item ${i}: ${ex.title}`).toBe(true)
+          expect(fitsRange(pressed, range), `item ${i}: ${ex.title}`).toBe(true)
           if (mission.act === 5) expect(Math.abs(ex.octaveHint), `item ${i}`).toBeLessThanOrEqual(2)
           else expect(ex.octaveHint, `item ${i}`).toBe(0)
         })
@@ -96,16 +105,25 @@ describe('campaign content', () => {
     expect(rule && 'all' in rule && rule.all.length).toBe(9)
   })
 
-  it('can be completed from start to finish on a 25-key keyboard', () => {
+  const completeAll = (overrides: Partial<ProgressView> = {}) => {
     const stars: Record<string, number> = {}
     for (let round = 0; round < MISSIONS.length; round++) {
-      const status = campaignStatus(COURSE, viewWith(stars))
+      const status = campaignStatus(COURSE, viewWith(stars, overrides))
       const next = status.find((s) => s.state === 'current')
       if (!next) break
       stars[next.mission.id] = 1
     }
-    const unfinished = MISSIONS.filter((m) => m.kind !== 'setup' && !stars[m.id]).map((m) => m.id)
-    expect(unfinished).toEqual([])
+    return MISSIONS.filter((m) => m.kind !== 'setup' && !stars[m.id]).map((m) => m.id)
+  }
+
+  it('can be completed from start to finish on a 25-key keyboard, leaving only the hardware branches', () => {
+    const hardware = MISSIONS.filter((m) => m.minKeys).map((m) => m.id)
+    expect(hardware.length).toBeGreaterThan(0)
+    expect(completeAll()).toEqual(hardware)
+  })
+
+  it('can be completed from start to finish, branches included, on an 88-key keyboard', () => {
+    expect(completeAll({ keyCount: 88 })).toEqual([])
   })
 
   it('opens every style path after Cue IV, and only then', () => {
@@ -137,5 +155,35 @@ describe('campaign content', () => {
   it('offers "I already know this" when only a chapter is missing', () => {
     const status = campaignStatus(ACTS, viewWith({}, { chapterKnown: () => false }))
     expect(status.find((s) => s.mission.id === '1.1')?.needsChapter).toBe(1)
+  })
+
+  it('shows every hardware branch as needing its keys on a smaller keyboard, and opens it on a big enough one', () => {
+    const main = Object.fromEntries(
+      ACTS.flatMap((a) => a.missions)
+        .filter((m) => m.kind !== 'setup')
+        .map((m) => [m.id, 1]),
+    )
+    for (const branch of HARDWARE_BRANCHES) {
+      const first = branch.missions[0]
+      const need = branch.hardware ?? 0
+      expect(need, branch.title).toBeGreaterThan(25)
+      const small = campaignStatus(COURSE, viewWith(main, { keyCount: need - 1 })).find(
+        (s) => s.mission.id === first?.id,
+      )
+      expect(small?.state, branch.title).toBe('hardware')
+      expect(small?.lockedBecause).toBe(`Needs ${need}+ keys`)
+      const big = campaignStatus(COURSE, viewWith(main, { keyCount: need })).find(
+        (s) => s.mission.id === first?.id,
+      )
+      expect(big?.state, branch.title).not.toBe('hardware')
+      expect(big?.state, branch.title).not.toBe('locked')
+    }
+  })
+
+  it('does not open a hardware branch before the keyboard has been measured as too small, or before its mission', () => {
+    // With no measurement (keyCount undefined) a branch is not hidden, but it still waits for its mission.
+    const before = campaignStatus(COURSE, viewWith({}, { keyCount: 88 })).find((s) => s.mission.id === 'L.1')
+    expect(before?.state).toBe('locked')
+    expect(before?.lockedBecause).toMatch(/2\.9/)
   })
 })

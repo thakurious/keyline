@@ -335,3 +335,52 @@ describe('ear exercises', () => {
     expect(generate({ kind: 'echo', key: 'G', length: 5 }, { range: KEYS25 }).skills).toEqual(['ear.echo@G'])
   })
 })
+
+describe('progressions with a left hand', () => {
+  const KEYS37: [number, number] = [36, 72]
+
+  it('puts the root of every chord below the right hand, as its own note', () => {
+    const ex = generate(
+      { kind: 'progression', key: 'C', numerals: ['I', 'IV', 'V', 'I'], bass: 'root' },
+      { range: KEYS37 },
+    )
+    const lows = ex.targets.map((t) => t.notes[0])
+    expect(lows.map((n) => n?.label)).toEqual(['C', 'F', 'G', 'C'])
+    for (const t of ex.targets) {
+      const [bass, ...rest] = t.notes.map((n) => n.midi)
+      expect((bass ?? 0) < Math.min(...rest)).toBe(true)
+      expect(t.notes).toHaveLength(4)
+    }
+    // The chord is still C, not C over C, and the numeral is plain.
+    expect(ex.targets.map((t) => t.chord?.symbol.split('/')[0])).toEqual(['C', 'F', 'G', 'C'])
+    expect(ex.targets.map((t) => t.chord?.numeral)).toEqual(['I', 'IV', 'V', 'I'])
+    expect(ex.targets.some((t) => t.chord?.symbol.includes('/C'))).toBe(false)
+  })
+
+  it('doubles the bass an octave lower when asked, if the keyboard goes that far down', () => {
+    const ex = generate(
+      { kind: 'progression', key: 'C', numerals: ['I', 'IV'], bass: 'octave' },
+      { range: [24, 96] },
+    )
+    for (const t of ex.targets) {
+      const [a, b] = t.notes.map((n) => n.midi)
+      expect((b ?? 0) - (a ?? 0)).toBe(12)
+    }
+    // On a keyboard that stops at 40 the lower octave would fall off the end, so it is left out.
+    const small = generate(
+      { kind: 'progression', key: 'C', numerals: ['I'], bass: 'octave' },
+      { range: [40, 72] },
+    )
+    expect(small.targets[0]?.notes).toHaveLength(4)
+    expect(Math.min(...(small.targets[0]?.notes.map((n) => n.midi) ?? []))).toBeGreaterThanOrEqual(40)
+  })
+
+  it('leaves a slash chord with the bass note it names', () => {
+    const ex = generate(
+      { kind: 'progression', key: 'C', numerals: ['I', 'V/7', 'vi'], bass: 'root' },
+      { range: KEYS37 },
+    )
+    expect(ex.targets[1]?.chord?.symbol).toBe('G/B')
+    expect(ex.targets[1]?.notes[0]?.label).toBe('B')
+  })
+})

@@ -55,6 +55,11 @@ export type GeneratorSpec =
       startInversion?: number
       /** Ear training: the progression is heard first and played back by ear (`ear.progression.*` skills). */
       hidden?: boolean
+      /**
+       * The left hand under the chords (the Two Hands branch): `root` puts each chord's root in the bass, an octave
+       * or more below the right hand's chord; `octave` doubles it an octave lower still.
+       */
+      bass?: 'root' | 'octave'
     }
   | {
       kind: 'melody'

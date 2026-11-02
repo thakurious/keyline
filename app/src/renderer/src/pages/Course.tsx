@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
-import { ACTS, actLabel, COURSE, QUEST_LINES, STYLE_PATHS } from '@/content'
+import { ACTS, actLabel, COURSE, HARDWARE_BRANCHES, QUEST_LINES, STYLE_PATHS } from '@/content'
 import { chapterHead } from '@/content/theory'
 import type { Act } from '@/content/types'
 import { conceptById } from '@/engine/concepts'
@@ -103,6 +103,9 @@ export function Course() {
           max={Math.max(1, st.length)}
           tone={complete === st.length ? 'success' : 'brass'}
         />
+        {a.hardware !== undefined && view.keyCount !== undefined && view.keyCount < a.hardware && (
+          <span className="text-body-sm text-warning">Needs {a.hardware}+ keys</span>
+        )}
       </button>
     )
   }
@@ -170,6 +173,13 @@ export function Course() {
               Four genres, five missions and a Cue each. They open after Cue IV; take them in any order.
             </p>
             {STYLE_PATHS.map(actButton)}
+            <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">
+              Hardware branches
+            </span>
+            <p className="m-0 mb-1 text-body-sm text-ink-muted">
+              For a bigger keyboard. Everything else works on 25 keys, so these are never in the way.
+            </p>
+            {HARDWARE_BRANCHES.map(actButton)}
             <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">Side quests</span>
             <p className="m-0 mb-1 text-body-sm text-ink-muted">
               Optional, and they never hold anything up. Bronze, silver and gold in every key.
@@ -215,6 +225,7 @@ export function Course() {
                       state={s.state}
                       stars={s.stars}
                       minutes={s.mission.minutes}
+                      requires={s.state === 'hardware' ? s.mission.minKeys : undefined}
                       detail={s.lockedBecause ?? (s.mission.optional ? 'Optional' : undefined)}
                       onClick={() =>
                         void navigate({ to: '/mission/$missionId', params: { missionId: s.mission.id } })

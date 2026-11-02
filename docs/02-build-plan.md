@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests complete (all eight quest lines: 9 + 4 + 6 + 9 + 6 + 4 + 5 + 5 quests); hardware branches next |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests complete (all eight quest lines: 9 + 4 + 6 + 9 + 6 + 4 + 5 + 5 quests); hardware branches under way (Two Hands done) |
 
 ## Where we are (2026-11-02)
 
@@ -39,7 +39,10 @@ rest of step 11 in this order, one part per commit:
    8. ~~**Melody library**~~ Done (2026-11-02). `content/melodies.ts`: five tunes.
 
    Side quests are complete: eight quest lines, 48 quests, 19 achievements.
-3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
+3. **Hardware branches** (§7), using `minKeys`, one branch per commit:
+   1. ~~**Two Hands** (37+)~~ Done (2026-11-02). `content/hardware.ts`: L.1–L.5.
+   2. Piano Sketch (61+).
+   3. Orchestral Reduction (88).
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
 
@@ -380,3 +383,16 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     engravings, and are still to add. Adding one is a `Tune` entry and its id in `TUNE_SWEEPS` (`shared/quests.ts`).
   - *Unlock.* The melodies from degrees, at bronze in 2 keys (Act III teaches them). *Rewards:* Songbook (one tune in all twelve
     keys) and The Whole Songbook (all of them).
+- **Hardware branches** (`content/hardware.ts`, `HARDWARE_BRANCHES`): an `Act` with `hardware: <keys>` and a path letter, ids 201 and up, mission ids
+  `L.1`… (Two Hands). They are in `COURSE` after the style paths, so the campaign evaluates them, but every
+  mission of a branch carries `minKeys`, which makes it "hardware" ("Needs 37+ keys") on a smaller keyboard and never
+  "Up next". The first mission of a branch overrides the default unlock, so it lists `minKeys` itself beside the
+  mission it waits for. The Course page has a "Hardware branches" section under the style paths, the badge
+  appears on a locked mission's row and under the branch's name, and the briefing says so.
+  - *Tests.* A mission is generated on the keyboard its `minKeys` implies (37 keys is 36–72, 61 is 36–96, 88 is 21–108), the
+    25-key walk through the course leaves exactly the hardware missions, and an 88-key walk finishes everything.
+  - **Two Hands** (opens after 2.9, needs 37): `progression` takes `bass: 'root' | 'octave'`, a left-hand root under every
+    chord that doesn't name its own bass (`C/E` keeps its E), with the octave below as well when the keyboard goes that low. The
+    exercise shows the plain numeral then, since a figured inversion (IV64) would describe the right hand and not the
+    bass. Missions: a root under every chord; bass octaves (`melody` with `double: 'down'` and a `register`); both hands
+    through I–V–vi–IV; both hands in the minor; a bass line that walks (slash chords, `V/7`, `I/5`).

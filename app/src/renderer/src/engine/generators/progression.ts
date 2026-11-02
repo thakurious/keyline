@@ -10,7 +10,7 @@ import {
   voiceClose,
 } from '../theory/chord'
 import { type Key, keyId, keyName, parseKey } from '../theory/key'
-import { midiAtOrAbove, noteText } from '../theory/note'
+import { midiAtOrAbove, noteText, pc } from '../theory/note'
 import { isSpecialNumeral, numeralOf, parseNumeral } from '../theory/numeral'
 import { finish } from './common'
 import type { GeneratorSpec } from './spec'
@@ -108,7 +108,11 @@ export function parseStep(text: string, key: Key): Chord {
 
 export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
   const key: Key = parseKey(spec.key)
-  const once = spec.numerals.map((n) => parseStep(n, key))
+  // A left-hand root under every chord that doesn't already name its own bass note (C/E keeps its E).
+  const once = spec.numerals.map((n) => {
+    const chord = parseStep(n, key)
+    return spec.bass && !chord.bass ? { ...chord, bass: chord.root } : chord
+  })
   const chords = Array.from({ length: spec.repeat ?? 1 }, () => once).flat()
   const written = Array.from({ length: spec.repeat ?? 1 }, () => spec.numerals).flat()
   const beats = spec.beatsPerChord ?? 4
@@ -130,7 +134,11 @@ export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
     const notes = v.notes.map((n) => ({ midi: n.midi, role: n.role, label: n.label }))
     if (chord.bass) {
       const top = (v.notes[0]?.midi ?? low + 12) - 1
-      notes.unshift({ midi: midiAtOrAbove(chord.bass, top - 11), role: 'root', label: noteText(chord.bass) })
+      const bassMidi = midiAtOrAbove(chord.bass, top - 11)
+      notes.unshift({ midi: bassMidi, role: 'root', label: noteText(chord.bass) })
+      // The left hand's octave: the same note again, an octave lower, if the keyboard goes that far down.
+      if (spec.bass === 'octave' && bassMidi - 12 >= low)
+        notes.unshift({ midi: bassMidi - 12, role: 'root', label: noteText(chord.bass) })
     }
     const text = written[i] as string
     // Numerals that numeralOf can't write back, and steps in another key, are shown as they were written.
@@ -138,7 +146,10 @@ export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
       KEYED_STEP.test(text) || isSpecialNumeral(text)
         ? text.replace(/(^|:)b(?=[IViv])/, '$1♭')
         : chord.bass
-          ? `${numeralOf(chord, key)}/${noteText(chord.bass)}`
+          ? // With a bass note under it, the chord's own inversion is not what the ear hears as the bass.
+            pc(chord.bass) !== pc(chord.root)
+            ? `${numeralOf(chord, key)}/${noteText(chord.bass)}`
+            : numeralOf(chord, key)
           : numeralOf(chord, key, v.inversion)
     return {
       notes,

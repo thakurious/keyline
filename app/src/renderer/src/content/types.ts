@@ -61,6 +61,8 @@ export interface Act {
   missions: Mission[]
   /** Style paths (docs/03 §5) sit beside the Acts: the letter their mission ids start with ("E" for E.1). */
   path?: string
+  /** A hardware branch (docs/03 §7): the number of keys it needs. Branches are paths too. */
+  hardware?: number
 }
 
 /**
