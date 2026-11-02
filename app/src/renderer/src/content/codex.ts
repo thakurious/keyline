@@ -192,10 +192,8 @@ export const CODEX: CodexEntry[] = [
     figure: { progression: 'I-bVI', key: 'C' },
     caption: 'The C stays where it is. E falls to E♭, and G rises to A♭.',
     terms: ['Chromatic mediant', '♭VI'],
-    chapter: 'dt.v1-05.11',
-    chapterNote:
-      'Deep Theory has no chapter on chromatic mediants yet. ♭VI is a chord borrowed from the minor, so Modal Interchange is the closest.',
-    unlock: { skills: ['progression.I-bVI'], chapters: ['dt.v1-05.11'] },
+    chapter: 'dt.v1-05.11.1',
+    unlock: { skills: ['progression.I-bVI'], chapters: ['dt.v1-05.11', 'dt.v1-05.11.1'] },
     drill: { progression: 'I-bVI', keys: ['C', 'G', 'F'] },
   },
   {
@@ -214,10 +212,8 @@ export const CODEX: CodexEntry[] = [
     figure: { progression: 'I-III', key: 'C' },
     caption: 'E stays. G rises to G♯, and C falls to B.',
     terms: ['Chromatic mediant', 'III'],
-    chapter: 'dt.v1-03.02',
-    chapterNote:
-      'Deep Theory has no chapter on chromatic mediants yet. Scale Degrees explains where the name “mediant” comes from.',
-    unlock: { skills: ['progression.I-III'], chapters: [] },
+    chapter: 'dt.v1-05.11.1',
+    unlock: { skills: ['progression.I-III'], chapters: ['dt.v1-05.11.1'] },
     drill: { progression: 'I-III', keys: ['C', 'G', 'F'] },
   },
   {
@@ -364,10 +360,11 @@ export const CODEX: CodexEntry[] = [
     caption: 'A, B and C sit side by side. The half step between B and C is where the unease lives.',
     cardStep: 0,
     terms: ['Cluster', 'add9', 'Am(add9)'],
-    chapter: 'dt.v1-04.07',
-    chapterNote:
-      'Deep Theory has no chapter on clusters yet. Voicings shows where they fit among other spacings.',
-    unlock: { skills: ['chord.add9', 'progression.iadd9-bVIadd9'], chapters: ['dt.v1-04.07'] },
+    chapter: 'dt.v1-04.08.1',
+    unlock: {
+      skills: ['chord.add9', 'progression.iadd9-bVIadd9'],
+      chapters: ['dt.v1-04.07', 'dt.v1-04.08.1'],
+    },
     drill: { progression: 'iadd9-bVIadd9', keys: ['Am', 'Dm', 'Em'] },
   },
 ]

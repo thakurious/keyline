@@ -215,11 +215,44 @@ function withOpening(text, key) {
   try {
     opening = readFileSync(join(OPENINGS, `${key}.md`), 'utf8').trim()
   } catch {
-    return text
+    opening = keyNoteOpening(text)
+    if (!opening) return text
   }
   const abstract = /^> \[!abstract\][^\n]*\n(?:>[^\n]*\n)*/m
   if (abstract.test(text)) return text.replace(abstract, `${opening}\n\n`)
   return text.replace(/^(# [^\n]+\n)/m, `$1\n${opening}\n`)
+}
+
+/**
+ * The notes on a single key (a hundred-odd lines of scale, chords and neighbours each, all from one template) get an
+ * opening made from the note itself: the key's own summary line, then what the note holds, taken from its headings, so
+ * the opening can never disagree with the note.
+ */
+function keyNoteOpening(text) {
+  if (!/^\s*- (theory\/key|key\/major|key\/minor)\s*$/m.test(text.split('\n---')[0] ?? '')) return undefined
+  const m = /^> \[!abstract\]\s*([^\n]*)\n((?:>[^\n]*\n)*)/m.exec(text)
+  if (!m) return undefined
+  const name = (m[1] ?? '').trim()
+  const summary = (m[2] ?? '')
+    .split('\n')
+    .map((l) => l.replace(/^>\s?/, '').trim())
+    .filter(Boolean)
+    .join(' ')
+    .replace(/\*\*/g, '')
+  const sections = [...text.matchAll(/^## (.+)$/gm)]
+    .map((h) => (h[1] ?? '').trim())
+    .filter((h) => !/^(links|related|see also)$/i.test(h))
+    .map((h) => h.replace(/^\d+\.\s*/, '').toLowerCase())
+  if (!name || !summary || sections.length < 2) return undefined
+  // "F♯ · relative minor E minor · One sharp. Bright and ..." reads as prose: the sentence first, then the signature.
+  const dotted = /^(.+?) · relative minor (.+?) · (.+)$/.exec(summary)
+  const lead = dotted
+    ? `${name}: ${dotted[3]} The key signature is ${dotted[1]}, and its relative minor is ${dotted[2]}.`
+    : /^The relative (minor|major) of /.test(summary)
+      ? `${name} is ${summary.charAt(0).toLowerCase()}${summary.slice(1)}`
+      : summary
+  const list = `${sections.slice(0, -1).join(', ')} and ${sections.at(-1)}`
+  return `${lead}\n\nThis note is the reference for ${name}. It covers the following: ${list}. Dip into the part you need, and before you play anything in this key, play its scale once, hands separately, so that your hands learn where the black keys are for the next few minutes.`
 }
 
 const deepFiles = PARTS.map((part) => ({
@@ -236,6 +269,24 @@ const deepFiles = PARTS.map((part) => ({
     })
     .sort((a, b) => basename(a.path).localeCompare(basename(b.path), 'en', { numeric: true })),
 }))
+
+// Chapters written for Keyline itself, in the vault's dialect, join the part their number belongs to (`05.11.1 ...` goes
+// with `05 Harmony`, after `05.11`). They are for topics the vaults do not cover yet; each has a note's name and
+// frontmatter and takes part in wikilinks, ids and ordering like a vault note.
+const NEW_CHAPTERS = join(APP, 'content/deep/new')
+try {
+  for (const file of readdirSync(NEW_CHAPTERS).filter((f) => f.endsWith('.md'))) {
+    const order = /^(\d{2})\./.exec(file)?.[1]
+    const target = deepFiles.find(({ part }) =>
+      part.sources.some(([v, folder]) => v === V1 && folder.startsWith(`${order} `)),
+    )
+    if (!target) throw new Error(`No part for new chapter ${file}`)
+    target.files.push({ vault: V1, path: join(NEW_CHAPTERS, file) })
+    target.files.sort((a, b) => basename(a.path).localeCompare(basename(b.path), 'en', { numeric: true }))
+  }
+} catch (err) {
+  if (err.code !== 'ENOENT') throw err
+}
 
 // Wikilinks resolve by note name within a vault.
 const ids = new Map()
@@ -285,7 +336,7 @@ for (const { part, files } of deepFiles) {
       part: part.n,
       blocks,
       questions: parsed.questions,
-      source: relative(VAULTS, path),
+      source: path.startsWith(NEW_CHAPTERS) ? relative(APP, path) : relative(VAULTS, path),
     })
   }
   writeFileSync(join(OUT, 'deep', `${part.n}.json`), JSON.stringify(chapters))

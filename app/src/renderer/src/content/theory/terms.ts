@@ -41,7 +41,7 @@ const QUALITY_ENTRY: Record<Quality, string> = {
   dom7: 'dom7',
   m7b5: 'half-diminished',
   dim7: 'dim7',
-  mMaj7: 'm7',
+  mMaj7: 'minor-major-seventh',
   '7sus4': 'sus4',
   add9: 'add9',
   madd9: 'add9',

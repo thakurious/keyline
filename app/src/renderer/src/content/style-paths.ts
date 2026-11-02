@@ -23,6 +23,9 @@ const DT = {
   suspended: 'dt.v1-04.11.05',
   secondary: 'dt.v1-05.10',
   picardy: 'dt.v1-05.15',
+  mediants: 'dt.v1-05.11.1',
+  clusters: 'dt.v1-04.08.1',
+  mMaj7: 'dt.v1-04.11.12',
 }
 
 /** A trailer ostinato: the lower note climbs a step each bar while the fifth above stays put. */
@@ -375,7 +378,7 @@ export const WONDER_PATH: Act = {
       concepts: ['progression.I-♭VI-I', 'progression.I-III-I'],
       home: 'C',
       apply: ['G', 'D'],
-      theory: [DT.modalInterchange],
+      theory: [DT.mediants, DT.modalInterchange],
       intro: [
         'A chromatic mediant is a major chord whose root is a third away, up or down, and which shares only one note with the chord you started from. From C major, A♭ major and E major are both chromatic mediants: neither belongs to the key, yet the move sounds smooth because one note stays put.',
         'Fantasy composers use them for the moment the light changes: the doors open, the creature turns out to be friendly, the city appears through the clouds. Going down to ♭VI feels warm and magical; going up to III feels bright and astonished.',
@@ -618,6 +621,7 @@ export const TENSION_PATH: Act = {
       minutes: 12,
       concepts: ['interval.m2', 'interval.M2'],
       home: 'Am',
+      theory: [DT.clusters],
       unlock: OPENS,
       intro: [
         'Everything so far has been built in thirds. Horror music squeezes the notes closer, to seconds: a half step or a whole step apart. Two notes a second apart rub against each other; three or more together make a cluster, a chord with no clear root that refuses to mean anything except unease.',
@@ -753,6 +757,7 @@ export const TENSION_PATH: Act = {
       minutes: 12,
       concepts: ['chord.mMaj7', 'progression.i-imaj7-i7-imaj7'],
       home: 'Am',
+      theory: [DT.mMaj7],
       apply: ['Dm', 'Em'],
       intro: [
         'Take a minor triad and add a major seventh, the note a half step below the octave: A, C, E and G♯. The minor chord wants to be sad; the G♯ grinds against the A above it and turns sadness into dread. It is the classic spy and thriller chord.',

@@ -47,8 +47,7 @@ rest of step 11 in this order, one part per commit:
    ~~**Instrument rewards**~~ (celesta after Cue III, choir after Cue V) done 2026-11-02, with stand-in samples (below).
 
 Also outstanding, outside step 11:
-- The teacher-voice editing pass on Deep Theory (see the theory note below; the six Harmony chapters behind the harmony lab are done), and Deep Theory chapters on chromatic
-  mediants and clusters for the Mood Codex.
+- ~~Deep Theory chapters on chromatic mediants, clusters and the minor-major seventh~~ Done (2026-11-02, below). The teacher-voice editing pass on Deep Theory is done for every chapter's opening (below); the prose inside chapters is not.
 - ~~A left-hand mode in Settings (`01-product-scope.md` §5).~~ Done (2026-11-02, below).
 - Release: the `.deb` needs a homepage and maintainer email in `package.json` (waiting on the user); the macOS `.dmg`
   and code signing need a Mac.
@@ -461,3 +460,20 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   is lost if the vaults are edited later. The harmony-lab quest cards now list "Theory behind this" (`Quest.theory`), linking
   these chapters. Still to do: the same for the other Deep Theory parts (about 40 chapters: the 26 per-key notes under Harmony, the 26 key notes of the Play System (which repeat one template and may be better done by a change to the template), and the Reference tables, which are tables rather than prose), the chapters on chromatic
   mediants, clusters and the minor-major seventh, and the clipped table-summary sentences inside chapters.
+- **Deep Theory, finished as far as openings go.** Every one of the 205 chapters now opens in a teacher's voice:
+  - the 140-odd hand-written openings in `app/content/deep/` (keyed `v1-` or `v4-` and the note's number), covering every concept
+    chapter, the interval and chord-type notes, the modes, the Play System's system and chord-role notes, the two key
+    indexes and the Reference tables;
+  - the 50 notes on single keys (Harmony's 05.20.x and the Play System's major and minor keys) get theirs from the importer
+    (`keyNoteOpening`): the key's own summary line turned into a sentence (name, key signature, relative minor), then
+    what the note covers, taken from the note's own headings, so it cannot drift from the note.
+- **Chapters written for Keyline** (`app/content/deep/new/`, in the vault's dialect, with live figures): *Chromatic Mediants* (05.11.1,
+  Harmony), *Clusters* (04.08.1) and *Minor-Major Seventh* (04.11.12), both in Chords. A file there joins the part whose
+  folder number matches its own (`05.11.1 …` joins `05 Harmony`, after `05.11`) and takes part in wikilinks, ids (`dt.v1-05.11.1`),
+  ordering and the "Builds on" lists like a vault note, so it can move into a vault unchanged. The Mood Codex entries
+  for ♭VI, III and the cluster now link them (their "no chapter yet" notes are gone), the glossary entries for the chromatic
+  mediant and the cluster point at them, and there is a new glossary entry, `m(maj7)`, which `terms.ts` uses for the
+  minor-major seventh chord. The Tension and Wonder paths list them under "Theory behind this".
+- **Not done: the prose inside chapters.** Some chapters still read in the vault's clipped, table-summary style below their openings.
+  Fixing those means editing the vaults (outside the repository, no history), or an overlay of replacements per passage; neither
+  was done.

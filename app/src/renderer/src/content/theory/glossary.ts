@@ -137,6 +137,19 @@ export const GLOSSARY: GlossaryEntry[] = [
     example: 'Cmaj7',
   },
   {
+    id: 'minor-major-seventh',
+    term: 'm(maj7)',
+    reads: 'minor, major seven',
+    also: ['mMaj7', 'minor-major seventh', 'minor major seventh', 'm(maj7)', 'Bond chord'],
+    text: [
+      'A minor chord with a major seventh on top: `Cm(maj7)` is C, E♭, G and B. The minor third says dark, the major seventh says bright, and together they sound uneasy and cinematic.',
+      'It is the tonic chord of harmonic minor and of melodic minor, and the chord on E is often called the Bond chord. Let its top note fall a half step and the tension relaxes into a minor seventh.',
+    ],
+    deep: 'dt.v1-04.11.12',
+    related: ['m7', 'maj7'],
+    example: 'Cm(maj7)',
+  },
+  {
     id: 'm7',
     term: 'm7',
     reads: 'minor seven',
@@ -513,7 +526,7 @@ export const GLOSSARY: GlossaryEntry[] = [
       'Two chords of the same kind, usually both major, whose roots are a third apart, such as C major and A♭ major, or C major and E major. They share one note, and the other notes move by a half step, so the change is smooth but the colour is a surprise.',
       'It is the signature move of film music: play C and then A♭ and you will hear a scene open up in front of you.',
     ],
-    deep: 'dt.v1-05.11',
+    deep: 'dt.v1-05.11.1',
     related: ['modal-interchange', 'chromatic'],
     example: 'A♭',
   },
@@ -549,7 +562,7 @@ export const GLOSSARY: GlossaryEntry[] = [
       'A group of notes right next to each other, played together: C, D and E, say. Whole steps blur into a soft shimmer; half steps rub and sound uneasy.',
       'Close and low, clusters are a staple of horror scoring. High and soft, they sound glassy and dreamlike.',
     ],
-    deep: 'dt.v1-04.07',
+    deep: 'dt.v1-04.08.1',
     related: ['voicing', 'add9'],
   },
   {
