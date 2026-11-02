@@ -8,6 +8,7 @@ const skill = (over: Partial<SkillProgress>): SkillProgress => ({
   clean: 0,
   cleanDays: [],
   tempoClean: 0,
+  bestTempo: null,
   tier: null,
   card: null,
   due: null,

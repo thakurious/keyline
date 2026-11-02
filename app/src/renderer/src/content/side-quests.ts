@@ -11,6 +11,7 @@ import {
   REHARMONISATIONS,
   SCALE_SWEEPS,
   SWEEPS,
+  TRIALS,
 } from '@shared/quests'
 import { chordSymbol, type Quality } from '@/engine/theory/chord'
 import { parseNote } from '@/engine/theory/note'
@@ -28,6 +29,11 @@ const STAGE_TEXT = {
     bronze: 'Play each one cleanly once.',
     silver: 'Clean on three different days, each one. Little and often does it.',
     gold: 'Clean at tempo, twice, each one. Switch the tempo mode on.',
+  },
+  trial: {
+    bronze: 'Clear the first tempos of the ladder, clean and on the beat.',
+    silver: 'Keep climbing: clean and on the beat at each tempo in turn.',
+    gold: 'The last tempos, up to full speed, clean and on the beat.',
   },
 } as const
 
@@ -1232,6 +1238,64 @@ function earLadder(id: string): Quest {
   }
 }
 
+/** Tempo trials (docs/03 §6): a core skill, clean and on the beat, at a ladder of rising tempos. */
+const TRIAL_TEXT: Record<string, { title: string; unlock: Rule; intro: string[] }> = {
+  'major-scale': {
+    title: 'The major scale, up to speed',
+    unlock: { skill: 'scale.major', tier: 'bronze' },
+    intro: [
+      'A scale you can play slowly is one thing; a scale you can play at tempo, clean and on the beat, is the one that lets your fingers do what your head asks. This trial asks for the C major scale, one octave, one note to the beat, from a gentle 60 beats a minute up to a brisk 160.',
+      'Every rung is the same scale. All that changes is the speed. Keep your hand loose, let the thumb tuck under without looking, and do not rush: a rung is cleared only when every note is right and lands on the beat. The count-in plays first, so listen to it.',
+    ],
+  },
+  'minor-scale': {
+    title: 'The minor scale, up to speed',
+    unlock: { skill: 'scale.naturalMinor', tier: 'bronze' },
+    intro: [
+      'The A natural minor scale is all white keys, so it is the easiest scale to play fast, and the one to find out how fast your hand really goes. One octave, one note to the beat, from 60 beats a minute up to 160.',
+      'Notice where you start to tense up. The tempo at which a scale first feels hard is the tempo at which to stay for a while, a little each day, rather than push through. A rung is cleared when every note is right and on the beat.',
+    ],
+  },
+  'chords-of-c': {
+    title: 'The chords of C, up to speed',
+    unlock: { skill: 'diatonic.triads', tier: 'bronze' },
+    intro: [
+      'The seven chords of C major, one after another, every two beats, with no wrong notes and every chord on the beat. At 60 beats a minute that is easy; at 120 your hand has to find each shape in half a second.',
+      'The trick is to see the next chord before you play the current one. Let your eyes travel ahead of your hands, as a sight-reader does. Each rung asks for every chord, all on the beat.',
+    ],
+  },
+  'pop-loop': {
+    title: 'I–V–vi–IV, up to speed',
+    unlock: { skill: 'progression.I-V-vi-IV', tier: 'bronze' },
+    intro: [
+      'The four-chord loop is the one you will play more than any other, so it should come without thinking. Four chords in C, a bar each, played with smooth voice-leading and every chord on the beat, from a relaxed 60 beats a minute up to 120.',
+      'At speed the smoothness matters most. If your hand jumps between chords, you will miss the beat; if it moves a little at a time, the tempo takes care of itself.',
+    ],
+  },
+  'epic-loop': {
+    title: 'The epic loop, up to speed',
+    unlock: { skill: 'progression.i-♭VI-♭III-♭VII', tier: 'bronze' },
+    intro: [
+      'The loop that carries every trailer: i, ♭VI, ♭III and ♭VII in A minor, a bar each. It sounds best at a driving pace, so this trial takes it from 60 beats a minute up to 120.',
+      'In a real cue you would be playing it with a click in your ears and a fader in your hand. Here the count-in is your click: come in on the first beat and stay with it.',
+    ],
+  },
+}
+
+function trial(id: string): Quest {
+  const def = TRIALS.find((t) => t.id === id)
+  const text = TRIAL_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown trial ${id}`)
+  return {
+    id: `T.${id}`,
+    title: text.title,
+    minutes: 10,
+    intro: text.intro,
+    goal: { kind: 'trial', skill: def.skill, rungs: def.rungs },
+    unlock: text.unlock,
+  }
+}
+
 const WHEEL_LABELS = [
   'C Ionian',
   'D Dorian',
@@ -1303,5 +1367,12 @@ export const QUEST_LINES: QuestLine[] = [
     framing:
       'Hearing is a skill like any other, and it trains the same way: a little every day, in order, with the answer revealed only after you have played. Each ladder starts with what is easiest to tell apart. Nothing is on the lane while the sound plays, so you have only your ears to go on.',
     quests: EAR_LADDERS.map((l) => earLadder(l.id)),
+  },
+  {
+    id: 'trials',
+    title: 'Tempo trials',
+    framing:
+      'Gold is for playing in time, and these are the proving grounds. Each trial takes one core skill and asks for it clean and on the beat at a ladder of tempos, a notch faster each time. A rung is cleared when every note is right and lands inside the timing window. Nothing is lost by failing a rung; you simply go round again.',
+    quests: TRIALS.map((t) => trial(t.id)),
   },
 ]

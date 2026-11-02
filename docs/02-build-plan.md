@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales, the chord collection, the harmony lab and the ear trials done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales, the chord collection, the harmony lab, the ear trials and the tempo trials done), hardware branches after |
 
 ## Where we are (2026-11-02)
 
@@ -35,7 +35,8 @@ rest of step 11 in this order, one part per commit:
    4. ~~**The chord collection**~~ Done (2026-11-02). `content/side-quests.ts`: three sweeps and six families.
    5. ~~**Harmony lab**~~ Done (2026-11-02). `content/side-quests.ts`: four sweeps and two sets.
    6. ~~**Ear trials**~~ Done (2026-11-02). `content/side-quests.ts`: four ladders.
-   7. Tempo trials and the melody library.
+   7. ~~**Tempo trials**~~ Done (2026-11-02). `content/side-quests.ts`: five trials.
+   8. The melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -343,3 +344,20 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     listen (a tune for each interval).
   - *Unlock.* Intervals open after 1.8; chord qualities on the major triad in 3 keys; progressions on I–V–vi–IV; dictation
     on the echo in 2 keys. *Rewards:* Good Ear (one ladder) and Big Ears (all four).
+- **Tempo trials** (`T.major-scale`, `T.minor-scale`, `T.chords-of-c`, `T.pop-loop`, `T.epic-loop`):
+  - *Best tempo is now stored.* `SkillProgress.bestTempo` (`skill_state.best_tempo`) is the fastest tempo, in BPM, at which a skill
+    has been played clean with at least 90% of notes on time; `ExerciseRecord.bpm` carries it from the play view. The
+    column is added to a database that lacks it (`alter table`, checked by a test that builds an old one), and a backup
+    without it still restores (it reads as null). This is the "best tempo clean" docs/03 §9.1 lists and had not been kept.
+  - *A bug fixed on the way.* Tempo mode never graded timing for most exercises: `strictness.timing` was only set by rhythm and
+    touch generators, so `onTime` was undefined and `tempoClean` stayed 0 for scales, chords and progressions. Gold was
+    out of reach for them. The player now always grades timing in tempo mode (`usePlayer`), which also makes the 3★
+    "inside the window on tempo exercises" rule hold for any exercise played in tempo mode.
+  - *Goal.* A third goal kind, `{ kind: 'trial'; skill; rungs }`: one skill and a ladder of tempos, slowest first. The
+    chips are the rungs ("60 BPM"), cleared (shown gold) once the best tempo reaches them; bronze is a third of the rungs,
+    silver two thirds, gold all of them. "Play at 80 BPM" is two goes at the next rung, in tempo mode at that tempo, so
+    a rung also counts twice towards the skill's gold. The player can slow the tempo in the play view; what counts is the
+    tempo actually played. `ProgressView.skillTempo` is the new read.
+  - *Trials.* Major scale in C and natural minor in A (60 to 160 BPM, a note to the beat); the chords of C, I–V–vi–IV in C
+    and the epic loop in A minor (60 to 120). Each opens on its concept at bronze.
+  - *Rewards.* On the Beat (a third of a trial), Full Speed (a whole trial) and Metronome Mind (all five).

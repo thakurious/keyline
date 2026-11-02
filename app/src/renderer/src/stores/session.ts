@@ -74,7 +74,14 @@ interface SessionState {
   recorded: boolean
   markRecorded: () => void
   start: (config: SessionConfig, range: [number, number]) => void
-  record: (index: number, score: ExerciseScore, results: TargetResult[], tempo: boolean, take?: Take) => void
+  record: (
+    index: number,
+    score: ExerciseScore,
+    results: TargetResult[],
+    tempo: boolean,
+    take?: Take,
+    bpm?: number,
+  ) => void
   restart: (range: [number, number]) => void
 }
 
@@ -116,14 +123,14 @@ export const useSession = create<SessionState>((set, get) => ({
       recorded: false,
     })
   },
-  record: (index, score, results, tempo, take) => {
+  record: (index, score, results, tempo, take, bpm) => {
     const exercise = get().exercises[index]
     if (!exercise) return
     const previous = get().played[index]
     set({
       played: {
         ...get().played,
-        [index]: { exercise, score, results, attempts: (previous?.attempts ?? 0) + 1, tempo, take },
+        [index]: { exercise, score, results, attempts: (previous?.attempts ?? 0) + 1, tempo, take, bpm },
       },
     })
   },

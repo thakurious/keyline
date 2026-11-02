@@ -8,6 +8,7 @@ import {
   MODE_WHEEL,
   SCALE_SWEEPS,
   SWEEPS,
+  TRIALS,
 } from '@shared/quests'
 import { describe, expect, it } from 'vitest'
 import { unlockRule } from '@/engine/campaign'
@@ -22,8 +23,13 @@ import { COURSE, MISSIONS, QUEST_LINES, QUESTS } from './index'
 
 const KEYS25: [number, number] = [48, 72]
 
-function viewWith(tiers: Record<string, Tier>, ringOpen: (n: number) => boolean = () => true): ProgressView {
+function viewWith(
+  tiers: Record<string, Tier>,
+  ringOpen: (n: number) => boolean = () => true,
+  tempos: Record<string, number> = {},
+): ProgressView {
   return {
+    skillTempo: (id) => tempos[id],
     missionStars: () => 0,
     skillTier: (id) => tiers[id],
     skillIds: () => Object.keys(tiers),
@@ -158,8 +164,10 @@ describe('side quest content', () => {
           expect(c).toBeDefined()
           expect(c && keysFor(c).length).toBe(goal.keys)
           expect(entries).toHaveLength(goal.keys)
-        } else expect(entries).toHaveLength(goal.skills.length)
-        expect(new Set(entries.map((e) => e.skill)).size).toBe(entries.length)
+        } else if (goal.kind === 'trial') expect(entries).toHaveLength(goal.rungs.length)
+        else expect(entries).toHaveLength(goal.skills.length)
+        // Every rung of a trial is the same skill; elsewhere each chip is its own.
+        if (goal.kind !== 'trial') expect(new Set(entries.map((e) => e.skill)).size).toBe(entries.length)
         for (const e of entries) {
           const spec = specForSkill(e.skill)
           expect(spec, e.skill).toBeDefined()
@@ -328,5 +336,69 @@ describe('first steps', () => {
     expect(session?.kind).toBe('practice')
     const sweep = QUESTS.find((q) => q.id === 'S.major-scale')
     expect(sweep && firstStepsSession(sweep)).toBeUndefined()
+  })
+})
+
+describe('tempo trials', () => {
+  const trials = QUEST_LINES.find((l) => l.id === 'trials')?.quests ?? []
+  const major = trials.find((q) => q.id === 'T.major-scale')
+  if (!major) throw new Error('missing T.major-scale')
+  const open = { 'scale.major@C': 'bronze' as Tier }
+
+  it('has a trial for each core skill, opening on that skill at bronze', () => {
+    expect(trials.map((q) => q.id)).toEqual(TRIALS.map((t) => `T.${t.id}`))
+    for (const q of trials) {
+      expect('skill' in q.unlock && q.unlock.tier).toBe('bronze')
+      for (const p of q.intro) expect(p.length).toBeGreaterThan(80)
+    }
+    expect(questStatus(major, viewWith({})).locked).toBe(true)
+    expect(questStatus(major, viewWith(open)).locked).toBe(false)
+  })
+
+  it('reads the ladder from the best clean tempo', () => {
+    const at = (bpm?: number) =>
+      questStatus(major, viewWith(open, undefined, bpm ? { 'scale.major@C': bpm } : {}))
+    expect(at().keys.map((k) => k.tier)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
+    expect([at().stage, at().next]).toEqual([null, 'bronze'])
+    // 80 BPM clears two of the six rungs: a third of the way.
+    expect(
+      at(80)
+        .keys.filter((k) => k.tier)
+        .map((k) => k.label),
+    ).toEqual(['60 BPM', '80 BPM'])
+    expect([at(80).stage, at(80).next]).toEqual(['bronze', 'silver'])
+    expect(at(120).stage).toBe('silver')
+    expect(at(160).stage).toBe('gold')
+    expect(at(160).next).toBeNull()
+    // A tempo between rungs counts for the rung below it.
+    expect(at(95).keys.filter((k) => k.tier)).toHaveLength(2)
+  })
+
+  it('plays the next uncleared rung twice, in tempo mode at that tempo', () => {
+    const status = questStatus(major, viewWith(open, undefined, { 'scale.major@C': 80 }))
+    expect(keysToPlay(status).map((k) => k.label)).toEqual(['100 BPM', '120 BPM', '140 BPM', '160 BPM'])
+    const session = questSession(status)
+    expect(session?.items).toHaveLength(2)
+    expect(session?.items.every((i) => i.mode === 'tempo' && i.tempo === 100)).toBe(true)
+    expect(session?.items[0]?.instruction).toContain('100 BPM')
+    expect(session?.kind).toBe('practice')
+    const done = questStatus(major, viewWith(open, undefined, { 'scale.major@C': 160 }))
+    expect(questSession(done)).toBeUndefined()
+  })
+
+  it('has trials that play at their top tempo on a 25-key keyboard', () => {
+    for (const t of TRIALS) {
+      const spec = specForSkill(t.skill)
+      const ex = spec && generate(spec, { range: KEYS25, seed: 2 })
+      expect(ex?.skills, t.skill).toContain(t.skill)
+      expect(ex && fitsRange(ex.targets, KEYS25), t.skill).toBe(true)
+    }
   })
 })

@@ -1,9 +1,9 @@
-import { SWEEP_STAGES, type SweepStage, sweepStage } from '@shared/quests'
+import { SWEEP_STAGES, type SweepStage, sweepStage, trialStage } from '@shared/quests'
 import { stageText } from '@/content/side-quests'
-import type { Quest } from '@/content/types'
+import type { Quest, QuestGoal } from '@/content/types'
 import type { SessionConfig, SessionItem } from '@/stores/session'
 import { conceptById, keysFor, skillId } from './concepts'
-import { specForSkill, splitSkill } from './review'
+import { skillLabel, specForSkill, splitSkill } from './review'
 import { CIRCLE, type KeyId, keyName, parseKey, ringOf } from './theory/key'
 import { evaluate, type ProgressView, type Tier, tierAtLeast, whatIsMissing } from './unlock'
 
@@ -42,6 +42,18 @@ export function sweepKeys(concept: string, count: number): KeyId[] {
 
 function questKeys(quest: Quest, view: ProgressView): QuestKey[] {
   const { goal } = quest
+  if (goal.kind === 'trial') {
+    // A rung is a tempo: cleared (shown as gold, the tier of playing in time) once the best clean tempo reaches it.
+    const best = view.skillTempo?.(goal.skill) ?? 0
+    const key = splitSkill(goal.skill).key ?? 'C'
+    return goal.rungs.map((bpm) => ({
+      key,
+      label: `${bpm} BPM`,
+      skill: goal.skill,
+      tier: best >= bpm ? 'gold' : undefined,
+      open: view.ringOpen(ringOf(key)),
+    }))
+  }
   const entries =
     goal.kind === 'sweep'
       ? sweepKeys(goal.concept, goal.keys).map((key) => {
@@ -58,10 +70,14 @@ function questKeys(quest: Quest, view: ProgressView): QuestKey[] {
 
 export function questStatus(quest: Quest, view: ProgressView): QuestStatus {
   const keys = questKeys(quest, view)
-  const stage = sweepStage(
-    keys.map((k) => k.tier),
-    keys.length,
-  )
+  const { goal } = quest
+  const stage =
+    goal.kind === 'trial'
+      ? trialStage(view.skillTempo?.(goal.skill), goal.rungs)
+      : sweepStage(
+          keys.map((k) => k.tier),
+          keys.length,
+        )
   const locked = !evaluate(quest.unlock, view)
   return {
     quest,
@@ -77,6 +93,8 @@ export function questStatus(quest: Quest, view: ProgressView): QuestStatus {
 export function keysToPlay(status: QuestStatus): QuestKey[] {
   const next = status.next
   if (!next) return []
+  // On a trial every rung not yet cleared is still to come, whatever the stage.
+  if (status.quest.goal.kind === 'trial') return status.keys.filter((k) => k.open && !k.tier)
   return status.keys.filter((k) => k.open && !tierAtLeast(k.tier, next))
 }
 
@@ -85,6 +103,7 @@ export function questSession(status: QuestStatus): SessionConfig | undefined {
   const next = status.next
   const { goal } = status.quest
   if (!next) return undefined
+  if (goal.kind === 'trial') return trialSession(status, goal)
   const keys = keysToPlay(status).slice(0, KEYS_PER_SESSION)
   if (keys.length === 0) return undefined
   const items: SessionItem[] = []
@@ -103,6 +122,32 @@ export function questSession(status: QuestStatus): SessionConfig | undefined {
     returnTo: '/course',
     kind: 'practice',
     items,
+  }
+}
+
+/** The next rung of a trial: two goes at the skill at that tempo, each a chance to be clean and on the beat. */
+function trialSession(
+  status: QuestStatus,
+  goal: Extract<QuestGoal, { kind: 'trial' }>,
+): SessionConfig | undefined {
+  const rung = keysToPlay(status)[0]
+  const spec = specForSkill(goal.skill)
+  if (!rung || !spec) return undefined
+  const bpm = goal.rungs[status.keys.indexOf(rung)] ?? 72
+  const item = {
+    spec,
+    instruction: `${skillLabel(goal.skill)} at ${bpm} BPM. Wait for the count-in, then play it clean and on the beat. A wrong note, or a note off the beat, sends the rung round again.`,
+    mode: 'tempo' as const,
+    tempo: bpm,
+  }
+  return {
+    title: status.quest.title,
+    subtitle: `Side quest · ${bpm} BPM`,
+    mode: 'tempo',
+    allowTempo: true,
+    returnTo: '/course',
+    kind: 'practice',
+    items: [item, item],
   }
 }
 

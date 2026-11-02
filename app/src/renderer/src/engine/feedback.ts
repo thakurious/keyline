@@ -10,6 +10,8 @@ export interface PlayedExercise {
   attempts: number
   /** Played in tempo mode (timing graded), the evidence gold needs. */
   tempo?: boolean
+  /** The tempo (BPM) of a tempo-mode attempt, which the tempo trials keep as the skill's best. */
+  bpm?: number
   /** What the player actually played in this attempt, for export. */
   take?: Take
 }

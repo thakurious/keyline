@@ -27,7 +27,7 @@ create table if not exists mission_progress (
 create table if not exists skill_state (
   id text primary key, attempts integer not null, clean integer not null, clean_days text not null,
   tempo_clean integer not null, tier text, card text, due text, first_review text, last_review text,
-  lapses integer not null default 0, reviews integer not null default 0);
+  lapses integer not null default 0, reviews integer not null default 0, best_tempo integer);
 create table if not exists session (
   id integer primary key, kind text not null, mission_id text, stars integer, accuracy real, prove_it integer,
   task_id text, date text not null, started_at text, ended_at text, xp integer not null);
@@ -78,6 +78,9 @@ export class ProgressStore {
     this.db = new DatabaseSync(path)
     this.db.exec('pragma journal_mode = wal; pragma foreign_keys = on;')
     this.db.exec(SCHEMA)
+    // Progress kept before the tempo trials has no best tempo.
+    const columns = this.all('pragma table_info(skill_state)').map((c) => c.name)
+    if (!columns.includes('best_tempo')) this.db.exec('alter table skill_state add column best_tempo integer')
   }
 
   close(): void {
@@ -264,6 +267,7 @@ export class ProgressStore {
       clean: Number(r.clean),
       cleanDays: JSON.parse(String(r.clean_days)) as string[],
       tempoClean: Number(r.tempo_clean),
+      bestTempo: r.best_tempo === null || r.best_tempo === undefined ? null : Number(r.best_tempo),
       tier: (r.tier as SkillProgress['tier']) ?? null,
       card: r.card === null ? null : String(r.card),
       due: r.due === null ? null : String(r.due),
@@ -287,12 +291,12 @@ export class ProgressStore {
 
   private writeSkill(id: string, s: SkillProgress): void {
     this.run(
-      `insert into skill_state (id, attempts, clean, clean_days, tempo_clean, tier, card, due, first_review, last_review, lapses, reviews)
-       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `insert into skill_state (id, attempts, clean, clean_days, tempo_clean, tier, card, due, first_review, last_review, lapses, reviews, best_tempo)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        on conflict(id) do update set attempts = excluded.attempts, clean = excluded.clean, clean_days = excluded.clean_days,
          tempo_clean = excluded.tempo_clean, tier = excluded.tier, card = excluded.card, due = excluded.due,
          first_review = excluded.first_review, last_review = excluded.last_review, lapses = excluded.lapses,
-         reviews = excluded.reviews`,
+         reviews = excluded.reviews, best_tempo = excluded.best_tempo`,
       id,
       s.attempts,
       s.clean,
@@ -305,6 +309,7 @@ export class ProgressStore {
       s.lastReview,
       s.lapses,
       s.reviews,
+      s.bestTempo,
     )
   }
 
@@ -326,6 +331,7 @@ export class ProgressStore {
             clean: 0,
             cleanDays: [],
             tempoClean: 0,
+            bestTempo: null,
             tier: null,
             card: null,
             due: null,
@@ -334,6 +340,7 @@ export class ProgressStore {
             lapses: 0,
             reviews: 0,
           }
+          const onTime = ex.clean && ex.tempo && (ex.onTime ?? 0) >= 0.9
           const card: Card = prev.card ? (JSON.parse(prev.card) as Card) : createEmptyCard(now)
           if (prev.card) {
             card.due = new Date(card.due)
@@ -347,7 +354,8 @@ export class ProgressStore {
               ex.clean && !prev.cleanDays.includes(record.date)
                 ? [...prev.cleanDays, record.date]
                 : prev.cleanDays,
-            tempoClean: prev.tempoClean + (ex.clean && ex.tempo && (ex.onTime ?? 0) >= 0.9 ? 1 : 0),
+            tempoClean: prev.tempoClean + (onTime ? 1 : 0),
+            bestTempo: onTime && ex.bpm ? Math.max(prev.bestTempo ?? 0, ex.bpm) : prev.bestTempo,
             tier: prev.tier,
             card: JSON.stringify(next),
             due: next.due.toISOString(),
@@ -640,6 +648,7 @@ export class ProgressStore {
           clean: s.clean,
           cleanDays: s.cleanDays,
           tempoClean: 0,
+          bestTempo: null,
           tier: null,
           card: null,
           due: null,

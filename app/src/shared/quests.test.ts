@@ -6,6 +6,7 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  clearedRungs,
   EAR_LADDERS,
   HARMONY_SETS,
   HARMONY_SWEEPS,
@@ -15,6 +16,8 @@ import {
   SWEEPS,
   sweepStage,
   sweepTiers,
+  TRIALS,
+  trialStage,
 } from './quests'
 
 const tiers = (n: number, tier: Tier | null) => Array.from({ length: n }, () => tier)
@@ -215,5 +218,46 @@ describe('ear trial achievements', () => {
     expect(earned(ladder.skills)).toContain('good-ear')
     expect(earned(ladder.skills)).not.toContain('big-ears')
     expect(earned(EAR_LADDERS.flatMap((l) => l.skills))).toContain('big-ears')
+  })
+})
+
+describe('tempo trials', () => {
+  const rungs = [60, 80, 100, 120, 140, 160]
+
+  it('clears a rung once the best tempo reaches it', () => {
+    expect(clearedRungs(null, rungs)).toBe(0)
+    expect(clearedRungs(59, rungs)).toBe(0)
+    expect(clearedRungs(60, rungs)).toBe(1)
+    expect(clearedRungs(119, rungs)).toBe(3)
+    expect(clearedRungs(200, rungs)).toBe(6)
+  })
+
+  it('gives bronze after a third, silver after two thirds and gold at the top', () => {
+    expect(trialStage(undefined, rungs)).toBeNull()
+    expect(trialStage(60, rungs)).toBeNull()
+    expect(trialStage(80, rungs)).toBe('bronze')
+    expect(trialStage(100, rungs)).toBe('bronze')
+    expect(trialStage(120, rungs)).toBe('silver')
+    expect(trialStage(140, rungs)).toBe('silver')
+    expect(trialStage(160, rungs)).toBe('gold')
+  })
+
+  it('rewards a third of a trial, a whole trial, and all five', () => {
+    const skills = (best: number, which = TRIALS) =>
+      Object.fromEntries(which.map((t) => [t.skill, { tier: 'bronze' as Tier, bestTempo: best }])) as never
+    const earned = (s: never) =>
+      ACHIEVEMENTS.filter((a) => {
+        const [value, target] = a.progress({
+          snapshot: { ...EMPTY_SNAPSHOT, skills: s },
+          goalMinutes: 30,
+          today: '2026-11-02',
+        })
+        return value >= target
+      }).map((a) => a.id)
+    expect(earned(skills(60, TRIALS.slice(0, 1)))).not.toContain('on-the-beat')
+    expect(earned(skills(80, TRIALS.slice(0, 1)))).toContain('on-the-beat')
+    expect(earned(skills(160, TRIALS.slice(0, 1)))).toContain('full-speed')
+    expect(earned(skills(160, TRIALS.slice(0, 1)))).not.toContain('metronome-mind')
+    expect(earned(skills(160))).toContain('metronome-mind')
   })
 })

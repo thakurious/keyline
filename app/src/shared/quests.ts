@@ -148,6 +148,32 @@ export const EAR_LADDERS: { id: string; skills: string[] }[] = [
   },
 ]
 
+/**
+ * The tempo trials (docs/03 §6): one core skill played clean and on the beat at a rising ladder of tempos. A rung is
+ * cleared when the skill's best clean tempo has reached it, so the ladder is read from `bestTempo` alone.
+ */
+export const TRIALS: { id: string; skill: string; rungs: number[] }[] = [
+  { id: 'major-scale', skill: 'scale.major@C', rungs: [60, 80, 100, 120, 140, 160] },
+  { id: 'minor-scale', skill: 'scale.naturalMinor@Am', rungs: [60, 80, 100, 120, 140, 160] },
+  { id: 'chords-of-c', skill: 'diatonic.triads@C', rungs: [60, 72, 84, 96, 108, 120] },
+  { id: 'pop-loop', skill: 'progression.I-V-vi-IV@C', rungs: [60, 72, 84, 96, 108, 120] },
+  { id: 'epic-loop', skill: 'progression.i-♭VI-♭III-♭VII@Am', rungs: [60, 72, 84, 96, 108, 120] },
+]
+
+/** How many rungs of a ladder the best tempo has cleared. */
+export function clearedRungs(best: number | null | undefined, rungs: number[]): number {
+  return best ? rungs.filter((r) => best >= r).length : 0
+}
+
+/** A trial's stage: bronze after a third of the rungs, silver after two thirds, gold with every one. */
+export function trialStage(best: number | null | undefined, rungs: number[]): SweepStage | null {
+  const cleared = clearedRungs(best, rungs)
+  if (cleared >= rungs.length) return 'gold'
+  if (cleared >= Math.ceil((rungs.length * 2) / 3)) return 'silver'
+  if (cleared >= Math.ceil(rungs.length / 3)) return 'bronze'
+  return null
+}
+
 /** The mode wheel: the seven modes on the white keys, each from its own note. */
 export const MODE_WHEEL: string[] = [
   'scale.major@C',

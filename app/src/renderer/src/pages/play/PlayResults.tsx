@@ -59,6 +59,7 @@ export function PlayResults() {
         clean: p.score.clean && p.score.legatoBreaks === 0,
         firstTryClean: p.score.firstTryClean,
         tempo: Boolean(p.tempo),
+        bpm: p.tempo ? p.bpm : undefined,
         onTime: p.score.onTime,
         legatoBreaks: p.score.legatoBreaks,
         rating: reviewRating(p.score),

@@ -22,6 +22,8 @@ export interface ProgressView {
   missionStars: (id: string) => number
   /** Tier of one exact skill id, if any. */
   skillTier: (skillId: string) => Tier | undefined
+  /** The fastest tempo (BPM) at which one exact skill id has been played clean and on the beat. */
+  skillTempo?: (skillId: string) => number | undefined
   /** All skill ids the player has any evidence for. */
   skillIds: () => string[]
   chapterKnown: (n: number) => boolean

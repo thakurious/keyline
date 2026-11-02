@@ -16,6 +16,7 @@ const bronze: SkillProgress = {
   clean: 1,
   cleanDays: ['2026-10-31'],
   tempoClean: 0,
+  bestTempo: null,
   tier: 'bronze',
   card: null,
   due: null,

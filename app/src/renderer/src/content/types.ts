@@ -72,6 +72,8 @@ export type QuestGoal =
   | { kind: 'sweep'; concept: string; keys: number }
   /** A short list of named skills, each played once round. The stage is the lowest tier on the list. */
   | { kind: 'set'; skills: { skill: string; label: string }[]; unit?: [string, string] }
+  /** One skill played clean and on the beat at a ladder of tempos (BPM, slowest first): the tempo trials. */
+  | { kind: 'trial'; skill: string; rungs: number[] }
 
 export interface Quest {
   /** "S.major-scale". Quest ids never collide with mission ids. */

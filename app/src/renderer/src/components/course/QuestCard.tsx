@@ -22,7 +22,12 @@ export function QuestCard({
   const playable = keysToPlay(status)
   const closed = keys.filter((k) => !k.open).length
   const done = keys.filter((k) => k.tier).length
-  const [one, many] = quest.goal.kind === 'set' ? (quest.goal.unit ?? ['item', 'items']) : ['key', 'keys']
+  const [one, many] =
+    quest.goal.kind === 'set'
+      ? (quest.goal.unit ?? ['item', 'items'])
+      : quest.goal.kind === 'trial'
+        ? ['tempo', 'tempos']
+        : ['key', 'keys']
 
   return (
     <article
@@ -111,7 +116,9 @@ export function QuestCard({
             )}
             {next && playable.length > 0 && (
               <Button variant="primary" size="sm" onClick={onPlay}>
-                Play {Math.min(6, playable.length)} {Math.min(6, playable.length) === 1 ? one : many}
+                {quest.goal.kind === 'trial'
+                  ? `Play at ${playable[0]?.label}`
+                  : `Play ${Math.min(6, playable.length)} ${Math.min(6, playable.length) === 1 ? one : many}`}
               </Button>
             )}
             {stage && next === null && <Badge tone="success">Gold</Badge>}

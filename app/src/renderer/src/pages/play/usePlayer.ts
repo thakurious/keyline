@@ -95,7 +95,12 @@ export function usePlayer({
   // biome-ignore lint/correctness/useExhaustiveDependencies: `run` is a restart counter; changing it re-runs the exercise
   useEffect(() => {
     if (!exercise) return
-    const ex: Exercise = { ...exercise, tempo }
+    // In tempo mode the timing is always graded, whatever the exercise: it is what gold and the tempo trials ask for.
+    const ex: Exercise = {
+      ...exercise,
+      tempo,
+      strictness: mode === 'tempo' ? { ...exercise.strictness, timing: true } : exercise.strictness,
+    }
     const beatMs = 60000 / tempo
     const settings = useSettings.getState()
     const windowMs = TIMING_WINDOW_MS[settings.timingWindow]

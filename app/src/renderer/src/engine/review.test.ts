@@ -9,6 +9,7 @@ const skill = (over: Partial<SkillProgress> = {}): SkillProgress => ({
   clean: 2,
   cleanDays: ['2026-10-30'],
   tempoClean: 0,
+  bestTempo: null,
   tier: 'bronze',
   card: null,
   due: '2026-10-30T10:00:00.000Z',

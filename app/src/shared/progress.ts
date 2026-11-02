@@ -34,6 +34,8 @@ export interface SkillProgress {
   cleanDays: string[]
   /** Clean attempts in tempo mode with at least 90% of notes on time. */
   tempoClean: number
+  /** The fastest tempo (BPM) at which the skill has been played clean and on time; null before any. */
+  bestTempo: number | null
   /** Highest tier reached. Tiers never go down (docs/03 §9.2). */
   tier: Tier | null
   /** Spaced-repetition state (an FSRS card, serialised). */
@@ -168,6 +170,8 @@ export interface ExerciseRecord {
   clean: boolean
   firstTryClean: boolean
   tempo: boolean
+  /** The tempo (BPM) the exercise was played at, for a tempo-mode attempt. */
+  bpm?: number
   onTime?: number
   legatoBreaks: number
   rating: ReviewRating

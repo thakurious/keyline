@@ -18,6 +18,7 @@ export function useProgressView(): ProgressView {
     return {
       missionStars,
       skillTier: (id) => snapshot.skills[id]?.tier ?? undefined,
+      skillTempo: (id) => snapshot.skills[id]?.bestTempo ?? undefined,
       skillIds: () => Object.keys(snapshot.skills),
       chapterKnown: (n) => snapshot.chapters.includes(n),
       ringOpen: ringOpenFrom(ACTS, missionStars),

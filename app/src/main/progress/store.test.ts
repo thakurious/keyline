@@ -1,4 +1,8 @@
 // @vitest-environment node
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { ExerciseRecord, SessionRecord } from '../../shared/progress'
 import { ProgressStore } from './store'
@@ -208,5 +212,70 @@ describe('ProgressStore', () => {
     )
     expect(out.snapshot.missions['1.2']).toMatchObject({ stars: 2, testedOut: true })
     expect(out.snapshot.missions['1.6']).toMatchObject({ stars: 3, testedOut: true })
+  })
+
+  describe('best tempo', () => {
+    const at = (bpm: number, over: Partial<ExerciseRecord> = {}) =>
+      ex({ tempo: true, bpm, onTime: 0.95, ...over })
+
+    it('keeps the fastest tempo played clean and on time', () => {
+      store = new ProgressStore(':memory:')
+      store.recordSession(session({ exercises: [at(72)] }))
+      expect(store.snapshot().skills['scale.major@C']?.bestTempo).toBe(72)
+      store.recordSession(session({ exercises: [at(96)] }))
+      store.recordSession(session({ exercises: [at(80)] }))
+      expect(store.snapshot().skills['scale.major@C']?.bestTempo).toBe(96)
+    })
+
+    it('ignores a fast attempt with wrong notes, with loose timing, or in wait mode', () => {
+      store = new ProgressStore(':memory:')
+      store.recordSession(session({ exercises: [at(72)] }))
+      store.recordSession(session({ exercises: [at(120, { clean: false, wrongNotes: 2 })] }))
+      store.recordSession(session({ exercises: [at(120, { onTime: 0.6 })] }))
+      store.recordSession(session({ exercises: [ex({ bpm: 120 })] }))
+      expect(store.snapshot().skills['scale.major@C']?.bestTempo).toBe(72)
+    })
+
+    it('is null before any tempo attempt, and counts towards gold as before', () => {
+      store = new ProgressStore(':memory:')
+      store.recordSession(session())
+      expect(store.snapshot().skills['scale.major@C']?.bestTempo).toBeNull()
+      store.recordSession(session({ exercises: [at(60)] }))
+      const out = store.recordSession(session({ exercises: [at(66)] }))
+      expect(out.snapshot.skills['scale.major@C']?.tier).toBe('gold')
+    })
+
+    it('is kept through a backup, and an older backup without it still restores', () => {
+      store = new ProgressStore(':memory:')
+      store.recordSession(session({ exercises: [at(88)] }))
+      const backup = store.exportAll()
+      const other = new ProgressStore(':memory:')
+      other.importAll(backup)
+      expect(other.snapshot().skills['scale.major@C']?.bestTempo).toBe(88)
+
+      const old = JSON.parse(JSON.stringify(backup)) as typeof backup
+      for (const row of old.tables.skill_state ?? []) delete row.best_tempo
+      other.importAll(old)
+      expect(other.snapshot().skills['scale.major@C']?.bestTempo).toBeNull()
+      other.close()
+    })
+
+    it('adds the column to a database made before it existed', () => {
+      const dir = mkdtempSync(join(tmpdir(), 'keyline-'))
+      const file = join(dir, 'progress.db')
+      const legacy = new DatabaseSync(file)
+      legacy.exec(
+        `create table skill_state (id text primary key, attempts integer not null, clean integer not null,
+          clean_days text not null, tempo_clean integer not null, tier text, card text, due text, first_review text,
+          last_review text, lapses integer not null default 0, reviews integer not null default 0);
+         insert into skill_state values ('scale.major@C', 1, 1, '[]', 0, 'bronze', null, null, null, null, 0, 0);`,
+      )
+      legacy.close()
+      store = new ProgressStore(file)
+      expect(store.snapshot().skills['scale.major@C']?.bestTempo).toBeNull()
+      store.recordSession(session({ exercises: [at(70)] }))
+      expect(store.snapshot().skills['scale.major@C']?.bestTempo).toBe(70)
+      rmSync(dir, { recursive: true, force: true })
+    })
   })
 })

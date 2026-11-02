@@ -15,6 +15,8 @@ import {
   type SweepStage,
   sweepStage,
   sweepTiers,
+  TRIALS,
+  trialStage,
 } from './quests'
 import { computeStreak, tierRank } from './rules'
 
@@ -80,6 +82,13 @@ const labDone = (c: AchievementContext) =>
 /** Ear ladders (docs/03 §6) with every rung played cleanly. */
 const laddersDone = (c: AchievementContext) =>
   EAR_LADDERS.filter((l) => l.skills.every((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1)).length
+
+/** Tempo trials (docs/03 §6) at this stage or better. */
+const trialsAt = (c: AchievementContext, stage: SweepStage) =>
+  TRIALS.filter((t) => {
+    const reached = trialStage(c.snapshot.skills[t.skill]?.bestTempo, t.rungs)
+    return reached !== null && SWEEP_STAGES.indexOf(reached) >= SWEEP_STAGES.indexOf(stage)
+  }).length
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -351,6 +360,31 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'gold',
     icon: 'ear',
     progress: (c) => [laddersDone(c), EAR_LADDERS.length],
+  },
+  {
+    id: 'on-the-beat',
+    title: 'On the Beat',
+    description:
+      'Clear a third of a tempo trial: a core skill played clean and on the beat at rising speeds.',
+    tier: 'silver',
+    icon: 'metronome',
+    progress: (c) => [trialsAt(c, 'bronze'), 1],
+  },
+  {
+    id: 'full-speed',
+    title: 'Full Speed',
+    description: 'Clear every tempo of a tempo trial, clean and on the beat.',
+    tier: 'gold',
+    icon: 'metronome',
+    progress: (c) => [trialsAt(c, 'gold'), 1],
+  },
+  {
+    id: 'metronome-mind',
+    title: 'Metronome Mind',
+    description: 'Clear every tempo of all five tempo trials.',
+    tier: 'platinum',
+    icon: 'metronome',
+    progress: (c) => [trialsAt(c, 'gold'), TRIALS.length],
   },
 ]
 
