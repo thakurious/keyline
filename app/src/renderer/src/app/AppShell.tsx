@@ -6,6 +6,7 @@ import { CelebrationLayer } from '@/components/game/CelebrationLayer'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { dueSkills } from '@/engine/review'
+import { useMotion } from '@/lib/motion'
 import { useCelebrations } from '@/stores/celebrations'
 import { keyCount, useDevice } from '@/stores/device'
 import { useProgress } from '@/stores/progress'
@@ -88,7 +89,7 @@ export function AppShell() {
     known.current = open
   }, [loaded, snapshot])
 
-  const motion = useSettings((s) => s.motion)
+  const motion = useMotion()
   useEffect(() => {
     document.documentElement.dataset.motion = motion
   }, [motion])

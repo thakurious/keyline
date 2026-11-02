@@ -401,6 +401,15 @@ One real reward uses it: an instrument that unlocks while the app is open. The c
 **Celebrations** section to fire each kind. Checked in the running app: the cards queue, click advances, Escape clears.
 Next is F-B: key, hit and miss feedback on the play view, then the results sequence (stars, XP, level, tier-ups).
 
+**F-B, play and results, is built in part.** Play view: keys depress and pulse green on a hit and shake on a miss,
+falling notes pop on a hit and shake on a miss, notes fade in at the top of the lane, the judgement word rises in, and
+the count-in number pops on each beat (all CSS keyframes, `kl-*` classes in `styles/app.css`; Reduced motion turns them
+into a fade, Minimal into nothing). Results: the stars fill one after another with a ring burst, the XP counts up, the
+level number rolls over, and tier-ups and achievements arrive in turn (`components/game/reveal.tsx`), with the small
+sounds on the same timeline if the player has them on. Checked in the running app with a played mission. Not yet done
+from the F-B rows: XP flying to a bar in the header, the medal drawing in for a tier-up, a combo glow (needs E), and a
+hold-to-skip on the results sequence.
+
 ### F5. Risks and decisions
 
 - **Dependency.** `motion` adds about 20–30 KB; approved. Keep imports to what is used so the bundle stays small.

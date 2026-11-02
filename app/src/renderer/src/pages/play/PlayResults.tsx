@@ -2,6 +2,8 @@ import { ACHIEVEMENTS } from '@shared/achievements'
 import { levelFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { playUiSound } from '@/audio/ui-sounds'
+import { CountUp, Reveal, StarsReveal } from '@/components/game/reveal'
 import { MasteryBadge, StarRating } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -21,6 +23,37 @@ import { useSettings } from '@/stores/settings'
 const HEADLINE = ['Let’s take that again', 'A solid start', 'Clean, careful work', 'Beautifully played']
 
 /** After a session: stars, what happened, and a teacher's comments. */
+const STAR_START = 0.25
+const STAR_STEP = 0.4
+
+/** The small sounds, if the player has them on, follow the same timeline as the reveal. */
+function ResultSounds(p: {
+  stars: number
+  earnedAt: number
+  tiersAt: number
+  achievementsAt: number
+  xp: boolean
+  levelUp: boolean
+  tiers: number
+  achievements: number
+}) {
+  const { stars, earnedAt, tiersAt, achievementsAt, xp, levelUp, tiers, achievements } = p
+  useEffect(() => {
+    const timers: number[] = []
+    const at = (seconds: number, sound: Parameters<typeof playUiSound>[0]) =>
+      timers.push(window.setTimeout(() => playUiSound(sound), seconds * 1000))
+    for (let i = 0; i < stars; i++) at(STAR_START + i * STAR_STEP, 'star')
+    if (xp) at(earnedAt, 'xp')
+    if (levelUp) at(earnedAt + 1, 'level')
+    if (tiers) at(tiersAt, 'tier')
+    if (achievements) at(achievementsAt, 'achievement')
+    return () => {
+      for (const t of timers) window.clearTimeout(t)
+    }
+  }, [stars, earnedAt, tiersAt, achievementsAt, xp, levelUp, tiers, achievements])
+  return null
+}
+
 export function PlayResults() {
   const navigate = useNavigate()
   const { config, exercises, played, startedAt, restart, recorded, markRecorded } = useSession()
@@ -98,13 +131,30 @@ export function PlayResults() {
   const minutes = startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 60000)) : undefined
   const feedback = sessionFeedback(list, stars)
 
+  // The reveal, in seconds: stars one by one, then the XP, the level, tier-ups and achievements.
+  const earnedAt = STAR_START + Math.max(stars, 1) * STAR_STEP + 0.2
+  const levelBefore = outcome ? levelFor(outcome.xpBefore).level : 0
+  const levelAfter = outcome ? levelFor(outcome.xpBefore + outcome.xpGained).level : 0
+  const tiersAt = earnedAt + (levelBefore < levelAfter ? 1.6 : 1)
+  const achievementsAt = tiersAt + Math.min(outcome?.tierUps.length ?? 0, 6) * 0.3 + 0.2
+
   return (
     <div className="h-full overflow-y-auto bg-[radial-gradient(90%_60%_at_50%_0%,color-mix(in_oklab,var(--color-brass)_10%,var(--color-stage-50))_0%,var(--color-stage-50)_70%)]">
       <div className="app-drag fixed inset-x-0 top-0 h-9" />
+      <ResultSounds
+        stars={stars}
+        earnedAt={earnedAt}
+        tiersAt={tiersAt}
+        achievementsAt={achievementsAt}
+        xp={Boolean(outcome)}
+        levelUp={levelBefore < levelAfter}
+        tiers={outcome?.tierUps.length ?? 0}
+        achievements={outcome?.achievements.length ?? 0}
+      />
       <div className="mx-auto flex max-w-[1080px] flex-col gap-7 px-10 py-12">
         <header className="flex flex-col items-center gap-3.5 text-center">
           <span className="text-label font-semibold text-brass uppercase">{config.title} · complete</span>
-          <StarRating stars={stars} size={40} />
+          <StarsReveal stars={stars} size={40} start={STAR_START} step={STAR_STEP} />
           <h1 className="m-0 font-display text-[48px]/[54px] font-medium">{HEADLINE[stars]}</h1>
         </header>
 
@@ -121,22 +171,31 @@ export function PlayResults() {
           <section className="flex flex-col gap-4 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100 px-8 py-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <span className="text-label font-semibold text-brass uppercase">Earned</span>
-              <span className="font-mono text-[18px] text-brass">+{outcome.xpGained} XP</span>
+              <span className="font-mono text-[18px] text-brass">
+                +<CountUp to={outcome.xpGained} delay={earnedAt} /> XP
+              </span>
             </div>
-            {levelFor(outcome.xpBefore + outcome.xpGained).level > levelFor(outcome.xpBefore).level && (
-              <p className="m-0 font-display text-display-sm italic">
-                Level {levelFor(outcome.xpBefore + outcome.xpGained).level}. Keep going.
-              </p>
+            {levelBefore < levelAfter && (
+              <Reveal delay={earnedAt + 0.9}>
+                <p className="m-0 font-display text-display-sm italic">
+                  Level <CountUp from={levelBefore} to={levelAfter} delay={earnedAt + 1} duration={0.5} />.
+                  Keep going.
+                </p>
+              </Reveal>
             )}
             {outcome.tierUps.length > 0 && (
               <div className="flex flex-col gap-2">
-                {outcome.tierUps.slice(0, 6).map((t) => (
-                  <div key={t.skill} className="flex flex-wrap items-center gap-3">
+                {outcome.tierUps.slice(0, 6).map((t, i) => (
+                  <Reveal
+                    key={t.skill}
+                    delay={tiersAt + i * 0.3}
+                    className="flex flex-wrap items-center gap-3"
+                  >
                     <span className="min-w-[220px] flex-1">{skillLabel(t.skill)}</span>
                     <MasteryBadge tier={t.from ?? 'none'} />
                     <span className="text-ink-faint">→</span>
                     <MasteryBadge tier={t.to} />
-                  </div>
+                  </Reveal>
                 ))}
                 {outcome.tierUps.length > 6 && (
                   <span className="text-body-sm text-ink-muted">…and {outcome.tierUps.length - 6} more.</span>
@@ -145,10 +204,12 @@ export function PlayResults() {
             )}
             {outcome.achievements.length > 0 && (
               <div className="flex flex-wrap gap-2">
-                {outcome.achievements.map((id) => (
-                  <Badge key={id} tone="brass" icon="trophy">
-                    {ACHIEVEMENTS.find((a) => a.id === id)?.title ?? id}
-                  </Badge>
+                {outcome.achievements.map((id, i) => (
+                  <Reveal key={id} delay={achievementsAt + i * 0.3}>
+                    <Badge tone="brass" icon="trophy">
+                      {ACHIEVEMENTS.find((a) => a.id === id)?.title ?? id}
+                    </Badge>
+                  </Reveal>
                 ))}
               </div>
             )}

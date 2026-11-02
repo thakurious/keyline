@@ -214,6 +214,88 @@
   }
 }
 
+/* Play-feedback animations (docs/04 §7b F3). Each is applied for the moment of the change only; on Reduced motion the
+   movement is swapped for a quick fade, and on Minimal the global rule below makes them instant. */
+@keyframes kl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes kl-hit {
+  0% {
+    transform: scale(1.06);
+    filter: brightness(1.5);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes kl-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+@keyframes kl-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+@keyframes kl-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.kl-rise {
+  animation: kl-rise 180ms var(--ease-out) both;
+}
+.kl-hit {
+  animation:
+    kl-hit 260ms var(--ease-out) both,
+    kl-ring 380ms var(--ease-out) both;
+}
+.kl-miss {
+  animation: kl-shake 200ms var(--ease-in-out) both;
+}
+.kl-pop {
+  animation: kl-pop 380ms var(--ease-out) both;
+}
+:root[data-motion="reduced"] :is(.kl-rise, .kl-hit, .kl-miss, .kl-pop) {
+  animation: kl-fade 120ms linear both;
+}
+
 /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must override every component transition */
 @media (prefers-reduced-motion: reduce) {
   *,

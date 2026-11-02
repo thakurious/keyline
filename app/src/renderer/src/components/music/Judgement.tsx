@@ -34,7 +34,11 @@ interface JudgementProps {
 /** Feedback on the last note or chord. Every grade has a word, so colour is never the only signal. */
 export function Judgement({ grade, detail, word, className }: JudgementProps) {
   return (
-    <div role="status" aria-live="polite" className={cn('inline-flex flex-col items-end gap-0.5', className)}>
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn('kl-rise inline-flex flex-col items-end gap-0.5', className)}
+    >
       <span
         className={cn(
           'font-display text-[30px]/[34px] font-semibold italic [text-shadow:0_0_22px_color-mix(in_oklab,var(--glow)_55%,transparent)]',

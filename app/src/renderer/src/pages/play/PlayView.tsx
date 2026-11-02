@@ -415,7 +415,10 @@ export function PlayView() {
 
             {player.countIn > 0 && mode === 'tempo' && (
               <div className="pointer-events-none absolute inset-0 z-[5] grid place-items-center">
-                <span className="font-display text-[120px] leading-none font-medium text-brass/80">
+                <span
+                  key={player.countIn}
+                  className="kl-pop font-display text-[120px] leading-none font-medium text-brass/80"
+                >
                   {player.countIn}
                 </span>
               </div>

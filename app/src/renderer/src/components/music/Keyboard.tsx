@@ -85,7 +85,10 @@ export function Keyboard({
             <div
               key={k.midi}
               className={cn(
-                'absolute top-0 box-border rounded-b-xs transition-[background-color,box-shadow] duration-75',
+                'absolute top-0 box-border rounded-b-xs transition-[background-color,box-shadow,transform] duration-75',
+                filled && (k.black ? 'translate-y-px' : 'translate-y-[2px]'),
+                state.status === 'correct' && 'kl-hit',
+                state.status === 'wrong' && 'kl-miss',
                 k.black ? 'z-[2] h-[62%]' : cn('h-full', index > 0 && 'border-l border-key-gap'),
                 keyClasses(k.black, state),
                 out && 'opacity-30',
