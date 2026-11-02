@@ -1,7 +1,8 @@
 # Keyline: Next Version (v0.2) Plan
 
-Status: proposal, 2026-11-02. Nothing here is built yet. It follows a review of the first version's hooks and
-retention (see §1) and sets out five improvements, a sound-sourcing plan, and a build order.
+Status: plan, updated 2026-11-02. The sound packs and instrument unlocks (part of B) are built; everything else is still
+to do. It follows a review of the first version's hooks and retention (see §1) and sets out six improvements, a
+sound-sourcing plan, and a build order.
 
 ## 1. Why this version
 
