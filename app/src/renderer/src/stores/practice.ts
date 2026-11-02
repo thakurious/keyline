@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEFAULT_DRILL, type DrillConfig } from '@/engine/practice'
+import { useSettings } from './settings'
 
 interface PracticeStore {
   /** The drill being built on the Practice page, remembered between visits. */
@@ -17,7 +18,7 @@ export function completeDrill(drill: Partial<DrillConfig> | Record<string, unkno
 export const usePractice = create<PracticeStore>()(
   persist(
     (set) => ({
-      draft: DEFAULT_DRILL,
+      draft: { ...DEFAULT_DRILL, hand: useSettings.getState().leftHand ? 'left' : 'right' },
       update: (patch) => set((s) => ({ draft: { ...s.draft, ...patch } })),
       replace: (drill) => set({ draft: completeDrill(drill) }),
     }),

@@ -6,6 +6,7 @@ import { type GeneratorSpec, generate } from '@/engine/generators'
 import type { ExerciseScore } from '@/engine/grader/score'
 import type { TargetResult } from '@/engine/grader/types'
 import type { Take } from '@/engine/take'
+import { useSettings } from './settings'
 
 export interface SessionItem {
   spec: GeneratorSpec
@@ -114,7 +115,11 @@ export const useSession = create<SessionState>((set, get) => ({
       exercises: withGhosts(
         config.items,
         config.items.map((item, i) => {
-          const exercise = generate(item.spec, { range, seed: seed + i })
+          const exercise = generate(item.spec, {
+            range,
+            seed: seed + i,
+            leftHand: useSettings.getState().leftHand,
+          })
           return item.octave
             ? { ...exercise, strictness: { ...exercise.strictness, octave: item.octave } }
             : exercise

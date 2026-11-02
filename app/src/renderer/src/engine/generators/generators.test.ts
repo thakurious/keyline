@@ -514,3 +514,32 @@ describe('reductions and wide chords', () => {
     expect(ex.targets.find((t) => t.start === 2)?.notes).toHaveLength(1)
   })
 })
+
+describe('left-hand mode', () => {
+  const fingers = (ex: ReturnType<typeof generate>) => ex.targets.map((t) => t.notes[0]?.finger).join('')
+
+  it('fingers and names a scale for the left hand, where the standard pattern applies', () => {
+    const left = generate({ kind: 'scale', key: 'C' }, { leftHand: true })
+    expect(left.hand).toBe('left')
+    expect(left.title).toBe('C major scale, left hand')
+    expect(fingers(left)).toBe('54321321')
+    // The right hand is the default, and a spec that names a hand keeps it.
+    expect(generate({ kind: 'scale', key: 'C' }).hand).toBe('right')
+    expect(generate({ kind: 'scale', key: 'C', hand: 'right' }, { leftHand: true }).hand).toBe('right')
+  })
+
+  it('shows no finger numbers where no standard left-hand pattern is known, as for the right', () => {
+    const ex = generate({ kind: 'scale', key: 'F#' }, { leftHand: true })
+    expect(ex.hand).toBe('left')
+    expect(ex.targets.every((t) => t.notes[0]?.finger === undefined)).toBe(true)
+    expect(ex.adaptations.join(' ')).toMatch(/Finger numbers/)
+  })
+
+  it('numbers a five-finger line from the little finger up', () => {
+    const right = generate({ kind: 'legato', key: 'C' })
+    const left = generate({ kind: 'legato', key: 'C' }, { leftHand: true })
+    expect(fingers(right)).toBe('123454321')
+    expect(fingers(left)).toBe('543212345')
+    expect([right.hand, left.hand]).toEqual(['right', 'left'])
+  })
+})

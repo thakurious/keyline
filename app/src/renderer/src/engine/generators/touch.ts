@@ -54,7 +54,8 @@ export function legatoExercise(spec: LegatoSpec, ctx: GenContext) {
             midi: base + (scale[idx] ?? 0),
             role: d === 1 ? ('root' as const) : ('melody' as const),
             label: noteText(transpose(key.tonic, idx, scale[idx] ?? 0)),
-            finger: d <= 5 ? d : undefined,
+            // The left hand's little finger is the first: the same five notes are 5 4 3 2 1.
+            finger: d <= 5 ? (ctx.leftHand ? 6 - d : d) : undefined,
           },
         ],
         dur: 1,
@@ -68,7 +69,7 @@ export function legatoExercise(spec: LegatoSpec, ctx: GenContext) {
       skills:
         spec.joined === false ? [`fivefinger@${keyId(key)}`] : ['touch.legato', `fivefinger@${keyId(key)}`],
       keyId: keyId(key),
-      hand: 'right',
+      hand: ctx.leftHand ? 'left' : 'right',
       targets,
       strictness: { octave: 'exact', legato: spec.joined !== false },
     },

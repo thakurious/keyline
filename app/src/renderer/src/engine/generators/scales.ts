@@ -24,7 +24,7 @@ function scaleTitle(key: Key, scale: ScaleName): string {
 export function scaleExercise(spec: ScaleSpec, ctx: GenContext) {
   const key: Key = parseKey(spec.key)
   const scale: ScaleName = spec.scale ?? keyScale(key)
-  const hand = spec.hand ?? 'right'
+  const hand = spec.hand ?? (ctx.leftHand ? 'left' : 'right')
   const direction = spec.direction ?? 'up'
   const degrees = scaleDegrees(key.tonic, scale)
   const perOctave = degrees.length

@@ -31,6 +31,8 @@ export interface Settings {
   timingWindow: TimingWindow
   keyLabels: KeyLabels
   showFingers: boolean
+  /** Left-hand mode (docs/01 §5): scales and five-finger lines are fingered, and named, for the left hand. */
+  leftHand: boolean
   gradeVelocity: boolean
   colourBlindNotes: boolean
   /** What the player asked to be called. */
@@ -52,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   timingWindow: 'standard',
   keyLabels: 'c',
   showFingers: true,
+  leftHand: false,
   gradeVelocity: true,
   colourBlindNotes: false,
 }

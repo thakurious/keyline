@@ -37,6 +37,7 @@ export function MissionBrief() {
   const navigate = useNavigate()
   const { status } = useCampaign()
   const calibration = useSettings((s) => s.calibration)
+  const leftHand = useSettings((s) => s.leftHand)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const budget = useSettings((s) => s.dailyBudgetMin)
   const newMinutesToday = useProgress((s) => s.snapshot.days[localDate()]?.newMinutes ?? 0)
@@ -192,7 +193,7 @@ export function MissionBrief() {
             <h2 className="m-0 text-label font-semibold text-ink-muted uppercase">What you’ll play</h2>
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {mission.items.map((item, i) => {
-                const title = generate(item.spec, { range, seed: 1 }).title
+                const title = generate(item.spec, { range, seed: 1, leftHand }).title
                 return (
                   <li
                     // biome-ignore lint/suspicious/noArrayIndexKey: a mission's exercises are a fixed, ordered list

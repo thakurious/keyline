@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn'
 import { type MiddleC, noteName } from '@/lib/music'
 import { resetOctaveShift, selectInput } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
+import { usePractice } from '@/stores/practice'
 import { useProgress } from '@/stores/progress'
 import { type KeyLabels, type TimingWindow, useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
@@ -308,6 +309,14 @@ export function Settings() {
               />
             </div>
             <div className="flex flex-col gap-3">
+              <Switch
+                label="Left-hand mode: finger and name scales for the left hand"
+                checked={s.leftHand}
+                onChange={(leftHand) => {
+                  s.update({ leftHand })
+                  usePractice.getState().update({ hand: leftHand ? 'left' : 'right' })
+                }}
+              />
               <Switch
                 label="Show finger numbers"
                 checked={s.showFingers}

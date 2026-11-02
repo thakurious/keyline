@@ -49,7 +49,7 @@ rest of step 11 in this order, one part per commit:
 Also outstanding, outside step 11:
 - The teacher-voice editing pass on Deep Theory (see the theory note below), and Deep Theory chapters on chromatic
   mediants and clusters for the Mood Codex.
-- A left-hand mode in Settings (`01-product-scope.md` §5).
+- ~~A left-hand mode in Settings (`01-product-scope.md` §5).~~ Done (2026-11-02, below).
 - Release: the `.deb` needs a homepage and maintainer email in `package.json` (waiting on the user); the macOS `.dmg`
   and code signing need a Mac.
 
@@ -445,3 +445,10 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   sample set (CC0 or CC BY) would replace the zones in `INSTRUMENTS` and the manifest entries and nothing else. The
   xylophone and harmonium samples (46 files) were added to `samples.manifest.json` with their checksums; `pnpm samples`
   fetches them.
+- **Left-hand mode** (Settings, `leftHand`): scales and five-finger lines default to the left hand: the title says "left hand", scales
+  take the left-hand fingering and five-finger lines are numbered from the little finger (5 4 3 2 1). `GenContext.leftHand` carries it, set
+  from the settings by the session store, Practice and the briefing; a spec that names a hand keeps it, and Practice's
+  hand choice starts from the setting (and follows it when it changes). Left-hand scale fingering is still only generated
+  for the keys where the standard 5-4-3-2-1-3-2-1 pattern fits (thumbs on white keys, white tonic); other keys show no
+  numbers, with the usual note saying so, rather than guess. Chords, progressions and tunes are not mirrored: they have no
+  hand until the hardware branches ask for both.

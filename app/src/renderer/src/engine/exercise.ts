@@ -85,6 +85,8 @@ export interface GenContext {
   /** Calibrated range at octave 0, as MIDI notes. */
   range: [number, number]
   seed: number
+  /** Left-hand mode: scales and five-finger lines default to the left hand. */
+  leftHand?: boolean
 }
 
 export const DEFAULT_CONTEXT: GenContext = { range: [48, 72], seed: 1 }

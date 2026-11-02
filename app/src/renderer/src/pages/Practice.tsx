@@ -123,6 +123,7 @@ export function Practice() {
   const savePreset = useProgress((s) => s.savePreset)
   const deletePreset = useProgress((s) => s.deletePreset)
   const calibration = useSettings((s) => s.calibration)
+  const leftHand = useSettings((s) => s.leftHand)
   const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
 
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1_000_000))
@@ -146,7 +147,7 @@ export function Practice() {
     if (!session) return { chips: [] as { name: string; sub: string }[], more: 0, first: undefined }
     const exercises = session.items
       .slice(0, 4)
-      .map((item, i) => generate(item.spec, { range, seed: seed + i }))
+      .map((item, i) => generate(item.spec, { range, seed: seed + i, leftHand }))
     const chips =
       draft.kind === 'chords'
         ? exercises.flatMap((ex) =>
@@ -160,7 +161,7 @@ export function Practice() {
     const shown = chips.slice(0, draft.kind === 'chords' ? 5 : 3)
     const first = exercises[0]?.hidden ? undefined : exercises[0]?.targets[0]
     return { chips: shown, more: Math.max(0, total - shown.length), first }
-  }, [session, draft, range, seed])
+  }, [session, draft, range, seed, leftHand])
 
   const firstKeys: Partial<Record<number, KeyState>> = {}
   for (const n of preview.first?.notes ?? []) firstKeys[n.midi] = { role: n.role ?? 'melody', label: n.label }
