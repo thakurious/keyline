@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { hearInstrument } from '@/audio/preview'
 import { playUiSound, type UiSound } from '@/audio/ui-sounds'
 import { Icon } from '@/components/ui/Icon'
@@ -33,6 +33,7 @@ export function CelebrationLayer() {
   const clear = useCelebrations((s) => s.clear)
   const motionLevel = useMotion()
   const current = queue[0]
+  const [hovered, setHovered] = useState(false)
 
   // One timer per event shown; a new head resets it.
   useEffect(() => {
@@ -42,9 +43,14 @@ export function CelebrationLayer() {
     const settings = useSettings.getState()
     if (current.kind === 'instrument' && current.key && settings.uiSounds)
       window.setTimeout(() => void hearInstrument(current.key as string, settings.instrument), 450)
+  }, [current])
+
+  // The timer runs only while the pointer is away, so a card can be read at leisure.
+  useEffect(() => {
+    if (!current || hovered) return
     const timer = window.setTimeout(next, motionLevel === 'full' ? SHOWN_MS : SHOWN_MS - 800)
     return () => window.clearTimeout(timer)
-  }, [current, next, motionLevel])
+  }, [current, hovered, next, motionLevel])
 
   useEffect(() => {
     if (!current) return
@@ -75,6 +81,8 @@ export function CelebrationLayer() {
             key={`${current.kind}:${current.key ?? current.title}`}
             type="button"
             onClick={next}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
             {...enter}
             transition={motionLevel === 'full' ? MOTION.spring : { duration: MOTION.fast }}
             className="pointer-events-auto flex w-full cursor-pointer items-center gap-4 rounded-md border border-brass/45 bg-stage-100 p-4 text-left shadow-[0_8px_30px_rgba(0,0,0,0.45)]"

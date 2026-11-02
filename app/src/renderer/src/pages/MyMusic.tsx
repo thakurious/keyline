@@ -5,6 +5,7 @@ import { Term } from '@/components/theory/Term'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { IdleNotes } from '@/components/ui/IdleNotes'
 import { FieldLabel, SegmentedControl } from '@/components/ui/inputs'
 import { Eyebrow } from '@/components/ui/Panel'
 import { ProgressBar } from '@/components/ui/Progress'
@@ -450,7 +451,8 @@ function Library({
     <section className="flex flex-col gap-2.5" aria-label="Your library">
       <h2 className="m-0 text-heading font-semibold">Your library</h2>
       {pieces.length === 0 && (
-        <p className="m-0 text-ink-muted">
+        <p className="m-0 flex items-center gap-3 text-ink-muted">
+          <IdleNotes />
           Nothing here yet. Import a MIDI file or type a progression above, and it will wait here for you to
           come back to.
         </p>

@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { MasteryBadge } from '@/components/game/rewards'
 import { Button } from '@/components/ui/Button'
+import { IdleNotes } from '@/components/ui/IdleNotes'
 import { Panel } from '@/components/ui/Panel'
 import { skillSession } from '@/content/session'
 import { dueSkills, skillLabel, specForSkill } from '@/engine/review'
@@ -70,6 +71,7 @@ export function Review() {
         </Panel>
       ) : (
         <Panel eyebrow="Due now" title="Nothing is due">
+          <IdleNotes />
           <p className="m-0 text-ink-muted">
             Everything you have learned is fresh. Carry on with your next mission, and skills will appear here
             as they come due.

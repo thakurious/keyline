@@ -427,6 +427,16 @@ lights the keys as they sound (one by one for a scale, together for a chord, ste
 the running app (the figure lighting). Not yet done: tasks ticking and sliding down the list, the chapter reading bar,
 the placement test bars, and a count-up on the home page's XP and rank numbers beyond the stat tiles.
 
+**F-E, polish, is built, and F is done for this release.** Buttons press in and can show a loading shimmer
+(`loading`), focus rings grow into place, the reward card pauses while the pointer is on it, empty pages (Review, My
+music) show a quiet moving meter, a chapter has a thin reading bar along the top, the achievement cards, the codex's new
+entries and the level number and XP in the level bar animate, a task's tick pops, and a tier-up's new medal pops in.
+The results sequence can be skipped with a click or Escape (checked in the running app). Fixed on the way: the Motion
+setting had not reached full-window screens such as the play view, because the style attribute was set only inside the
+app shell; it is now set from the root (`MotionBridge`), and the Minimal rule also removes animation delays. Left out on
+purpose: XP "flying" to a header bar (there is no such bar), the path of light between Acts, the hinged lock and the exam
+certificate; they can come later if wanted.
+
 ### F5. Risks and decisions
 
 - **Dependency.** `motion` adds about 20–30 KB; approved. Keep imports to what is used so the bundle stays small.

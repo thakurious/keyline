@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Tick } from '@/components/game/reveal'
 import { cn } from '@/lib/cn'
+import { Tick } from './Tick'
 
 function Sparkline({ data }: { data: number[] }) {
   if (data.length < 2) return null

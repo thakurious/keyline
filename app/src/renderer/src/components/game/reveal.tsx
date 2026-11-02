@@ -1,5 +1,5 @@
 import { animate, motion } from 'motion/react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { MOTION, useMotion } from '@/lib/motion'
 import { STAR_PATH } from './rewards'
@@ -55,24 +55,6 @@ export function CountUp({
   return <>{format(value)}</>
 }
 
-/** A number that counts from its last value to a new one when it changes; the first render just shows it. */
-export function Tick({ value, duration = 0.6 }: { value: number; duration?: number }) {
-  const level = useMotion()
-  const before = useRef(value)
-  const [shown, setShown] = useState(value)
-  useEffect(() => {
-    const from = before.current
-    before.current = value
-    if (level !== 'full' || from === value) {
-      setShown(value)
-      return
-    }
-    const controls = animate(from, value, { duration, ease: MOTION.easeOut, onUpdate: setShown })
-    return () => controls.stop()
-  }, [value, level, duration])
-  return <>{Math.round(shown)}</>
-}
-
 /** Stars that fill one after another, each with a small burst. Static when motion is reduced or minimal. */
 export function StarsReveal({
   stars,
@@ -109,6 +91,7 @@ export function StarsReveal({
               />
             )}
             <motion.svg
+              key={level}
               width={size}
               height={size}
               viewBox="0 0 24 24"

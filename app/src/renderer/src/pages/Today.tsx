@@ -366,7 +366,7 @@ export function Today() {
                     : 'text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
                 )}
               >
-                {t.done && <Icon name="check" size={13} />}
+                {t.done && <Icon name="check" size={13} className="kl-pop" />}
               </span>
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className={cn('font-semibold', t.done && 'text-ink-muted line-through')}>

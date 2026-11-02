@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { create } from 'zustand'
 import { type MotionSetting, useSettings } from '@/stores/settings'
 
 /** Durations in seconds and easings, the same values as the CSS tokens in styles/app.css. */
@@ -24,9 +25,16 @@ function systemReduces(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/** A sequence the player has chosen to skip: everything shows its end state at once until it is cleared. */
+export const useSkip = create<{ skipped: boolean; set: (skipped: boolean) => void }>((set) => ({
+  skipped: false,
+  set: (skipped) => set({ skipped }),
+}))
+
 /** The motion level to use now; follows both the Settings choice and the system preference. */
 export function useMotion(): MotionSetting {
   const setting = useSettings((s) => s.motion)
+  const skipped = useSkip((s) => s.skipped)
   const [reduces, setReduces] = useState(systemReduces)
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -34,7 +42,7 @@ export function useMotion(): MotionSetting {
     query.addEventListener('change', on)
     return () => query.removeEventListener('change', on)
   }, [])
-  return effectiveMotion(setting, reduces)
+  return skipped ? 'minimal' : effectiveMotion(setting, reduces)
 }
 
 /** True for `ms` after `value` goes up (not on first render), e.g. to flash a bar that has just filled. */

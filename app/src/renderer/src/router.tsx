@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router'
 import { AppShell } from './app/AppShell'
 import { MidiAudioBridge } from './app/MidiAudioBridge'
+import { MotionBridge } from './app/MotionBridge'
 import { ProgressBridge } from './app/ProgressBridge'
 import { Achievements } from './pages/Achievements'
 import { Calibrate } from './pages/Calibrate'
@@ -36,6 +37,7 @@ const rootRoute = createRootRoute({
   component: () => (
     <>
       <MidiAudioBridge />
+      <MotionBridge />
       <ProgressBridge />
       <Outlet />
     </>

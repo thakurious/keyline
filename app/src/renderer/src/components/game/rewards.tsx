@@ -2,6 +2,7 @@ import { cn } from '@/lib/cn'
 import { Badge } from '../ui/Badge'
 import { Icon, type IconName } from '../ui/Icon'
 import { ProgressBar } from '../ui/Progress'
+import { Tick } from '../ui/Tick'
 
 export const STAR_PATH = 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z'
 
@@ -85,14 +86,16 @@ export function LevelBar({ level, rank, nextRank, xp, next }: LevelBarProps) {
     <div className="flex min-w-0 items-center gap-4">
       <div className="min-w-14 text-center font-display text-[52px]/none font-medium text-brass">
         <span className="sr-only">Level </span>
-        {level}
+        <span key={level} className="kl-pop inline-block">
+          {level}
+        </span>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="font-display text-title font-medium text-ink italic">{rank}</div>
         <ProgressBar value={xp} max={next} />
         <div className="flex justify-between font-mono text-[12px] font-medium text-ink-muted">
           <span>
-            {fmt.format(xp)} / {fmt.format(next)} XP
+            <Tick value={xp} format={(n) => fmt.format(Math.round(n))} /> / {fmt.format(next)} XP
           </span>
           {nextRank && <span>Next: {nextRank}</span>}
         </div>

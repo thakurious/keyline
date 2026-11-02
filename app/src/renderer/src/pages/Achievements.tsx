@@ -21,19 +21,20 @@ export function Achievements() {
       />
       {earned.length > 0 && (
         <section className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3">
-          {earned.map((a) => (
-            <AchievementCard
-              key={a.id}
-              tier={a.tier}
-              unlocked
-              icon={a.icon as IconName}
-              title={a.title}
-              description={a.description}
-              date={new Date(snapshot.achievements[a.id] ?? '').toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'short',
-              })}
-            />
+          {earned.map((a, i) => (
+            <div key={a.id} className="kl-rise" style={{ animationDelay: `${Math.min(i * 40, 400)}ms` }}>
+              <AchievementCard
+                tier={a.tier}
+                unlocked
+                icon={a.icon as IconName}
+                title={a.title}
+                description={a.description}
+                date={new Date(snapshot.achievements[a.id] ?? '').toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'short',
+                })}
+              />
+            </div>
           ))}
         </section>
       )}

@@ -112,6 +112,33 @@ function Reward({ outcome, text }: { outcome?: TheoryOutcome; text: string }) {
 }
 
 /** The reading view for one chapter: text, live figures, check questions, and the way to the next one. */
+/** A thin line along the top of the page that fills as the chapter is read. */
+function ReadingBar() {
+  const [fraction, setFraction] = useState(0)
+  useEffect(() => {
+    const main = document.querySelector('main')
+    if (!main) return
+    const update = () => {
+      const room = main.scrollHeight - main.clientHeight
+      setFraction(room > 0 ? Math.min(1, main.scrollTop / room) : 0)
+    }
+    update()
+    main.addEventListener('scroll', update, { passive: true })
+    return () => main.removeEventListener('scroll', update)
+  }, [])
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none fixed top-0 right-0 left-[232px] z-30 h-[2px] bg-transparent"
+    >
+      <div
+        className="h-full origin-left bg-brass transition-transform duration-150 ease-out"
+        style={{ transform: `scaleX(${fraction})` }}
+      />
+    </div>
+  )
+}
+
 export function ChapterPage({ chapterId }: { chapterId: string }) {
   const navigate = useNavigate()
   const [chapter, setChapter] = useState<Chapter | null | undefined>()
@@ -164,6 +191,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
 
   return (
     <div ref={top} className="mx-auto flex max-w-[1180px] gap-10 px-10 pt-2 pb-16">
+      <ReadingBar />
       <article className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-5">
         <nav
           aria-label="Breadcrumb"

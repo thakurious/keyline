@@ -163,6 +163,7 @@ export function Codex({ entryId }: { entryId?: string }) {
                 className={cn(
                   'flex flex-col gap-2.5 rounded-md border border-line bg-stage-100 p-[18px] text-left transition-colors hover:border-line-control aria-[current=true]:border-brass/60',
                   !open && 'opacity-55',
+                  open && fresh.has(e.id) && 'kl-glow border-brass/50',
                 )}
               >
                 <div className="flex items-baseline justify-between gap-2">

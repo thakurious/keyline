@@ -18,7 +18,7 @@ import type { Take } from '@/engine/take'
 import { takesToMidi } from '@/engine/take'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
-import { useMotion } from '@/lib/motion'
+import { useMotion, useSkip } from '@/lib/motion'
 import { useProgress } from '@/stores/progress'
 import { type SessionConfig, useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
@@ -107,6 +107,17 @@ export function PlayResults() {
   const outcome = recorded ? lastOutcome : undefined
   const [saved, setSaved] = useState<{ path?: string; error?: string }>()
   const [cinema, setCinema] = useState(true)
+  // Click anywhere or press Escape to show everything at once; the next results start fresh.
+  useEffect(() => {
+    useSkip.getState().set(false)
+    const skip = () => useSkip.getState().set(true)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip()
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      useSkip.getState().set(false)
+    }
+  }, [])
   const motionLevel = useMotion()
 
   if (!config || !list.length) {
@@ -148,7 +159,12 @@ export function PlayResults() {
   const achievementsAt = tiersAt + Math.min(outcome?.tierUps.length ?? 0, 6) * 0.3 + 0.2
 
   return (
-    <div className="h-full overflow-y-auto bg-[radial-gradient(90%_60%_at_50%_0%,color-mix(in_oklab,var(--color-brass)_10%,var(--color-stage-50))_0%,var(--color-stage-50)_70%)]">
+    // biome-ignore lint/a11y/noStaticElementInteractions: a click is a shortcut; Escape does the same from the keyboard
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape (a window key handler above) skips the reveal
+    <div
+      onClick={() => useSkip.getState().set(true)}
+      className="h-full overflow-y-auto bg-[radial-gradient(90%_60%_at_50%_0%,color-mix(in_oklab,var(--color-brass)_10%,var(--color-stage-50))_0%,var(--color-stage-50)_70%)]"
+    >
       <div className="app-drag fixed inset-x-0 top-0 h-9" />
       <AnimatePresence>
         {cueCleared && cinema && motionLevel !== 'minimal' && (
@@ -209,7 +225,12 @@ export function PlayResults() {
                     <span className="min-w-[220px] flex-1">{skillLabel(t.skill)}</span>
                     <MasteryBadge tier={t.from ?? 'none'} />
                     <span className="text-ink-faint">→</span>
-                    <MasteryBadge tier={t.to} />
+                    <span
+                      className="kl-pop"
+                      style={{ animationDelay: `${(tiersAt + i * 0.3 + 0.25) * 1000}ms` }}
+                    >
+                      <MasteryBadge tier={t.to} />
+                    </span>
                   </Reveal>
                 ))}
                 {outcome.tierUps.length > 6 && (
