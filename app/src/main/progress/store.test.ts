@@ -278,4 +278,32 @@ describe('ProgressStore', () => {
       rmSync(dir, { recursive: true, force: true })
     })
   })
+
+  describe('weekly challenge', () => {
+    it('pays out once a week, whoever asks and however often', () => {
+      store = new ProgressStore(':memory:')
+      const first = store.claimWeekly('2026-11-02', 100, '2026-11-05', 30)
+      expect(first.xpGained).toBe(100)
+      expect(first.snapshot.xp).toBe(100)
+      expect(first.snapshot.counters['weekly:2026-11-02']).toBe(1)
+      expect(first.achievements).toEqual(expect.arrayContaining(['weekly-regular']))
+      const again = store.claimWeekly('2026-11-02', 100, '2026-11-06', 30)
+      expect(again.xpGained).toBe(0)
+      expect(again.snapshot.xp).toBe(100)
+      expect(store.claimWeekly('2026-11-09', 200, '2026-11-10', 30).snapshot.xp).toBe(300)
+    })
+
+    it('earns A Month of Mondays on the fourth week, and survives a backup', () => {
+      store = new ProgressStore(':memory:')
+      for (const w of ['2026-10-12', '2026-10-19', '2026-10-26'])
+        expect(store.claimWeekly(w, 100, w, 30).achievements).not.toContain('month-of-weeks')
+      const fourth = store.claimWeekly('2026-11-02', 100, '2026-11-03', 30)
+      expect(fourth.achievements).toContain('month-of-weeks')
+      const other = new ProgressStore(':memory:')
+      other.importAll(store.exportAll())
+      expect(other.snapshot().counters['weekly:2026-10-12']).toBe(1)
+      expect(other.claimWeekly('2026-10-12', 100, '2026-11-04', 30).xpGained).toBe(0)
+      other.close()
+    })
+  })
 })

@@ -403,6 +403,22 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     icon: 'note',
     progress: (c) => [sweepsAt(c, 'bronze', TUNE_SWEEPS), TUNE_SWEEPS.length],
   },
+  {
+    id: 'weekly-regular',
+    title: 'Challenge Accepted',
+    description: 'Finish a weekly challenge: one idea, played clean in every key it was set for.',
+    tier: 'silver',
+    icon: 'flame',
+    progress: (c) => [count(c, 'weeklyChallenges'), 1],
+  },
+  {
+    id: 'month-of-weeks',
+    title: 'A Month of Mondays',
+    description: 'Finish four weekly challenges.',
+    tier: 'gold',
+    icon: 'flame',
+    progress: (c) => [count(c, 'weeklyChallenges'), 4],
+  },
 ]
 
 /** Achievements earned by this snapshot that weren't earned before. */

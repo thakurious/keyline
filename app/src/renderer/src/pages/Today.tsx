@@ -2,7 +2,7 @@ import { ACHIEVEMENTS } from '@shared/achievements'
 import type { DailyTask } from '@shared/progress'
 import { computeStreak, levelFor, rankFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useCampaign } from '@/app/useProgressView'
+import { useCampaign, useWeekly } from '@/app/useProgressView'
 import { AchievementCard, LevelBar, MasteryBadge, Streak } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { SetupNotice } from '@/components/setup/SetupNotice'
@@ -10,12 +10,14 @@ import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
-import { ProgressRing } from '@/components/ui/Progress'
+import { ProgressBar, ProgressRing } from '@/components/ui/Progress'
 import { actLabel, actOf } from '@/content'
 import { skillSession } from '@/content/session'
+import { conceptById, skillId } from '@/engine/concepts'
 import { generate } from '@/engine/generators'
 import { dueSkills, skillLabel } from '@/engine/review'
 import { keyName, parseKey } from '@/engine/theory/key'
+import { WEEKLY_XP } from '@/engine/weekly'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
@@ -36,6 +38,7 @@ export function Today() {
   const snapshot = useProgress((s) => s.snapshot)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const { status } = useCampaign()
+  const weekly = useWeekly()
   const today = localDate()
   const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
 
@@ -279,6 +282,47 @@ export function Today() {
             {snapshot.xp.toLocaleString('en-US')} XP in total.
           </p>
         </Panel>
+        {weekly && (
+          <Panel eyebrow="This week’s challenge">
+            <div className="text-heading font-semibold">
+              {weekly.challenge.label},{' '}
+              {weekly.challenge.ring === null ? 'round the whole circle' : `ring ${weekly.challenge.ring}`}
+            </div>
+            <ProgressBar
+              value={weekly.progress.done.length}
+              max={Math.max(1, weekly.challenge.keys.length)}
+              tone={weekly.progress.complete ? 'success' : 'brass'}
+            />
+            <p className="m-0 text-body-sm text-ink-muted">
+              {weekly.progress.complete
+                ? `Finished: every key played clean this week.${weekly.progress.claimed ? ` ${weekly.challenge.xp} XP earned.` : ''}`
+                : `${weekly.progress.done.length} of ${weekly.challenge.keys.length} keys played clean this week. Finish them all for ${weekly.challenge.xp === WEEKLY_XP.circle ? 'the circle’s' : 'the ring’s'} ${weekly.challenge.xp} XP.`}
+            </p>
+            {!weekly.progress.complete && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  const concept = conceptById(weekly.challenge.concept)
+                  if (!concept) return
+                  play(
+                    skillSession({
+                      title: `This week: ${weekly.challenge.label}`,
+                      subtitle: 'Weekly challenge',
+                      skills: weekly.progress.remaining.map((k) => skillId(concept, k)),
+                      kind: 'practice',
+                      returnTo: '/',
+                    }),
+                  )
+                }}
+              >
+                Play the{' '}
+                {weekly.progress.remaining.length === 1
+                  ? 'last key'
+                  : `${weekly.progress.remaining.length} keys left`}
+              </Button>
+            )}
+          </Panel>
+        )}
         <Panel eyebrow="Daily tasks">
           {tasks.map((t) => (
             <div key={t.id} className="flex items-start gap-3">

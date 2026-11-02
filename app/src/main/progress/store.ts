@@ -201,6 +201,28 @@ export class ProgressStore {
     }
   }
 
+  // ---------------------------------------------------------------- Weekly challenge (docs/03 §9.10)
+
+  /**
+   * Pays out a finished weekly challenge, once. `week` is the Monday the week began (YYYY-MM-DD); a week already
+   * claimed gives nothing, so asking twice, or from two windows, is harmless.
+   */
+  claimWeekly(week: string, xp: number, today: string, goalMinutes: number, now = new Date()): TheoryOutcome {
+    const before = this.snapshot(today)
+    if (before.counters[`weekly:${week}`])
+      return { xpGained: 0, xpBefore: before.xp, achievements: [], snapshot: before }
+    const iso = now.toISOString()
+    const earned = this.transaction(() => {
+      this.bump(`weekly:${week}`, 1)
+      this.bump('weeklyChallenges', 1)
+      this.run('insert into xp_ledger (at, amount, reason) values (?, ?, ?)', iso, xp, `weekly:${week}`)
+      const list = newlyEarned({ snapshot: this.snapshot(today), goalMinutes, today })
+      for (const a of list) this.run('insert into achievement (id, at) values (?, ?)', a, iso)
+      return list
+    })
+    return { xpGained: xp, xpBefore: before.xp, achievements: earned, snapshot: this.snapshot(today) }
+  }
+
   // ---------------------------------------------------------------- Mood Codex
 
   /** Stores newly unlocked Codex entries. Entries already unlocked keep their date. */

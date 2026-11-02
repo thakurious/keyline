@@ -4,11 +4,11 @@ import { dailyTasks } from '@/engine/daily'
 import { ALL_KEYS, ringOf } from '@/engine/theory/key'
 import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
-import { useProgressView } from './useProgressView'
+import { useProgressView, useWeekly } from './useProgressView'
 
 /**
- * Loads progress from the database at start-up, sets out today's daily tasks once per day, and stores Mood Codex
- * entries as the player earns them.
+ * Loads progress from the database at start-up, sets out today's daily tasks once per day, stores Mood Codex
+ * entries as the player earns them, and pays out a finished weekly challenge.
  */
 export function ProgressBridge() {
   const loaded = useProgress((s) => s.loaded)
@@ -40,6 +40,20 @@ export function ProgressBridge() {
         unlocking.current = false
       })
   }, [loaded, snapshot])
+
+  // A finished weekly challenge pays out once; the database refuses a second claim for the same week.
+  const weekly = useWeekly()
+  const claiming = useRef(false)
+  useEffect(() => {
+    if (!loaded || !weekly || claiming.current || !weekly.progress.complete || weekly.progress.claimed) return
+    claiming.current = true
+    void useProgress
+      .getState()
+      .claimWeekly(weekly.challenge.week, weekly.challenge.xp)
+      .finally(() => {
+        claiming.current = false
+      })
+  }, [loaded, weekly])
 
   return null
 }

@@ -24,6 +24,8 @@ export interface ProgressBridge {
   savePreset(name: string, drill: Record<string, unknown>, today: string): Promise<Snapshot>
   deletePreset(id: string, today: string): Promise<Snapshot>
   unlockCodex(ids: string[], today: string): Promise<Snapshot>
+  /** Pays out the weekly challenge for the week that began on this Monday, once. */
+  claimWeekly(week: string, xp: number, today: string, goalMinutes: number): Promise<TheoryOutcome>
   markCodexSeen(ids: string[], today: string): Promise<Snapshot>
   savePiece(piece: PieceInput, today: string): Promise<{ id: string; snapshot: Snapshot }>
   /** A piece's full data, or null if it has been deleted. */

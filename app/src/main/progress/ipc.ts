@@ -80,6 +80,18 @@ export function registerProgress(): ProgressStore {
     return store.snapshot(date(today))
   })
 
+  ipcMain.handle('progress:weekly', (_e, week: unknown, xp: unknown, today: unknown, goal: unknown) => {
+    if (
+      typeof week !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(week) ||
+      typeof xp !== 'number' ||
+      xp < 0 ||
+      xp > 1000
+    )
+      throw new Error('Expected a week and an amount of XP')
+    return store.claimWeekly(week, xp, date(today), typeof goal === 'number' ? goal : 30)
+  })
+
   ipcMain.handle('progress:codexSeen', (_e, ids: unknown, today: unknown) => {
     store.markCodexSeen(idList(ids))
     return store.snapshot(date(today))

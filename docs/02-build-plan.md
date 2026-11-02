@@ -44,7 +44,7 @@ rest of step 11 in this order, one part per commit:
    2. ~~**Piano Sketch** (61+)~~ Done (2026-11-02). `content/hardware.ts`: K.1–K.5.
    3. ~~**Orchestral Reduction** (88)~~ Done (2026-11-02). `content/hardware.ts`: F.1–F.5.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
-   the weekly challenge (§9.10), and ~~the Act exam (§9.6)~~ (done 2026-11-02, below).
+   ~~the weekly challenge (§9.10)~~ and ~~the Act exam (§9.6)~~ (both done 2026-11-02, below).
 
 Also outstanding, outside step 11:
 - The teacher-voice editing pass on Deep Theory (see the theory note below), and Deep Theory chapters on chromatic
@@ -426,3 +426,13 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   and the Cue can't share a session without breaking the Cue card's pass numbering, so the exam is the drill and the
   results screen goes straight on to the Cue ("On to The Letter") once every mission is proved. Proving the missions
   is what opens the Cue; passing the Cue still opens the next Act and ring, as before.
+- **Weekly challenge** (§9.10; `engine/weekly.ts`, `useWeekly`, a panel on Today): one core concept across one ring of keys or the whole
+  circle, set for the week that begins on a Monday (weeks are named by that date). The challenge is a pure function of the week,
+  the player's progress and the open rings, so every window agrees on it: it rotates through the core concepts the
+  player has already begun (major and natural minor scale, the chords of a key, I–V–vi–IV, major triads, the epic
+  loop) and through the open rings, finishing each cycle on the whole circle once ring 4 is open. A key counts once the skill has a
+  clean day (`cleanDays`) inside the week, so nothing new is stored while playing. "Play the N keys left" is a
+  `practice` session of the keys still to do. Finishing pays 100 XP for a ring and 200 for the circle, once:
+  `ProgressBridge` claims it and `claimWeekly` in the main process writes a `weekly:<Monday>` counter and an XP ledger row
+  in one transaction, so two windows, or asking twice, cannot pay twice. Both go through the existing counter and ledger
+  tables (so backups and reset already cover them). Achievements: Challenge Accepted and A Month of Mondays.

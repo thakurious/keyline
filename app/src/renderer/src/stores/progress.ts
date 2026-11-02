@@ -33,6 +33,8 @@ interface ProgressState {
   deletePreset: (id: string) => Promise<void>
   unlockCodex: (ids: string[]) => Promise<void>
   markCodexSeen: (ids: string[]) => Promise<void>
+  /** Claims the weekly challenge for the week that began on this Monday. */
+  claimWeekly: (week: string, xp: number) => Promise<TheoryOutcome | undefined>
   /** Saves a piece to My music and returns its id. */
   savePiece: (piece: PieceInput) => Promise<string | undefined>
   loadPiece: (id: string) => Promise<Record<string, unknown> | null>
@@ -123,6 +125,14 @@ export const useProgress = create<ProgressState>((set) => ({
   unlockCodex: async (ids) => {
     const api = bridge()
     if (api && ids.length) set({ snapshot: await api.unlockCodex(ids, localDate()) })
+  },
+
+  claimWeekly: async (week, xp) => {
+    const api = bridge()
+    if (!api) return undefined
+    const outcome = await api.claimWeekly(week, xp, localDate(), useSettings.getState().dailyBudgetMin)
+    set({ snapshot: outcome.snapshot })
+    return outcome
   },
 
   markCodexSeen: async (ids) => {

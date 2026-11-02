@@ -18,6 +18,7 @@ const bridge: KeylineBridge = {
     savePreset: (name, drill, today) => ipcRenderer.invoke('progress:savePreset', name, drill, today),
     deletePreset: (id, today) => ipcRenderer.invoke('progress:deletePreset', id, today),
     unlockCodex: (ids, today) => ipcRenderer.invoke('progress:codexUnlock', ids, today),
+    claimWeekly: (week, xp, today, goal) => ipcRenderer.invoke('progress:weekly', week, xp, today, goal),
     markCodexSeen: (ids, today) => ipcRenderer.invoke('progress:codexSeen', ids, today),
     savePiece: (piece, today) => ipcRenderer.invoke('progress:savePiece', piece, today),
     loadPiece: (id) => ipcRenderer.invoke('progress:loadPiece', id),
