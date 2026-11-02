@@ -6,6 +6,7 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  EAR_LADDERS,
   HARMONY_SETS,
   HARMONY_SWEEPS,
   MODE_SWEEPS,
@@ -192,5 +193,27 @@ describe('harmony lab achievements', () => {
     expect(earned(all)).toContain('harmony-nerd')
     // The secondary-dominant sweep and the reharmonising set share one skill, so drop every copy of it.
     expect(earned(all.filter((id) => id !== all[0]))).not.toContain('harmony-nerd')
+  })
+})
+
+describe('ear trial achievements', () => {
+  const earned = (ids: string[]) => {
+    const snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: Object.fromEntries(ids.map((id) => [id, { tier: 'bronze' as Tier }])) as never,
+    }
+    return ACHIEVEMENTS.filter((a) => {
+      const [value, target] = a.progress({ snapshot, goalMinutes: 30, today: '2026-11-02' })
+      return value >= target
+    }).map((a) => a.id)
+  }
+
+  it('needs every rung of a ladder', () => {
+    const ladder = EAR_LADDERS[0]
+    if (!ladder) throw new Error('no ladders')
+    expect(earned(ladder.skills.slice(1))).not.toContain('good-ear')
+    expect(earned(ladder.skills)).toContain('good-ear')
+    expect(earned(ladder.skills)).not.toContain('big-ears')
+    expect(earned(EAR_LADDERS.flatMap((l) => l.skills))).toContain('big-ears')
   })
 })

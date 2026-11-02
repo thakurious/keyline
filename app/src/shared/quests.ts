@@ -107,6 +107,47 @@ export const HARMONY_SETS: { id: string; skills: string[] }[] = [
   { id: 'reharmonising', skills: REHARMONISATIONS.map((m) => progressionSkill(m.numerals, 'C')) },
 ]
 
+/**
+ * The ear trials (docs/03 §6): ladders of things to hear and play back, easiest first. Every rung is a skill that
+ * plays six of its kind with the notes hidden; a ladder is finished when every rung is.
+ */
+export const EAR_LADDERS: { id: string; skills: string[] }[] = [
+  {
+    id: 'intervals',
+    skills: ['P8', 'P5', 'M3', 'm3', 'P4', 'M2', 'M6', 'm6', 'm2', 'm7', 'M7', 'TT'].map(
+      (i) => `ear.interval.${i}`,
+    ),
+  },
+  {
+    id: 'chords',
+    skills: ['major', 'minor', 'dim', 'aug', 'maj7', 'dom7', 'm7', 'm7b5', 'dim7'].map(
+      (q) => `ear.chord.${q}`,
+    ),
+  },
+  {
+    id: 'progressions',
+    skills: [
+      'ear.progression.I-IV-V-I@C',
+      'ear.progression.I-V-vi-IV@C',
+      'ear.progression.vi-IV-I-V@C',
+      'ear.progression.ii-V-I@C',
+      'ear.progression.i-iv-V-i@Am',
+      'ear.progression.i-♭VI-♭III-♭VII@Am',
+    ],
+  },
+  {
+    id: 'dictation',
+    skills: [
+      'ear.dictation.3@C',
+      'ear.dictation.4@C',
+      'ear.dictation.4@Am',
+      'ear.dictation.5@G',
+      'ear.dictation.6@Dm',
+      'ear.dictation.8@F',
+    ],
+  },
+]
+
 /** The mode wheel: the seven modes on the white keys, each from its own note. */
 export const MODE_WHEEL: string[] = [
   'scale.major@C',

@@ -145,9 +145,16 @@ export function chordsExercise(spec: ChordsSpec, ctx: GenContext) {
   return finish(
     {
       generator: 'chords',
-      title: open ? 'Spread chords' : 'Chord drill',
-      skills: [...new Set(series.map((c) => chordSkill(c.chord, c.inversion)))],
+      title: spec.hidden ? 'Hear the chord, play it back' : open ? 'Spread chords' : 'Chord drill',
+      skills: [
+        ...new Set(
+          series.map((c) =>
+            spec.hidden ? `ear.chord.${c.chord.quality}` : chordSkill(c.chord, c.inversion),
+          ),
+        ),
+      ],
       targets: sequence(targets),
+      hidden: spec.hidden,
       // A spread voicing is about register, so the octave counts.
       strictness: { octave: open ? 'exact' : 'pitchClass' },
     },

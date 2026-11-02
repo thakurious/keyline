@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales, the chord collection and the harmony lab done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales, the chord collection, the harmony lab and the ear trials done), hardware branches after |
 
 ## Where we are (2026-11-02)
 
@@ -34,7 +34,8 @@ rest of step 11 in this order, one part per commit:
       octatonic, Phrygian dominant.
    4. ~~**The chord collection**~~ Done (2026-11-02). `content/side-quests.ts`: three sweeps and six families.
    5. ~~**Harmony lab**~~ Done (2026-11-02). `content/side-quests.ts`: four sweeps and two sets.
-   6. Ear trials, tempo trials and the melody library.
+   6. ~~**Ear trials**~~ Done (2026-11-02). `content/side-quests.ts`: four ladders.
+   7. Tempo trials and the melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -328,3 +329,17 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     one skill (I–V7/V–V7–I in C).
   - *Glossary* gained the Neapolitan chord, augmented sixths and tritone substitution; the augmented sixths are
     written with a space ("A♭ Ger+6"). *Rewards:* In the Lab and Harmony Nerd.
+- **Ear trials** (`E.intervals`, `E.chords`, `E.progressions`, `E.dictation`):
+  - *Recognition is answered on the keyboard.* The app has no way to answer other than by playing, and the course already trains the
+    ear that way (hidden exercises: heard first, notes and chord names shown only afterwards). So a rung is "hear it, play
+    it back", and the proof that you heard an interval or a chord quality is that you found it. Interval, chord and
+    progression specs (and the echo) gained `hidden`; hidden intervals and progressions are graded by pitch class.
+  - *Skills.* Each rung is a skill that plays six (or four chords) of its kind: `ear.interval.M3`, `ear.chord.dim7`,
+    `ear.progression.I-V-vi-IV@C`, `ear.dictation.5@G` (an echo with `dictation: true`). They are handled by
+    `specForSkill` and named by `skillLabel`, so they also come back through review and the daily tasks.
+  - *Ladders.* Each is a `set` goal, easiest rung first (the order is the order in which the sessions take them, six at a
+    time): twelve intervals, nine chord qualities, six progressions and six dictation lengths in different keys. Cards
+    say "intervals", "chords", "progressions" and "phrases". Each has first steps and teacher-voice advice on how to
+    listen (a tune for each interval).
+  - *Unlock.* Intervals open after 1.8; chord qualities on the major triad in 3 keys; progressions on I–V–vi–IV; dictation
+    on the echo in 2 keys. *Rewards:* Good Ear (one ladder) and Big Ears (all four).

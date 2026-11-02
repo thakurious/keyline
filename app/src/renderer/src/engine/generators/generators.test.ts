@@ -298,3 +298,40 @@ describe('progressions with harmony-lab steps', () => {
     }
   })
 })
+
+describe('ear exercises', () => {
+  it('hides an interval pair and records the ear skill', () => {
+    const ex = generate({ kind: 'interval', intervals: ['M3'], count: 3, hidden: true }, { range: KEYS25 })
+    expect(ex.hidden).toBe(true)
+    expect(ex.skills).toEqual(['ear.interval.M3'])
+    expect(ex.strictness.octave).toBe('pitchClass')
+    expect(ex.targets).toHaveLength(6)
+    // The plain interval drill is unchanged.
+    expect(generate({ kind: 'interval', intervals: ['M3'], count: 3 }).skills).toEqual(['interval.M3'])
+  })
+
+  it('hides chords, and keeps the quality as the skill whatever the root', () => {
+    const ex = generate(
+      { kind: 'chords', roots: ['C', 'G'], qualities: ['minor', 'dim'], count: 6, hidden: true },
+      { range: KEYS25 },
+    )
+    expect(ex.hidden).toBe(true)
+    expect([...ex.skills].sort()).toEqual(['ear.chord.dim', 'ear.chord.minor'])
+  })
+
+  it('hides a progression and plays its chords as pitch classes', () => {
+    const ex = generate(
+      { kind: 'progression', key: 'Am', numerals: ['i', 'iv', 'V', 'i'], hidden: true, beatsPerChord: 2 },
+      { range: KEYS25 },
+    )
+    expect(ex.hidden).toBe(true)
+    expect(ex.skills).toEqual(['ear.progression.i-iv-V-i@Am'])
+    expect(ex.strictness.octave).toBe('pitchClass')
+  })
+
+  it('counts a dictated phrase towards the skill of its length', () => {
+    const ex = generate({ kind: 'echo', key: 'G', length: 5, dictation: true }, { range: KEYS25 })
+    expect(ex.skills).toEqual(['ear.dictation.5@G'])
+    expect(generate({ kind: 'echo', key: 'G', length: 5 }, { range: KEYS25 }).skills).toEqual(['ear.echo@G'])
+  })
+})

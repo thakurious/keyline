@@ -157,14 +157,17 @@ export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
   return finish(
     {
       generator: 'progression',
-      title: `${name} in ${keyName(key)}`,
-      skills: [
-        `progression.${spec.numerals.join('-')}@${keyId(key)}`,
-        ...(spec.voicing === 'block' ? [] : [`voiceLeading@${keyId(key)}`]),
-      ],
+      title: spec.hidden ? `Hear the progression in ${keyName(key)}` : `${name} in ${keyName(key)}`,
+      skills: spec.hidden
+        ? [`ear.progression.${spec.numerals.join('-')}@${keyId(key)}`]
+        : [
+            `progression.${spec.numerals.join('-')}@${keyId(key)}`,
+            ...(spec.voicing === 'block' ? [] : [`voiceLeading@${keyId(key)}`]),
+          ],
+      hidden: spec.hidden,
       keyId: keyId(key),
       targets,
-      strictness: { octave: spec.voicing === 'block' ? 'pitchClass' : 'exact' },
+      strictness: { octave: spec.voicing === 'block' || spec.hidden ? 'pitchClass' : 'exact' },
     },
     ctx,
   )

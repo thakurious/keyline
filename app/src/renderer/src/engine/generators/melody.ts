@@ -169,7 +169,7 @@ export function echoExercise(spec: EchoSpec, ctx: GenContext) {
     {
       generator: 'echo',
       title: `Hear it, play it back (${keyName(key)})`,
-      skills: [`ear.echo@${keyId(key)}`],
+      skills: [spec.dictation ? `ear.dictation.${length}@${keyId(key)}` : `ear.echo@${keyId(key)}`],
       keyId: keyId(key),
       targets,
       hidden: true,
@@ -215,10 +215,11 @@ export function intervalExercise(spec: IntervalSpec, ctx: GenContext) {
   return finish(
     {
       generator: 'interval',
-      title: 'Intervals',
-      skills: spec.intervals.map((i) => `interval.${i}`),
+      title: spec.hidden ? 'Hear the interval, play it back' : 'Intervals',
+      skills: spec.intervals.map((i) => (spec.hidden ? `ear.interval.${i}` : `interval.${i}`)),
       targets,
-      strictness: { octave: 'exact' },
+      hidden: spec.hidden,
+      strictness: { octave: spec.hidden ? 'pitchClass' : 'exact' },
     },
     ctx,
   )

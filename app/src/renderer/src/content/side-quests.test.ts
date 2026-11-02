@@ -1,6 +1,7 @@
 import {
   CHORD_SETS,
   CHORD_SWEEPS,
+  EAR_LADDERS,
   HARMONY_SETS,
   HARMONY_SWEEPS,
   MODE_SWEEPS,
@@ -14,7 +15,7 @@ import { conceptById, keysFor } from '@/engine/concepts'
 import { fitsRange } from '@/engine/exercise'
 import { generate } from '@/engine/generators'
 import { firstStepsSession, keysToPlay, questSession, questStatus, sweepKeys } from '@/engine/quests'
-import { specForSkill } from '@/engine/review'
+import { skillLabel, specForSkill } from '@/engine/review'
 import { ringOf } from '@/engine/theory/key'
 import type { ProgressView, Tier } from '@/engine/unlock'
 import { COURSE, MISSIONS, QUEST_LINES, QUESTS } from './index'
@@ -109,6 +110,27 @@ describe('side quest content', () => {
       return ex?.targets.at(-1)?.chord?.symbol.split('/')[0]
     })
     expect(finalSymbols).toEqual(['G', 'F', 'Am', 'Cm', 'D'])
+  })
+
+  it('has an ear ladder for intervals, chords, progressions and dictation, played with the notes hidden', () => {
+    const ear = QUEST_LINES.find((l) => l.id === 'ear')?.quests ?? []
+    expect(ear.map((q) => q.id)).toEqual(EAR_LADDERS.map((l) => `E.${l.id}`))
+    for (const quest of ear) {
+      expect(quest.goal.kind).toBe('set')
+      for (const k of questStatus(quest, viewWith({})).keys) {
+        const spec = specForSkill(k.skill)
+        expect(spec && generate(spec, { range: KEYS25, seed: 3 }).hidden, k.skill).toBe(true)
+      }
+      for (const item of quest.firstSteps ?? [])
+        expect(generate(item.spec, { range: KEYS25, seed: 3 }).hidden, item.instruction).toBe(true)
+    }
+  })
+
+  it('names the rungs of the ladders in plain words', () => {
+    expect(skillLabel('ear.interval.M3')).toBe('Hearing a major 3rd')
+    expect(skillLabel('ear.chord.dim7')).toBe('Hearing a diminished seventh chord')
+    expect(skillLabel('ear.progression.I-V-vi-IV@C')).toBe('Hearing I–V–vi–IV in C major')
+    expect(skillLabel('ear.dictation.5@G')).toBe('Writing down five notes in G major')
   })
 
   it('opens rare modes after Dorian (4.8), and the wheel once the three modes are met', () => {

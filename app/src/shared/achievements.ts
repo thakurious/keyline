@@ -3,6 +3,7 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  EAR_LADDERS,
   HARMONY_SETS,
   HARMONY_SWEEPS,
   MODE_SWEEPS,
@@ -75,6 +76,10 @@ const setsDone = (c: AchievementContext) =>
 const labDone = (c: AchievementContext) =>
   sweepsAt(c, 'bronze', HARMONY_SWEEPS) +
   HARMONY_SETS.filter((set) => set.skills.every((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1)).length
+
+/** Ear ladders (docs/03 §6) with every rung played cleanly. */
+const laddersDone = (c: AchievementContext) =>
+  EAR_LADDERS.filter((l) => l.skills.every((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1)).length
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -329,6 +334,23 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'platinum',
     icon: 'trophy',
     progress: (c) => [labDone(c), HARMONY_SWEEPS.length + HARMONY_SETS.length],
+  },
+  {
+    id: 'good-ear',
+    title: 'Good Ear',
+    description: 'Climb one ear ladder to the top: every rung played back by ear without a wrong note.',
+    tier: 'silver',
+    icon: 'ear',
+    progress: (c) => [laddersDone(c), 1],
+  },
+  {
+    id: 'big-ears',
+    title: 'Big Ears',
+    description:
+      'Climb all four ear ladders: intervals, chord qualities, progressions and melodic dictation.',
+    tier: 'gold',
+    icon: 'ear',
+    progress: (c) => [laddersDone(c), EAR_LADDERS.length],
   },
 ]
 

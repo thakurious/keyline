@@ -28,6 +28,8 @@ export type GeneratorSpec =
       count?: number
       /** `open`: root and fifth low, the other notes an octave up, the spread voicing of a string pad. */
       voicing?: 'close' | 'open'
+      /** Ear training: the chords are heard first and played back by ear (`ear.chord.*` skills). */
+      hidden?: boolean
     }
   | {
       kind: 'diatonic'
@@ -51,6 +53,8 @@ export type GeneratorSpec =
       repeat?: number
       /** Inversion of the first chord when voice-led. */
       startInversion?: number
+      /** Ear training: the progression is heard first and played back by ear (`ear.progression.*` skills). */
+      hidden?: boolean
     }
   | {
       kind: 'melody'
@@ -85,8 +89,10 @@ export type GeneratorSpec =
       beatsPerChord?: number
       tempo?: number
     }
-  | { kind: 'echo'; key: KeyId; length?: number; maxLeap?: number }
-  | { kind: 'interval'; root?: string; intervals: IntervalName[]; count?: number }
+  /** `dictation`: the phrase counts towards the `ear.dictation.N` skill of its length (the ear trials). */
+  | { kind: 'echo'; key: KeyId; length?: number; maxLeap?: number; dictation?: boolean }
+  /** `hidden`: the pair is heard first and played back by ear (`ear.interval.*` skills). */
+  | { kind: 'interval'; root?: string; intervals: IntervalName[]; count?: number; hidden?: boolean }
   | { kind: 'velocity'; note?: string; bands?: ('soft' | 'medium' | 'loud')[]; count?: number }
   /** A five-finger line. `joined` (default true) grades legato overlap. */
   | { kind: 'legato'; key: KeyId; degrees?: number[]; joined?: boolean }

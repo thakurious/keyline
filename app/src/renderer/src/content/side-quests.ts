@@ -2,6 +2,7 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  EAR_LADDERS,
   HARMONY_SETS,
   HARMONY_SWEEPS,
   MODE_SWEEPS,
@@ -1033,6 +1034,204 @@ function labSet(id: string): Quest {
   }
 }
 
+/** Ear trials (docs/03 §6): ladders played by ear. Each rung plays six of its kind; the notes appear afterwards. */
+interface EarText {
+  title: string
+  unit: [string, string]
+  unlock: Rule
+  intro: string[]
+  labels: string[]
+  firstSteps: MissionItem[]
+}
+
+const EAR_TEXT: Record<string, EarText> = {
+  intervals: {
+    title: 'Interval ladder',
+    unit: ['interval', 'intervals'],
+    unlock: { mission: '1.8' },
+    intro: [
+      'Every interval has a sound of its own, and the quickest way to learn it is to attach it to a tune you already know. A perfect fifth is the first leap of Twinkle, Twinkle. A major third is the start of When the Saints Go Marching In. A perfect fourth is Here Comes the Bride, and an octave is the first two notes of Somewhere Over the Rainbow.',
+      'The ladder starts with the intervals that are easiest to tell apart and ends with the ones that sound alike. You hear a note and then the note above it, and you play both back. Only once you have played them does Keyline show you what they were.',
+    ],
+    labels: [
+      'octave',
+      'perfect 5th',
+      'major 3rd',
+      'minor 3rd',
+      'perfect 4th',
+      'major 2nd',
+      'major 6th',
+      'minor 6th',
+      'minor 2nd',
+      'minor 7th',
+      'major 7th',
+      'tritone',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'interval', intervals: ['P8', 'P5'], count: 4, hidden: true },
+        instruction:
+          'Two intervals to start with, the octave and the perfect fifth. They are far apart in sound: the octave is the same note again, and the fifth is open and hollow. Listen, then play both notes back.',
+      },
+      {
+        spec: { kind: 'interval', intervals: ['M3', 'm3'], count: 4, hidden: true },
+        instruction:
+          'Major and minor thirds. The major third is bright, the minor third is darker; the same difference you hear between a major and a minor chord. Sing the top note before you look for it.',
+      },
+      {
+        spec: { kind: 'interval', intervals: ['P4', 'M2', 'M6'], count: 6, hidden: true },
+        instruction:
+          'A fourth, a second and a sixth. Do not guess; sing the gap in your head and find the key it lands on.',
+      },
+    ],
+  },
+  chords: {
+    title: 'Chord quality ladder',
+    unit: ['chord', 'chords'],
+    unlock: { skill: 'triad.major', tier: 'bronze', keys: 3 },
+    intro: [
+      'A chord has a mood before you know what it is called. Major sounds bright, minor sounds darker, diminished sounds tense and unfinished, and augmented sounds like it is floating. Once you can hear the quality, you can find the notes in a few seconds.',
+      'The ladder takes the qualities in the order they are easiest to tell apart: major and minor first, then the odd ones, then the sevenths. You hear a chord, then you play it back. Keyline shows you what it was only afterwards.',
+    ],
+    labels: [
+      'major',
+      'minor',
+      'diminished',
+      'augmented',
+      'major 7th',
+      'dominant 7th',
+      'minor 7th',
+      'half-diminished',
+      'diminished 7th',
+    ],
+    firstSteps: [
+      {
+        spec: {
+          kind: 'chords',
+          roots: ['C', 'F', 'G'],
+          qualities: ['major', 'minor'],
+          count: 4,
+          hidden: true,
+        },
+        instruction:
+          'Major or minor. Listen for the middle note: it sits a little higher in the bright chord and a little lower in the dark one. Then play it.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['C', 'D', 'G'], qualities: ['dim', 'aug'], count: 4, hidden: true },
+        instruction:
+          'Diminished or augmented. One collapses inwards and one stretches outwards, and neither wants to stay where it is. Take your time.',
+      },
+      {
+        spec: {
+          kind: 'chords',
+          roots: ['C', 'F', 'G'],
+          qualities: ['maj7', 'dom7', 'm7'],
+          count: 6,
+          hidden: true,
+        },
+        instruction:
+          'Three sevenths. The major seventh is smooth and dreamy, the dominant seventh leans forward, and the minor seventh is mellow. Listen for the lean.',
+      },
+    ],
+  },
+  progressions: {
+    title: 'Progression ladder',
+    unit: ['progression', 'progressions'],
+    unlock: { skill: 'progression.I-V-vi-IV', tier: 'bronze' },
+    intro: [
+      'Hearing a progression means hearing where the chords go, not what each one is called. I–IV–V–I travels away and comes home. I–V–vi–IV rises, falls and keeps going. ii–V–I leans forward and lands. Learn each by its shape and you can pick them out in any song.',
+      'You hear four chords in a known key and play them back. The ladder starts with the four you met in Act II and ends with the minor loops of the epic style.',
+    ],
+    labels: ['I–IV–V–I', 'I–V–vi–IV', 'vi–IV–I–V', 'ii–V–I', 'i–iv–V–i', 'i–♭VI–♭III–♭VII'],
+    firstSteps: [
+      {
+        spec: {
+          kind: 'progression',
+          key: 'C',
+          numerals: ['I', 'IV', 'V', 'I'],
+          beatsPerChord: 2,
+          hidden: true,
+        },
+        instruction:
+          'A progression in C. Listen to where it goes: it moves away from home, builds, and then lands. Play the four chords back.',
+      },
+      {
+        spec: {
+          kind: 'progression',
+          key: 'C',
+          numerals: ['I', 'V', 'vi', 'IV'],
+          beatsPerChord: 2,
+          hidden: true,
+        },
+        instruction:
+          'Another in C. This one never quite lands, which is why it can loop for ever. Hear the minor chord in the third place before you play it.',
+      },
+      {
+        spec: {
+          kind: 'progression',
+          key: 'Am',
+          numerals: ['i', '♭VI', '♭III', '♭VII'],
+          beatsPerChord: 2,
+          hidden: true,
+        },
+        instruction:
+          'A minor, and the epic loop. Big, dark and determined. The key is A minor, so the first chord is home.',
+      },
+    ],
+  },
+  dictation: {
+    title: 'Melodic dictation',
+    unit: ['phrase', 'phrases'],
+    unlock: { skill: 'ear.echo', tier: 'bronze', keys: 2 },
+    intro: [
+      'Dictation is writing down what you hear, and for a keyboard player that means playing it back. The phrases are short at first and grow: three notes, then four, then more, in major and minor keys, with leaps that get wider.',
+      'A trick that works: hear the first note, then find where it sits in the key before you play anything. Is it home, or the third, or the fifth? Everything else is measured from there. The notes appear only after you have played them.',
+    ],
+    labels: [
+      '3 notes in C',
+      '4 notes in C',
+      '4 notes in A minor',
+      '5 notes in G',
+      '6 notes in D minor',
+      '8 notes in F',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'echo', key: 'C', length: 3, dictation: true },
+        instruction:
+          'Three notes in C. Listen for the first one and ask where it is in the key. Then follow the shape: up, down or the same.',
+      },
+      {
+        spec: { kind: 'echo', key: 'C', length: 4, dictation: true },
+        instruction: 'Four notes. Hold the whole phrase in your head, and then play it from the first note.',
+      },
+      {
+        spec: { kind: 'echo', key: 'Am', length: 4, maxLeap: 3, dictation: true },
+        instruction: 'Four notes in A minor, with a wider leap. Sing it quietly if you can; it helps.',
+      },
+    ],
+  },
+}
+
+function earLadder(id: string): Quest {
+  const def = EAR_LADDERS.find((l) => l.id === id)
+  const text = EAR_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown ear ladder ${id}`)
+  return {
+    id: `E.${id}`,
+    title: text.title,
+    minutes: 15,
+    intro: text.intro,
+    goal: {
+      kind: 'set',
+      unit: text.unit,
+      skills: def.skills.map((skill, i) => ({ skill, label: text.labels[i] ?? skill })),
+    },
+    firstSteps: text.firstSteps,
+    unlock: text.unlock,
+  }
+}
+
 const WHEEL_LABELS = [
   'C Ionian',
   'D Dorian',
@@ -1097,5 +1296,12 @@ export const QUEST_LINES: QuestLine[] = [
     framing:
       'Past the chords of a key lies the harmony that makes music lean, ache and travel: chords borrowed from other keys, chromatic chords before the dominant, and the moves that carry a piece to a new home. These are the tools of a composer who wants to say something particular.',
     quests: [...HARMONY_SWEEPS.map((s) => labSweep(s.id)), ...HARMONY_SETS.map((s) => labSet(s.id))],
+  },
+  {
+    id: 'ear',
+    title: 'Ear trials',
+    framing:
+      'Hearing is a skill like any other, and it trains the same way: a little every day, in order, with the answer revealed only after you have played. Each ladder starts with what is easiest to tell apart. Nothing is on the lane while the sound plays, so you have only your ears to go on.',
+    quests: EAR_LADDERS.map((l) => earLadder(l.id)),
   },
 ]
