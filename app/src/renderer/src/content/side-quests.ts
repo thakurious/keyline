@@ -796,6 +796,8 @@ function chordSet(id: string): Quest {
 
 /** The harmony lab (docs/03 §6): chromatic chords and key changes, each a sweep or a small set. */
 interface LabText {
+  /** Deep Theory chapters behind it. */
+  theory: string[]
   title: string
   unlock: Rule
   intro: string[]
@@ -807,6 +809,7 @@ const prog = (key: string, numerals: string[], repeat = 2) =>
 
 const LAB_SWEEP_TEXT: Record<string, LabText> = {
   'secondary-dominants': {
+    theory: ['dt.v1-05.10'],
     title: 'Secondary dominants',
     unlock: { mission: 'D.3' },
     intro: [
@@ -840,6 +843,7 @@ const LAB_SWEEP_TEXT: Record<string, LabText> = {
     ],
   },
   'tritone-substitution': {
+    theory: ['dt.v1-05.12'],
     title: 'Tritone substitution',
     unlock: { skill: 'progression.ii7-V7-Imaj7', tier: 'bronze', keys: 2 },
     intro: [
@@ -869,6 +873,7 @@ const LAB_SWEEP_TEXT: Record<string, LabText> = {
     ],
   },
   neapolitan: {
+    theory: ['dt.v1-05.13'],
     title: 'The Neapolitan sixth',
     unlock: { skill: 'progression.i-iv-V-i', tier: 'bronze' },
     intro: [
@@ -897,6 +902,7 @@ const LAB_SWEEP_TEXT: Record<string, LabText> = {
     ],
   },
   'augmented-sixth': {
+    theory: ['dt.v1-05.14'],
     title: 'Augmented sixths',
     unlock: { skill: 'progression.i-N6-V-i', tier: 'bronze' },
     intro: [
@@ -929,6 +935,7 @@ const LAB_SWEEP_TEXT: Record<string, LabText> = {
 
 const LAB_SET_TEXT: Record<string, LabText> = {
   modulation: {
+    theory: ['dt.v1-05.17', 'dt.v1-05.10'],
     title: 'Modulation',
     unlock: { skill: 'diatonic.triads', tier: 'bronze', keys: 3 },
     intro: [
@@ -954,6 +961,7 @@ const LAB_SET_TEXT: Record<string, LabText> = {
     ],
   },
   reharmonising: {
+    theory: ['dt.v1-05.18', 'dt.v1-05.12'],
     title: 'Reharmonising a melody',
     unlock: {
       all: [
@@ -1014,6 +1022,7 @@ function labSweep(id: string): Quest {
     intro: text.intro,
     goal: { kind: 'sweep', concept: def.concept, keys: def.keys },
     firstSteps: text.firstSteps,
+    theory: text.theory,
     unlock: text.unlock,
   }
 }
@@ -1038,6 +1047,7 @@ function labSet(id: string): Quest {
       skills: def.skills.map((skill, i) => ({ skill, label: LAB_SET_LABELS[id]?.[i] ?? skill })),
     },
     firstSteps: text.firstSteps,
+    theory: text.theory,
     unlock: text.unlock,
   }
 }

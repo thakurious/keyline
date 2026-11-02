@@ -22,6 +22,7 @@ import { ringOf } from '@/engine/theory/key'
 import type { ProgressView, Tier } from '@/engine/unlock'
 import { COURSE, MISSIONS, QUEST_LINES, QUESTS } from './index'
 import { TUNES } from './melodies'
+import { chapterHead } from './theory'
 
 const KEYS25: [number, number] = [48, 72]
 
@@ -290,6 +291,16 @@ describe('quest status and sessions', () => {
     expect(status.stage).toBeNull()
     expect(keysToPlay(status)).toEqual([])
     expect(questSession(status)).toBeUndefined()
+  })
+})
+
+describe('theory behind the harmony lab', () => {
+  it('points every harmony-lab quest at Deep Theory chapters that exist', () => {
+    const lab = QUEST_LINES.find((l) => l.id === 'lab')?.quests ?? []
+    for (const q of lab) {
+      expect(q.theory?.length, q.id).toBeGreaterThan(0)
+      for (const id of q.theory ?? []) expect(chapterHead(id), `${q.id} → ${id}`).toBeDefined()
+    }
   })
 })
 

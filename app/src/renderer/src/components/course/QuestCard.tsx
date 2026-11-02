@@ -1,11 +1,13 @@
 import { SWEEP_STAGES } from '@shared/quests'
+import { Link } from '@tanstack/react-router'
 import { stageText } from '@/content/side-quests'
+import { chapterHead } from '@/content/theory'
 import { keysToPlay, type QuestStatus } from '@/engine/quests'
 import { ringOf } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
 import { TIER_COLOR, TIER_LABEL } from '../game/rewards'
 import { Badge } from '../ui/Badge'
-import { Button } from '../ui/Button'
+import { Button, buttonClass } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 
 /** One side quest on the course map: its three stages, its keys round the circle, and the next sitting. */
@@ -55,6 +57,22 @@ export function QuestCard({
               {p}
             </p>
           ))}
+
+          {quest.theory && quest.theory.length > 0 && (
+            <p className="m-0 flex flex-wrap items-center gap-2 text-body-sm text-ink-muted">
+              Theory behind this:
+              {quest.theory.map((id) => (
+                <Link
+                  key={id}
+                  to="/theory/$chapterId"
+                  params={{ chapterId: id }}
+                  className={cn(buttonClass('secondary', 'sm'), 'no-underline')}
+                >
+                  <Icon name="book" size={14} /> {chapterHead(id)?.title}
+                </Link>
+              ))}
+            </p>
+          )}
 
           <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Stages">
             {SWEEP_STAGES.map((s) => {

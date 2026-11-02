@@ -15,6 +15,7 @@ import { parseChapter } from '../src/renderer/src/content/theory/parse.ts'
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..')
 const VAULTS = process.env.THEORY_VAULTS ?? join(homedir(), 'Projects/music-theory-system/3-Obsidian-Vaults')
 const OUT = join(APP, 'src/renderer/src/content/theory/generated')
+const OPENINGS = join(APP, 'content/deep')
 
 const V1 = 'Vault-1-Music-Theory'
 const V4 = 'Vault-4-The-Play-System'
@@ -203,6 +204,24 @@ function head(chapter) {
 
 // ---------------------------------------------------------------- Deep Theory
 
+/**
+ * The teacher-voice editing pass on Deep Theory (docs/01 §4b point 3) so far lives beside the app: a file in
+ * `content/deep/` named for the vault and the note's order (`v1-05.10.md`) replaces the vault's "In one line" abstract, which the
+ * parser drops, with an opening that says where the chapter is going. The vault is not changed. Moving an opening into
+ * its note (and deleting the file here) gives the same result.
+ */
+function withOpening(text, key) {
+  let opening
+  try {
+    opening = readFileSync(join(OPENINGS, `${key}.md`), 'utf8').trim()
+  } catch {
+    return text
+  }
+  const abstract = /^> \[!abstract\][^\n]*\n(?:>[^\n]*\n)*/m
+  if (abstract.test(text)) return text.replace(abstract, `${opening}\n\n`)
+  return text.replace(/^(# [^\n]+\n)/m, `$1\n${opening}\n`)
+}
+
 const deepFiles = PARTS.map((part) => ({
   part,
   files: part.sources
@@ -237,11 +256,17 @@ for (const { part, files } of deepFiles) {
   const chapters = []
   for (const { vault, path } of files) {
     const name = basename(path, '.md')
-    const parsed = parseChapter(readFileSync(path, 'utf8'), {
-      vault: true,
-      resolveLink: (target) => ids.get(`${vault}/${target}`),
-      resolveImage,
-    })
+    const parsed = parseChapter(
+      withOpening(
+        readFileSync(path, 'utf8'),
+        `${vault === V4 ? 'v4' : 'v1'}-${/^([\d.]+)/.exec(name)?.[1]?.replace(/\.$/, '') ?? name}`,
+      ),
+      {
+        vault: true,
+        resolveLink: (target) => ids.get(`${vault}/${target}`),
+        resolveImage,
+      },
+    )
     const blocks = parsed.blocks
     if (!blocks.length) continue
     const figures = JSON.stringify(blocks).split('"type":"figure"').length - 1

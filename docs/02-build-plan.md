@@ -47,7 +47,7 @@ rest of step 11 in this order, one part per commit:
    ~~**Instrument rewards**~~ (celesta after Cue III, choir after Cue V) done 2026-11-02, with stand-in samples (below).
 
 Also outstanding, outside step 11:
-- The teacher-voice editing pass on Deep Theory (see the theory note below), and Deep Theory chapters on chromatic
+- The teacher-voice editing pass on Deep Theory (see the theory note below; the six Harmony chapters behind the harmony lab are done), and Deep Theory chapters on chromatic
   mediants and clusters for the Mood Codex.
 - ~~A left-hand mode in Settings (`01-product-scope.md` §5).~~ Done (2026-11-02, below).
 - Release: the `.deb` needs a homepage and maintainer email in `package.json` (waiting on the user); the macOS `.dmg`
@@ -452,3 +452,12 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   for the keys where the standard 5-4-3-2-1-3-2-1 pattern fits (thumbs on white keys, white tonic); other keys show no
   numbers, with the usual note saying so, rather than guess. Chords, progressions and tunes are not mirrored: they have no
   hand until the hardware branches ask for both.
+- **Deep Theory editing pass, first portion** (the six Harmony chapters behind the harmony lab: secondary dominants, tritone
+  substitution, the Neapolitan sixth, augmented sixths, modulation, reharmonisation). The pass is meant to be edits in
+  the vaults, but the vaults are outside the repository (no history, so a bad edit cannot be undone), so the openings live in
+  `app/content/deep/v1-05.10.md` and the like: `pnpm theory` replaces the vault's "In one line" abstract, which the parser
+  drops, with that file, keyed by vault and note order, and leaves everything else of the note as it is. Each opening says where the
+  chapter is going and what to listen for. Moving one into its note and deleting its file gives the same result, so nothing
+  is lost if the vaults are edited later. The harmony-lab quest cards now list "Theory behind this" (`Quest.theory`), linking
+  these chapters. Still to do: the same for the other Deep Theory parts (about 195 chapters), the chapters on chromatic
+  mediants, clusters and the minor-major seventh, and the clipped table-summary sentences inside chapters.

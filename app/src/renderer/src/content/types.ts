@@ -87,6 +87,8 @@ export interface Quest {
   goal: QuestGoal
   /** Guided first steps in wait mode for a quest that teaches something new, played before the sweep. */
   firstSteps?: MissionItem[]
+  /** Deep Theory chapters behind the quest, recommended rather than required ("Theory behind this"). */
+  theory?: string[]
   /** Usually a single skill at bronze (docs/03 §9.4). */
   unlock: Rule
 }
