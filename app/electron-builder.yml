@@ -10,6 +10,8 @@ asarUnpack: []
 extraResources:
   - from: resources/samples
     to: samples
+  - from: resources/packs
+    to: packs
   - from: resources/CREDITS.md
     to: CREDITS.md
 mac:

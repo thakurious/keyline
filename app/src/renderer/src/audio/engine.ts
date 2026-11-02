@@ -28,7 +28,7 @@ interface LoadedSample extends SampleRef {
   buffer: AudioBuffer
 }
 
-const SAMPLE_URL = 'keyline-asset://samples/'
+const SAMPLE_URL = 'keyline-asset://'
 
 /**
  * Keyline's sampler. One AudioContext, one instrument at a time, low-latency settings.
@@ -121,7 +121,7 @@ class AudioEngine {
           if (this.loaded.has(folder)) return
           const refs = samplesFor(folder)
           const samples = await Promise.all(
-            refs.map(async (r) => ({ ...r, buffer: await this.loadBuffer(`${r.folder}/${r.file}`) })),
+            refs.map(async (r) => ({ ...r, buffer: await this.loadBuffer(r.path) })),
           )
           this.loaded.set(folder, samples)
         }),

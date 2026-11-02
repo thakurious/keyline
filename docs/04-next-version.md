@@ -120,6 +120,10 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   orchestra is about 9 MB at these settings. That is small enough to **bundle in the installer**; download-on-unlock
   (B2) is then optional and the hosting question (§11, 2) matters less. `Contrabass-KS.sfz` is a keyswitch map and
   fails; use `ContrabassSusVB.sfz`.
+- B2a (done 2026-11-02): **bundled packs.** `build-packs.mjs --all <vsco2-folder>` builds 40 packs (22 MB, 462 notes) into
+  `app/resources/packs/` and `audio/packs.json`; the sampler reads them next to the downloaded tonejs set, and
+  `electron-builder.yml` ships them. 34 new instruments appear in Settings (string sections and articulations, winds,
+  muted brass, harp, tuned percussion, organs, uprights). All 462 notes decode in the real app. Not yet listened to.
 - B2: Pack manager in the main process (download, verify, cache, fall back) and a loader in `audio/instruments.ts`.
 - B3: Replace the celesta and choir stand-ins; add harp, oboe, bassoon, trombone, tuba, timpani, glockenspiel,
   organ and the string sections. Check each against its range card.

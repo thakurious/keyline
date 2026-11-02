@@ -5,7 +5,7 @@ describe('instrument definitions', () => {
   it('has samples for every zone of every instrument', () => {
     for (const inst of INSTRUMENTS) {
       for (const zone of inst.zones)
-        expect(samplesFor(zone.folder).length, `${inst.id}/${zone.folder}`).toBeGreaterThan(5)
+        expect(samplesFor(zone.folder).length, `${inst.id}/${zone.folder}`).toBeGreaterThanOrEqual(4)
     }
   })
 

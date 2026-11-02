@@ -1,0 +1,1930 @@
+{
+  "violins": [
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "violas": [
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "cellos": [
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "43.ogg",
+      "key": 43
+    },
+    {
+      "file": "47.ogg",
+      "key": 47
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "71.ogg",
+      "key": 71
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "basses": [
+    {
+      "file": "30.ogg",
+      "key": 30
+    },
+    {
+      "file": "31.ogg",
+      "key": 31
+    },
+    {
+      "file": "34.ogg",
+      "key": 34
+    },
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "38.ogg",
+      "key": 38
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "42.ogg",
+      "key": 42
+    },
+    {
+      "file": "44.ogg",
+      "key": 44
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "49.ogg",
+      "key": 49
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "56.ogg",
+      "key": 56
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    }
+  ],
+  "solo-violin": [
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "88.ogg",
+      "key": 88
+    },
+    {
+      "file": "91.ogg",
+      "key": 91
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "violins-pizz": [
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "violas-pizz": [
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "cellos-pizz": [
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "43.ogg",
+      "key": 43
+    },
+    {
+      "file": "47.ogg",
+      "key": 47
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "71.ogg",
+      "key": 71
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "basses-pizz": [
+    {
+      "file": "28.ogg",
+      "key": 28
+    },
+    {
+      "file": "30.ogg",
+      "key": 30
+    },
+    {
+      "file": "31.ogg",
+      "key": 31
+    },
+    {
+      "file": "34.ogg",
+      "key": 34
+    },
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "38.ogg",
+      "key": 38
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "42.ogg",
+      "key": 42
+    },
+    {
+      "file": "44.ogg",
+      "key": 44
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "49.ogg",
+      "key": 49
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "56.ogg",
+      "key": 56
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    }
+  ],
+  "violins-trem": [
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "violas-trem": [
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "cellos-trem": [
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "43.ogg",
+      "key": 43
+    },
+    {
+      "file": "47.ogg",
+      "key": 47
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "71.ogg",
+      "key": 71
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "basses-trem": [
+    {
+      "file": "28.ogg",
+      "key": 28
+    },
+    {
+      "file": "31.ogg",
+      "key": 31
+    },
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "44.ogg",
+      "key": 44
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "56.ogg",
+      "key": 56
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    }
+  ],
+  "violins-spic": [
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    }
+  ],
+  "cellos-spic": [
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "40.ogg",
+      "key": 40
+    },
+    {
+      "file": "43.ogg",
+      "key": 43
+    },
+    {
+      "file": "47.ogg",
+      "key": 47
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "71.ogg",
+      "key": 71
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "piccolo": [
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "91.ogg",
+      "key": 91
+    }
+  ],
+  "flute-vsco": [
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "88.ogg",
+      "key": 88
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "oboe": [
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "82.ogg",
+      "key": 82
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    }
+  ],
+  "clarinet-vsco": [
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "82.ogg",
+      "key": 82
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    }
+  ],
+  "bassoon": [
+    {
+      "file": "34.ogg",
+      "key": 34
+    },
+    {
+      "file": "37.ogg",
+      "key": 37
+    },
+    {
+      "file": "41.ogg",
+      "key": 41
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "68.ogg",
+      "key": 68
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "75.ogg",
+      "key": 75
+    }
+  ],
+  "flute-stac": [
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "88.ogg",
+      "key": 88
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "oboe-stac": [
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "82.ogg",
+      "key": 82
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    }
+  ],
+  "clarinet-stac": [
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "82.ogg",
+      "key": 82
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    }
+  ],
+  "horn-vsco": [
+    {
+      "file": "33.ogg",
+      "key": 33
+    },
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "39.ogg",
+      "key": 39
+    },
+    {
+      "file": "43.ogg",
+      "key": 43
+    },
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "horn-muted": [
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "51.ogg",
+      "key": 51
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "68.ogg",
+      "key": 68
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "trumpet-vsco": [
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    }
+  ],
+  "trumpet-muted": [
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    }
+  ],
+  "trumpet-harmon": [
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "68.ogg",
+      "key": 68
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    }
+  ],
+  "trombone": [
+    {
+      "file": "34.ogg",
+      "key": 34
+    },
+    {
+      "file": "37.ogg",
+      "key": 37
+    },
+    {
+      "file": "39.ogg",
+      "key": 39
+    },
+    {
+      "file": "41.ogg",
+      "key": 41
+    },
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "61.ogg",
+      "key": 61
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    }
+  ],
+  "tuba": [
+    {
+      "file": "29.ogg",
+      "key": 29
+    },
+    {
+      "file": "34.ogg",
+      "key": 34
+    },
+    {
+      "file": "39.ogg",
+      "key": 39
+    },
+    {
+      "file": "41.ogg",
+      "key": 41
+    },
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    }
+  ],
+  "harp-vsco": [
+    {
+      "file": "28.ogg",
+      "key": 28
+    },
+    {
+      "file": "31.ogg",
+      "key": 31
+    },
+    {
+      "file": "35.ogg",
+      "key": 35
+    },
+    {
+      "file": "38.ogg",
+      "key": 38
+    },
+    {
+      "file": "41.ogg",
+      "key": 41
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "86.ogg",
+      "key": 86
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "95.ogg",
+      "key": 95
+    },
+    {
+      "file": "98.ogg",
+      "key": 98
+    },
+    {
+      "file": "101.ogg",
+      "key": 101
+    }
+  ],
+  "timpani": [
+    {
+      "file": "42.ogg",
+      "key": 42
+    },
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "49.ogg",
+      "key": 49
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "54.ogg",
+      "key": 54
+    }
+  ],
+  "glockenspiel": [
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "91.ogg",
+      "key": 91
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "xylophone-vsco": [
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "91.ogg",
+      "key": 91
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "marimba": [
+    {
+      "file": "41.ogg",
+      "key": 41
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "59.ogg",
+      "key": 59
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "83.ogg",
+      "key": 83
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "tubular-bells": [
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    }
+  ],
+  "organ": [
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "39.ogg",
+      "key": 39
+    },
+    {
+      "file": "42.ogg",
+      "key": 42
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "51.ogg",
+      "key": 51
+    },
+    {
+      "file": "54.ogg",
+      "key": 54
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "75.ogg",
+      "key": 75
+    },
+    {
+      "file": "78.ogg",
+      "key": 78
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "87.ogg",
+      "key": 87
+    },
+    {
+      "file": "90.ogg",
+      "key": 90
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "organ-soft": [
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "39.ogg",
+      "key": 39
+    },
+    {
+      "file": "42.ogg",
+      "key": 42
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "51.ogg",
+      "key": 51
+    },
+    {
+      "file": "54.ogg",
+      "key": 54
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "75.ogg",
+      "key": 75
+    },
+    {
+      "file": "78.ogg",
+      "key": 78
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "87.ogg",
+      "key": 87
+    },
+    {
+      "file": "90.ogg",
+      "key": 90
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    }
+  ],
+  "upright-piano": [
+    {
+      "file": "21.ogg",
+      "key": 21
+    },
+    {
+      "file": "25.ogg",
+      "key": 25
+    },
+    {
+      "file": "29.ogg",
+      "key": 29
+    },
+    {
+      "file": "33.ogg",
+      "key": 33
+    },
+    {
+      "file": "37.ogg",
+      "key": 37
+    },
+    {
+      "file": "41.ogg",
+      "key": 41
+    },
+    {
+      "file": "45.ogg",
+      "key": 45
+    },
+    {
+      "file": "49.ogg",
+      "key": 49
+    },
+    {
+      "file": "53.ogg",
+      "key": 53
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "61.ogg",
+      "key": 61
+    },
+    {
+      "file": "65.ogg",
+      "key": 65
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "73.ogg",
+      "key": 73
+    },
+    {
+      "file": "77.ogg",
+      "key": 77
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "85.ogg",
+      "key": 85
+    },
+    {
+      "file": "89.ogg",
+      "key": 89
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "97.ogg",
+      "key": 97
+    },
+    {
+      "file": "101.ogg",
+      "key": 101
+    },
+    {
+      "file": "105.ogg",
+      "key": 105
+    },
+    {
+      "file": "108.ogg",
+      "key": 108
+    }
+  ],
+  "upright-piano-2": [
+    {
+      "file": "24.ogg",
+      "key": 24
+    },
+    {
+      "file": "31.ogg",
+      "key": 31
+    },
+    {
+      "file": "36.ogg",
+      "key": 36
+    },
+    {
+      "file": "43.ogg",
+      "key": 43
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "55.ogg",
+      "key": 55
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "67.ogg",
+      "key": 67
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "79.ogg",
+      "key": 79
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "91.ogg",
+      "key": 91
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    },
+    {
+      "file": "103.ogg",
+      "key": 103
+    }
+  ]
+}
