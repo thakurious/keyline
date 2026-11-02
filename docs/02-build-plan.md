@@ -456,11 +456,14 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   wikilink (`[[a\|b]]`) had been imported as broken text in 123 tables; they are links now. Chapters written for Keyline
   (Chromatic Mediants, Clusters, Minor-Major Seventh) are files like the rest; the Mood Codex, glossary and the Tension
   and Wonder paths link them.
-- **Teacher-voice rewriting of Deep Theory** (docs/01 §4b point 3): every chapter opens in a teacher's voice (see
-  below for how far the rest has got).
-  Rewritten in full so far: the thirteen intervals, the scale chapters 03.03–03.04 and 03.06–03.17, and the triad and
-  seventh-chord chapters 04.11.01–04.11.11. Still to do: the remaining Scales chapters (03.18 on), Harmony concepts,
-  Foundations, Rhythm, Orchestration, Analysis and the Play System roles.
+- **Teacher-voice rewriting of Deep Theory** (docs/01 §4b point 3): done. All 205 chapters now open in a teacher's voice
+  and the bodies are written as one teacher talking to one student: prose is unwrapped, the vault's clipped
+  asides and arrows are gone, and every chapter ends with an "At the keyboard" box. Facts were checked on the way
+  and several were fixed (for example the left-hand fingering for B major, the key of Vivaldi's *Spring* and Mozart's
+  *Jupiter*, which notes stay white in E major, and the melody table on the Major Keys page). The 24 per-key chapters
+  in part VI also gained a real cadences section, and the 26 harmony key notes now each have their own opening and
+  practical note. The two per-key sets were regenerated from their tables by one-off scripts, so a change to a table
+  means editing the chapter by hand. Run `pnpm theory` after editing a chapter.
 
 ## Next version
 
