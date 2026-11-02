@@ -4,7 +4,7 @@ import { fitsRange, shiftTargets } from '@/engine/exercise'
 import { generate } from '@/engine/generators'
 import { ringOf } from '@/engine/theory/key'
 import type { ProgressView } from '@/engine/unlock'
-import { ACTS, MISSIONS } from './index'
+import { ACTS, COURSE, MISSIONS, STYLE_PATHS } from './index'
 
 const KEYS25: [number, number] = [48, 72]
 
@@ -44,8 +44,8 @@ describe('campaign content', () => {
           // buttons: at most two presses, and then it must fit. Everything earlier fits as it is.
           const pressed = shiftTargets(ex.targets, -12 * ex.octaveHint)
           expect(fitsRange(pressed, KEYS25), `item ${i}: ${ex.title}`).toBe(true)
-          if (mission.act < 5) expect(ex.octaveHint, `item ${i}`).toBe(0)
-          else expect(Math.abs(ex.octaveHint), `item ${i}`).toBeLessThanOrEqual(2)
+          if (mission.act === 5) expect(Math.abs(ex.octaveHint), `item ${i}`).toBeLessThanOrEqual(2)
+          else expect(ex.octaveHint, `item ${i}`).toBe(0)
         })
       })
 
@@ -59,11 +59,10 @@ describe('campaign content', () => {
       })
 
       it('only uses keys that are open by the time it unlocks', () => {
+        // Style paths open after Cue IV, when every ring is open.
+        const rings = mission.act > 100 ? 4 : Math.max(1, mission.act)
         for (const ex of exercises) {
-          if (ex.keyId)
-            expect(ringOf(ex.keyId), `${ex.keyId} in ${ex.title}`).toBeLessThanOrEqual(
-              Math.max(1, mission.act),
-            )
+          if (ex.keyId) expect(ringOf(ex.keyId), `${ex.keyId} in ${ex.title}`).toBeLessThanOrEqual(rings)
         }
       })
 
@@ -100,13 +99,30 @@ describe('campaign content', () => {
   it('can be completed from start to finish on a 25-key keyboard', () => {
     const stars: Record<string, number> = {}
     for (let round = 0; round < MISSIONS.length; round++) {
-      const status = campaignStatus(ACTS, viewWith(stars))
+      const status = campaignStatus(COURSE, viewWith(stars))
       const next = status.find((s) => s.state === 'current')
       if (!next) break
       stars[next.mission.id] = 1
     }
     const unfinished = MISSIONS.filter((m) => m.kind !== 'setup' && !stars[m.id]).map((m) => m.id)
     expect(unfinished).toEqual([])
+  })
+
+  it('opens every style path after Cue IV, and only then', () => {
+    const mainUpTo4 = Object.fromEntries(
+      ACTS.filter((a) => a.id <= 4)
+        .flatMap((a) => a.missions)
+        .map((m) => [m.id, 1]),
+    )
+    const firsts = STYLE_PATHS.map((p) => p.missions[0]?.id)
+    const before = campaignStatus(COURSE, viewWith({ ...mainUpTo4, '4.C': 0 }))
+    const after = campaignStatus(COURSE, viewWith(mainUpTo4))
+    for (const id of firsts) {
+      expect(before.find((s) => s.mission.id === id)?.state, id).toBe('locked')
+      expect(after.find((s) => s.mission.id === id)?.state, id).not.toBe('locked')
+    }
+    // The main campaign stays "Up next" while it lasts.
+    expect(after.find((s) => s.state === 'current')?.mission.act).toBe(5)
   })
 
   it('shows the first mission as current once the keyboard is measured, and locked before', () => {

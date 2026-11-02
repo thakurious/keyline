@@ -59,4 +59,6 @@ export interface Act {
   /** One or two sentences of light composer-career framing (docs/03 §1.5). */
   framing: string
   missions: Mission[]
+  /** Style paths (docs/03 §5) sit beside the Acts: the letter their mission ids start with ("E" for E.1). */
+  path?: string
 }

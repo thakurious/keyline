@@ -9,8 +9,9 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
-import { ACTS, UPCOMING_ACTS } from '@/content'
+import { ACTS, actLabel, COURSE, STYLE_PATHS } from '@/content'
 import { chapterHead } from '@/content/theory'
+import type { Act } from '@/content/types'
 import { conceptById } from '@/engine/concepts'
 import { ALL_KEYS, type KeyId, keyName, parseKey, ringOf } from '@/engine/theory/key'
 import type { Tier } from '@/engine/unlock'
@@ -31,7 +32,7 @@ export function Course() {
 
   const current = status.find((s) => s.state === 'current') ?? status.find((s) => s.needsChapter)
   const [actId, setActId] = useState<number>(current?.mission.act ?? 1)
-  const act = ACTS.find((a) => a.id === actId) ?? ACTS[0]
+  const act = COURSE.find((a) => a.id === actId) ?? ACTS[0]
   const actStatus = status.filter((s) => s.mission.act === actId)
 
   const regions = useMemo(() => {
@@ -66,6 +67,38 @@ export function Course() {
     void navigate({ to: '/play' })
   }
 
+  const actButton = (a: Act) => {
+    const st = status.filter((s) => s.mission.act === a.id && !s.mission.optional)
+    const complete = st.filter((s) => s.stars > 0).length
+    return (
+      <button
+        key={a.id}
+        type="button"
+        onClick={() => setActId(a.id)}
+        aria-current={a.id === actId}
+        className={cn(
+          'flex flex-col gap-2 rounded-sm border px-3.5 py-3 text-left',
+          a.id === actId ? 'border-sky bg-stage-200' : 'border-line hover:bg-stage-100',
+        )}
+      >
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[14px] font-semibold">
+            <span className="mr-2 font-mono text-ink-faint">{a.path ?? (a.id === 0 ? 'P' : a.id)}</span>
+            {a.title}
+          </span>
+          <span className="font-mono text-[12px] text-ink-muted">
+            {complete}/{st.length}
+          </span>
+        </span>
+        <ProgressBar
+          value={complete}
+          max={Math.max(1, st.length)}
+          tone={complete === st.length ? 'success' : 'brass'}
+        />
+      </button>
+    )
+  }
+
   const done = actStatus.filter((s) => s.stars > 0).length
   const total = actStatus.length
 
@@ -90,56 +123,17 @@ export function Course() {
       {tab === 'missions' ? (
         <div className="flex flex-wrap items-start gap-7">
           <nav aria-label="Acts" className="flex max-w-[320px] flex-[1_1_260px] flex-col gap-1.5">
-            {ACTS.map((a) => {
-              const st = status.filter((s) => s.mission.act === a.id && !s.mission.optional)
-              const complete = st.filter((s) => s.stars > 0).length
-              return (
-                <button
-                  key={a.id}
-                  type="button"
-                  onClick={() => setActId(a.id)}
-                  aria-current={a.id === actId}
-                  className={cn(
-                    'flex flex-col gap-2 rounded-sm border px-3.5 py-3 text-left',
-                    a.id === actId ? 'border-sky bg-stage-200' : 'border-line hover:bg-stage-100',
-                  )}
-                >
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="text-[14px] font-semibold">
-                      <span className="mr-2 font-mono text-ink-faint">{a.id === 0 ? 'P' : a.id}</span>
-                      {a.title}
-                    </span>
-                    <span className="font-mono text-[12px] text-ink-muted">
-                      {complete}/{st.length}
-                    </span>
-                  </span>
-                  <ProgressBar
-                    value={complete}
-                    max={Math.max(1, st.length)}
-                    tone={complete === st.length ? 'success' : 'brass'}
-                  />
-                </button>
-              )
-            })}
-            {UPCOMING_ACTS.map((a) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between gap-2 rounded-sm border border-dashed border-line-control px-3.5 py-3 text-[14px] text-ink-muted"
-              >
-                <span>
-                  <span className="mr-2 font-mono text-ink-faint">{a.id}</span>
-                  {a.title}
-                </span>
-                <Badge>Coming</Badge>
-              </div>
-            ))}
+            {ACTS.map(actButton)}
+            <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">Style paths</span>
+            <p className="m-0 mb-1 text-body-sm text-ink-muted">
+              Four genres, five missions and a Cue each. They open after Cue IV; take them in any order.
+            </p>
+            {STYLE_PATHS.map(actButton)}
           </nav>
 
           <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
             <div className="flex flex-col gap-3 rounded-lg border border-line bg-[radial-gradient(120%_160%_at_100%_0%,color-mix(in_oklab,var(--color-sky)_8%,var(--color-stage-100))_0%,var(--color-stage-100)_60%)] p-7">
-              <span className="text-label font-semibold text-ink-muted uppercase">
-                {act?.id === 0 ? 'Prologue' : `Act ${act?.id}`}
-              </span>
+              <span className="text-label font-semibold text-ink-muted uppercase">{actLabel(act)}</span>
               <h2 className="m-0 font-display text-[34px]/10 font-medium">{act?.title}</h2>
               <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{act?.framing}</p>
               <span className="font-mono text-[13px] text-ink-muted">

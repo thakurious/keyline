@@ -14,18 +14,19 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) is complete; style paths, side quests and hardware branches next |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests and hardware branches next |
 
 ## Where we are (2026-11-01)
 
 Steps 1–10 are done. In step 11 the main campaign (Acts I–V, 47 missions and five Cues) is complete. Work through the
 rest of step 11 in this order, one part per commit:
 
-1. **Style paths** (`03-curriculum-engine.md` §5): Epic / Trailer, Wonder / Fantasy, Tension / Horror and Drama /
-   Romance, five missions and a Cue each, opening after Cue IV. Add them as data like the Acts (`content/`), with
-   unlock rules (`unlock` on the mission). Their missions mostly reuse what exists: borrowed chords, mediants
-   (`I-♭VI`, `I-III`), clusters (`add9`), suspensions, pedals (`IV/1`), open fifths (`I5`), spread voicings, Create
-   briefs and Cues. The Course page lists Acts only, so it needs a place for paths.
+1. ~~**Style paths**~~ Done (2026-11-02). `content/style-paths.ts`: Epic / Trailer (E.1–E.C), Wonder / Fantasy
+   (W.), Tension / Horror (T.) and Drama / Romance (D.), five missions and a Cue each. Each path's first mission
+   has `unlock: { mission: '4.C' }`; `COURSE` (Acts then paths) is what the campaign evaluates, so the main campaign
+   stays "Up next" while it lasts. Acts with a `path` letter are listed under "Style paths" on the Course page and
+   labelled with `actLabel`. Clusters are passages (`content/pitch.ts`); the Deep Theory chapters on chromatic
+   mediants, clusters and the minor-major seventh are still to write.
 2. **Side quests** (§6): circle sweeps, rare modes, other scales, chord collection, harmony lab, ear and tempo trials,
    melody library. Never blocking.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.

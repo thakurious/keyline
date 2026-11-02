@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ACTS, missionById } from '@/content'
+import { ACTS, COURSE, missionById } from '@/content'
 import { campaignStatus, ringOpenFrom } from '@/engine/campaign'
 import type { ProgressView } from '@/engine/unlock'
 import { keyCount } from '@/stores/device'
@@ -30,5 +30,5 @@ export function useProgressView(): ProgressView {
 
 export function useCampaign() {
   const view = useProgressView()
-  return useMemo(() => ({ view, status: campaignStatus(ACTS, view) }), [view])
+  return useMemo(() => ({ view, status: campaignStatus(COURSE, view) }), [view])
 }

@@ -11,7 +11,7 @@ import { Button, buttonClass } from '@/components/ui/Button'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Panel } from '@/components/ui/Panel'
 import { ProgressRing } from '@/components/ui/Progress'
-import { actOf } from '@/content'
+import { actLabel, actOf } from '@/content'
 import { skillSession } from '@/content/session'
 import { generate } from '@/engine/generators'
 import { dueSkills, skillLabel } from '@/engine/review'
@@ -140,7 +140,7 @@ export function Today() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="sky">Up next</Badge>
                 <span className="text-body-sm text-ink-muted">
-                  {mission.id} · {act?.id === 0 ? 'Prologue' : `Act ${act?.id}`} · {act?.title}
+                  {mission.id} · {actLabel(act)} · {act?.title}
                 </span>
               </div>
               <h2 className="m-0 font-display text-[34px]/10 font-medium">{mission.title}</h2>

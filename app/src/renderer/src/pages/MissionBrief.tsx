@@ -6,7 +6,7 @@ import { StarRating } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { actOf, missionById } from '@/content'
+import { actLabel, actOf, missionById } from '@/content'
 import { missionSession } from '@/content/session'
 import { chapterHead } from '@/content/theory'
 import { generate } from '@/engine/generators'
@@ -72,7 +72,7 @@ export function MissionBrief() {
           Course
         </Link>
         <span>›</span>
-        <span>{act?.id === 0 ? 'Prologue' : `Act ${act?.id}`}</span>
+        <span>{actLabel(act)}</span>
         <span>›</span>
         <span className="text-ink">{mission.id}</span>
       </nav>
@@ -166,7 +166,7 @@ export function MissionBrief() {
           {mission.kind === 'cue' && (
             <div className="max-w-[560px]">
               <CueCard
-                eyebrow={`${act?.id === 0 ? 'Prologue' : `Act ${act?.id}`} Cue · Boss challenge`}
+                eyebrow={`${actLabel(act)} Cue · Boss challenge`}
                 title={mission.title}
                 tags={[
                   ...keys.map((k) => keyName(parseKey(k))),
