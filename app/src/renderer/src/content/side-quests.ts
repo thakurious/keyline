@@ -12,10 +12,12 @@ import {
   SCALE_SWEEPS,
   SWEEPS,
   TRIALS,
+  TUNE_SWEEPS,
 } from '@shared/quests'
 import { chordSymbol, type Quality } from '@/engine/theory/chord'
 import { parseNote } from '@/engine/theory/note'
 import type { Rule } from '@/engine/unlock'
+import { TUNES, type Tune } from './melodies'
 import type { MissionItem, Quest, QuestGoal, QuestLine } from './types'
 
 /** What a quest says about each stage, the same for every quest of a kind. */
@@ -1296,6 +1298,56 @@ function trial(id: string): Quest {
   }
 }
 
+/** The melody library (docs/03 §6): each tune of `melodies.ts` in every key, with its chords. */
+function degreeShape(tune: Tune): string {
+  // The first three bars are enough to hear the shape (a pick-up bar counts as one). ↓ is an octave down, ↑ up.
+  return tune.tokens
+    .split('|')
+    .slice(0, 3)
+    .join(' ')
+    .split(/\s+/)
+    .filter((t) => t && !t.startsWith('r/'))
+    .map((t) => (t.split('/')[0] ?? '').replace(/_/g, '↓').replace(/\^/g, '↑'))
+    .join(' ')
+}
+
+function tuneQuest(id: string): Quest {
+  const def = TUNE_SWEEPS.find((s) => s.id === id)
+  const tune = TUNES.find((t) => t.id === id)
+  if (!def || !tune) throw new Error(`Unknown tune ${id}`)
+  const spec = (key: string) =>
+    ({
+      kind: 'melody',
+      key,
+      title: tune.title,
+      tokens: tune.tokens,
+      chords: tune.chords,
+      beatsPerBar: tune.beatsPerBar,
+      tune: tune.id,
+    }) as const
+  return {
+    id: `M.${id}`,
+    title: tune.title,
+    minutes: 20,
+    intro: [
+      `${tune.title} (${tune.source}) is in the public domain. As a shape, measured in scale degrees, it begins ${degreeShape(tune)}, which is why it can start on any note. ${tune.teaches}`,
+      'Sing the numbers first, away from the keyboard. Then play it in C with its chords, and then in a key you have never played it in, working from the shape and not from the notes. That second key is where the tune stops being notes and becomes a shape. The sweep takes it round all twelve.',
+    ],
+    goal: { kind: 'sweep', concept: def.concept, keys: def.keys },
+    firstSteps: [
+      {
+        spec: spec('C'),
+        instruction: `${tune.title} in C, with its chords. Notes that belong to the chord under them are coloured, and the others are passing notes. Sing the degree numbers as you play.`,
+      },
+      {
+        spec: spec('G'),
+        instruction: `Now in G. Do not read the note names: play the same shape from the new home note. The numbers are the same, and the fingers move across.`,
+      },
+    ],
+    unlock: { skill: 'melody.degrees', tier: 'bronze', keys: 2 },
+  }
+}
+
 const WHEEL_LABELS = [
   'C Ionian',
   'D Dorian',
@@ -1374,5 +1426,12 @@ export const QUEST_LINES: QuestLine[] = [
     framing:
       'Gold is for playing in time, and these are the proving grounds. Each trial takes one core skill and asks for it clean and on the beat at a ladder of tempos, a notch faster each time. A rung is cleared when every note is right and lands inside the timing window. Nothing is lost by failing a rung; you simply go round again.',
     quests: TRIALS.map((t) => trial(t.id)),
+  },
+  {
+    id: 'library',
+    title: 'Melody library',
+    framing:
+      'A melody is a shape, not a list of notes. Learn it in degrees and you have it in every key; learn it as note names and you have it in one. These are tunes in the public domain, each with its chords, to play in all twelve keys and sing as numbers on the way.',
+    quests: TUNE_SWEEPS.map((t) => tuneQuest(t.id)),
   },
 ]

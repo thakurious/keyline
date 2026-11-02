@@ -101,6 +101,7 @@ export function melodyExercise(spec: MelodySpec, ctx: GenContext) {
       title: spec.title ?? `A melody in ${keyName(key)}`,
       skills: [
         `melody.degrees@${keyId(key)}`,
+        ...(spec.tune ? [`melody.tune.${spec.tune}@${keyId(key)}`] : []),
         ...(spec.double ? ['orchestration.doubling'] : []),
         ...(spec.dynamics ? ['touch.shaping'] : []),
         ...(spec.register !== undefined ? ['orchestration.register'] : []),

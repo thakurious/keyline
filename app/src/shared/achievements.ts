@@ -16,6 +16,7 @@ import {
   sweepStage,
   sweepTiers,
   TRIALS,
+  TUNE_SWEEPS,
   trialStage,
 } from './quests'
 import { computeStreak, tierRank } from './rules'
@@ -385,6 +386,22 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'platinum',
     icon: 'metronome',
     progress: (c) => [trialsAt(c, 'gold'), TRIALS.length],
+  },
+  {
+    id: 'songbook',
+    title: 'Songbook',
+    description: 'Play one tune of the melody library in all twelve keys.',
+    tier: 'silver',
+    icon: 'note',
+    progress: (c) => [sweepsAt(c, 'bronze', TUNE_SWEEPS), 1],
+  },
+  {
+    id: 'whole-songbook',
+    title: 'The Whole Songbook',
+    description: 'Play every tune of the melody library in all twelve keys.',
+    tier: 'platinum',
+    icon: 'note',
+    progress: (c) => [sweepsAt(c, 'bronze', TUNE_SWEEPS), TUNE_SWEEPS.length],
   },
 ]
 

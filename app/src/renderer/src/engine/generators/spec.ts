@@ -70,6 +70,8 @@ export type GeneratorSpec =
       chords?: string[]
       /** Ear work: hear it first, the notes appear only afterwards. */
       hidden?: boolean
+      /** A tune of the melody library: playing it counts towards that tune's skill in this key. */
+      tune?: string
       /** Double every note an octave above (a melody in octaves) or below (a bass in octaves). */
       double?: 'up' | 'down'
       /** Dynamics, one per note (rests excluded): p, mf or f. Each note must land in its velocity band. */

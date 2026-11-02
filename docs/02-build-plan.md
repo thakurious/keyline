@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales, the chord collection, the harmony lab, the ear trials and the tempo trials done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests complete (all eight quest lines: 9 + 4 + 6 + 9 + 6 + 4 + 5 + 5 quests); hardware branches next |
 
 ## Where we are (2026-11-02)
 
@@ -36,7 +36,9 @@ rest of step 11 in this order, one part per commit:
    5. ~~**Harmony lab**~~ Done (2026-11-02). `content/side-quests.ts`: four sweeps and two sets.
    6. ~~**Ear trials**~~ Done (2026-11-02). `content/side-quests.ts`: four ladders.
    7. ~~**Tempo trials**~~ Done (2026-11-02). `content/side-quests.ts`: five trials.
-   8. The melody library.
+   8. ~~**Melody library**~~ Done (2026-11-02). `content/melodies.ts`: five tunes.
+
+   Side quests are complete: eight quest lines, 48 quests, 19 achievements.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -361,3 +363,20 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   - *Trials.* Major scale in C and natural minor in A (60 to 160 BPM, a note to the beat); the chords of C, I–V–vi–IV in C
     and the epic loop in A minor (60 to 120). Each opens on its concept at bronze.
   - *Rewards.* On the Beat (a third of a trial), Full Speed (a whole trial) and Metronome Mind (all five).
+- **Melody library** (`content/melodies.ts`; `M.ode-to-joy`, `M.twinkle`, `M.frere-jacques`, `M.amazing-grace`, `M.silent-night`):
+  - *Tunes as data.* A `Tune` is an id, title, source, degree tokens, a chord per bar and a line of teaching. Each is a
+    catalogue concept (`melody.tune.<id>`, made from `TUNES` in `engine/concepts.ts`) played in every major key as a
+    12-key sweep; the melody spec's new `tune` field records that skill alongside `melody.degrees`. The chord bed under
+    the tune is heard and colours the chord notes, as in Act III. A pick-up is written as a bar of rest ending in the
+    pick-up (as Amazing Grace already was), so the bars and chords line up.
+  - *Range limit.* A tune must fit 25 keys from all twelve tonics without the octave buttons, so it can span at most 13
+    semitones (24 minus the 12 other tonics). Auld Lang Syne (a fifth below the tonic to a sixth above) and the last line of
+    Frère Jacques (the dip below the tonic) don't, so Auld Lang Syne is left out and Frère Jacques ends after
+    "Sonnez les matines". A test checks every tune in every key.
+  - *What is in and out.* The vault holds twenty tunes as degree shapes only; the rhythms are in its staff images. This
+    commit writes out the five that Act III had already written out or that are well known (Ode to Joy and its
+    answer, the full Twinkle form, Frère Jacques, Amazing Grace, Silent Night). The rest, and the minor-mode and
+    exotic-scale tunes (Greensleeves, Scarborough Fair, Hava Nagila, Sakura), need their rhythms checked against the
+    engravings, and are still to add. Adding one is a `Tune` entry and its id in `TUNE_SWEEPS` (`shared/quests.ts`).
+  - *Unlock.* The melodies from degrees, at bronze in 2 keys (Act III teaches them). *Rewards:* Songbook (one tune in all twelve
+    keys) and The Whole Songbook (all of them).

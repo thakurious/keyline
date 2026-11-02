@@ -17,6 +17,7 @@ import {
   sweepStage,
   sweepTiers,
   TRIALS,
+  TUNE_SWEEPS,
   trialStage,
 } from './quests'
 
@@ -259,5 +260,29 @@ describe('tempo trials', () => {
     expect(earned(skills(160, TRIALS.slice(0, 1)))).toContain('full-speed')
     expect(earned(skills(160, TRIALS.slice(0, 1)))).not.toContain('metronome-mind')
     expect(earned(skills(160))).toContain('metronome-mind')
+  })
+})
+
+describe('melody library achievements', () => {
+  const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
+  const earned = (concepts: string[], on = keys) => {
+    const snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: Object.fromEntries(
+        concepts.flatMap((c) => on.map((k) => [`${c}@${k}`, { tier: 'bronze' as Tier }])),
+      ) as never,
+    }
+    return ACHIEVEMENTS.filter((a) => {
+      const [value, target] = a.progress({ snapshot, goalMinutes: 30, today: '2026-11-02' })
+      return value >= target
+    }).map((a) => a.id)
+  }
+
+  it('wants one tune in twelve keys, then all of them', () => {
+    const first = TUNE_SWEEPS[0]?.concept ?? ''
+    expect(earned([first], keys.slice(1))).not.toContain('songbook')
+    expect(earned([first])).toContain('songbook')
+    expect(earned([first])).not.toContain('whole-songbook')
+    expect(earned(TUNE_SWEEPS.map((s) => s.concept))).toContain('whole-songbook')
   })
 })

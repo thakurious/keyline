@@ -174,6 +174,15 @@ export function trialStage(best: number | null | undefined, rungs: number[]): Sw
   return null
 }
 
+/** The melody library's sweeps (docs/03 §6): each public-domain tune in every key. The tunes are in content/melodies.ts. */
+export const TUNE_SWEEPS: SweepDef[] = [
+  'ode-to-joy',
+  'twinkle',
+  'frere-jacques',
+  'amazing-grace',
+  'silent-night',
+].map((id) => ({ id, concept: `melody.tune.${id}`, keys: 12 }))
+
 /** The mode wheel: the seven modes on the white keys, each from its own note. */
 export const MODE_WHEEL: string[] = [
   'scale.major@C',

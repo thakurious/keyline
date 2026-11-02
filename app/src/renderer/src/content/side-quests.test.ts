@@ -9,6 +9,7 @@ import {
   SCALE_SWEEPS,
   SWEEPS,
   TRIALS,
+  TUNE_SWEEPS,
 } from '@shared/quests'
 import { describe, expect, it } from 'vitest'
 import { unlockRule } from '@/engine/campaign'
@@ -20,6 +21,7 @@ import { skillLabel, specForSkill } from '@/engine/review'
 import { ringOf } from '@/engine/theory/key'
 import type { ProgressView, Tier } from '@/engine/unlock'
 import { COURSE, MISSIONS, QUEST_LINES, QUESTS } from './index'
+import { TUNES } from './melodies'
 
 const KEYS25: [number, number] = [48, 72]
 
@@ -400,5 +402,63 @@ describe('tempo trials', () => {
       expect(ex?.skills, t.skill).toContain(t.skill)
       expect(ex && fitsRange(ex.targets, KEYS25), t.skill).toBe(true)
     }
+  })
+})
+
+describe('the melody library', () => {
+  const beats = (tokens: string) =>
+    tokens
+      .split(/\s+/)
+      .filter((t) => t && t !== '|')
+      .reduce((sum, t) => {
+        const m = /\/([whqes])(\.?)/.exec(t)
+        const base = { w: 4, h: 2, q: 1, e: 0.5, s: 0.25 }[m?.[1] as 'w'] ?? 0
+        return sum + (m?.[2] ? base * 1.5 : base)
+      }, 0)
+
+  it('has a quest for every tune, and a tune for every sweep', () => {
+    const library = QUEST_LINES.find((l) => l.id === 'library')?.quests ?? []
+    expect(library.map((q) => q.id)).toEqual(TUNE_SWEEPS.map((s) => `M.${s.id}`))
+    expect(TUNES.map((t) => t.id)).toEqual(TUNE_SWEEPS.map((s) => s.id))
+  })
+
+  for (const tune of TUNES) {
+    describe(tune.title, () => {
+      it('fills whole bars, with a chord for each', () => {
+        const total = beats(tune.tokens)
+        expect(total % tune.beatsPerBar, 'whole bars').toBe(0)
+        expect(tune.chords).toHaveLength(total / tune.beatsPerBar)
+      })
+
+      it('puts every bar line where the beats say, and fits every key without moving the octave', () => {
+        const bars = tune.tokens.split('|').map((b) => beats(b))
+        // Only the last bar may be short of a whole bar, never the others.
+        for (const b of bars.slice(0, -1)) expect(b).toBe(tune.beatsPerBar)
+        const c = conceptById(`melody.tune.${tune.id}`)
+        for (const key of c ? keysFor(c) : []) {
+          const ex = generate(c?.spec(key) as never, { range: KEYS25, seed: 1 })
+          expect(fitsRange(ex.targets, KEYS25), `${tune.id} in ${key}`).toBe(true)
+          expect(ex.octaveHint, `${tune.id} in ${key}`).toBe(0)
+          expect(ex.skills).toContain(`melody.tune.${tune.id}@${key}`)
+        }
+      })
+
+      it('has a source, a mode and teaching in teacher voice', () => {
+        expect(tune.source.length).toBeGreaterThan(8)
+        expect(tune.teaches.length).toBeGreaterThan(80)
+      })
+    })
+  }
+
+  it('keeps the degrees of the vault: Ode to Joy and Twinkle are the shapes it prints', () => {
+    const degrees = (id: string) =>
+      (TUNES.find((t) => t.id === id)?.tokens ?? '')
+        .split(/\s+/)
+        .filter((t) => t && t !== '|' && !t.startsWith('r'))
+        .map((t) => t.split('/')[0])
+        .join(' ')
+    expect(degrees('ode-to-joy').startsWith('3 3 4 5 5 4 3 2 1 1 2 3 3 2 2')).toBe(true)
+    expect(degrees('twinkle').startsWith('1 1 5 5 6 6 5 4 4 3 3 2 2 1')).toBe(true)
+    expect(degrees('frere-jacques').startsWith('1 2 3 1 1 2 3 1 3 4 5 3 4 5')).toBe(true)
   })
 })

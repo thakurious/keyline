@@ -1,3 +1,4 @@
+import { TUNES } from '@/content/melodies'
 import type { GeneratorSpec } from './generators/spec'
 import type { Quality } from './theory/chord'
 import { ALL_KEYS, type KeyId, parseKey } from './theory/key'
@@ -268,6 +269,27 @@ export const CONCEPTS: Concept[] = [
     path: 'main',
     spec: (key) => ({ kind: 'melody', key, tokens: '1/q 2/q 3/q 5/q | 4/q 3/q 2/h | 3/q 2/q 1/h' }),
   },
+  // The melody library (docs/03 §6): each tune is a concept, played in every key of its mode.
+  ...TUNES.map(
+    (tune): Concept => ({
+      id: `melody.tune.${tune.id}`,
+      label: tune.title,
+      family: 'melody',
+      keying: 'key',
+      modes: tune.mode === 'major' ? MAJOR : MINOR,
+      path: 'side',
+      spec: (key) => ({
+        kind: 'melody',
+        key,
+        title: tune.title,
+        tokens: tune.tokens,
+        chords: tune.chords,
+        beatsPerBar: tune.beatsPerBar,
+        tune: tune.id,
+      }),
+    }),
+  ),
+
   // Orchestration (Act V)
   {
     id: 'orchestration.register',
