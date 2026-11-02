@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Tick } from '@/components/game/reveal'
 import { cn } from '@/lib/cn'
 
 function Sparkline({ data }: { data: number[] }) {
@@ -40,7 +41,7 @@ export function StatTile({ label, value, unit, delta, trend, className }: StatTi
       <div className="text-label font-semibold text-ink-muted uppercase">{label}</div>
       <div className="flex items-baseline justify-between gap-2">
         <div className="font-mono text-data-xl font-medium tracking-[-0.02em] text-ink tabular">
-          {value}
+          {typeof value === 'number' ? <Tick value={value} /> : value}
           {unit && <span className="ml-0.5 text-[15px] text-ink-muted">{unit}</span>}
         </div>
         {delta && (

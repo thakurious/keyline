@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { useBecame, useIncrease } from '@/lib/motion'
 
 export type ProgressTone = 'brass' | 'sky' | 'success' | 'warning'
 
@@ -35,6 +36,7 @@ export function ProgressBar({
   className,
 }: ProgressBarProps) {
   const pct = clampPct(value, max)
+  const rising = useIncrease(value)
   return (
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)}>
       {(label || showValue) && (
@@ -56,7 +58,11 @@ export function ProgressBar({
         aria-label={typeof label === 'string' ? label : undefined}
       >
         <div
-          className={cn('h-full rounded-full transition-[width] duration-500 ease-out', FILL[tone])}
+          className={cn(
+            'relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-out',
+            FILL[tone],
+            rising && 'kl-shine',
+          )}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -87,10 +93,15 @@ export function ProgressRing({
   const circumference = 2 * Math.PI * r
   const fraction = clampPct(value, max) / 100
   const done = fraction >= 1
+  const closed = useBecame(done)
   const text = valueText ?? `${Math.round(fraction * 100)}%`
   return (
     <div
-      className={cn('relative inline-grid shrink-0 place-items-center', className)}
+      className={cn(
+        'relative inline-grid shrink-0 place-items-center rounded-full',
+        closed && 'kl-glow',
+        className,
+      )}
       style={{ width: size, height: size }}
       role="img"
       aria-label={`${label ?? 'Progress'}: ${text}`}

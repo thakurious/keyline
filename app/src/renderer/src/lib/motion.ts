@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { type MotionSetting, useSettings } from '@/stores/settings'
 
 /** Durations in seconds and easings, the same values as the CSS tokens in styles/app.css. */
@@ -35,4 +35,34 @@ export function useMotion(): MotionSetting {
     return () => query.removeEventListener('change', on)
   }, [])
   return effectiveMotion(setting, reduces)
+}
+
+/** True for `ms` after `value` goes up (not on first render), e.g. to flash a bar that has just filled. */
+export function useIncrease(value: number, ms = 1000): boolean {
+  const before = useRef(value)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const rose = value > before.current
+    before.current = value
+    if (!rose) return
+    setOn(true)
+    const t = window.setTimeout(() => setOn(false), ms)
+    return () => window.clearTimeout(t)
+  }, [value, ms])
+  return on
+}
+
+/** True for `ms` after `flag` turns from false to true (not on first render). */
+export function useBecame(flag: boolean, ms = 1600): boolean {
+  const before = useRef(flag)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const became = flag && !before.current
+    before.current = flag
+    if (!became) return
+    setOn(true)
+    const t = window.setTimeout(() => setOn(false), ms)
+    return () => window.clearTimeout(t)
+  }, [flag, ms])
+  return on
 }

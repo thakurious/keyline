@@ -419,6 +419,14 @@ up when its mastery rises, and the wedges come in one by one when it first appea
 achievement card sliding to the Achievements page, the codex card flip, the path of light between Acts, the hinged lock,
 and the exam certificate.
 
+**F-D, home and learning, is built in part.** The streak flame flickers (and burns low when the day is getting on
+and the goal is not met), the streak number pops when it changes; progress bars flash a shine when they fill and the
+daily ring glows when it closes; stat numbers count from their last value; heatmap cells and the Today sections rise
+in a wave; check-question answers pop a tick, shake a wrong choice and unfold the explanation; and "Hear it" on a figure
+lights the keys as they sound (one by one for a scale, together for a chord, step by step for a progression). Checked in
+the running app (the figure lighting). Not yet done: tasks ticking and sliding down the list, the chapter reading bar,
+the placement test bars, and a count-up on the home page's XP and rank numbers beyond the stat tiles.
+
 ### F5. Risks and decisions
 
 - **Dependency.** `motion` adds about 20–30 KB; approved. Keep imports to what is used so the bundle stays small.

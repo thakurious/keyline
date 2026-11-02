@@ -104,6 +104,23 @@ export function LiveFigure({
   // played since the figure was last cleared.
   const [played, setPlayed] = useState<Set<number>>(new Set())
   const [matched, setMatched] = useState(false)
+  const [lit, setLit] = useState<Set<number>>(new Set())
+  const timers = useRef<number[]>([])
+  const clearLit = () => {
+    for (const t of timers.current) window.clearTimeout(t)
+    timers.current = []
+    setLit(new Set())
+  }
+  const flash = (midis: number[], after: number, forMs: number) => {
+    timers.current.push(window.setTimeout(() => setLit(new Set(midis)), after))
+    timers.current.push(window.setTimeout(() => setLit(new Set()), after + forMs))
+  }
+  useEffect(
+    () => () => {
+      for (const t of timers.current) window.clearTimeout(t)
+    },
+    [],
+  )
   const lastIndex = useRef(index)
   useEffect(() => {
     if (lastIndex.current !== index) {
@@ -137,15 +154,33 @@ export function LiveFigure({
   }
   if (!view || !step) return null
 
+  // The keys light up as they sound, so the eye follows what the ear hears.
   const hear = (s = step) => {
     if (s.together) audio.playChord(s.notes.map((n) => n.midi))
     else audio.playPassage(s.notes.map((n, i) => ({ midi: n.midi, start: i * 0.32, dur: 0.3 })))
+    clearLit()
+    if (s.together)
+      flash(
+        s.notes.map((n) => n.midi),
+        0,
+        1500,
+      )
+    else for (const [i, n] of s.notes.entries()) flash([n.midi], i * 320, 300)
   }
   const hearAll = () => {
     if (view.steps.length === 1) return hear()
     audio.playPassage(
       view.steps.flatMap((s, i) => s.notes.map((n) => ({ midi: n.midi, start: i * 1.1, dur: 1 }))),
     )
+    clearLit()
+    view.steps.forEach((s, i) => {
+      timers.current.push(window.setTimeout(() => setIndex(i), i * 1100))
+      flash(
+        s.notes.map((n) => n.midi),
+        i * 1100,
+        1000,
+      )
+    })
   }
 
   const keys: Partial<Record<number, KeyState>> = {}
@@ -153,7 +188,7 @@ export function LiveFigure({
     keys[n.midi] = {
       role: n.role,
       label: n.label,
-      status: matched || played.has(mod12(n.midi)) ? 'correct' : undefined,
+      status: lit.has(n.midi) ? 'held' : matched || played.has(mod12(n.midi)) ? 'correct' : undefined,
     }
   }
 

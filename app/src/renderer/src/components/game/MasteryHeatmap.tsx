@@ -48,11 +48,14 @@ export function MasteryHeatmap({ rows, cols, values, legend = true }: MasteryHea
                   key={`${r}-${c}`}
                   title={`${r} ${c}: ${TIER_LABEL[tier]}`}
                   className={cn(
-                    'h-[26px] rounded-xs',
+                    'kl-rise h-[26px] rounded-xs',
                     tier === 'none' && 'bg-stage-200 shadow-[inset_0_0_0_1px_var(--color-line)]',
                     tier === 'platinum' && 'shadow-[inset_0_0_0_2px_var(--color-tier-platinum)]',
                   )}
-                  style={tier === 'none' ? undefined : { background: cellColor(v) }}
+                  style={{
+                    animationDelay: `${Math.min((ri + ci) * 14, 400)}ms`,
+                    ...(tier === 'none' ? {} : { background: cellColor(v) }),
+                  }}
                 />
               )
             })}

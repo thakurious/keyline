@@ -131,7 +131,7 @@ function PlayQuestion({
         </div>
       )}
       {first !== undefined && (
-        <div className="border-t border-line-soft pt-3 text-[14px]/[21px] text-ink-muted">
+        <div className="kl-rise border-t border-line-soft pt-3 text-[14px]/[21px] text-ink-muted">
           <Prose text={question.explain} />
         </div>
       )}

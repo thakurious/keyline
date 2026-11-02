@@ -106,13 +106,31 @@ export function LevelBar({ level, rank, nextRank, xp, next }: LevelBarProps) {
 export type StreakDay = 'done' | 'frozen' | 'today' | null
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-export function Streak({ days, best, week = [] }: { days: number; best?: number; week?: StreakDay[] }) {
+export function Streak({
+  days,
+  best,
+  week = [],
+  atRisk = false,
+}: {
+  days: number
+  best?: number
+  week?: StreakDay[]
+  /** Today's goal is not met yet and the day is getting on: the flame burns low. */
+  atRisk?: boolean
+}) {
   return (
     <div className="flex items-center gap-4">
-      <Icon name="flame" size={34} className="text-brass" />
+      <span
+        className={cn('kl-flicker inline-grid', atRisk && 'opacity-55')}
+        title={atRisk ? 'Practise today to keep the streak' : undefined}
+      >
+        <Icon name="flame" size={34} className="text-brass" />
+      </span>
       <div>
         <div className="flex items-baseline gap-2">
-          <span className="font-display text-[36px]/none font-medium text-ink">{days}</span>
+          <span key={days} className="kl-pop font-display text-[36px]/none font-medium text-ink">
+            {days}
+          </span>
           <span className="text-body-sm text-ink-muted">
             {days === 1 ? 'day' : 'days'} in a row{best ? ` · best ${best}` : ''}
           </span>

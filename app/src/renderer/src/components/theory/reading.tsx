@@ -230,6 +230,8 @@ export function QuizCard({
                     isSel &&
                     !isRight &&
                     'border-danger bg-[color-mix(in_oklab,var(--color-danger)_12%,var(--color-stage-200))]',
+                  answered && isSel && !isRight && 'kl-miss',
+                  answered && isSel && isRight && 'kl-glow',
                   answered && !isSel && !isRight && 'opacity-55',
                 )}
               >
@@ -243,14 +245,14 @@ export function QuizCard({
                   {String.fromCharCode(65 + i)}
                 </span>
                 <span className="flex-1">{o}</span>
-                {answered && isRight && <Icon name="check" size={16} className="text-success" />}
+                {answered && isRight && <Icon name="check" size={16} className="kl-pop text-success" />}
               </button>
             )
           })}
         </fieldset>
       )}
       {answered && explanation && (
-        <div className="border-t border-line-soft pt-3 text-[14px]/[21px] text-ink-muted">
+        <div className="kl-rise border-t border-line-soft pt-3 text-[14px]/[21px] text-ink-muted">
           <strong className={right ? 'text-success' : 'text-danger'}>
             {right ? 'Correct. ' : 'Not quite. '}
           </strong>

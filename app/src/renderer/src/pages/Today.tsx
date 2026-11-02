@@ -160,7 +160,7 @@ export function Today() {
         </Link>
       )}
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-6">
+      <section className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-6">
         <div className="col-span-2 flex min-w-0 flex-col gap-5 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_30%,var(--color-line))] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_12%,var(--color-stage-100))_0%,var(--color-stage-100)_55%)] p-7">
           {mission ? (
             <>
@@ -283,9 +283,17 @@ export function Today() {
         </div>
       </section>
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+      <section
+        className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6"
+        style={{ animationDelay: '80ms' }}
+      >
         <Panel eyebrow="Streak">
-          <Streak days={streak.days} best={streak.best} week={streak.week} />
+          <Streak
+            days={streak.days}
+            best={streak.best}
+            week={streak.week}
+            atRisk={streak.days > 0 && minutes < budget && new Date().getHours() >= 18}
+          />
           <p className="m-0 text-body-sm text-ink-muted">
             {streak.todayDone
               ? 'Today counts. See you tomorrow.'
@@ -376,7 +384,10 @@ export function Today() {
         </Panel>
       </section>
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-6">
+      <section
+        className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-6"
+        style={{ animationDelay: '160ms' }}
+      >
         <Panel eyebrow="Worth another look" title="Your weak spots">
           {weak.length ? (
             <>
