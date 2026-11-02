@@ -24,6 +24,8 @@ export interface Settings {
   /** Measured delay between hearing a click and the key arriving, in ms. Used when grading timing. */
   inputOffsetMs?: number
   instrument: string
+  /** Instruments the player has been shown as unlocked, so new ones can be pointed out. Unset until first load. */
+  seenInstruments?: string[]
   /** 0 to 1. */
   volume: number
   metronomeVolume: number

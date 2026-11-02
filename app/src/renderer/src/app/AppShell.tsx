@@ -1,5 +1,7 @@
 import { Outlet, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { INSTRUMENTS } from '@/audio/instruments'
+import { isUnlocked, newInstruments } from '@/audio/unlocks'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { dueSkills } from '@/engine/review'
@@ -51,6 +53,19 @@ export function AppShell() {
     else void navigate({ to: '/welcome' })
   }, [loaded, onboarded, calibration, snapshot, navigate])
 
+  // The first time, whatever is already open counts as seen: only what unlocks from now on is new.
+  const seen = useSettings((s) => s.seenInstruments)
+  useEffect(() => {
+    if (!loaded || seen) return
+    const open = INSTRUMENTS.filter((i) => isUnlocked(i.id, snapshot)).map((i) => i.id)
+    useSettings.getState().update({ seenInstruments: open })
+  }, [loaded, seen, snapshot])
+  const newSounds = newInstruments(
+    snapshot,
+    seen,
+    INSTRUMENTS.map((i) => i.id),
+  ).length
+
   const due = dueSkills(snapshot).length
   const newEntries = Object.values(snapshot.codex).filter((c) => !c.seen).length
   const nav = NAV.map((item) =>
@@ -58,7 +73,9 @@ export function AppShell() {
       ? { ...item, count: due }
       : item.to === '/codex' && newEntries
         ? { ...item, count: newEntries }
-        : item,
+        : item.to === '/orchestra' && newSounds
+          ? { ...item, count: newSounds }
+          : item,
   )
   return (
     <div className="flex h-full bg-stage-50">

@@ -128,7 +128,13 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   uprights, three harpsichords, two organs, two harps, tenor sax in three articulations, four recorders, ocarina,
   harmonica, vibraphone, balafon, marimba, chimes, wine glasses, kalimba and more). 72 packs, 1058 notes, 50 MB in all;
   every note decodes in the running app. `--only id,id` rebuilds a few. Still missing: a true celesta and a choir.
-- B5a (done 2026-11-02): **unlock rules and the Orchestra page.** `audio/unlocks.ts` gives 68 of the 78 instruments a rule:
+- B5a (done 2026-11-02): **unlock rules and the Orchestra page**, reordered the same day so the orchestra is built in
+  order: strings first (violins, violas, cellos, basses, then all together, then pizzicato, tremolo, spiccato),
+  woodwinds in score order (flute, oboe, clarinet, bassoon, piccolo), brass (horn, trumpet, trombone, tuba, then mutes),
+  then percussion, with the choir after the last of it; a test holds that order. The player can pick any unlocked
+  instrument from Settings, the Orchestra page or a picker in the play view. New instruments are marked (a count on the
+  Orchestra sidebar item, a notice on Today, a New badge on the card) until the player has looked.
+  Original wording: `audio/unlocks.ts` gives 68 of the 78 instruments a rule:
   pass a mission or Cue (most of them, spread over the Acts and style paths), reach a level, or reach a tier in a group of
   skills. Ten are free from the start. The Orchestra page (sidebar, Library) lists them by family with a Hear button, a
   Use button, and how to earn what is locked. Settings only offers unlocked instruments. Still to do: a celebration when

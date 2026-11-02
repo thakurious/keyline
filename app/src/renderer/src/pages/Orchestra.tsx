@@ -1,6 +1,7 @@
+import { useEffect } from 'react'
 import { audio } from '@/audio/engine'
 import { INSTRUMENTS, type InstrumentDef } from '@/audio/instruments'
-import { unlockStatus } from '@/audio/unlocks'
+import { newInstruments, unlockStatus } from '@/audio/unlocks'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -55,6 +56,22 @@ export function Orchestra() {
   const snapshot = useProgress((s) => s.snapshot)
   const current = useSettings((s) => s.instrument)
   const update = useSettings((s) => s.update)
+  const seen = useSettings((s) => s.seenInstruments)
+  const fresh = new Set(
+    newInstruments(
+      snapshot,
+      seen,
+      INSTRUMENTS.map((i) => i.id),
+    ),
+  )
+  // What is new stays marked while the player looks at it, and counts as seen once they leave.
+  useEffect(
+    () => () => {
+      const open = INSTRUMENTS.filter((i) => unlockStatus(i.id, useProgress.getState().snapshot).unlocked)
+      useSettings.getState().update({ seenInstruments: open.map((i) => i.id) })
+    },
+    [],
+  )
   const status = new Map(INSTRUMENTS.map((i) => [i.id, unlockStatus(i.id, snapshot)]))
   const owned = INSTRUMENTS.filter((i) => status.get(i.id)?.unlocked).length
 
@@ -110,6 +127,8 @@ export function Orchestra() {
                       {st.unlocked ? (
                         current === inst.id ? (
                           <Badge tone="sky">In use</Badge>
+                        ) : fresh.has(inst.id) ? (
+                          <Badge tone="brass">New</Badge>
                         ) : null
                       ) : (
                         <Icon name="lock" size={16} className="text-ink-faint" />

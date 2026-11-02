@@ -12,6 +12,13 @@ const passed = (...ids: string[]): Snapshot => ({
   ),
 })
 
+/** Where a mission falls in the course: the Acts in order, then the style paths and branches. */
+const order = (id: string) => COURSE.flatMap((a) => a.missions.map((m) => m.id)).indexOf(id)
+const at = (instrument: string) => {
+  const rule = UNLOCKS[instrument]
+  return rule?.kind === 'mission' ? order(rule.mission) : Number.NaN
+}
+
 describe('instrument unlocks', () => {
   it('only name instruments and missions that exist', () => {
     const instruments = new Set(INSTRUMENTS.map((i) => i.id))
@@ -29,9 +36,9 @@ describe('instrument unlocks', () => {
   })
 
   it('opens with a passed mission and says how to earn what is shut', () => {
-    expect(isUnlocked('violas', EMPTY_SNAPSHOT)).toBe(false)
-    expect(unlockStatus('violas', EMPTY_SNAPSHOT).how).toBe('Pass 2.C, The Long Road Home.')
-    expect(isUnlocked('violas', passed('2.C'))).toBe(true)
+    expect(isUnlocked('string-orchestra', EMPTY_SNAPSHOT)).toBe(false)
+    expect(unlockStatus('string-orchestra', EMPTY_SNAPSHOT).how).toBe('Pass 2.C, The Long Road Home.')
+    expect(isUnlocked('string-orchestra', passed('2.C'))).toBe(true)
     expect(isUnlocked('piano', EMPTY_SNAPSHOT)).toBe(true)
   })
 
@@ -57,5 +64,23 @@ describe('instrument unlocks', () => {
       skills: { 'rhythm.a@C': skill('silver'), 'rhythm.b@C': skill('silver'), 'rhythm.c@C': skill('bronze') },
     }
     expect(unlockStatus('marimba-vcsl', snap)).toMatchObject({ unlocked: true, progress: [2, 2] })
+  })
+
+  it('builds the orchestra in order: sections in score order, then the sections themselves', () => {
+    const chains = {
+      strings: ['violins', 'violas', 'cellos', 'basses', 'string-orchestra'],
+      woodwinds: ['flute-vsco', 'oboe', 'clarinet-vsco', 'bassoon'],
+      brass: ['horn-vsco', 'trumpet-vsco', 'trombone', 'tuba'],
+      percussion: ['timpani', 'glockenspiel', 'xylophone', 'marimba', 'vibraphone', 'tubular-bells'],
+    }
+    for (const [section, ids] of Object.entries(chains)) {
+      const places = ids.map(at)
+      expect(places.every(Number.isFinite), section).toBe(true)
+      expect(places, section).toEqual([...places].sort((a, b) => a - b))
+    }
+    // Each section starts no earlier than the one before it, and the choir comes after the last of the percussion.
+    const starts = Object.values(chains).map((ids) => at(ids[0] as string))
+    expect(starts).toEqual([...starts].sort((a, b) => a - b))
+    expect(at('choir')).toBeGreaterThanOrEqual(at('tubular-bells'))
   })
 })

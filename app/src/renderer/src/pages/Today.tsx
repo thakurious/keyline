@@ -3,6 +3,8 @@ import type { DailyTask } from '@shared/progress'
 import { computeStreak, levelFor, rankFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCampaign, useWeekly } from '@/app/useProgressView'
+import { INSTRUMENTS } from '@/audio/instruments'
+import { newInstruments } from '@/audio/unlocks'
 import { AchievementCard, LevelBar, MasteryBadge, Streak } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { SetupNotice } from '@/components/setup/SetupNotice'
@@ -35,11 +37,13 @@ export function Today() {
   const calibration = useSettings((s) => s.calibration)
   const budget = useSettings((s) => s.dailyBudgetMin)
   const playerName = useSettings((s) => s.playerName)
+  const seenInstruments = useSettings((s) => s.seenInstruments)
   const snapshot = useProgress((s) => s.snapshot)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const { status } = useCampaign()
   const weekly = useWeekly()
   const today = localDate()
+  const newSounds = INSTRUMENTS.filter((i) => newInstruments(snapshot, seenInstruments, [i.id]).length)
   const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
 
   const play = (config: SessionConfig) => {
@@ -135,6 +139,26 @@ export function Today() {
       />
 
       <SetupNotice />
+
+      {newSounds.length > 0 && (
+        <Link
+          to="/orchestra"
+          className="flex items-center gap-3 rounded-md border border-brass/35 bg-brass/10 px-5 py-3 text-body text-ink no-underline"
+        >
+          <Icon name="sparkle" size={18} className="text-brass" />
+          <span>
+            <strong className="font-semibold">
+              {newSounds.length === 1 ? 'A new instrument' : `${newSounds.length} new instruments`}
+            </strong>{' '}
+            joined your orchestra:{' '}
+            {newSounds
+              .slice(0, 3)
+              .map((i) => i.label)
+              .join(', ')}
+            {newSounds.length > 3 ? ' and more' : ''}.
+          </span>
+        </Link>
+      )}
 
       <section className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-6">
         <div className="col-span-2 flex min-w-0 flex-col gap-5 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_30%,var(--color-line))] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_12%,var(--color-stage-100))_0%,var(--color-stage-100)_55%)] p-7">

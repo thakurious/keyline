@@ -12,79 +12,82 @@ const M = (mission: string): Unlock => ({ kind: 'mission', mission })
 const L = (level: number): Unlock => ({ kind: 'level', level })
 
 /**
- * The orchestra fills as the course goes on: each Act brings the sounds it is about, the Cues bring the big ones, and a
- * few come from keeping at it (level) or from a skill (clean ear and rhythm work).
+ * The orchestra fills in the order a composer builds one: the strings first, as the core, then the woodwinds, the brass
+ * and last the percussion, each section in score order (violins, violas, cellos, basses; flute, oboe, clarinet,
+ * bassoon; horn, trumpet, trombone, tuba), and the choir with the final Cue. Keyboards, harps and instruments from
+ * other traditions are sprinkled between, a few come from keeping at it (level) and one from a skill.
  */
 export const UNLOCKS: Record<string, Unlock> = {
-  // Act I, the Sketchbook: a simple piano, recorders, tuned percussion, then the first strings with the Title Card.
+  // Keyboards, the instruments you sketch with.
   'upright-piano': M('1.3'),
-  'recorder-soprano': M('1.6'),
-  xylophone: M('1.6'),
-  'recorder-alto': M('1.7'),
-  marimba: M('1.9'),
-  ocarina: M('1.9'),
-  violins: M('1.C'),
-  'string-orchestra': M('1.C'),
-  // Act II, the Chord Chart: keyboards, then the rest of the strings.
-  'upright-yamaha': M('2.2'),
-  'organ-soft': M('2.4'),
+  'upright-yamaha': M('1.7'),
+  'organ-soft': M('2.1'),
+  kawai: M('2.4'),
   'harpsichord-italian': M('2.6'),
-  kawai: M('2.8'),
+  steinway: M('2.8'),
   'harpsichord-flemish': M('2.9'),
   'pipe-organ': M('2.10'),
-  violas: M('2.C'),
-  cellos: M('2.C'),
-  basses: M('2.C'),
-  steinway: M('2.C'),
-  // Act III, the Theme: melody instruments.
-  'dan-tranh': M('3.4'),
-  kalimba: M('3.4'),
-  oboe: M('3.5'),
+  'harpsichord-french': M('3.3'),
+  organ: M('E.1'),
+  'renaissance-organ': M('D.C'),
+  // Strings, Acts I and II: the sections one at a time, then all together, then the ways of playing.
+  violins: M('1.C'),
+  violas: M('2.2'),
+  cellos: M('2.5'),
+  basses: M('2.8'),
+  'string-orchestra': M('2.C'),
+  'strings-pizz': M('2.10'),
+  'strings-trem': M('3.6'),
+  'strings-spic': M('3.8'),
+  'solo-violin': M('D.1'),
+  // Woodwinds, Act III, in score order; the saxophone comes with the colour of Act IV.
+  'flute-vsco': M('3.1'),
+  'flute-stac': M('3.2'),
+  oboe: M('3.4'),
   'oboe-stac': M('3.5'),
-  'tenor-sax': M('3.6'),
-  'folk-harp': M('3.8'),
+  'clarinet-vsco': M('3.6'),
+  'clarinet-stac': M('3.7'),
+  bassoon: M('3.8'),
+  piccolo: M('3.C'),
   celesta: M('3.C'),
-  'concert-harp': M('3.C'),
-  // Act IV, Colour: bells, mutes, shimmer.
-  vibraphone: M('4.1'),
-  'vibraphone-hard': M('4.1'),
+  'tenor-sax': M('4.2'),
+  'tenor-sax-straight': M('4.8'),
+  'tenor-sax-stac': M('T.C'),
+  // Harps and the sounds that come with colour, Act IV.
+  'folk-harp': M('4.3'),
   'harp-vsco': M('4.4'),
-  'hand-chimes': M('4.4'),
+  'concert-harp': M('4.4'),
+  // Brass, Act IV, in score order: horn, trumpet, trombone, tuba, then the mutes.
+  'horn-vsco': M('4.1'),
+  'trumpet-vsco': M('4.3'),
+  trombone: M('4.5'),
   'horn-muted': M('4.6'),
   'trumpet-muted': M('4.6'),
-  'flute-vsco': M('4.8'),
-  'tenor-sax-straight': M('4.8'),
-  'tubular-glockenspiel': M('4.9'),
-  'wine-glasses': M('4.9'),
-  'harpsichord-french': M('4.C'),
-  // Act V, the Score: the rest of the orchestra.
-  piccolo: M('5.1'),
-  bassoon: M('5.1'),
-  'strings-pizz': M('5.3'),
-  'strings-spic': M('5.3'),
-  'clarinet-vsco': M('5.4'),
-  'flute-stac': M('5.8'),
-  'clarinet-stac': M('5.8'),
-  tuba: M('5.5'),
-  timpani: M('5.6'),
-  'strings-trem': M('5.6'),
-  trombone: M('5.7'),
-  'horn-vsco': M('5.7'),
-  'trumpet-vsco': M('5.7'),
-  'trumpet-harmon': M('5.7'),
-  'tubular-bells': M('5.C'),
-  glockenspiel: M('5.C'),
+  tuba: M('4.7'),
+  'trumpet-harmon': M('4.8'),
+  // Percussion, Act V: timpani first, then the tuned percussion, and the bells for the Main Titles.
+  timpani: M('5.1'),
+  glockenspiel: M('5.3'),
+  xylophone: M('5.4'),
+  marimba: M('5.5'),
+  vibraphone: M('5.6'),
+  'vibraphone-hard': M('5.7'),
+  'hand-chimes': M('5.8'),
+  'tubular-bells': M('5.9'),
+  'tubular-glockenspiel': M('5.C'),
   choir: M('5.C'),
-  // Style paths, one sound each.
-  organ: M('E.1'),
+  // Instruments from other traditions, with the part of the course they suit.
+  'recorder-soprano': M('1.6'),
+  'recorder-alto': M('1.7'),
+  ocarina: M('1.9'),
+  'dan-tranh': M('3.4'),
+  kalimba: M('3.4'),
   balafon: M('E.C'),
   'recorder-tenor': M('W.2'),
   psaltery: M('W.C'),
+  'wine-glasses': M('W.C'),
   'recorder-bass': M('T.2'),
   'vibraphone-bowed': M('T.3'),
-  'tenor-sax-stac': M('T.C'),
-  'solo-violin': M('D.1'),
-  'renaissance-organ': M('D.C'),
   // Earned by keeping at it, or by a skill.
   harmonica: L(3),
   'marimba-vcsl': { kind: 'skills', prefix: 'rhythm', label: 'rhythm', tier: 'silver', count: 2 },
@@ -145,4 +148,10 @@ export function unlockStatus(id: string, snapshot: Snapshot): UnlockStatus {
 
 export function isUnlocked(id: string, snapshot: Snapshot): boolean {
   return unlockStatus(id, snapshot).unlocked
+}
+
+/** Unlocked instruments the player has not been shown yet; `seen` is what they were last shown. */
+export function newInstruments(snapshot: Snapshot, seen: string[] | undefined, ids: string[]): string[] {
+  if (!seen) return []
+  return ids.filter((id) => !seen.includes(id) && isUnlocked(id, snapshot))
 }
