@@ -15,7 +15,7 @@ player hears or can do. Three risks follow:
 
 v0.2 turns progress into something the player can *hear and keep*, and makes the instruments the spine of it.
 
-## 2. The five improvements
+## 2. The six improvements
 
 | # | Feature | Player-facing promise | Size |
 |---|---|---|---|
@@ -24,8 +24,9 @@ v0.2 turns progress into something the player can *hear and keep*, and makes the
 | C | **Your Film** | You score one film with your own playing, and watch it grow | L |
 | D | **The Key Map** | 24 territories to claim, one per key | S |
 | E | **Flow: combo and dynamic backing band** | Playing well makes the music itself richer | M |
+| F | **Motion: animation and feedback everywhere** | Every reward, unlock and success is felt, not just shown | L |
 
-Order of build: **A → B → D → C → E**. B before C because the Film plays its layers through the instruments.
+Order of build: **A → B → D → C → E**, with **F** started early (its foundation, §7b, comes with M1) and rolled out screen by screen alongside the others. B before C because the Film plays its layers through the instruments.
 D is small and sits on existing data, so it can ship alongside B.
 
 ---
@@ -234,6 +235,169 @@ setting to turn it off.
 
 ---
 
+## 7b. F: Motion and feedback
+
+**Goal.** The app should feel alive and responsive: playing, earning and unlocking are *felt*. Today almost nothing
+moves. A survey of the code (2026-11-02) found no animation library and only CSS transitions on progress bars and
+rings (`transition-[width]`, `stroke-dashoffset`), button hovers, toggles, key-map fills and the keyboard's key
+highlights (75 ms), plus one global `prefers-reduced-motion` rule that zeroes durations. Rewards (XP, stars, tier-ups,
+level, achievements, codex entries, instruments) appear as static text.
+
+### F1. Principles
+
+1. **Motion answers an action or marks a reward.** No decoration for its own sake, and nothing that moves while the
+   player is trying to play. Never block input: any sequence can be skipped with a key or a click.
+2. **Fast and interruptible.** Micro-feedback 80–200 ms, transitions 200–350 ms, reward moments 600–1500 ms. A new
+   event may interrupt the last one.
+3. **Paired with sound.** Each reward moment has a small sound (built from the app's own instruments: a chime, a swell,
+   a pluck) so the two reinforce each other. A setting turns UI sounds off.
+4. **Accessible.** `prefers-reduced-motion` and a Settings switch replace movement with a quick fade or an instant
+   state change. Nothing flashes more than three times a second. Colour is never the only signal.
+5. **Cheap.** Animate `transform`, `opacity` and canvas only. Hold 60 fps on the play view with audio running (check
+   with the Performance panel and a Playwright trace). Particle effects run on one shared canvas and stop when idle.
+6. **One language.** Motion tokens in the design system (durations, easings, springs) so every animation feels the same.
+
+### F2. Technical approach
+
+- **Library.** Use the `motion` package (the successor to Framer Motion; small, supports layout and enter/exit animation
+  in React) for UI choreography, CSS keyframes for simple loops, and a single small canvas layer (hand-written
+  particles, about 150 lines) for confetti, sparks and glow. No Lottie: files add weight and assets to maintain.
+  *Decision needed if you would rather stay dependency-free: CSS and Web Animations alone can do most of this, at the
+  cost of more code for sequencing and enter/exit.*
+- **Motion tokens.** `--motion-fast: 120ms`, `--motion-base: 240ms`, `--motion-slow: 480ms`, easings (`out`, `in-out`,
+  `spring`) and spring presets, in `styles/app.css` next to the colour tokens, mirrored in a `lib/motion.ts` for the
+  library. Add them to the component gallery.
+- **A reward queue.** One `useCelebrations` store holds events (`xp`, `level`, `tier`, `star`, `achievement`, `codex`,
+  `instrument`, `streak`, `weekly`, `film-layer`). A `<CelebrationLayer />` in the app shell plays them one after
+  another in a fixed priority (XP, then stars, tier-ups, level, then the rarer unlocks), merges duplicates ("+3 more")
+  and drops to a toast-sized form if the player has moved on. Pages push events instead of animating themselves, so the
+  same reward looks the same wherever it is earned.
+- **Page and list transitions.** A shared `<Reveal>` and `<Stagger>` for entering lists; route changes use a short fade
+  and 8 px rise, never a slide that moves the layout.
+- **Sound.** `audio/ui-sounds.ts` plays short cues through the engine on its own bus, with their own volume.
+- **Testing.** Playwright screenshots at the end state, plus a recorded video of each reward flow for review, and a
+  test that every animated component respects the reduced-motion switch.
+
+### F3. Where animation goes
+
+Priority: **A** = foundation of the feel, build first. **B** = high value, build in the same release. **C** = polish.
+
+**Playing (the heart of the app)**
+
+| Moment | Today | Proposed | Pri |
+|---|---|---|---|
+| Key pressed on the on-screen keyboard | Colour change, 75 ms | Soft depress (translate 1–2 px) and a short glow in the note's role colour; release eases back | A |
+| Correct note hit | Colour change | A pulse ring on the hit note and a rising "tick" on the judgement line; a streak of hits builds a glow along the lane | A |
+| Wrong or missed note | Colour change | A short horizontal shake of the note and a dim flash; never harsh, never repeated | A |
+| Falling notes (lane) | Moves | Notes ease in at the top, fade in the last 10% of their path; the target row breathes on beat in tempo mode | B |
+| Count-in | Numbers | Number scales in and out with the beat, the lane dims then brightens on "go" | B |
+| Combo and flow (E) | None | A multiplier that ticks up with a pop; lane edge glows brighter with each tier; layers of the backing fade in one at a time | A |
+| Judgement / chord readout | Text swap | Cross-fade with a 4 px rise; the chord name settles into place | C |
+| Hint reveals (difficulty hints) | Appear | Fade and slide from the keyboard | C |
+
+**Results and rewards**
+
+| Moment | Today | Proposed | Pri |
+|---|---|---|---|
+| Stars on a result | Static | Stars fill one by one with a ring burst and rising chimes; a full 3★ adds sparks | A |
+| XP gained | `+N XP` text | Number counts up, flies to the XP bar in the header, and the bar fills with a shine sweep | A |
+| Level up | A line of text | Full-width banner: the number rolls over, a soft radial light, a rank-title change if the rank changed | A |
+| Skill tier-up (Bronze to Platinum) | A list of chips | Medal shape draws in (stroke), flips to its metal colour, and settles with a glint; several at once stack and fan out | A |
+| Achievement earned | A card in a list | A card slides in from the side with a metal sheen sweep, then docks to Achievements with a count bump | A |
+| Mood Codex entry unlocked | Count on the nav item | The entry card flips from a sealed card to its art; the sidebar item's count pops | B |
+| Instrument unlocked | Count on the Orchestra item and a notice | The instrument's seat lights up on the Orchestra page, with a short played note on the instrument itself (it *sounds* when earned) | A |
+| Film layer added (C) | n/a | The new lane slides into the reel with a waveform drawing in as it plays | A |
+| Weekly challenge complete | Text | A banner with a ring closing and a larger burst | B |
+| Cue (boss) cleared | Card | A cinematic: letterbox bars slide in, the title card plays, the stars and the score appear, then the bars slide away | A |
+| Act exam passed | Card | A certificate that unrolls, with the Act's seal stamped on it | B |
+
+**Home and progress**
+
+| Moment | Proposed | Pri |
+|---|---|---|
+| Streak flame | Flame flickers gently, bursts when the day's goal is met, and dims with a small "ember" when at risk | A |
+| Daily goal ring | Fills with an easing and a pulse when it closes; a tick animates into each completed daily task | A |
+| Daily task completed | The row ticks, strikes through softly, and slides to the bottom; XP chip pops | B |
+| Today page entry | Cards rise in with a 40 ms stagger, once per session | C |
+| Numbers (XP, minutes, counts) | Count up from the previous value on change, never from zero | B |
+| Heatmaps (Progress) | Cells light up in a wave when the page opens; a cell that levelled up since last visit pulses | B |
+| Level bar | Fill transition plus a shine; an empty-to-first-fill animation for new players | B |
+
+**Course map and the Key Map (D)**
+
+| Moment | Proposed | Pri |
+|---|---|---|
+| Mission node state change (locked, current, done) | Lock opens (a hinge and a click), the path to the next node draws itself | A |
+| Key territory change (fog, seen, claimed, fortified, crowned) | Fog dissolves, the key fills outward from its centre, a flag rises for Platinum; claiming a key sweeps a light round the circle | A |
+| Acts and style paths unlocking | A thread of light travels the path to the new section, which fades up | B |
+| Hovering a node | Lifts 2 px with a shadow; the brief preview slides in | C |
+| Side quest line progress | Bronze, Silver and Gold pips fill in turn | B |
+
+**The Orchestra (B)**
+
+| Moment | Proposed | Pri |
+|---|---|---|
+| Opening the page | Seats appear section by section in score order, each with a tiny settle; locked seats are dim silhouettes | B |
+| Hear | The card's ring pulses with the sound's envelope; the family icon breathes | B |
+| Use (switch instrument) | The "In use" badge slides between cards, and the picker in the play view shows the instrument's name sliding in | C |
+| Locked card progress | The bar fills when a skill or level moves, with a pulse at the finish line | C |
+
+**Theory and learning**
+
+| Moment | Proposed | Pri |
+|---|---|---|
+| Check question answered | The chosen option settles; right answers get a green tick that draws in, wrong ones a soft shake and the explanation unfolds | A |
+| Live figures (keyboard, circle, progression) | Notes light in sequence when "Hear it" plays, following the sound | A |
+| Chapter progress | A reading bar along the top and a small seal when the chapter is marked read | B |
+| Callouts and tables | Expand with a height and fade transition (the chevron already rotates) | C |
+| Glossary and term popovers | Scale and fade from the term | C |
+| Placement test | Result bars grow in; passed chapters tick one after another | B |
+
+**Practice, review and music**
+
+| Moment | Proposed | Pri |
+|---|---|---|
+| Practice builder | Chosen options slide into a summary card; "Surprise me" shuffles with a dice-like flutter | C |
+| Review rating (Again, Hard, Good, Easy) | The card flips away in the colour of the rating; due count ticks down | B |
+| Import a MIDI file | A progress sweep, then the sections split apart like a deck of cards | B |
+| Export | A small file icon flies to the corner with a check | C |
+
+**Onboarding and settings**
+
+| Moment | Proposed | Pri |
+|---|---|---|
+| Welcome and first session (A) | The hook tune's notes light as they sound; the first take ends with a short "your film begins" title | A |
+| Keyboard measuring | The measured range highlights on the keyboard; the confirm check draws in | B |
+| Calibration | Pulse rings on each click, a needle settling on the measured offset | B |
+| Switches, sliders, selects | Existing transitions, with a spring on the toggle knob | C |
+
+**Everywhere**
+
+- Buttons: a 1 px press-in and a ripple of light, loading states as a shimmer, never a spinner on top of a blank screen.
+- Toasts and notices: slide in from the top-right, hover pauses them.
+- Empty states: a small looping illustration or note animation that invites the first action.
+- Focus: an animated focus ring that grows into place (keyboard users only).
+- Sounds: every reward in the lists above gets a matching cue.
+
+### F4. Phases
+
+| Phase | Contents | Exit check |
+|---|---|---|
+| F-A, foundation | Motion tokens, `motion` added, `useCelebrations` and `CelebrationLayer`, UI sound bus, reduced-motion setting, gallery page | A test reward plays, can be skipped, and respects reduced motion |
+| F-B, play and results | Key press, hit and miss feedback, stars, XP count and fly, level up, tier-up medal | Play view holds 60 fps; the results screen sequence is under 4 s and skippable |
+| F-C, unlocks | Achievement, codex, instrument, Cue cinematic, Key Map and Orchestra reveals | Each unlock type plays from a seeded profile and is captured on video |
+| F-D, home and learning | Streak, ring, daily tasks, number counting, heatmaps, check-question feedback, figure playback | Reviewed on video; reduced motion tested |
+| F-E, polish | The "C" rows, empty states, focus and button polish | Gallery shows every pattern; no regression in bundle size beyond an agreed budget |
+
+### F5. Risks and decisions
+
+- **Dependency.** `motion` adds about 20–30 KB; accept, or do it with CSS and the Web Animations API.
+- **Performance.** The play view is the priority: animation there must not delay audio. Everything animated runs off the main audio path and drops frames before it drops notes.
+- **Too much.** Reward fatigue is real. The queue merges and caps sequences, and a Settings choice offers *Full*, *Reduced*
+  and *Minimal* motion.
+- **Sound.** UI sounds add a second audio layer. They sit on their own quiet bus and respect the instrument volume.
+- **Testing by eye.** Animation quality needs a human; the plan is video review at each phase, not only tests.
+
 ## 8. Supporting items (smaller, build alongside)
 
 - **Welcome-back session.** After a gap, offer a 3-minute review instead of the full due list.
@@ -250,6 +414,9 @@ setting to turn it off.
 | M2 | B4–B7, D | Instruments unlock by rules; Key Map visible and correct |
 | M3 | C1–C5 | A Cue's take is stored, replays through unlocked instruments, and the then-and-now view works |
 | M4 | C6–C7, E | Screening plays; flow mode behaves |
+| M1b | F-A, F-B | Reward queue and play-feedback animation in; reduced motion respected |
+| M2b | F-C | Every unlock type animates (instruments, codex, achievements, Key Map) |
+| M4b | F-D, F-E | Home, learning and polish animations in; video review passes |
 | M5 | Welcome-back, mutation drills | Retention review (see §10) |
 
 Each milestone ends with the usual checks (`pnpm lint`, `typecheck`, `test`, `build`) and a Playwright run of the new
@@ -263,6 +430,9 @@ until the third session, and the point where players stop. If the numbers do not
 count of features.
 
 ## 11. Open questions for the product owner
+
+0. Motion (§7b): is a small animation dependency (`motion`, about 20–30 KB) acceptable, or CSS only? And should UI sounds
+   be on by default?
 
 1. Is the app **commercial**? That decides whether Creative Commons Sampling Plus or share-alike sources are usable,
    and whether attribution pages are enough.
