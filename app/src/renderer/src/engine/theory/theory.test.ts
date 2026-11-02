@@ -13,7 +13,7 @@ import {
 } from './chord'
 import { ALL_KEYS, CIRCLE, keyName, parseKey, relative, signature } from './key'
 import { noteText, parseNote, pc, toMidi, transpose } from './note'
-import { diatonicChord, numeralOf, parseNumeral } from './numeral'
+import { diatonicChord, isSpecialNumeral, numeralOf, parseNumeral } from './numeral'
 import { leftHandFingering, rightHandFingering, scaleNotes } from './scale'
 
 const spell = (notes: { letter: string; acc: number }[]) =>
@@ -310,5 +310,52 @@ describe('the chord collection', () => {
         expect(Math.max(...midis), `${root} ${quality}`).toBeLessThanOrEqual(72)
       }
     }
+  })
+})
+
+describe('the harmony lab numerals', () => {
+  const tones = (numeral: string, key: string) =>
+    chordTones(parseNumeral(numeral, parseKey(key)))
+      .map((t) => noteText(t.note))
+      .join(' ')
+
+  it('writes secondary dominants as the dominant of another degree', () => {
+    expect(tones('V7/V', 'C')).toBe('D F♯ A C')
+    expect(tones('V/V', 'C')).toBe('D F♯ A')
+    expect(tones('V7/ii', 'C')).toBe('A C♯ E G')
+    expect(tones('V7/vi', 'C')).toBe('E G♯ B D')
+    expect(tones('vii°7/V', 'C')).toBe('F♯ A C E♭')
+    expect(tones('V7/iv', 'Am')).toBe('A C♯ E G')
+    expect(tones('V7/V', 'F♯')).toBe('G♯ B♯ D♯ F♯')
+  })
+
+  it('keeps a slash and a digit as a bass note', () => {
+    expect(parseNumeral('IV/1', parseKey('C')).bass).toEqual(parseNote('C'))
+  })
+
+  it('writes the Neapolitan as ♭II, in first inversion for N6', () => {
+    expect(tones('N6', 'Cm')).toBe('D♭ F A♭')
+    expect(parseNumeral('N6', parseKey('Cm')).inversion).toBe(1)
+    expect(parseNumeral('N', parseKey('Cm')).inversion).toBeUndefined()
+    expect(tones('N6', 'Am')).toBe('B♭ D F')
+  })
+
+  it('writes the three augmented sixths on the flat sixth, in root position', () => {
+    expect(tones('It+6', 'Cm')).toBe('A♭ C F♯')
+    expect(tones('Ger+6', 'Cm')).toBe('A♭ C E♭ F♯')
+    expect(tones('Fr+6', 'Cm')).toBe('A♭ C D F♯')
+    expect(tones('Ger+6', 'Am')).toBe('F A C D♯')
+    expect(parseNumeral('Ger+6', parseKey('Cm')).inversion).toBe(0)
+    expect(chordSymbol(parseNumeral('Ger+6', parseKey('Cm')))).toBe('A♭ Ger+6')
+  })
+
+  it('writes the tritone substitute as a dominant seventh on ♭II', () => {
+    expect(tones('subV7', 'C')).toBe('D♭ F A♭ C♭')
+    expect(tones('♭II7', 'C')).toBe('D♭ F A♭ C♭')
+  })
+
+  it('knows which numerals it cannot write back', () => {
+    for (const n of ['V7/V', 'vii°7/ii', 'N6', 'It+6', 'subV7']) expect(isSpecialNumeral(n), n).toBe(true)
+    for (const n of ['V7', '♭II7', 'IV/1', 'ii7']) expect(isSpecialNumeral(n), n).toBe(false)
   })
 })

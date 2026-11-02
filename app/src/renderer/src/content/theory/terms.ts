@@ -64,6 +64,9 @@ const QUALITY_ENTRY: Record<Quality, string> = {
   polyWhole: 'polychord',
   polyFlat7: 'polychord',
   polyTritone: 'polychord',
+  it6: 'augmented-sixth',
+  fr6: 'augmented-sixth',
+  ger6: 'augmented-sixth',
 }
 
 const SPOKEN_QUALITY: Record<Quality, string> = {
@@ -102,6 +105,9 @@ const SPOKEN_QUALITY: Record<Quality, string> = {
   polyWhole: 'polychord',
   polyFlat7: 'polychord',
   polyTritone: 'polychord',
+  it6: 'Italian sixth',
+  fr6: 'French sixth',
+  ger6: 'German sixth',
 }
 
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh']

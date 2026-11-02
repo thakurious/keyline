@@ -228,3 +228,73 @@ describe('spread (open) voicings', () => {
     expect(ex.targets[0]?.prompt).toBe('C added ninth, spread')
   })
 })
+
+describe('progressions with harmony-lab steps', () => {
+  const symbols = (ex: ReturnType<typeof generate>) => ex.targets.map((t) => t.chord?.symbol).join(' ')
+  const numerals = (ex: ReturnType<typeof generate>) => ex.targets.map((t) => t.chord?.numeral).join(' ')
+
+  it('plays a secondary dominant and shows it as written', () => {
+    const ex = generate(
+      { kind: 'progression', key: 'C', numerals: ['I', 'V7/V', 'V7', 'I'] },
+      { range: KEYS25 },
+    )
+    expect(symbols(ex)).toMatch(/^C D7/)
+    // Voice-leading may invert the chords after it, so only the written numerals are exact.
+    expect(numerals(ex).split(' ').slice(0, 2)).toEqual(['I', 'V7/V'])
+    expect(ex.skills[0]).toBe('progression.I-V7/V-V7-I@C')
+  })
+
+  it('keeps the Neapolitan sixth and the augmented sixth in their positions', () => {
+    const neo = generate(
+      { kind: 'progression', key: 'Am', numerals: ['i', 'N6', 'V', 'i'] },
+      { range: KEYS25 },
+    )
+    const second = neo.targets[1]?.notes.map((n) => n.midi) ?? []
+    // B♭ major in first inversion: D lowest, then F, then B♭.
+    expect(second.map((m) => m % 12)).toEqual([2, 5, 10])
+    expect(neo.targets[1]?.chord?.symbol).toBe('B♭/D')
+    const ger = generate(
+      { kind: 'progression', key: 'Am', numerals: ['i', 'Ger+6', 'V', 'i'] },
+      { range: KEYS25 },
+    )
+    expect((ger.targets[1]?.notes.map((n) => n.midi % 12) ?? [])[0]).toBe(5) // the ♭6, F, is the lowest note
+  })
+
+  it('moves to a new key mid-progression', () => {
+    const ex = generate(
+      { kind: 'progression', key: 'C', numerals: ['I', 'vi', 'G:ii', 'G:V7', 'G:I'] },
+      { range: KEYS25 },
+    )
+    expect(
+      symbols(ex)
+        .split(' ')
+        .map((c) => c.split('/')[0]),
+    ).toEqual(['C', 'Am', 'Am', 'D7', 'G'])
+    expect(
+      numerals(ex)
+        .split(' ')
+        .filter((n) => n.includes(':')),
+    ).toEqual(['G:ii', 'G:V7', 'G:I'])
+    expect(ex.targets.every((t) => t.notes.every((n) => n.midi >= 48 && n.midi <= 72))).toBe(true)
+  })
+
+  it('fits every harmony-lab progression from every key on 25 keys', () => {
+    const cases: [string[], 'major' | 'minor'][] = [
+      [['I', 'V7/V', 'V7', 'I'], 'major'],
+      [['ii7', '♭II7', 'Imaj7'], 'major'],
+      [['i', 'N6', 'V', 'i'], 'minor'],
+      [['i', 'Ger+6', 'V', 'i'], 'minor'],
+      [['i', 'Fr+6', 'V', 'i'], 'minor'],
+      [['i', 'It+6', 'V', 'i'], 'minor'],
+    ]
+    for (const [steps, mode] of cases) {
+      for (const key of ALL_KEYS.filter((k) => k.endsWith('m') === (mode === 'minor'))) {
+        const ex = generate({ kind: 'progression', key, numerals: steps }, { range: KEYS25 })
+        for (const t of ex.targets)
+          for (const n of t.notes) expect(n.midi, `${steps} in ${key}`).toBeGreaterThanOrEqual(48)
+        for (const t of ex.targets)
+          for (const n of t.notes) expect(n.midi, `${steps} in ${key}`).toBeLessThanOrEqual(72)
+      }
+    }
+  })
+})

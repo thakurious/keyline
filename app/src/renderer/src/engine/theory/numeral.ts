@@ -14,6 +14,38 @@ function rootFromDegree(key: Key, degree: number, accidental: number): Note {
   return transpose(key.tonic, degree - 1, (MAJOR[degree - 1] ?? 0) + accidental)
 }
 
+const AUGMENTED_SIXTH: Record<string, Quality> = { 'It+6': 'it6', 'Fr+6': 'fr6', 'Ger+6': 'ger6' }
+const TARGET = /^(.+)\/([b♭#♯]?(?:VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i))$/
+const MINOR_QUALITIES: Quality[] = ['minor', 'dim', 'm7', 'm7b5', 'dim7', 'mMaj7', 'madd9']
+
+/**
+ * The numerals that go beyond a degree of the key (docs/03 §6, the harmony lab):
+ *   V7/V, vii°7/ii   a chord of another degree's own key: the dominant (or leading-note chord) of that degree
+ *   N, N6            the Neapolitan chord, a major triad on ♭II, and in first inversion
+ *   It+6 Fr+6 Ger+6  augmented sixths, in root position on ♭VI so that the ♭6 is the bass
+ *   subV7            the tritone substitute for V7: a dominant seventh on ♭II
+ */
+function parseSpecial(text: string, key: Key): Chord | undefined {
+  const target = TARGET.exec(text)
+  if (target) {
+    const goal = parseNumeral(target[2] as string, key)
+    const mode = MINOR_QUALITIES.includes(goal.quality) ? 'minor' : 'major'
+    return parseNumeral(target[1] as string, { tonic: goal.root, mode })
+  }
+  const flat2 = rootFromDegree(key, 2, -1)
+  if (text === 'N' || text === 'N6')
+    return { root: flat2, quality: 'major', inversion: text === 'N6' ? 1 : undefined }
+  const sixth = AUGMENTED_SIXTH[text]
+  if (sixth) return { root: rootFromDegree(key, 6, -1), quality: sixth, inversion: 0 }
+  if (text === 'subV7') return { root: flat2, quality: 'dom7' }
+  return undefined
+}
+
+/** True for a numeral that numeralOf could not write back: it keeps the text it was given. */
+export function isSpecialNumeral(text: string): boolean {
+  return TARGET.test(text) || ['N', 'N6', 'subV7'].includes(text) || text in AUGMENTED_SIXTH
+}
+
 const NUMERAL =
   /^([b♭#♯]?)(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|o|ø|\+)?(maj7|Δ7|7|sus2|sus4|add9|5)?(?:\/([1-7]))?$/
 
@@ -22,6 +54,8 @@ const NUMERAL =
  * A slash and a scale degree puts that degree of the key in the bass: "IV/1" is IV over the tonic, a pedal.
  */
 export function parseNumeral(text: string, key: Key): Chord {
+  const special = parseSpecial(text.trim(), key)
+  if (special) return special
   const m = NUMERAL.exec(text.trim())
   if (!m) throw new Error(`Not a Roman numeral: "${text}"`)
   const [, accText = '', roman = 'I', mark, suffix, bassDegree] = m

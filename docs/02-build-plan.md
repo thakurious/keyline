@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales and the chord collection done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales, the chord collection and the harmony lab done), hardware branches after |
 
 ## Where we are (2026-11-02)
 
@@ -33,7 +33,8 @@ rest of step 11 in this order, one part per commit:
    3. ~~**Other scales**~~ Done (2026-11-02). `content/side-quests.ts`: harmonic minor, melodic minor, blues, whole-tone,
       octatonic, Phrygian dominant.
    4. ~~**The chord collection**~~ Done (2026-11-02). `content/side-quests.ts`: three sweeps and six families.
-   5. Harmony lab, ear trials, tempo trials and the melody library.
+   5. ~~**Harmony lab**~~ Done (2026-11-02). `content/side-quests.ts`: four sweeps and two sets.
+   6. Ear trials, tempo trials and the melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -306,3 +307,24 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     augmented and polychords; sus4 for quartal; the dominant ninth (met in the ninths' first steps) for elevenths and
     thirteenths.
   - *Rewards.* Chord Collector (one family finished) and The Whole Collection (every family and all three sweeps).
+- **Harmony lab** (`H.secondary-dominants`, `H.tritone-substitution`, `H.neapolitan`, `H.augmented-sixth`,
+  `H.modulation`, `H.reharmonising`):
+  - *New numerals* (`engine/theory/numeral.ts`, tested): `V7/V`, `V/ii`, `vii°7/V` (the chord of another degree's own key,
+    read with that degree as tonic); `N` and `N6` (the Neapolitan, a major triad on ♭II, N6 in first inversion);
+    `It+6`, `Fr+6`, `Ger+6` (three new chord qualities written on ♭VI, always in root position so the ♭6 is the
+    bass); and `subV7` (a dominant seventh on ♭II; `♭II7` already worked). `Chord` gained an optional `inversion` that
+    voice-leading respects, which is how N6 stays a sixth chord and an augmented sixth stays on its bass.
+  - *Modulation in a progression.* A step may name its key: `G:ii` is the ii of G major, whatever key the progression began
+    in (`Am:V7`, `Cm:i`). The exercise shows such steps, and the special numerals, as they were written, since
+    `numeralOf` cannot write them back. The skill is recorded under the key the progression starts in.
+  - *Quests.* Secondary dominants, tritone substitution, the Neapolitan and the German sixth are 12-key sweeps (the
+    sweeps' concepts are new catalogue progressions). Modulation (five moves from C: to the dominant, subdominant,
+    relative and parallel minor through a pivot, and a pop lift with none) and reharmonising (one tune over plain,
+    secondary-dominant and tritone-substitute chords) are sets. The reharmonising set plays the three chord
+    sequences; the tune itself is in the first steps, as melodies over a chord bed.
+  - *Unlock.* Secondary dominants open after D.3; tritone substitution on ii7–V7–Imaj7 in 2 keys; the Neapolitan on
+    i–iv–V–i; augmented sixths on the Neapolitan; modulation on the chords of a key in 3 keys; reharmonising on both
+    secondary dominants and tritone substitution at bronze. The reharmonising set and the secondary-dominant sweep share
+    one skill (I–V7/V–V7–I in C).
+  - *Glossary* gained the Neapolitan chord, augmented sixths and tritone substitution; the augmented sixths are
+    written with a space ("A♭ Ger+6"). *Rewards:* In the Lab and Harmony Nerd.

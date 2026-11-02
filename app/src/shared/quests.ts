@@ -69,6 +69,44 @@ export function chordSetSkills(set: { concepts: string[] }): string[] {
   return set.concepts.flatMap((c) => COLLECTION_ROOTS.map((r) => `${c}@${r}`))
 }
 
+/** The harmony lab's sweeps (docs/03 §6): a chord or move played from every key of its mode. */
+export const HARMONY_SWEEPS: SweepDef[] = [
+  { id: 'secondary-dominants', concept: 'progression.I-V7/V-V7-I', keys: 12 },
+  { id: 'tritone-substitution', concept: 'progression.ii7-♭II7-Imaj7', keys: 12 },
+  { id: 'neapolitan', concept: 'progression.i-N6-V-i', keys: 12 },
+  { id: 'augmented-sixth', concept: 'progression.i-Ger+6-V-i', keys: 12 },
+]
+
+/**
+ * Modulations from C, each a progression that changes key part-way: a step in another key is written "G:ii".
+ * Four of them go through a pivot chord, the one chord that belongs to both keys, and the last has none.
+ */
+export const MODULATIONS: { id: string; numerals: string[] }[] = [
+  { id: 'dominant', numerals: ['I', 'vi', 'G:ii', 'G:V7', 'G:I'] },
+  { id: 'subdominant', numerals: ['I', 'ii', 'F:V7', 'F:I'] },
+  { id: 'relative', numerals: ['I', 'IV', 'Am:V7', 'Am:i'] },
+  { id: 'parallel', numerals: ['I', 'V', 'Cm:V', 'Cm:i'] },
+  { id: 'lift', numerals: ['I', 'V7', 'D:V7', 'D:I'] },
+]
+
+/** One four-bar tune in C over three sets of chords: plain, with a secondary dominant, with a tritone substitute. */
+export const REHARMONISATIONS: { id: string; numerals: string[] }[] = [
+  { id: 'plain', numerals: ['I', 'IV', 'V7', 'I'] },
+  { id: 'secondary', numerals: ['I', 'V7/V', 'V7', 'I'] },
+  { id: 'tritone', numerals: ['I', 'IV', '♭II7', 'I'] },
+]
+
+/** Skill id of a progression in a key, as the progression generator records it. */
+export function progressionSkill(numerals: string[], key: string): string {
+  return `progression.${numerals.join('-')}@${key}`
+}
+
+/** The harmony lab's sets: the modulations, and the three ways of setting one tune. */
+export const HARMONY_SETS: { id: string; skills: string[] }[] = [
+  { id: 'modulation', skills: MODULATIONS.map((m) => progressionSkill(m.numerals, 'C')) },
+  { id: 'reharmonising', skills: REHARMONISATIONS.map((m) => progressionSkill(m.numerals, 'C')) },
+]
+
 /** The mode wheel: the seven modes on the white keys, each from its own note. */
 export const MODE_WHEEL: string[] = [
   'scale.major@C',

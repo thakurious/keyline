@@ -11,7 +11,7 @@ import {
 } from '../theory/chord'
 import { type Key, keyId, keyName, parseKey } from '../theory/key'
 import { midiAtOrAbove, noteText } from '../theory/note'
-import { numeralOf, parseNumeral } from '../theory/numeral'
+import { isSpecialNumeral, numeralOf, parseNumeral } from '../theory/numeral'
 import { finish } from './common'
 import type { GeneratorSpec } from './spec'
 
@@ -35,6 +35,7 @@ interface Voicing {
 function candidates(chord: Chord, low: number, high: number): Voicing[] {
   const out: Voicing[] = []
   for (let inversion = 0; inversion <= inversionCount(chord.quality); inversion++) {
+    if (chord.inversion !== undefined && inversion !== chord.inversion) continue
     for (let floor = low; floor <= high; floor += 12) {
       for (let f = floor; f < floor + 12; f++) {
         const notes = voiceClose(chord, inversion, f)
@@ -86,8 +87,16 @@ export function voiceLead(chords: Chord[], range: [number, number], startInversi
 
 type ProgressionSpec = Extract<GeneratorSpec, { kind: 'progression' }>
 
-/** One step of a progression, written as a numeral ("♭VI", "IV/1") or, for the player's own music, a chord symbol. */
+/** The key a step is written in: "G:ii" is the ii of G major, whatever key the progression began in. */
+const KEYED_STEP = /^([A-G][b#]?m?):(.+)$/
+
+/**
+ * One step of a progression, written as a numeral ("♭VI", "IV/1", "V7/V"), a numeral in another key for a
+ * modulation ("G:ii"), or, for the player's own music, a chord symbol.
+ */
 export function parseStep(text: string, key: Key): Chord {
+  const keyed = KEYED_STEP.exec(text)
+  if (keyed) return parseStep(keyed[2] as string, parseKey(keyed[1] as string))
   try {
     return parseNumeral(text, key)
   } catch (err) {
@@ -101,13 +110,14 @@ export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
   const key: Key = parseKey(spec.key)
   const once = spec.numerals.map((n) => parseStep(n, key))
   const chords = Array.from({ length: spec.repeat ?? 1 }, () => once).flat()
+  const written = Array.from({ length: spec.repeat ?? 1 }, () => spec.numerals).flat()
   const beats = spec.beatsPerChord ?? 4
   // A bass note under the chord (a pedal, or a slash chord) takes the bottom octave; the chords move above it.
   const withBass = chords.some((c) => c.bass)
   const [low, high] = ctx.range
   const voicings =
     spec.voicing === 'block'
-      ? chords.map((c) => ({ notes: voiceClose(c, 0, 55), inversion: 0 }))
+      ? chords.map((c) => ({ notes: voiceClose(c, c.inversion ?? 0, 55), inversion: c.inversion ?? 0 }))
       : voiceLead(
           chords,
           withBass ? [Math.min(low + 12, high - 12), high] : ctx.range,
@@ -122,9 +132,14 @@ export function progressionExercise(spec: ProgressionSpec, ctx: GenContext) {
       const top = (v.notes[0]?.midi ?? low + 12) - 1
       notes.unshift({ midi: midiAtOrAbove(chord.bass, top - 11), role: 'root', label: noteText(chord.bass) })
     }
-    const numeral = chord.bass
-      ? `${numeralOf(chord, key)}/${noteText(chord.bass)}`
-      : numeralOf(chord, key, v.inversion)
+    const text = written[i] as string
+    // Numerals that numeralOf can't write back, and steps in another key, are shown as they were written.
+    const numeral =
+      KEYED_STEP.test(text) || isSpecialNumeral(text)
+        ? text.replace(/(^|:)b(?=[IViv])/, '$1♭')
+        : chord.bass
+          ? `${numeralOf(chord, key)}/${noteText(chord.bass)}`
+          : numeralOf(chord, key, v.inversion)
     return {
       notes,
       start: i * beats,

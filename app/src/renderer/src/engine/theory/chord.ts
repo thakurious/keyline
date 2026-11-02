@@ -27,6 +27,8 @@ const A9: Tone = { steps: 1, semitones: 3, role: 'ext', label: '♯9' }
 const P11: Tone = { steps: 3, semitones: 5, role: 'ext', label: '11' }
 const A11: Tone = { steps: 3, semitones: 6, role: 'ext', label: '♯11' }
 const M13: Tone = { steps: 5, semitones: 9, role: 'ext', label: '13' }
+const A4: Tone = { steps: 3, semitones: 6, role: 'ext', label: '♯4' }
+const A6: Tone = { steps: 5, semitones: 10, role: 'ext', label: '♯6' }
 // Tones that only the polychords and quartal chords use.
 const m7up: Tone = { steps: 6, semitones: 10, role: 'seventh', label: '♭7' }
 // The C♯ of an F♯ triad over C: spelled C♯, the letter after B, never D♭.
@@ -72,6 +74,10 @@ export const QUALITIES = {
   // Stacked fourths, with no third to say major or minor.
   quartal3: { tones: [R, P4, m7], suffix: 'quartal', name: 'quartal chord (three notes)' },
   quartal4: { tones: [R, P4, m7, m10], suffix: 'quartal4', name: 'quartal chord (four notes)' },
+  // Augmented sixths, written on the flat sixth of the key, which is their bass: the sixth to the sharp fourth above it.
+  it6: { tones: [R, M3, A6], suffix: ' It+6', name: 'Italian augmented sixth' },
+  fr6: { tones: [R, M3, A4, A6], suffix: ' Fr+6', name: 'French augmented sixth' },
+  ger6: { tones: [R, M3, P5, A6], suffix: ' Ger+6', name: 'German augmented sixth' },
   // Polychords: a major triad on the root with a second major triad over it, written upper|lower (see POLYCHORDS).
   polyWhole: {
     tones: [R, M3, P5, M9, A11, M13],
@@ -110,6 +116,8 @@ export interface Chord {
   quality: Quality
   /** Optional bass note for slash chords (C/E); undefined means the root. */
   bass?: Note
+  /** An inversion the chord is always played in (N6, the Neapolitan sixth); undefined lets voice-leading choose. */
+  inversion?: number
 }
 
 export function chordTones(chord: Chord): ChordTone[] {

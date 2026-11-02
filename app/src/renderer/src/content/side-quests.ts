@@ -2,8 +2,12 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  HARMONY_SETS,
+  HARMONY_SWEEPS,
   MODE_SWEEPS,
   MODE_WHEEL,
+  MODULATIONS,
+  REHARMONISATIONS,
   SCALE_SWEEPS,
   SWEEPS,
 } from '@shared/quests'
@@ -781,6 +785,254 @@ function chordSet(id: string): Quest {
   }
 }
 
+/** The harmony lab (docs/03 §6): chromatic chords and key changes, each a sweep or a small set. */
+interface LabText {
+  title: string
+  unlock: Rule
+  intro: string[]
+  firstSteps: MissionItem[]
+}
+
+const prog = (key: string, numerals: string[], repeat = 2) =>
+  ({ kind: 'progression', key, numerals, repeat }) as const
+
+const LAB_SWEEP_TEXT: Record<string, LabText> = {
+  'secondary-dominants': {
+    title: 'Secondary dominants',
+    unlock: { mission: 'D.3' },
+    intro: [
+      'Every chord in a key can have its own dominant seventh: the chord that would lead to it if it were home. Borrow that chord and the music leans hard towards its target for a moment, without leaving the key. A secondary dominant is written as the chord it is and the chord it points at: V7/V is the dominant of V.',
+      'You met them in the Drama path with plain numerals. Here they get their proper names, and the sweep takes the most useful one, V7/V, round every key. In C that is D7 leading to G7, and the F♯ in it is the note that gives the lean.',
+    ],
+    firstSteps: [
+      {
+        spec: prog('C', ['I', 'V7/V', 'V7', 'I']),
+        instruction:
+          'C, D7, G7, C. D7 is the dominant of G: it contains the F♯ that a G chord would hear as its leading note. The F♯ is not in C major, so listen for it.',
+      },
+      {
+        spec: prog('C', ['I', 'V7/ii', 'ii', 'V7', 'I']),
+        instruction: 'C, A7, D minor, G7, C. A7 is V7/ii, the dominant of D minor. The C♯ in it rises to D.',
+      },
+      {
+        spec: prog('C', ['I', 'V7/vi', 'vi', 'V7', 'I']),
+        instruction:
+          'C, E7, A minor, G7, C. E7 is V7/vi, and its G♯ rises to A. This one is in nearly every ballad.',
+      },
+      {
+        spec: prog('C', ['I', 'vii°7/V', 'V7', 'I']),
+        instruction:
+          'C, F♯ diminished seventh, G7, C. The diminished chord is vii°7/V, a leading-note chord that points at G the way D7 does, but with the shock of a diminished sound.',
+      },
+      {
+        spec: prog('G', ['I', 'V7/V', 'V7', 'I']),
+        instruction: 'The same in G: G, A7, D7, G. The numerals are the same in every key.',
+      },
+    ],
+  },
+  'tritone-substitution': {
+    title: 'Tritone substitution',
+    unlock: { skill: 'progression.ii7-V7-Imaj7', tier: 'bronze', keys: 2 },
+    intro: [
+      'The dominant seventh in a ii–V–I can be swapped for the dominant seventh a tritone away. In C, G7 becomes D♭7. The two chords share the same two important notes, B and F in one, and F and C♭ (which is B) in the other, so the swap leaves the sound of the pull intact and changes everything else.',
+      'The bass now slides down a half step to the tonic instead of jumping up a fourth, which is the smooth chromatic line behind a great deal of jazz and film writing. This sweep plays ii7–♭II7–Imaj7 round every key.',
+    ],
+    firstSteps: [
+      {
+        spec: prog('C', ['ii7', 'V7', 'Imaj7']),
+        instruction:
+          'The ordinary ii–V–I first: D minor seven, G7, C major seven. Remember how the G7 sounds.',
+      },
+      {
+        spec: prog('C', ['ii7', '♭II7', 'Imaj7']),
+        instruction:
+          'Now swap the G7 for D♭7: D minor seven, D♭7, C major seven. The D♭ in the bass falls to C by a half step, and the F in the chord stays put. It sounds smoother, and a little jazzier.',
+      },
+      {
+        spec: prog('F', ['ii7', '♭II7', 'Imaj7']),
+        instruction: 'In F: G minor seven, G♭7, F major seven.',
+      },
+      {
+        spec: prog('G', ['ii7', 'subV7', 'Imaj7']),
+        instruction:
+          'In G: A minor seven, then the substitute for D7, which is A♭7, then G major seven. Keyline calls the substitute subV7; ♭II7 means exactly the same chord.',
+      },
+    ],
+  },
+  neapolitan: {
+    title: 'The Neapolitan sixth',
+    unlock: { skill: 'progression.i-iv-V-i', tier: 'bronze' },
+    intro: [
+      'The Neapolitan chord is a major chord built on the lowered second note of the scale, played in first inversion, which is why it is written N6. In A minor it is B♭, D and F, with the D at the bottom. It stands in for the iv before the dominant.',
+      'It has the dark, pleading sound of an old opera, and film scores still use it for grief and for dread. The half step between its root and the tonic is the ache. This sweep plays i–N6–V–i in every minor key.',
+    ],
+    firstSteps: [
+      {
+        spec: prog('Am', ['i', 'iv', 'V', 'i']),
+        instruction:
+          'A minor, D minor, E major, A minor. The ordinary pre-dominant first, so you can hear what the N6 replaces.',
+      },
+      {
+        spec: prog('Am', ['i', 'N6', 'V', 'i']),
+        instruction:
+          'A minor, B♭ major over D, E major, A minor. The B♭ chord is in first inversion, D at the bottom. Hear how the B♭ leans on the A, then falls to the E.',
+      },
+      {
+        spec: prog('Em', ['i', 'N6', 'V', 'i']),
+        instruction: 'In E minor: E minor, F major over A, B major, E minor.',
+      },
+      {
+        spec: prog('Dm', ['i', 'N6', 'V', 'i']),
+        instruction: 'In D minor: D minor, E♭ major over G, A major, D minor.',
+      },
+    ],
+  },
+  'augmented-sixth': {
+    title: 'Augmented sixths',
+    unlock: { skill: 'progression.i-N6-V-i', tier: 'bronze' },
+    intro: [
+      'An augmented sixth chord has the lowered sixth of the key in the bass and the raised fourth above it, an augmented sixth apart. In A minor that is F and D♯. The two notes pull outwards, F down and D♯ up, and meet on E, the dominant.',
+      'There are three flavours. The Italian has only those two notes and an A between them; add a C and you have the German; add a B and you have the French. All three lead into V with great force. This sweep plays the German in every minor key.',
+    ],
+    firstSteps: [
+      {
+        spec: prog('Am', ['i', 'It+6', 'V', 'i']),
+        instruction:
+          'A minor, Italian sixth, E major, A minor. The Italian sixth is F, A and D♯. Feel the F fall to E and the D♯ rise to E.',
+      },
+      {
+        spec: prog('Am', ['i', 'Ger+6', 'V', 'i']),
+        instruction:
+          'The German sixth adds a C: F, A, C and D♯. It sounds like a dominant seventh, but it is spelled differently and goes somewhere else.',
+      },
+      {
+        spec: prog('Am', ['i', 'Fr+6', 'V', 'i']),
+        instruction:
+          'The French sixth adds a B instead: F, A, B and D♯. It is the odd one out, with a tritone inside.',
+      },
+      {
+        spec: prog('Em', ['i', 'Ger+6', 'V', 'i']),
+        instruction: 'The German sixth in E minor: C, E, G and A♯, then B major, then E minor.',
+      },
+    ],
+  },
+}
+
+const LAB_SET_TEXT: Record<string, LabText> = {
+  modulation: {
+    title: 'Modulation',
+    unlock: { skill: 'diatonic.triads', tier: 'bronze', keys: 3 },
+    intro: [
+      'Modulating means moving to a new key so that the music has a new home. The smoothest way is through a pivot chord: one chord that belongs to both keys, which the ear hears first in the old key and then in the new one. Everything after it is in the new key.',
+      'There are five to play, all starting in C. Four of them use a pivot, to the dominant, the subdominant, the relative minor and the parallel minor. The fifth is the pop key change, with no pivot at all. A step in another key is shown as the key and the numeral, so G:ii is the ii chord of G major.',
+    ],
+    firstSteps: [
+      {
+        spec: prog('C', MODULATIONS[0]?.numerals ?? [], 1),
+        instruction:
+          'To G, through A minor. A minor is vi in C and ii in G: the pivot. After it the music is in G: A minor, D7, G.',
+      },
+      {
+        spec: prog('C', MODULATIONS[2]?.numerals ?? [], 1),
+        instruction:
+          'To A minor. F is IV in C and ♭VI in A minor, so it is the pivot. Then E7, the dominant of A minor, and A minor itself.',
+      },
+      {
+        spec: prog('C', MODULATIONS[4]?.numerals ?? [], 1),
+        instruction:
+          'A direct lift with no pivot: C, G7, then A7 and D, a whole step up. Both keys are fully there, and the join is the surprise.',
+      },
+    ],
+  },
+  reharmonising: {
+    title: 'Reharmonising a melody',
+    unlock: {
+      all: [
+        { skill: 'progression.I-V7/V-V7-I', tier: 'bronze' },
+        { skill: 'progression.ii7-♭II7-Imaj7', tier: 'bronze' },
+      ],
+    },
+    intro: [
+      'Reharmonising means keeping the tune and changing the chords under it. The melody notes stay exactly where they are, but a different chord changes what they mean, so the same four bars can sound plain, yearning or jazzy.',
+      'You will play one tune in C three times: over the plain chords, with a secondary dominant in the second bar, and with a tritone substitute in the third. The tune is unchanged each time, and your ears do the comparing.',
+    ],
+    firstSteps: [
+      {
+        spec: {
+          kind: 'melody',
+          key: 'C',
+          title: 'The tune, plain',
+          tokens: '3/q 5/q 1^/h | 6/q 1^/q 6/h | 4/q 7/q 4/h | 3/q 2/q 1/h',
+          chords: REHARMONISATIONS[0]?.numerals ?? [],
+        },
+        instruction:
+          'The tune over C, F, G7 and C. Every melody note belongs to its chord or passes to one. This is the plain version.',
+      },
+      {
+        spec: {
+          kind: 'melody',
+          key: 'C',
+          title: 'The tune, with a secondary dominant',
+          tokens: '3/q 5/q 1^/h | 6/q 1^/q 6/h | 4/q 7/q 4/h | 3/q 2/q 1/h',
+          chords: REHARMONISATIONS[1]?.numerals ?? [],
+        },
+        instruction:
+          'The same notes, with D7 under the second bar instead of F. The A and C of the tune are in both chords, so nothing in your right hand changes; only the chord underneath does.',
+      },
+      {
+        spec: {
+          kind: 'melody',
+          key: 'C',
+          title: 'The tune, with a tritone substitute',
+          tokens: '3/q 5/q 1^/h | 6/q 1^/q 6/h | 4/q 7/q 4/h | 3/q 2/q 1/h',
+          chords: REHARMONISATIONS[2]?.numerals ?? [],
+        },
+        instruction:
+          'Now D♭7 under the third bar instead of G7. The F and B of the tune are both in it, with the B spelled as C♭, so the same notes sound jazzier.',
+      },
+    ],
+  },
+}
+
+function labSweep(id: string): Quest {
+  const def = HARMONY_SWEEPS.find((s) => s.id === id)
+  const text = LAB_SWEEP_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown harmony sweep ${id}`)
+  return {
+    id: `H.${id}`,
+    title: text.title,
+    minutes: 20,
+    intro: text.intro,
+    goal: { kind: 'sweep', concept: def.concept, keys: def.keys },
+    firstSteps: text.firstSteps,
+    unlock: text.unlock,
+  }
+}
+
+const LAB_SET_LABELS: Record<string, string[]> = {
+  modulation: ['To G', 'To F', 'To A minor', 'To C minor', 'Up to D'],
+  reharmonising: ['Plain', 'Secondary', 'Tritone'],
+}
+
+function labSet(id: string): Quest {
+  const def = HARMONY_SETS.find((s) => s.id === id)
+  const text = LAB_SET_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown harmony set ${id}`)
+  return {
+    id: `H.${id}`,
+    title: text.title,
+    minutes: 15,
+    intro: text.intro,
+    goal: {
+      kind: 'set',
+      unit: id === 'modulation' ? ['modulation', 'modulations'] : ['version', 'versions'],
+      skills: def.skills.map((skill, i) => ({ skill, label: LAB_SET_LABELS[id]?.[i] ?? skill })),
+    },
+    firstSteps: text.firstSteps,
+    unlock: text.unlock,
+  }
+}
+
 const WHEEL_LABELS = [
   'C Ionian',
   'D Dorian',
@@ -838,5 +1090,12 @@ export const QUEST_LINES: QuestLine[] = [
     framing:
       'The chords of the main course are the ones every chart is made of. These are the rest of the shelf: the ones that add colour, tension or width. Some you will play on every note, others on three roots, and every one of them has a place in film and jazz.',
     quests: [...CHORD_SWEEPS.map((s) => chordSweep(s.id)), ...CHORD_SETS.map((s) => chordSet(s.id))],
+  },
+  {
+    id: 'lab',
+    title: 'Harmony lab',
+    framing:
+      'Past the chords of a key lies the harmony that makes music lean, ache and travel: chords borrowed from other keys, chromatic chords before the dominant, and the moves that carry a piece to a new home. These are the tools of a composer who wants to say something particular.',
+    quests: [...HARMONY_SWEEPS.map((s) => labSweep(s.id)), ...HARMONY_SETS.map((s) => labSet(s.id))],
   },
 ]

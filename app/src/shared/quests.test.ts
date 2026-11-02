@@ -6,6 +6,8 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  HARMONY_SETS,
+  HARMONY_SWEEPS,
   MODE_SWEEPS,
   MODE_WHEEL,
   SCALE_SWEEPS,
@@ -156,5 +158,39 @@ describe('chord collection achievements', () => {
     const sweeps = CHORD_SWEEPS.flatMap((s) => keys.map((k) => `${s.concept}@${k}`))
     expect(earned([...sets, ...sweeps.slice(1)])).not.toContain('whole-collection')
     expect(earned([...sets, ...sweeps])).toContain('whole-collection')
+  })
+})
+
+describe('harmony lab achievements', () => {
+  const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
+  const earned = (ids: string[]) => {
+    const snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: Object.fromEntries(ids.map((id) => [id, { tier: 'bronze' as Tier }])) as never,
+    }
+    return ACHIEVEMENTS.filter((a) => {
+      const [value, target] = a.progress({ snapshot, goalMinutes: 30, today: '2026-11-02' })
+      return value >= target
+    }).map((a) => a.id)
+  }
+
+  it('counts a finished sweep, or a finished set', () => {
+    const sweep = HARMONY_SWEEPS[0]
+    const set = HARMONY_SETS[0]
+    if (!sweep || !set) throw new Error('missing harmony quests')
+    expect(earned(keys.slice(1).map((k) => `${sweep.concept}@${k}`))).not.toContain('in-the-lab')
+    expect(earned(keys.map((k) => `${sweep.concept}@${k}`))).toContain('in-the-lab')
+    expect(earned(set.skills)).toContain('in-the-lab')
+    expect(earned(set.skills)).not.toContain('harmony-nerd')
+  })
+
+  it('wants all six for Harmony Nerd', () => {
+    const all = [
+      ...HARMONY_SWEEPS.flatMap((s) => keys.map((k) => `${s.concept}@${k}`)),
+      ...HARMONY_SETS.flatMap((s) => s.skills),
+    ]
+    expect(earned(all)).toContain('harmony-nerd')
+    // The secondary-dominant sweep and the reharmonising set share one skill, so drop every copy of it.
+    expect(earned(all.filter((id) => id !== all[0]))).not.toContain('harmony-nerd')
   })
 })

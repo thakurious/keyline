@@ -564,6 +564,40 @@ export const GLOSSARY: GlossaryEntry[] = [
     example: 'D7',
   },
   {
+    id: 'neapolitan',
+    term: 'Neapolitan chord',
+    reads: 'N six',
+    also: ['neapolitan sixth', 'N6', 'flat two chord'],
+    text: [
+      'A major chord built on the lowered second note of the scale, almost always played in first inversion, which is why it is written N6. In C minor it is D♭, F and A♭, with the F in the bass.',
+      'It stands in for the iv chord before the dominant, and it has the dark, pleading sound of an old opera. The half step between its root and the tonic is what gives it the ache.',
+    ],
+    related: ['subdominant', 'dominant'],
+    example: 'D♭',
+  },
+  {
+    id: 'augmented-sixth',
+    term: 'Augmented sixth',
+    reads: 'Italian, French and German sixth',
+    also: ['augmented sixth chord', 'It+6', 'Fr+6', 'Ger+6', 'Italian sixth', 'French sixth', 'German sixth'],
+    text: [
+      'A chord with the lowered sixth of the key in the bass and the raised fourth above it, an augmented sixth apart. In C minor that is A♭ and F♯. The two notes pull outwards, the A♭ down and the F♯ up, and meet on the octave of G, the dominant.',
+      'There are three flavours. The Italian has just those two notes and a C between them. Add an E♭ and you have the German; add a D instead and you have the French. They all do the same job, which is to lead the music into V with great force.',
+    ],
+    related: ['dominant', 'tritone'],
+  },
+  {
+    id: 'tritone-substitution',
+    term: 'Tritone substitution',
+    also: ['tritone sub', 'subV7', 'flat two seven'],
+    text: [
+      'Replacing the dominant seventh with the dominant seventh a tritone away. In C, G7 becomes D♭7. The two chords share the same third and seventh, B and F in one and F and C♭ in the other, which is why the swap works.',
+      'The bass now falls by a half step to the tonic instead of rising a fourth, which is the smooth chromatic line behind a lot of jazz and film writing.',
+    ],
+    related: ['dom7', 'tritone', 'dominant'],
+    example: 'D♭7',
+  },
+  {
     id: 'pedal',
     term: 'Pedal point',
     also: ['pedal', 'drone'],

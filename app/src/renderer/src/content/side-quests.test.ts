@@ -1,4 +1,13 @@
-import { CHORD_SETS, CHORD_SWEEPS, MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS } from '@shared/quests'
+import {
+  CHORD_SETS,
+  CHORD_SWEEPS,
+  HARMONY_SETS,
+  HARMONY_SWEEPS,
+  MODE_SWEEPS,
+  MODE_WHEEL,
+  SCALE_SWEEPS,
+  SWEEPS,
+} from '@shared/quests'
 import { describe, expect, it } from 'vitest'
 import { unlockRule } from '@/engine/campaign'
 import { conceptById, keysFor } from '@/engine/concepts'
@@ -78,6 +87,28 @@ describe('side quest content', () => {
     expect(labels('C.ninths')).toEqual(['Cmaj9', 'Fmaj9', 'Gmaj9', 'C9', 'F9', 'G9', 'Cm9', 'Fm9', 'Gm9'])
     expect(labels('C.altered').slice(0, 3)).toEqual(['C7♭9', 'F7♭9', 'G7♭9'])
     expect(labels('C.polychords').slice(0, 3)).toEqual(['D|C', 'G|F', 'A|G'])
+  })
+
+  it('has a quest for every harmony-lab sweep and set, opening after what they build on', () => {
+    const lab = QUEST_LINES.find((l) => l.id === 'lab')?.quests ?? []
+    expect(lab.map((q) => q.id)).toEqual([
+      ...HARMONY_SWEEPS.map((s) => `H.${s.id}`),
+      ...HARMONY_SETS.map((s) => `H.${s.id}`),
+    ])
+    expect(lab.find((q) => q.id === 'H.secondary-dominants')?.unlock).toEqual({ mission: 'D.3' })
+    expect(lab.every((q) => q.firstSteps?.length)).toBe(true)
+  })
+
+  it('plays every modulation as written, ending in the new key', () => {
+    const quest = QUESTS.find((q) => q.id === 'H.modulation')
+    const skills = quest ? questStatus(quest, viewWith({})).keys : []
+    expect(skills.map((k) => k.label)).toEqual(['To G', 'To F', 'To A minor', 'To C minor', 'Up to D'])
+    const finalSymbols = skills.map((k) => {
+      const spec = specForSkill(k.skill)
+      const ex = spec && generate(spec, { range: KEYS25, seed: 5 })
+      return ex?.targets.at(-1)?.chord?.symbol.split('/')[0]
+    })
+    expect(finalSymbols).toEqual(['G', 'F', 'Am', 'Cm', 'D'])
   })
 
   it('opens rare modes after Dorian (4.8), and the wheel once the three modes are met', () => {

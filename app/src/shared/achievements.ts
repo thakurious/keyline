@@ -3,6 +3,8 @@ import {
   CHORD_SETS,
   CHORD_SWEEPS,
   chordSetSkills,
+  HARMONY_SETS,
+  HARMONY_SWEEPS,
   MODE_SWEEPS,
   MODE_WHEEL,
   SCALE_SWEEPS,
@@ -68,6 +70,11 @@ const sweepsAt = (c: AchievementContext, stage: SweepStage, defs: SweepDef[] = S
 const setsDone = (c: AchievementContext) =>
   CHORD_SETS.filter((set) => chordSetSkills(set).every((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1))
     .length
+
+/** Harmony-lab quests finished at bronze: sweeps with every key, sets with every skill. */
+const labDone = (c: AchievementContext) =>
+  sweepsAt(c, 'bronze', HARMONY_SWEEPS) +
+  HARMONY_SETS.filter((set) => set.skills.every((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1)).length
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -306,6 +313,22 @@ export const ACHIEVEMENTS: AchievementDef[] = [
       setsDone(c) + sweepsAt(c, 'bronze', CHORD_SWEEPS),
       CHORD_SETS.length + CHORD_SWEEPS.length,
     ],
+  },
+  {
+    id: 'in-the-lab',
+    title: 'In the Lab',
+    description: 'Finish one quest in the harmony lab: every key of a sweep, or every piece of a set.',
+    tier: 'silver',
+    icon: 'sparkle',
+    progress: (c) => [labDone(c), 1],
+  },
+  {
+    id: 'harmony-nerd',
+    title: 'Harmony Nerd',
+    description: 'Finish every quest in the harmony lab.',
+    tier: 'platinum',
+    icon: 'trophy',
+    progress: (c) => [labDone(c), HARMONY_SWEEPS.length + HARMONY_SETS.length],
   },
 ]
 

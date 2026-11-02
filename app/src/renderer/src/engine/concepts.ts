@@ -252,6 +252,12 @@ export const CONCEPTS: Concept[] = [
   progression(['i', 'IV'], 'The Dorian lift', MINOR, 'main'),
   progression(['I', 'II'], 'The Lydian lift', MAJOR, 'main'),
 
+  // The harmony lab (docs/03 §6)
+  progression(['I', 'V7/V', 'V7', 'I'], 'The secondary dominant V7/V', MAJOR, 'side'),
+  progression(['ii7', '♭II7', 'Imaj7'], 'The tritone substitution', MAJOR, 'side'),
+  progression(['i', 'N6', 'V', 'i'], 'The Neapolitan sixth', MINOR, 'side'),
+  progression(['i', 'Ger+6', 'V', 'i'], 'The German augmented sixth', MINOR, 'side'),
+
   // Melody and ear
   {
     id: 'melody.degrees',
