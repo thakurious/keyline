@@ -11,7 +11,7 @@ The order we build the app in. Each step ends with something that runs.
 | 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content (23 missions), mission briefings with Prove it, course map and key map | Done |
 | 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Done |
 | 7 | **Practice builder.** Chords, scales, progressions, ear and melody drills in any keys; positions, voicing, tempo, length; difficulty as hint levels; saved drills in the database; Surprise me | Done |
-| 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
+| 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (every Deep Theory chapter has a teacher-voice opening; prose inside some chapters is still clipped) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
 | 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests (eight quest lines, 48 quests), the three hardware branches, Act exams, the weekly challenge and the instrument rewards complete |
@@ -107,7 +107,7 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     drops the "In one line" abstracts, the Links sections and nav footers, and redraws keyboard images (scales,
     modes, chord roles, per-key chords and sevenths, progressions, the circle of fifths) as live figures. Infographics
     and staff notation are left out. Generated JSON is committed, so the app builds without the vaults.
-  - **Outstanding:** the teacher-voice editing pass on Deep Theory (docs/01 §4b point 3). The import is faithful to
+  - **Partly outstanding (openings done, see below):** the teacher-voice editing pass on Deep Theory (docs/01 §4b point 3). The import is faithful to
     the vaults, so much of it still reads in the vault's clipped style, and chapters open straight into their first
     section because the abstracts are dropped. The pass should be done part by part, as edits in the vaults
     themselves, then re-imported.
