@@ -167,7 +167,8 @@ tables, wikilinks), so we **import rather than rewrite**:
    note gets an editing pass: openings become "where we're going" introductions, summaries become explanations
    that say why, what to play and what to listen for.
 4. Check questions are written per chapter (the vault's drills and exercises in V1 08 are the starting point).
-5. Content ships as versioned JSON in the app. The vaults stay the editable source.
+5. Content ships as versioned JSON in the app. Deep Theory was copied out of the vaults into the app's own Markdown
+   (`app/content/deep-chapters/`), which is now the only source: the vaults are not needed to build or edit the app.
 
 ### Everywhere-glossary
 Every chord symbol, numeral and term a beginner may not know (`Dm7`, `ii7`, `vii°`, `♭VI`, `sus4`, `C/E`) is a

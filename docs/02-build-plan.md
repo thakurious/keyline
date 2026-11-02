@@ -11,7 +11,7 @@ The order we build the app in. Each step ends with something that runs.
 | 5 | **Missions and course data.** Mission format, unlock engine, Prologue to Act II content (23 missions), mission briefings with Prove it, course map and key map | Done |
 | 6 | **Progress and game system.** SQLite storage (`node:sqlite` in the main process), XP, ranks, stars, mastery tiers, FSRS review, daily tasks, streaks, achievements | Done |
 | 7 | **Practice builder.** Chords, scales, progressions, ear and melody drills in any keys; positions, voicing, tempo, length; difficulty as hint levels; saved drills in the database; Surprise me | Done |
-| 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (every Deep Theory chapter has a teacher-voice opening; prose inside some chapters is still clipped) |
+| 8 | **Theory courses.** Importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory is now written in the app; its teacher-voice rewrite is under way) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
 | 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests (eight quest lines, 48 quests), the three hardware branches, Act exams, the weekly challenge and the instrument rewards complete |
@@ -47,7 +47,8 @@ rest of step 11 in this order, one part per commit:
    ~~**Instrument rewards**~~ (celesta after Cue III, choir after Cue V) done 2026-11-02, with stand-in samples (below).
 
 Also outstanding, outside step 11:
-- ~~Deep Theory chapters on chromatic mediants, clusters and the minor-major seventh~~ Done (2026-11-02, below). The teacher-voice editing pass on Deep Theory is done for every chapter's opening (below); the prose inside chapters is not.
+- ~~Deep Theory chapters on chromatic mediants, clusters and the minor-major seventh~~ Done (2026-11-02). Deep Theory is now the app's own
+  content, in `content/deep-chapters/`; its rewrite in a teacher's voice is under way (see the notes at the end).
 - ~~A left-hand mode in Settings (`01-product-scope.md` §5).~~ Done (2026-11-02, below).
 - Release: the `.deb` needs a homepage and maintainer email in `package.json` (waiting on the user); the macOS `.dmg`
   and code signing need a Mac.
@@ -102,15 +103,11 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     (`> [!keys]`, `> [!orchestra]`, `> [!warning]`, `> [!summary]`), live figures (`::figure chord="Dm7"`,
     `scale="Am" scaleName="harmonicMinor"`, `progression="ii7-V7-Imaj7" key="C"`, `notes="C E G"`, `circle="true"`)
     and a ```` ```questions ```` JSON block (`choice`, or `play` answered on the keyboard, with an optional `bass`).
-  - **Deep Theory** is imported from the vaults (`THEORY_VAULTS`, default `~/Projects/music-theory-system/3-Obsidian-Vaults`).
-    The importer resolves wikilinks to chapter links, turns "Builds on" and "comes later" callouts into links,
-    drops the "In one line" abstracts, the Links sections and nav footers, and redraws keyboard images (scales,
-    modes, chord roles, per-key chords and sevenths, progressions, the circle of fifths) as live figures. Infographics
-    and staff notation are left out. Generated JSON is committed, so the app builds without the vaults.
-  - **Partly outstanding (openings done, see below):** the teacher-voice editing pass on Deep Theory (docs/01 §4b point 3). The import is faithful to
-    the vaults, so much of it still reads in the vault's clipped style, and chapters open straight into their first
-    section because the abstracts are dropped. The pass should be done part by part, as edits in the vaults
-    themselves, then re-imported.
+  - **Deep Theory** lives in this repository: one Markdown file per chapter in `app/content/deep-chapters/<part>/`
+    (frontmatter `id`, `title`, `buildsOn`, `later`; headings, tables, callouts `[!keys]`, `[!orchestra]`, `[!warning]`,
+    `[!example]`, links `[text](ch:id)` and live figures `::figure …`, the same dialect as the Crash Course). It began
+    as an import from the author's Obsidian vaults, and was then copied into the app so that nobody needs the vaults:
+    `pnpm theory` reads only `content/`, and the generated JSON is committed. The vaults are no longer a source.
 - A Crash Course chapter is passed at 75% on its check questions; finishing it below that counts as read. Either opens
   the missions that need it (`reads` in the mission data). The placement test asks two questions per chapter and
   passes a chapter only when both are right first time; "I'm not sure" is always allowed.
@@ -451,29 +448,13 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   for the keys where the standard 5-4-3-2-1-3-2-1 pattern fits (thumbs on white keys, white tonic); other keys show no
   numbers, with the usual note saying so, rather than guess. Chords, progressions and tunes are not mirrored: they have no
   hand until the hardware branches ask for both.
-- **Deep Theory editing pass, first portion** (the six Harmony chapters behind the harmony lab: secondary dominants, tritone
-  substitution, the Neapolitan sixth, augmented sixths, modulation, reharmonisation). The pass is meant to be edits in
-  the vaults, but the vaults are outside the repository (no history, so a bad edit cannot be undone), so the openings live in
-  `app/content/deep/v1-05.10.md` and the like: `pnpm theory` replaces the vault's "In one line" abstract, which the parser
-  drops, with that file, keyed by vault and note order, and leaves everything else of the note as it is. Each opening says where the
-  chapter is going and what to listen for. Moving one into its note and deleting its file gives the same result, so nothing
-  is lost if the vaults are edited later. The harmony-lab quest cards now list "Theory behind this" (`Quest.theory`), linking
-  these chapters. Still to do: the same for the other Deep Theory parts (about 40 chapters: the 26 per-key notes under Harmony, the 26 key notes of the Play System (which repeat one template and may be better done by a change to the template), and the Reference tables, which are tables rather than prose), the chapters on chromatic
-  mediants, clusters and the minor-major seventh, and the clipped table-summary sentences inside chapters.
-- **Deep Theory, finished as far as openings go.** Every one of the 205 chapters now opens in a teacher's voice:
-  - the 140-odd hand-written openings in `app/content/deep/` (keyed `v1-` or `v4-` and the note's number), covering every concept
-    chapter, the interval and chord-type notes, the modes, the Play System's system and chord-role notes, the two key
-    indexes and the Reference tables;
-  - the 50 notes on single keys (Harmony's 05.20.x and the Play System's major and minor keys) get theirs from the importer
-    (`keyNoteOpening`): the key's own summary line turned into a sentence (name, key signature, relative minor), then
-    what the note covers, taken from the note's own headings, so it cannot drift from the note.
-- **Chapters written for Keyline** (`app/content/deep/new/`, in the vault's dialect, with live figures): *Chromatic Mediants* (05.11.1,
-  Harmony), *Clusters* (04.08.1) and *Minor-Major Seventh* (04.11.12), both in Chords. A file there joins the part whose
-  folder number matches its own (`05.11.1 …` joins `05 Harmony`, after `05.11`) and takes part in wikilinks, ids (`dt.v1-05.11.1`),
-  ordering and the "Builds on" lists like a vault note, so it can move into a vault unchanged. The Mood Codex entries
-  for ♭VI, III and the cluster now link them (their "no chapter yet" notes are gone), the glossary entries for the chromatic
-  mediant and the cluster point at them, and there is a new glossary entry, `m(maj7)`, which `terms.ts` uses for the
-  minor-major seventh chord. The Tension and Wonder paths list them under "Theory behind this".
-- **Not done: the prose inside chapters.** Some chapters still read in the vault's clipped, table-summary style below their openings.
-  Fixing those means editing the vaults (outside the repository, no history), or an overlay of replacements per passage; neither
-  was done.
+- **Deep Theory is the app's own content.** The 205 chapters were copied out of the vaults into `content/deep-chapters/` (wikilinks
+  turned into `ch:` links, vault callouts into the app's kinds, keyboard images into live `::figure`s, nav footers, "Links"
+  sections and unresolvable images dropped, prerequisites into frontmatter), and the importer, the parser's vault mode
+  and the overlay folders were removed. A test checks that every link and prerequisite points at a chapter that
+  exists and that no vault syntax is left. The copy fixed one bug on the way: table cells with an escaped-pipe
+  wikilink (`[[a\|b]]`) had been imported as broken text in 123 tables; they are links now. Chapters written for Keyline
+  (Chromatic Mediants, Clusters, Minor-Major Seventh) are files like the rest; the Mood Codex, glossary and the Tension
+  and Wonder paths link them.
+- **Teacher-voice rewriting of Deep Theory** (docs/01 §4b point 3): every chapter opens in a teacher's voice (see
+  below for how far the rest has got).

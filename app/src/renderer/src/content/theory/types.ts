@@ -1,6 +1,7 @@
 /**
- * Theory chapters as data. The Crash Course is written in `app/content/crash/*.md`, Deep Theory is imported from the
- * Obsidian vaults; `scripts/import-theory.mjs` turns both into JSON with `parse.ts`.
+ * Theory chapters as data. Both courses are written as Markdown in this repository, the Crash Course in
+ * `app/content/crash/` and Deep Theory in `app/content/deep-chapters/`; `scripts/import-theory.mjs` turns them into JSON
+ * with `parse.ts`.
  *
  * Text fields hold a small inline Markdown: **bold**, *italic*, `code` (a chord symbol, numeral or glossary term,
  * which the reader turns into a TheoryTerm), and [text](ch:chapter-id) links between chapters.

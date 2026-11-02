@@ -73,45 +73,35 @@ describe('chapter Markdown', () => {
     expect(parsed.questions).toHaveLength(1)
   })
 
-  it('turns vault notes into chapters: links, Builds on, abstracts and the Links section', () => {
-    const ids: Record<string, string> = { '04.02 Triads': 'dt.v1-04.02', '02.02 Consonance': 'dt.v1-02.02' }
+  it('reads a chapter file: its frontmatter, chapter links, figures and callout kinds', () => {
     const parsed = parseChapter(
       [
-        '> [!info]- Builds on — read these first',
-        '> `02.02` [[02.02 Consonance|Consonance]]',
+        '---',
+        'id: dt.v1-04.01',
+        'buildsOn: dt.v1-02.02, dt.v1-02.03',
+        'later: dt.v1-04.02',
+        '---',
         '',
         '# Chords',
         '',
-        '> [!abstract] In one line',
-        '> Terse summary.',
+        'See [Triads](ch:dt.v1-04.02).',
+        '::figure scale="C"',
         '',
-        'See [[04.02 Triads|Triads]] and [[99.99 Missing]].',
-        '![[scalekb-C-major.png]]',
-        '![[24-orchestral-score.png]]',
+        '> [!keys]',
+        '> Play it.',
         '',
-        '## Links',
-        '[[04.02 Triads|Triads]]',
-        '',
-        '> [!warning]- Mentions things that come later',
-        '> [[04.02 Triads|Triads]]',
-        '',
-        '<!-- nav -->',
-        'footer',
+        '> [!example] In the score',
+        '> Strings.',
       ].join('\n'),
-      {
-        vault: true,
-        resolveLink: (t) => ids[t],
-        resolveImage: (n) => (n.startsWith('scalekb') ? { scale: 'C' } : undefined),
-      },
     )
     expect(parsed.title).toBe('Chords')
-    expect(parsed.buildsOn).toEqual(['dt.v1-02.02'])
-    expect(parsed.later).toEqual(['dt.v1-04.02'])
-    expect(parsed.blocks).toEqual([
-      { type: 'p', text: 'See [Triads](ch:dt.v1-04.02) and 99.99 Missing.' },
-      { type: 'figure', figure: { scale: 'C' } },
-    ])
-    expect(parsed.droppedImages).toEqual(['24-orchestral-score.png'])
+    expect(parsed.meta).toMatchObject({
+      id: 'dt.v1-04.01',
+      buildsOn: 'dt.v1-02.02, dt.v1-02.03',
+      later: 'dt.v1-04.02',
+    })
+    expect(parsed.blocks.map((b) => b.type)).toEqual(['p', 'figure', 'callout', 'callout'])
+    expect(parsed.blocks[0]).toEqual({ type: 'p', text: 'See [Triads](ch:dt.v1-04.02).' })
   })
 })
 
@@ -203,5 +193,21 @@ describe('glossary and terms', () => {
     expect(lookupTerm('V7')?.text[0]).toMatch(/dominant seventh chord built on the fifth/)
     expect(lookupTerm('I64')?.text.join(' ')).toMatch(/second inversion/)
     expect(lookupTerm('hello')).toBeUndefined()
+  })
+
+  it('is self-contained: every link and prerequisite points at a chapter in the app, and no vault syntax is left', async () => {
+    const ids = new Set(DEEP.flatMap((p) => p.chapters.map((c) => c.id)))
+    for (const part of DEEP) {
+      for (const head of part.chapters) {
+        const chapter = chapterHead(head.id)
+        expect(chapter, head.id).toBeDefined()
+        for (const id of [...head.buildsOn, ...head.later])
+          expect(ids.has(id), `${head.id} → ${id}`).toBe(true)
+      }
+    }
+    const text = JSON.stringify((await allChapters()).map((c) => c.blocks))
+    expect(text).not.toMatch(/\[\[[A-Za-z0-9]|\[!\w+\]/)
+    for (const m of text.matchAll(/\(ch:([^)]+)\)/g))
+      expect(ids.has(m[1] ?? ''), `link to ${m[1]}`).toBe(true)
   })
 })
