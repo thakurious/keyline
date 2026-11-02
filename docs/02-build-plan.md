@@ -44,7 +44,7 @@ rest of step 11 in this order, one part per commit:
    2. ~~**Piano Sketch** (61+)~~ Done (2026-11-02). `content/hardware.ts`: K.1–K.5.
    3. ~~**Orchestral Reduction** (88)~~ Done (2026-11-02). `content/hardware.ts`: F.1–F.5.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
-   the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
+   the weekly challenge (§9.10), and ~~the Act exam (§9.6)~~ (done 2026-11-02, below).
 
 Also outstanding, outside step 11:
 - The teacher-voice editing pass on Deep Theory (see the theory note below), and Deep Theory chapters on chromatic
@@ -417,3 +417,12 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     top of one another.) Missions: wide triads, wide sevenths, and The Letter (Cue III), Dawn over the Ridge (Cue IV) and
     Main Titles (Cue V) reduced to two hands: the lower parts, then every pass, then at the Cue's tempo. The
     `orchestration.reduction` concept needs 88 keys.
+- **Act exams** (§9.6): `examSession(act)` in `content/session.ts` is the playing warm-up generalised: the final check of every
+  main mission of an Act, one after another, as a test-out session (`testOut`), so each mission whose check reaches the
+  two-star standard is completed at 2★ (half XP, skills to bronze in the keys played). The Act I warm-up is now
+  `examSession(ACT_1)` with its own title. The Course page offers "Take the Act N exam" on a main Act that is open (or
+  waiting only on a Crash Course chapter) and has missions below 2★. **Decision:** the spec has the exam be the Cue plus a mixed
+  drill, passing it completing the whole Act. The Cue is a session of its own (passes with ghosts, a final take), and the drill
+  and the Cue can't share a session without breaking the Cue card's pass numbering, so the exam is the drill and the
+  results screen goes straight on to the Cue ("On to The Letter") once every mission is proved. Proving the missions
+  is what opens the Cue; passing the Cue still opens the next Act and ring, as before.

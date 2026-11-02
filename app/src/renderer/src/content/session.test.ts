@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { generate } from '@/engine/generators'
 import { withGhosts } from '@/stores/session'
 import { ACT_1 } from './act1'
-import { MISSIONS, missionById } from './index'
-import { cueSession, missionSession, warmUpSession } from './session'
+import { ACTS, MISSIONS, missionById } from './index'
+import { cueSession, examSession, missionSession, warmUpSession } from './session'
 
 const RANGE: [number, number] = [48, 72]
 
@@ -78,5 +78,44 @@ describe('the playing warm-up', () => {
       expect(ex.targets.length, item.missionId).toBeGreaterThan(0)
       expect(item.instruction, item.missionId).toMatch(/^From mission \d\.\d+, /)
     }
+  })
+})
+
+describe('the Act exams', () => {
+  const mainActs = ACTS.filter((a) => a.id >= 1)
+
+  it('are a mixed drill of every main mission of an Act, naming the Cue still to play', () => {
+    expect(mainActs).toHaveLength(5)
+    for (const act of mainActs) {
+      const session = examSession(act)
+      const lessons = act.missions.filter((m) => m.kind !== 'cue' && m.kind !== 'setup' && !m.optional)
+      const cue = act.missions.find((m) => m.kind === 'cue')
+      expect(session.testOut, act.title).toBe(true)
+      expect(
+        session.items.map((i) => i.missionId),
+        act.title,
+      ).toEqual(lessons.map((m) => m.id))
+      expect(session.title).toBe(`Act ${act.id} exam`)
+      expect(session.exam).toEqual({ scope: `Act ${act.id}`, cue: cue?.id, cueTitle: cue?.title })
+      expect(session.items.every((i) => i.instruction?.startsWith('From mission '))).toBe(true)
+    }
+  })
+
+  it('play every check on a 25-key keyboard, as the missions do', () => {
+    for (const act of mainActs) {
+      for (const [i, item] of examSession(act).items.entries()) {
+        const ex = generate(item.spec, { range: RANGE, seed: i })
+        expect(ex.targets.length, `${act.id} ${item.missionId}`).toBeGreaterThan(0)
+        // Act V asks for the octave buttons; everything earlier fits as it is.
+        if (act.id < 5) expect(ex.octaveHint, `${act.id} ${item.missionId}`).toBe(0)
+      }
+    }
+  })
+
+  it("leave the warm-up as Act I's exam with its own name", () => {
+    const warm = warmUpSession()
+    expect(warm.title).toBe('Playing warm-up')
+    expect(warm.items.map((i) => i.missionId)).toEqual(examSession(ACT_1).items.map((i) => i.missionId))
+    expect(warm.exam?.cue).toBe('1.C')
   })
 })

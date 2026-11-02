@@ -183,7 +183,9 @@ export function PlayResults() {
           ))}
         </section>
 
-        {config.testOut && <ProvedMissions ids={provedMissions(config, list)} total={config.items.length} />}
+        {config.testOut && (
+          <ProvedMissions ids={provedMissions(config, list)} total={config.items.length} exam={config.exam} />
+        )}
 
         <TakeExport title={config.title} list={list} saved={saved} onSaved={setSaved} />
 
@@ -276,17 +278,38 @@ function provedMissions(
   return [...byMission].filter(([, ok]) => ok).map(([id]) => id)
 }
 
-function ProvedMissions({ ids, total }: { ids: string[]; total: number }) {
+function ProvedMissions({
+  ids,
+  total,
+  exam,
+}: {
+  ids: string[]
+  total: number
+  exam?: SessionConfig['exam']
+}) {
+  const scope = exam?.scope ?? 'Act I'
+  const cue = exam?.cue ? `${exam.cue} (${exam.cueTitle ?? 'the Cue'})` : 'the Cue'
   return (
     <section className="flex flex-col gap-2 rounded-md border border-line bg-stage-100 px-6 py-5">
       <span className="text-label font-semibold text-brass uppercase">What you proved</span>
       <p className="m-0 max-w-[70ch] text-[16px]/[26px]">
         {ids.length === 0
-          ? 'None of the checks reached the two-star standard this time, so the course starts you at the beginning of Act I. That is no bad thing: the early missions are quick when your hands already know the way, and you can try any of them with Prove it whenever you like.'
+          ? `None of the checks reached the two-star standard this time, so ${scope} stays as it was. That is no bad thing: the missions are quick when your hands already know the way, and you can try any of them with Prove it whenever you like.`
           : ids.length === total
-            ? 'You proved every mission in Act I, so they are all complete. Your next step on the course is the first Cue, Title Card, where you put a bass line and a theme together.'
-            : `You proved ${ids.length} of the ${total} Act I missions, so those are complete: ${ids.map((id) => `${id} (${missionById(id)?.title ?? ''})`).join(', ')}. ${total - ids.length === 1 ? 'The one left is waiting on the course map, and it has Prove it if you want another go.' : 'The others are waiting on the course map, and each one has Prove it if you want another go.'}`}
+            ? `You proved every mission in ${scope}, so they are all complete. What is left is ${cue}, the last step, and it opens the next stage of the course.`
+            : `You proved ${ids.length} of the ${total} ${scope} missions, so those are complete: ${ids.map((id) => `${id} (${missionById(id)?.title ?? ''})`).join(', ')}. ${total - ids.length === 1 ? 'The one left is waiting on the course map, and it has Prove it if you want another go.' : 'The others are waiting on the course map, and each one has Prove it if you want another go.'}`}
       </p>
+      {exam?.cue && ids.length === total && (
+        <div>
+          <Link
+            to="/mission/$missionId"
+            params={{ missionId: exam.cue }}
+            className={cn(buttonClass('secondary', 'md'), 'no-underline')}
+          >
+            On to {exam.cueTitle ?? 'the Cue'}
+          </Link>
+        </div>
+      )}
     </section>
   )
 }

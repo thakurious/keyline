@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
 import { ACTS, actLabel, COURSE, HARDWARE_BRANCHES, QUEST_LINES, STYLE_PATHS } from '@/content'
+import { examSession } from '@/content/session'
 import { chapterHead } from '@/content/theory'
 import type { Act } from '@/content/types'
 import { conceptById } from '@/engine/concepts'
@@ -143,6 +144,22 @@ export function Course() {
     )
   }
 
+  // The Act exam (docs/03 §9.6) is for a main Act that is open and not finished: a mixed drill that tests out its missions.
+  const examOpen =
+    act !== undefined &&
+    act.id >= 1 &&
+    !act.path &&
+    // An Act waiting only on a Crash Course chapter is open: testing out is the way past it.
+    actStatus.some((s) => (s.state !== 'locked' && s.state !== 'hardware') || s.needsChapter) &&
+    actStatus.some((s) => s.mission.kind !== 'cue' && !s.mission.optional && s.stars < 2)
+  const startExam = () => {
+    if (!act) return
+    useSession
+      .getState()
+      .start(examSession(act), calibration ? [calibration.low, calibration.high] : [48, 72])
+    void navigate({ to: '/play' })
+  }
+
   const done = actStatus.filter((s) => s.stars > 0).length
   const total = actStatus.length
 
@@ -211,8 +228,15 @@ export function Course() {
                 <span className="text-label font-semibold text-ink-muted uppercase">{actLabel(act)}</span>
                 <h2 className="m-0 font-display text-[34px]/10 font-medium">{act?.title}</h2>
                 <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{act?.framing}</p>
-                <span className="font-mono text-[13px] text-ink-muted">
-                  {done} of {total} complete
+                <span className="flex flex-wrap items-center gap-4">
+                  <span className="font-mono text-[13px] text-ink-muted">
+                    {done} of {total} complete
+                  </span>
+                  {examOpen && (
+                    <Button size="sm" onClick={startExam}>
+                      Take the Act {act?.id} exam
+                    </Button>
+                  )}
                 </span>
               </div>
               <div className="flex flex-col gap-2.5">

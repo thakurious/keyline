@@ -3,7 +3,7 @@ import { skillLabel, specForSkill } from '@/engine/review'
 import type { SessionConfig, SessionItem } from '@/stores/session'
 import { ACT_1 } from './act1'
 import { actOf } from './index'
-import type { Mission } from './types'
+import type { Act, Mission } from './types'
 
 /**
  * A mission as a playable session. "Prove it" plays only the mission's check items and asks for the 2★ standard.
@@ -125,12 +125,14 @@ export function skillSession(options: {
 }
 
 /**
- * The playing warm-up offered at the start to players who can already play a little: the final check of each
- * main Act I mission, one after another. Every mission whose check reaches the two-star standard is completed,
- * the way "Prove it" completes a single mission.
+ * The mixed drill of an Act (docs/03 §9.6): the final check of each of its main missions, one after another. Every
+ * mission whose check reaches the two-star standard is completed as tested out, the way "Prove it" completes one
+ * mission, so someone who already plays can clear an Act without the lessons. The Cue is still to play, and is
+ * what opens the next Act; the results offer it straight away.
  */
-export function warmUpSession(): SessionConfig {
-  const missions = ACT_1.missions.filter((m) => m.kind !== 'cue' && m.kind !== 'setup' && !m.optional)
+export function examSession(act: Act, options: { title?: string; subtitle?: string } = {}): SessionConfig {
+  const missions = act.missions.filter((m) => m.kind !== 'cue' && m.kind !== 'setup' && !m.optional)
+  const cue = act.missions.find((m) => m.kind === 'cue')
   const items: SessionItem[] = missions.flatMap((m) => {
     const index = (m.check ?? [m.items.length - 1]).at(-1) ?? m.items.length - 1
     const item = m.items[index]
@@ -146,13 +148,21 @@ export function warmUpSession(): SessionConfig {
     ]
   })
   return {
-    title: 'Playing warm-up',
-    subtitle: 'Act I · test out what you already know',
+    title: options.title ?? `Act ${act.id} exam`,
+    subtitle: options.subtitle ?? `Act ${act.id} · ${act.title} · test out what you already know`,
     items,
     mode: 'wait',
     allowTempo: false,
     returnTo: '/course',
     kind: 'practice',
     testOut: true,
+    exam: { scope: act.id === 0 ? 'the Prologue' : `Act ${act.id}`, cue: cue?.id, cueTitle: cue?.title },
   }
+}
+
+/**
+ * The playing warm-up offered at the start to players who can already play a little: Act I's mixed drill.
+ */
+export function warmUpSession(): SessionConfig {
+  return examSession(ACT_1, { title: 'Playing warm-up', subtitle: 'Act I · test out what you already know' })
 }
