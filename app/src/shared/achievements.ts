@@ -2,6 +2,7 @@ import type { Snapshot, Tier } from './progress'
 import {
   MODE_SWEEPS,
   MODE_WHEEL,
+  SCALE_SWEEPS,
   SWEEP_STAGES,
   SWEEPS,
   type SweepDef,
@@ -259,6 +260,23 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'gold',
     icon: 'map',
     progress: (c) => [sweepsAt(c, 'bronze', MODE_SWEEPS), MODE_SWEEPS.length],
+  },
+  {
+    id: 'beyond-major-and-minor',
+    title: 'Beyond Major and Minor',
+    description:
+      'Take one of the other scales (harmonic or melodic minor, blues, whole-tone, octatonic, Phrygian dominant) to bronze in all twelve keys.',
+    tier: 'silver',
+    icon: 'sparkle',
+    progress: (c) => [sweepsAt(c, 'bronze', SCALE_SWEEPS), 1],
+  },
+  {
+    id: 'every-scale-in-the-book',
+    title: 'Every Scale in the Book',
+    description: 'Take all six of the other scales to bronze in all twelve keys.',
+    tier: 'platinum',
+    icon: 'book',
+    progress: (c) => [sweepsAt(c, 'bronze', SCALE_SWEEPS), SCALE_SWEEPS.length],
   },
 ]
 

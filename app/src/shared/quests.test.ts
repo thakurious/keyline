@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ACHIEVEMENTS } from './achievements'
 import type { Tier } from './progress'
 import { EMPTY_SNAPSHOT } from './progress'
-import { MODE_SWEEPS, MODE_WHEEL, SWEEPS, sweepStage, sweepTiers } from './quests'
+import { MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS, sweepStage, sweepTiers } from './quests'
 
 const tiers = (n: number, tier: Tier | null) => Array.from({ length: n }, () => tier)
 
@@ -89,5 +89,28 @@ describe('rare mode achievements', () => {
     expect(earned(all)).toContain('off-the-beaten-mode')
     const { [`${MODE_SWEEPS[0]?.concept}@C`]: _drop, ...missing } = all
     expect(earned(missing)).not.toContain('off-the-beaten-mode')
+  })
+})
+
+describe('other scale achievements', () => {
+  const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
+  const earned = (concepts: string[]) => {
+    const snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: Object.fromEntries(
+        concepts.flatMap((c) => keys.map((k) => [`${c}@${k}`, { tier: 'bronze' as Tier }])),
+      ) as never,
+    }
+    return ACHIEVEMENTS.filter((a) => {
+      const [value, target] = a.progress({ snapshot, goalMinutes: 30, today: '2026-11-02' })
+      return value >= target
+    }).map((a) => a.id)
+  }
+
+  it('rewards one scale, then all six', () => {
+    expect(earned([])).not.toContain('beyond-major-and-minor')
+    expect(earned(['scale.blues'])).toContain('beyond-major-and-minor')
+    expect(earned(['scale.blues'])).not.toContain('every-scale-in-the-book')
+    expect(earned(SCALE_SWEEPS.map((s) => s.concept))).toContain('every-scale-in-the-book')
   })
 })

@@ -14,6 +14,13 @@ import type { GeneratorSpec } from './spec'
 
 type ScaleSpec = Extract<GeneratorSpec, { kind: 'scale' }>
 
+/** Symmetrical scales belong to a note rather than to a major or minor key. */
+function scaleTitle(key: Key, scale: ScaleName): string {
+  if (scale === 'wholeTone' || scale === 'octatonic')
+    return `${noteText(key.tonic)} ${SCALE_LABEL[scale]} scale`
+  return `${keyName({ tonic: key.tonic, mode: key.mode })}${scale === keyScale(key) ? '' : ` (${SCALE_LABEL[scale]})`} scale`
+}
+
 export function scaleExercise(spec: ScaleSpec, ctx: GenContext) {
   const key: Key = parseKey(spec.key)
   const scale: ScaleName = spec.scale ?? keyScale(key)
@@ -33,18 +40,23 @@ export function scaleExercise(spec: ScaleSpec, ctx: GenContext) {
   }
 
   const tonicMidi = midiAtOrAbove(key.tonic, 48)
-  const up = Array.from({ length: perOctave * octaves + 1 }, (_, i) => {
-    const d = degrees[i % perOctave]
-    const octave = Math.floor(i / perOctave)
-    const midi = midiAtOrAbove(d?.note ?? key.tonic, tonicMidi + octave * 12)
-    return { midi: i === 0 ? tonicMidi : midi, degree: d?.degree ?? 1, note: d?.note ?? key.tonic }
-  })
-  // midiAtOrAbove keeps each note above the previous octave's tonic; make the run strictly ascending.
-  for (let i = 1; i < up.length; i++) {
-    const prev = up[i - 1]?.midi ?? 0
-    const cur = up[i]
-    if (cur) while (cur.midi <= prev) cur.midi += 12
+  const run = (name: ScaleName) => {
+    const notes = scaleDegrees(key.tonic, name)
+    const up = Array.from({ length: notes.length * octaves + 1 }, (_, i) => {
+      const d = notes[i % notes.length]
+      const octave = Math.floor(i / notes.length)
+      const midi = midiAtOrAbove(d?.note ?? key.tonic, tonicMidi + octave * 12)
+      return { midi: i === 0 ? tonicMidi : midi, degree: d?.degree ?? 1, note: d?.note ?? key.tonic }
+    })
+    // midiAtOrAbove keeps each note above the previous octave's tonic; make the run strictly ascending.
+    for (let i = 1; i < up.length; i++) {
+      const prev = up[i - 1]?.midi ?? 0
+      const cur = up[i]
+      if (cur) while (cur.midi <= prev) cur.midi += 12
+    }
+    return up
   }
+  const up = run(scale)
 
   const fingersUp =
     perOctave === 7
@@ -52,22 +64,26 @@ export function scaleExercise(spec: ScaleSpec, ctx: GenContext) {
         ? rightHandFingeringRun(key.tonic, scale, octaves)
         : leftHandFingering(key.tonic, scale, octaves)
       : undefined
-  const notesUp = up.map((n, i) => ({
-    midi: n.midi,
-    role: n.degree === 1 ? ('root' as const) : ('melody' as const),
-    label: noteText(n.note),
-    finger: fingersUp?.[i],
-  }))
+  const withFingers = (notes: ReturnType<typeof run>) =>
+    notes.map((n, i) => ({
+      midi: n.midi,
+      role: n.degree === 1 ? ('root' as const) : ('melody' as const),
+      label: noteText(n.note),
+      finger: fingersUp?.[i],
+    }))
+  const notesUp = withFingers(up)
+  // A different scale on the way down keeps the fingers of the degree it replaces.
+  const down = spec.descend && spec.descend !== scale ? withFingers(run(spec.descend)) : notesUp
   const path =
     direction === 'up'
       ? notesUp
       : direction === 'down'
-        ? [...notesUp].reverse()
-        : [...notesUp, ...[...notesUp].reverse().slice(1)]
+        ? [...down].reverse()
+        : [...notesUp, ...[...down].reverse().slice(1)]
 
   const draft: Draft = {
     generator: 'scale',
-    title: `${keyName({ tonic: key.tonic, mode: key.mode })}${scale === keyScale(key) ? '' : ` (${SCALE_LABEL[scale]})`} scale, ${hand} hand`,
+    title: `${scaleTitle(key, scale)}${spec.descend && spec.descend !== scale ? `, down as ${SCALE_LABEL[spec.descend]}` : ''}, ${hand} hand`,
     skills: [`scale.${scale}@${keyId(key)}`],
     keyId: keyId(key),
     hand,

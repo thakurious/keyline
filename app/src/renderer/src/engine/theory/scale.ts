@@ -1,5 +1,5 @@
 import { isBlack } from '@/lib/music'
-import { LETTERS, mod12, type Note, pc, transpose } from './note'
+import { LETTERS, mod12, type Note, parseNote, pc, transpose } from './note'
 
 /** Seven-note scales, as semitones above the tonic for each of the seven degrees. */
 export const SEVEN_NOTE: Record<string, number[]> = {
@@ -12,6 +12,7 @@ export const SEVEN_NOTE: Record<string, number[]> = {
   lydian: [0, 2, 4, 6, 7, 9, 11],
   mixolydian: [0, 2, 4, 5, 7, 9, 10],
   locrian: [0, 1, 3, 5, 6, 8, 10],
+  phrygianDominant: [0, 1, 4, 5, 7, 8, 10],
 }
 
 /** Scales that are a subset of a seven-note scale keep that scale's spelling. */
@@ -20,7 +21,41 @@ const SUBSETS: Record<string, { parent: string; degrees: number[] }> = {
   minorPentatonic: { parent: 'naturalMinor', degrees: [1, 3, 4, 5, 7] },
 }
 
-export type ScaleName = keyof typeof SEVEN_NOTE | keyof typeof SUBSETS
+/**
+ * Scales that are not seven notes and not a subset of one: a letter step and a number of semitones for each note.
+ * Blues is the minor pentatonic with the flat fifth; whole-tone and octatonic (whole step first, then half step)
+ * are symmetrical, so they take whichever spelling reads best.
+ */
+const OTHER: Record<string, [number, number][]> = {
+  blues: [
+    [0, 0],
+    [2, 3],
+    [3, 5],
+    [4, 6],
+    [4, 7],
+    [6, 10],
+  ],
+  wholeTone: [
+    [0, 0],
+    [1, 2],
+    [2, 4],
+    [3, 6],
+    [4, 8],
+    [6, 10],
+  ],
+  octatonic: [
+    [0, 0],
+    [1, 2],
+    [2, 3],
+    [3, 5],
+    [4, 6],
+    [5, 8],
+    [5, 9],
+    [6, 11],
+  ],
+}
+
+export type ScaleName = keyof typeof SEVEN_NOTE | keyof typeof SUBSETS | keyof typeof OTHER
 
 export const SCALE_LABEL: Record<ScaleName, string> = {
   major: 'major',
@@ -34,10 +69,14 @@ export const SCALE_LABEL: Record<ScaleName, string> = {
   locrian: 'Locrian',
   majorPentatonic: 'major pentatonic',
   minorPentatonic: 'minor pentatonic',
+  phrygianDominant: 'Phrygian dominant',
+  blues: 'blues',
+  wholeTone: 'whole-tone',
+  octatonic: 'octatonic',
 }
 
 export interface ScaleDegree {
-  /** 1 to 7, the degree in the parent seven-note scale. */
+  /** 1 to 7, the degree in the parent seven-note scale; the position in the scale for blues, whole-tone and octatonic. */
   degree: number
   note: Note
 }
@@ -49,9 +88,32 @@ export function scaleDegrees(tonic: Note, name: ScaleName): ScaleDegree[] {
     const parent = scaleDegrees(tonic, subset.parent as ScaleName)
     return parent.filter((d) => subset.degrees.includes(d.degree))
   }
+  const other = OTHER[name]
+  if (other) return otherDegrees(tonic, other)
   const steps = SEVEN_NOTE[name]
   if (!steps) throw new Error(`Unknown scale: ${name}`)
   return steps.map((semitones, i) => ({ degree: i + 1, note: transpose(tonic, i, semitones) }))
+}
+
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']
+
+/**
+ * Spelled by letter where that stays within single sharps and flats (C whole-tone is C D E F♯ G♯ B♭). From a tonic
+ * where it would need a double sharp or flat, each note takes its plain sharp or flat name, flats from F and the
+ * flat keys, sharps from the rest.
+ */
+function otherDegrees(tonic: Note, shape: [number, number][]): ScaleDegree[] {
+  const byLetter = shape.map(([steps, semitones], i) => ({
+    degree: i + 1,
+    note: transpose(tonic, steps, semitones),
+  }))
+  if (byLetter.every((d) => Math.abs(d.note.acc) <= 1)) return byLetter
+  const names = tonic.acc < 0 || (tonic.letter === 'F' && tonic.acc === 0) ? FLAT_NAMES : SHARP_NAMES
+  return shape.map(([, semitones], i) => ({
+    degree: i + 1,
+    note: parseNote(names[mod12(pc(tonic) + semitones)] as string),
+  }))
 }
 
 export function scaleNotes(tonic: Note, name: ScaleName): Note[] {
@@ -135,7 +197,7 @@ export function degreeSemitones(name: ScaleName): number[] {
     const parent = SEVEN_NOTE[subset.parent] ?? []
     return subset.degrees.map((d) => parent[d - 1] ?? 0)
   }
-  return SEVEN_NOTE[name] ?? []
+  return SEVEN_NOTE[name] ?? OTHER[name]?.map(([, semitones]) => semitones) ?? []
 }
 
 /** Letter index distance, for spelling a note `degree` steps above a tonic. */

@@ -25,6 +25,32 @@ describe('scale generator', () => {
     expect(labels(ex)).toBe('A B C D E F G A G F E D C B A')
   })
 
+  it('plays melodic minor up and natural minor down when asked', () => {
+    const ex = generate({
+      kind: 'scale',
+      key: 'Am',
+      scale: 'melodicMinor',
+      direction: 'updown',
+      descend: 'naturalMinor',
+    })
+    expect(labels(ex)).toBe('A B C D E F♯ G♯ A G F E D C B A')
+    expect(ex.skills).toEqual(['scale.melodicMinor@Am'])
+    expect(ex.title).toMatch(/down as natural minor/)
+    // The way down reuses the fingers of the same degrees, in reverse.
+    expect(ex.targets.map((t) => t.notes[0]?.finger).join('')).toBe('123123454321321')
+  })
+
+  it('plays scales of six and eight notes, without fingering, named by their starting note', () => {
+    const whole = generate({ kind: 'scale', key: 'F#', scale: 'wholeTone' }, { range: KEYS25 })
+    expect(labels(whole)).toBe('F♯ G♯ A♯ C D E F♯')
+    expect(whole.title).toBe('F♯ whole-tone scale, right hand')
+    expect(whole.skills).toEqual(['scale.wholeTone@F#'])
+    expect(whole.targets.every((t) => t.notes[0]?.finger === undefined)).toBe(true)
+    expect(whole.adaptations).toEqual([])
+    expect(generate({ kind: 'scale', key: 'C', scale: 'octatonic' }).targets).toHaveLength(9)
+    expect(labels(generate({ kind: 'scale', key: 'Em', scale: 'phrygianDominant' }))).toBe('E F G♯ A B C D E')
+  })
+
   it('plays two octaves of C on 25 keys, and one octave of D with a note saying why', () => {
     expect(generate({ kind: 'scale', key: 'C', octaves: 2 }, { range: KEYS25 }).targets).toHaveLength(15)
     const d = generate({ kind: 'scale', key: 'D', octaves: 2 }, { range: KEYS25 })

@@ -41,6 +41,44 @@ describe('scales', () => {
     expect(spell(scaleNotes(parseNote('F'), 'lydian'))).toBe('F G A B C D E')
   })
 
+  it('spells the scales outside major and minor', () => {
+    expect(spell(scaleNotes(parseNote('E'), 'phrygianDominant'))).toBe('E F G♯ A B C D')
+    expect(spell(scaleNotes(parseNote('A'), 'blues'))).toBe('A C D E♭ E G')
+    expect(spell(scaleNotes(parseNote('C'), 'wholeTone'))).toBe('C D E F♯ G♯ B♭')
+    expect(spell(scaleNotes(parseNote('C'), 'octatonic'))).toBe('C D E♭ F G♭ A♭ A B')
+    expect(spell(scaleNotes(parseNote('Eb'), 'octatonic'))).toBe('E♭ F G♭ A♭ A B C D')
+  })
+
+  it('never needs a double sharp or flat, from any of the twelve tonics', () => {
+    for (const tonic of ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']) {
+      for (const scale of ['blues', 'wholeTone', 'octatonic']) {
+        const notes = scaleNotes(parseNote(tonic), scale)
+        for (const n of notes) expect(Math.abs(n.acc), `${tonic} ${scale}`).toBeLessThanOrEqual(1)
+        expect(pc(notes[0] as (typeof notes)[0])).toBe(pc(parseNote(tonic)))
+      }
+    }
+    // Phrygian dominant is played from the twelve minor tonics, where the letters work out.
+    for (const key of ALL_KEYS.filter((k) => k.endsWith('m'))) {
+      for (const n of scaleNotes(parseKey(key).tonic, 'phrygianDominant'))
+        expect(Math.abs(n.acc), key).toBeLessThanOrEqual(1)
+    }
+    expect(spell(scaleNotes(parseNote('F#'), 'wholeTone'))).toBe('F♯ G♯ A♯ C D E')
+  })
+
+  it('has the right intervals and symmetry', () => {
+    const steps = (scale: string) => {
+      const notes = scaleNotes(parseNote('C'), scale).map(pc)
+      return notes.map((n, i) => ((notes[(i + 1) % notes.length] as number) - n + 12) % 12 || 12)
+    }
+    expect(steps('wholeTone')).toEqual([2, 2, 2, 2, 2, 2])
+    expect(steps('octatonic')).toEqual([2, 1, 2, 1, 2, 1, 2, 1])
+    expect(steps('blues')).toEqual([3, 2, 1, 1, 3, 2])
+    expect(steps('phrygianDominant')).toEqual([1, 3, 1, 2, 1, 2, 2])
+    // Octatonic from C and from E♭ is the same set of notes.
+    const set = (t: string) => [...scaleNotes(parseNote(t), 'octatonic').map(pc)].sort((a, b) => a - b)
+    expect(set('Eb')).toEqual(set('C'))
+  })
+
   it('keeps pentatonic spelling from the parent scale', () => {
     expect(spell(scaleNotes(parseNote('A'), 'minorPentatonic'))).toBe('A C D E G')
     expect(spell(scaleNotes(parseNote('Bb'), 'majorPentatonic'))).toBe('B♭ C D F G')

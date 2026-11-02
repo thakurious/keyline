@@ -15,6 +15,8 @@ export type GeneratorSpec =
       octaves?: 1 | 2
       hand?: 'right' | 'left'
       direction?: 'up' | 'down' | 'updown'
+      /** The scale on the way down for `updown`, when it differs (melodic minor comes down as natural minor). */
+      descend?: ScaleName
     }
   | { kind: 'findNotes'; names?: string[]; count?: number }
   | { kind: 'chord'; root: string; quality: Quality; inversion?: number }

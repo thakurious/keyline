@@ -60,7 +60,9 @@ export function skillLabel(id: string): string {
   }
   if (concept === 'fivefinger') return `Five-finger position${key ? ` in ${keyName(parseKey(key))}` : ''}`
   if (concept.startsWith('interval.')) return `The interval ${concept.slice(9)}`
-  const label = conceptById(concept)?.label ?? concept
+  const c = conceptById(concept)
+  const label = c?.label ?? concept
+  if (c?.keying === 'root' && key) return `${label} on ${noteText(parseNote(key))}`
   return key ? `${label} in ${keyName(parseKey(key))}` : label
 }
 

@@ -57,12 +57,13 @@ function scaleConcept(
   label: string,
   modes: ('major' | 'minor')[],
   path: 'main' | 'side',
+  keying: 'key' | 'root' = 'key',
 ): Concept {
   return {
     id: `scale.${scale}`,
     label,
     family: 'scales',
-    keying: 'key',
+    keying,
     modes,
     path,
     spec: (key) => ({ kind: 'scale', key, scale }),
@@ -150,6 +151,11 @@ export const CONCEPTS: Concept[] = [
   scaleConcept('mixolydian', 'Mixolydian', MAJOR, 'side'),
   scaleConcept('phrygian', 'Phrygian', MINOR, 'side'),
   scaleConcept('locrian', 'Locrian', MINOR, 'side'),
+  scaleConcept('phrygianDominant', 'The Phrygian dominant scale', MINOR, 'side'),
+  scaleConcept('blues', 'The blues scale', MINOR, 'side'),
+  // Symmetrical scales belong to a note, not a key: skills are named by their starting note, as chord shapes are.
+  scaleConcept('wholeTone', 'The whole-tone scale', MAJOR, 'side', 'root'),
+  scaleConcept('octatonic', 'The octatonic scale', MAJOR, 'side', 'root'),
 
   // Intervals
   {

@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps and rare modes done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes and other scales done), hardware branches after |
 
 ## Where we are (2026-11-02)
 
@@ -30,7 +30,8 @@ rest of step 11 in this order, one part per commit:
 2. **Side quests** (§6), one quest line per commit, never blocking:
    1. ~~**Circle sweeps**~~ Done (2026-11-02). `content/side-quests.ts` (`QUEST_LINES`), nine sweeps.
    2. ~~**Rare modes**~~ Done (2026-11-02). `content/side-quests.ts`: Phrygian, Mixolydian, Locrian and the mode wheel.
-   3. Other scales.
+   3. ~~**Other scales**~~ Done (2026-11-02). `content/side-quests.ts`: harmonic minor, melodic minor, blues, whole-tone,
+      octatonic, Phrygian dominant.
    4. The chord collection.
    5. Harmony lab, ear trials, tempo trials and the melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
@@ -260,3 +261,22 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   - *Chips* on a quest card carry a `label` (the key, or the mode on the wheel), and `stageText` gives the wording per
     goal kind. No new theory was needed: the scales, `♭II`, `♭VII` and `i°` numerals and `b2`-style melody tokens
     already existed.
+- **Other scales** (`O.harmonic-minor`, `O.melodic-minor`, `O.blues`, `O.whole-tone`, `O.octatonic`,
+  `O.phrygian-dominant`): each is a 12-key sweep with first steps, like the rare modes.
+  - *New theory* (`engine/theory/scale.ts`, tested): `phrygianDominant` joins the seven-note scales. Blues, whole-tone
+    and octatonic (whole step first) are six- and eight-note scales given as a letter step and semitones per note, so
+    C whole-tone is C D E F♯ G♯ B♭ and C octatonic is C D E♭ F G♭ A♭ A B. Where the letters would need a double sharp
+    or flat (F♯ whole-tone), each note takes its plain sharp or flat name instead, flats for F and the flat keys. These
+    scales show no finger numbers (the standard patterns are for seven notes).
+  - *Keys.* Blues and Phrygian dominant, like Phrygian, are played on the minor keys, so `Em` means E. Whole-tone and
+    octatonic belong to a note, not a key, so they are root-keyed like chord shapes: skills are `scale.wholeTone@Db`, the
+    twelve major tonics, and exercise titles and skill labels say "C whole-tone scale" and "on C", never "C major".
+  - *Melodic minor in full.* The scale spec takes `descend`: with `direction: 'updown'` and `descend: 'naturalMinor'`,
+    melodic minor comes down as natural minor (the classical form), keeping each degree's finger. Without it, the
+    same notes both ways, the jazz form; both are taught.
+  - *Unlock.* Harmonic and melodic minor: natural minor at bronze in 3 keys. Blues: the minor pentatonic at bronze.
+    Whole-tone: W.5 (Whole-tone shimmer). Octatonic: T.3 (Diminished sevenths). Phrygian dominant: harmonic minor
+    at bronze (its first steps give it). A test checks that any skill a rule names is actually played in enough keys,
+    by the campaign or by a quest's first steps.
+  - *Rewards.* Beyond Major and Minor (one scale at bronze in all twelve keys) and Every Scale in the Book (all six).
+    The Practice builder's scale list gained the four new scales.

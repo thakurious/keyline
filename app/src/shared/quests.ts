@@ -34,6 +34,16 @@ export const MODE_SWEEPS: SweepDef[] = [
   { id: 'locrian', concept: 'scale.locrian', keys: 12 },
 ]
 
+/** Scales beyond major and minor (docs/03 §6): harmonic and melodic minor, blues, whole-tone, octatonic, Phrygian dominant. */
+export const SCALE_SWEEPS: SweepDef[] = [
+  { id: 'harmonic-minor', concept: 'scale.harmonicMinor', keys: 12 },
+  { id: 'melodic-minor', concept: 'scale.melodicMinor', keys: 12 },
+  { id: 'blues', concept: 'scale.blues', keys: 12 },
+  { id: 'whole-tone', concept: 'scale.wholeTone', keys: 12 },
+  { id: 'octatonic', concept: 'scale.octatonic', keys: 12 },
+  { id: 'phrygian-dominant', concept: 'scale.phrygianDominant', keys: 12 },
+]
+
 /** The mode wheel: the seven modes on the white keys, each from its own note. */
 export const MODE_WHEEL: string[] = [
   'scale.major@C',

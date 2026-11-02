@@ -1,4 +1,4 @@
-import { MODE_SWEEPS, MODE_WHEEL, SWEEPS } from '@shared/quests'
+import { MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS } from '@shared/quests'
 import { describe, expect, it } from 'vitest'
 import { unlockRule } from '@/engine/campaign'
 import { conceptById, keysFor } from '@/engine/concepts'
@@ -53,6 +53,12 @@ describe('side quest content', () => {
   it('has a quest for every rare mode, and the mode wheel', () => {
     const modes = QUEST_LINES.find((l) => l.id === 'modes')?.quests ?? []
     expect(modes.map((q) => q.id)).toEqual([...MODE_SWEEPS.map((m) => `R.${m.id}`), 'R.wheel'])
+  })
+
+  it('has a quest for every other scale, in the order the spec lists them', () => {
+    const scales = QUEST_LINES.find((l) => l.id === 'scales')?.quests ?? []
+    expect(scales.map((q) => q.id)).toEqual(SCALE_SWEEPS.map((s) => `O.${s.id}`))
+    expect(scales.every((q) => q.firstSteps?.length)).toBe(true)
   })
 
   it('opens rare modes after Dorian (4.8), and the wheel once the three modes are met', () => {
@@ -116,17 +122,23 @@ describe('side quest content', () => {
           return
         }
         expect('skill' in rule).toBe(true)
-        if (!('skill' in rule) || goal.kind !== 'sweep') return
-        expect(rule.skill).toBe(goal.concept)
+        if (!('skill' in rule)) return
+        expect(conceptById(rule.skill), rule.skill).toBeDefined()
+        // A sweep opens on its own concept as the campaign teaches it; another quest's first steps count when the
+        // rule asks for a different concept (Phrygian dominant opens on harmonic minor, met in its first steps).
+        const own = goal.kind === 'sweep' && rule.skill === goal.concept
+        const specs = [
+          ...MISSIONS.filter((m) => m.concepts.includes(rule.skill)).flatMap((m) =>
+            m.items.map((i) => i.spec),
+          ),
+          ...(own ? [] : QUESTS.flatMap((q) => q.firstSteps ?? []).map((i) => i.spec)),
+        ]
         const played = new Set<string>()
-        for (const m of MISSIONS) {
-          if (!m.concepts.includes(goal.concept)) continue
-          for (const item of m.items) {
-            const ex = generate(item.spec, { range: KEYS25, seed: 5 })
-            for (const s of ex.skills) if (s.startsWith(`${goal.concept}@`)) played.add(s)
-          }
+        for (const spec of specs) {
+          const ex = generate(spec, { range: KEYS25, seed: 5 })
+          for (const s of ex.skills) if (s.startsWith(`${rule.skill}@`)) played.add(s)
         }
-        expect(played.size, goal.concept).toBeGreaterThanOrEqual(rule.keys ?? 1)
+        expect(played.size, rule.skill).toBeGreaterThanOrEqual(rule.keys ?? 1)
       })
     })
   }

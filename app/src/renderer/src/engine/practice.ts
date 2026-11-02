@@ -95,6 +95,10 @@ export const PRACTICE_SCALES: ScaleName[] = [
   'phrygian',
   'lydian',
   'mixolydian',
+  'phrygianDominant',
+  'blues',
+  'wholeTone',
+  'octatonic',
   'majorPentatonic',
   'minorPentatonic',
 ]
