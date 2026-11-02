@@ -26,8 +26,11 @@ export type GeneratorSpec =
       qualities: Quality[]
       inversions?: number[]
       count?: number
-      /** `open`: root and fifth low, the other notes an octave up, the spread voicing of a string pad. */
-      voicing?: 'close' | 'open'
+      /**
+       * `open`: root and fifth low, the other notes an octave up, the spread voicing of a string pad. `wide`: the same
+       * with the root doubled an octave up, a bass octave under the chord (two hands, on a big keyboard).
+       */
+      voicing?: 'close' | 'open' | 'wide'
       /** Ear training: the chords are heard first and played back by ear (`ear.chord.*` skills). */
       hidden?: boolean
     }
@@ -97,6 +100,17 @@ export type GeneratorSpec =
       chords: string[]
       pattern: 'block' | 'rock' | 'arpeggio'
       beatsPerBar?: number
+      tempo?: number
+    }
+  /**
+   * Several passes played as one, with both hands (the Orchestral Reduction branch): each pass is generated as it
+   * would be on its own, moved by whole octaves so that its notes sit around `at` (a MIDI note: the register of its
+   * instrument), and the notes struck together become one step.
+   */
+  | {
+      kind: 'reduction'
+      title?: string
+      passes: { spec: GeneratorSpec; at: number }[]
       tempo?: number
     }
   /** Play freely over a backing, to a brief; checked for key and chord fit (Create missions). */

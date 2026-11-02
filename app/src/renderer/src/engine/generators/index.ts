@@ -4,6 +4,7 @@ import { createExercise } from './create'
 import { echoExercise, intervalExercise, melodyExercise } from './melody'
 import { passageExercise } from './passage'
 import { progressionExercise } from './progression'
+import { reductionExercise } from './reduction'
 import { findNotesExercise, scaleExercise } from './scales'
 import { sketchExercise } from './sketch'
 import type { GeneratorSpec } from './spec'
@@ -45,5 +46,7 @@ export function generate(spec: GeneratorSpec, ctx: Partial<GenContext> = {}): Ex
       return createExercise(spec, c)
     case 'sketch':
       return sketchExercise(spec, c)
+    case 'reduction':
+      return reductionExercise(spec, c, generate)
   }
 }

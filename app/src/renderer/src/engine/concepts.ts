@@ -316,6 +316,23 @@ export const CONCEPTS: Concept[] = [
     }),
   ),
 
+  // Orchestral Reduction (docs/03 §7): the passes of a cue played as one piece, with both hands
+  {
+    id: 'orchestration.reduction',
+    label: 'A cue played as one piece',
+    family: 'orchestration',
+    keying: 'none',
+    path: 'side',
+    minKeys: 88,
+    spec: () => ({
+      kind: 'reduction',
+      passes: [
+        { spec: { kind: 'melody', key: 'F', tokens: '1/w | 6_/w | 4_/w | 1/w' }, at: 40 },
+        { spec: { kind: 'melody', key: 'F', tokens: '3/h 5/h | 6/h. 5/q | 4/h 6/q 4/q | 3/w' }, at: 74 },
+      ],
+    }),
+  },
+
   // Orchestration (Act V)
   {
     id: 'orchestration.register',

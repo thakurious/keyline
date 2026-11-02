@@ -455,3 +455,62 @@ describe('sketches: a tune over an accompaniment', () => {
     }
   })
 })
+
+describe('reductions and wide chords', () => {
+  const KEYS88: [number, number] = [21, 108]
+
+  it('doubles the root of a wide chord an octave up, with the bass no lower than 33', () => {
+    const ex = generate(
+      { kind: 'chords', roots: ['C'], qualities: ['major'], count: 1, voicing: 'wide' },
+      { range: KEYS88 },
+    )
+    const midis = ex.targets[0]?.notes.map((n) => n.midi) ?? []
+    expect(midis.map((m) => m % 12).sort((a, b) => a - b)).toEqual([0, 0, 4, 7])
+    const root = Math.min(...midis)
+    expect(root).toBeGreaterThanOrEqual(33)
+    expect(midis).toContain(root + 12)
+    expect(ex.strictness.octave).toBe('exact')
+    expect(ex.title).toBe('Wide chords')
+  })
+
+  it('falls back to the spread voicing where there is no room for the octave', () => {
+    const spread = generate(
+      { kind: 'chords', roots: ['C'], qualities: ['major'], count: 1, voicing: 'open' },
+      { range: [48, 59] },
+    )
+    const wide = generate(
+      { kind: 'chords', roots: ['C'], qualities: ['major'], count: 1, voicing: 'wide' },
+      { range: [48, 59] },
+    )
+    expect(wide.targets[0]?.notes.map((n) => n.midi)).toEqual(spread.targets[0]?.notes.map((n) => n.midi))
+  })
+
+  const passes = [
+    { spec: { kind: 'melody', key: 'F', tokens: '1/w | 6_/w' } as GeneratorSpec, at: 40 },
+    { spec: { kind: 'progression', key: 'F', numerals: ['I', 'vi'] } as GeneratorSpec, at: 56 },
+    { spec: { kind: 'melody', key: 'F', tokens: '3/h 5/h | 6/w' } as GeneratorSpec, at: 74 },
+  ]
+
+  it('plays the passes of a cue as one piece, each part in its own register', () => {
+    const ex = generate({ kind: 'reduction', title: 'A cue', passes }, { range: KEYS88 })
+    expect(ex.skills).toEqual(['orchestration.reduction'])
+    expect(ex.octaveHint).toBe(0)
+    // Bar one: the bass, the three notes of the chord and the violin's first note, all at once, lowest first.
+    const midis = ex.targets[0]?.notes.map((n) => n.midi) ?? []
+    expect(midis).toHaveLength(5)
+    expect(midis).toEqual([...midis].sort((a, b) => a - b))
+    expect(midis[0]).toBeGreaterThanOrEqual(33)
+    expect(midis[0]).toBeLessThan(48)
+    expect(midis.at(-1)).toBeGreaterThanOrEqual(69)
+    for (const t of ex.targets) for (const n of t.notes) expect(n.midi).toBeGreaterThanOrEqual(21)
+  })
+
+  it('keeps steps that fall at different moments apart, in time order', () => {
+    const ex = generate({ kind: 'reduction', passes }, { range: KEYS88 })
+    const starts = ex.targets.map((t) => t.start)
+    expect(starts).toEqual([...starts].sort((a, b) => a - b))
+    expect(new Set(starts).size).toBe(starts.length)
+    // The violin's second note, on beat two, stands alone: nothing else starts there.
+    expect(ex.targets.find((t) => t.start === 2)?.notes).toHaveLength(1)
+  })
+})

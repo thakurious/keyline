@@ -84,6 +84,19 @@ export function voiceOpen(chord: Chord, range: [number, number]): VoicedNote[] {
   return voiceClose(chord, 0, range[0])
 }
 
+/**
+ * A wide voicing: the spread voicing with the root doubled an octave above the bass, so the left hand has an octave and
+ * the right hand the rest of the chord. It needs a big keyboard, and falls back to the spread voicing without one.
+ */
+export function voiceWide(chord: Chord, range: [number, number]): VoicedNote[] {
+  // The bass starts no lower than the A below the bottom of a cello's range, 33: lower than that is a rumble.
+  const open = voiceOpen(chord, [Math.max(range[0], 33), range[1]])
+  const root = open[0]
+  if (!root || open.some((n) => n.midi === root.midi + 12) || root.midi + 12 > range[1]) return open
+  const wide = [...open, { ...root, midi: root.midi + 12 }].sort((a, b) => a.midi - b.midi)
+  return (wide.at(-1)?.midi ?? 0) <= range[1] ? wide : open
+}
+
 /** A chord voiced in close position inside the keyboard, as one target. */
 export function chordTarget(
   chord: Chord,
@@ -135,17 +148,25 @@ export function chordsExercise(spec: ChordsSpec, ctx: GenContext) {
     ),
   )
   const series = pickSeries(random, combos, spec.count ?? 10)
-  const open = spec.voicing === 'open'
+  const wide = spec.voicing === 'wide'
+  const open = spec.voicing === 'open' || wide
   const targets = series.map((c) => {
     const target = chordTarget(c.chord, c.inversion, ctx.range)
     if (!open) return target
-    const notes = voiceOpen(c.chord, ctx.range).map((v) => ({ midi: v.midi, role: v.role, label: v.label }))
-    return { ...target, notes, prompt: `${chordName(c.chord)}, spread` }
+    const voiced = wide ? voiceWide(c.chord, ctx.range) : voiceOpen(c.chord, ctx.range)
+    const notes = voiced.map((v) => ({ midi: v.midi, role: v.role, label: v.label }))
+    return { ...target, notes, prompt: `${chordName(c.chord)}, ${wide ? 'wide' : 'spread'}` }
   })
   return finish(
     {
       generator: 'chords',
-      title: spec.hidden ? 'Hear the chord, play it back' : open ? 'Spread chords' : 'Chord drill',
+      title: spec.hidden
+        ? 'Hear the chord, play it back'
+        : wide
+          ? 'Wide chords'
+          : open
+            ? 'Spread chords'
+            : 'Chord drill',
       skills: [
         ...new Set(
           series.map((c) =>

@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests complete (all eight quest lines: 9 + 4 + 6 + 9 + 6 + 4 + 5 + 5 quests); hardware branches under way (Two Hands and Piano Sketch done) |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests (eight quest lines, 48 quests) and the three hardware branches complete; rewards and extras next |
 
 ## Where we are (2026-11-02)
 
@@ -42,7 +42,7 @@ rest of step 11 in this order, one part per commit:
 3. **Hardware branches** (§7), using `minKeys`, one branch per commit:
    1. ~~**Two Hands** (37+)~~ Done (2026-11-02). `content/hardware.ts`: L.1–L.5.
    2. ~~**Piano Sketch** (61+)~~ Done (2026-11-02). `content/hardware.ts`: K.1–K.5.
-   3. Orchestral Reduction (88).
+   3. ~~**Orchestral Reduction** (88)~~ Done (2026-11-02). `content/hardware.ts`: F.1–F.5.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
 
@@ -407,3 +407,13 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     rocking left hand, arpeggios under a melody, three ways to play one tune, and sketching an idea in one take (the last
     exercise runs in tempo mode at 66 BPM). Reviews of these skills need the big keyboard; `dueSkills` does not yet skip
     them on a small one.
+  - **Orchestral Reduction** (opens after Cue V, needs 88): two generator additions. A chord drill's `voicing: 'wide'` is the spread
+    voicing with the root doubled an octave up (no lower than A1; it falls back to the spread voicing where there is
+    no room). `reduction` plays the passes of a Cue as one exercise: each pass is generated as it would be alone, moved by whole
+    octaves so that its middle note lies nearest a register given in MIDI (`at`: basses around E2, violas around G3,
+    a violin around D5), and notes that start together become one step, with identical notes merged. The registers
+    are in the mission data; the passes are the Cue's own item specs, imported from Acts III to V so they cannot drift.
+    (Without `at`, the passes would each sit where `finish` puts them, which is near the middle of the keyboard and on
+    top of one another.) Missions: wide triads, wide sevenths, and The Letter (Cue III), Dawn over the Ridge (Cue IV) and
+    Main Titles (Cue V) reduced to two hands: the lower parts, then every pass, then at the Cue's tempo. The
+    `orchestration.reduction` concept needs 88 keys.

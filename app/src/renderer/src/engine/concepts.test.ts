@@ -4,8 +4,9 @@ import { fitsRange } from './exercise'
 import { generate } from './generators'
 
 const KEYS25: [number, number] = [48, 72]
-// The keyboard a concept needs: 61 keys for the Piano Sketch branch.
-const rangeFor = (minKeys = 25): [number, number] => (minKeys >= 61 ? [36, 96] : KEYS25)
+// The keyboard a concept needs: 61 keys for the Piano Sketch branch, 88 for Orchestral Reduction.
+const rangeFor = (minKeys = 25): [number, number] =>
+  minKeys >= 88 ? [21, 108] : minKeys >= 61 ? [36, 96] : KEYS25
 
 describe('concept catalogue', () => {
   it('has unique ids', () => {
