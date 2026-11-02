@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { audio, useAudio } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
+import { playUiSound } from '@/audio/ui-sounds'
 import { isUnlocked } from '@/audio/unlocks'
 import { LiveKeyboard } from '@/components/music/LiveKeyboard'
 import { TimingCheck } from '@/components/setup/TimingCheck'
@@ -15,7 +16,7 @@ import { resetOctaveShift, selectInput } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
 import { usePractice } from '@/stores/practice'
 import { useProgress } from '@/stores/progress'
-import { type KeyLabels, type TimingWindow, useSettings } from '@/stores/settings'
+import { type KeyLabels, type MotionSetting, type TimingWindow, useSettings } from '@/stores/settings'
 import { PageHeader } from './PageHeader'
 
 function Section({
@@ -230,6 +231,26 @@ export function Settings() {
               </p>
             )}
             {audioState.error && <p className="m-0 text-body text-danger">{audioState.error}</p>}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-5">
+              <SegmentedControl<MotionSetting>
+                label="Motion"
+                options={[
+                  { value: 'full', label: 'Full' },
+                  { value: 'reduced', label: 'Reduced' },
+                  { value: 'minimal', label: 'Minimal' },
+                ]}
+                value={s.motion}
+                onChange={(motion) => s.update({ motion })}
+              />
+              <Switch
+                label="Small sounds for rewards"
+                checked={s.uiSounds}
+                onChange={(uiSounds) => {
+                  s.update({ uiSounds })
+                  if (uiSounds) playUiSound('unlock')
+                }}
+              />
+            </div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
               <Slider
                 label="Instrument volume"

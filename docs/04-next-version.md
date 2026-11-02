@@ -389,6 +389,18 @@ Priority: **A** = foundation of the feel, build first. **B** = high value, build
 | F-D, home and learning | Streak, ring, daily tasks, number counting, heatmaps, check-question feedback, figure playback | Reviewed on video; reduced motion tested |
 | F-E, polish | The "C" rows, empty states, focus and button polish | Gallery shows every pattern; no regression in bundle size beyond an agreed budget |
 
+### F4a. Done so far (2026-11-02)
+
+**F-A, the foundation, is built.** `motion` is installed. Motion tokens are in `styles/app.css` and `lib/motion.ts`
+(durations, easings, spring). Settings has **Motion** (Full, Reduced, Minimal; the system's reduce setting always wins
+over Full) and **Small sounds for rewards** (off by default). `audio/ui-sounds.ts` plays small bell figures on their own
+quiet bus (synthesised, so no samples; the plan's idea of using the instruments is still open). The reward queue
+(`stores/celebrations.ts`: ordered by kind, no repeats, the card on screen stays put) and `CelebrationLayer` (spring in
+and a ring pulse on Full, a fade on Reduced, no movement on Minimal; click or Escape to move on) are in the app shell.
+One real reward uses it: an instrument that unlocks while the app is open. The component gallery (dev) has a
+**Celebrations** section to fire each kind. Checked in the running app: the cards queue, click advances, Escape clears.
+Next is F-B: key, hit and miss feedback on the play view, then the results sequence (stars, XP, level, tier-ups).
+
 ### F5. Risks and decisions
 
 - **Dependency.** `motion` adds about 20–30 KB; approved. Keep imports to what is used so the bundle stays small.
@@ -432,7 +444,7 @@ count of features.
 ## 11. Open questions for the product owner
 
 0. Motion (§7b): ~~is a small animation dependency acceptable?~~ **Yes, the `motion` package is approved**
-   (product owner, 2026-11-02). Still open: should UI sounds be on by default?
+   (product owner, 2026-11-02). UI sounds are **off by default** (product owner, 2026-11-02), with a switch in Settings.
 
 1. Is the app **commercial**? That decides whether Creative Commons Sampling Plus or share-alike sources are usable,
    and whether attribution pages are enough.

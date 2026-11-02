@@ -39,6 +39,7 @@ class AudioEngine {
   private master?: GainNode
   private instBus?: GainNode
   private clickBus?: GainNode
+  private uiBus?: GainNode
   private def: InstrumentDef = instrumentById('piano')
   private loaded = new Map<string, LoadedSample[]>()
   private bufferCache = new Map<string, Promise<AudioBuffer>>()
@@ -58,8 +59,11 @@ class AudioEngine {
       this.master = ctx.createGain()
       this.instBus = ctx.createGain()
       this.clickBus = ctx.createGain()
+      this.uiBus = ctx.createGain()
+      this.uiBus.gain.value = 0.35
       this.instBus.connect(this.master)
       this.clickBus.connect(this.master)
+      this.uiBus.connect(this.master)
       this.master.connect(limiter).connect(ctx.destination)
       this.ctx = ctx
       useAudio.setState({ outputLatencyMs: ((ctx.baseLatency ?? 0) + (ctx.outputLatency ?? 0)) * 1000 })
@@ -92,6 +96,35 @@ class AudioEngine {
     this.context()
     if (this.instBus) this.instBus.gain.value = volume
     if (this.clickBus) this.clickBus.gain.value = metronome
+  }
+
+  /** A short sound for a reward or interface moment, on its own quiet bus: a few soft bell notes. */
+  playUi(notes: { midi: number; at: number; length?: number }[]): void {
+    const ctx = this.context()
+    if (!this.uiBus) return
+    const t0 = ctx.currentTime + 0.02
+    for (const n of notes) {
+      const freq = 440 * 2 ** ((n.midi - 69) / 12)
+      const length = n.length ?? 0.7
+      const gain = ctx.createGain()
+      gain.gain.setValueAtTime(0, t0 + n.at)
+      gain.gain.linearRampToValueAtTime(0.5, t0 + n.at + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + n.at + length)
+      gain.connect(this.uiBus)
+      // A sine with a quiet octave above it reads as a small bell.
+      for (const [mult, level] of [
+        [1, 1],
+        [2, 0.25],
+      ] as const) {
+        const osc = ctx.createOscillator()
+        const part = ctx.createGain()
+        part.gain.value = level
+        osc.frequency.value = freq * mult
+        osc.connect(part).connect(gain)
+        osc.start(t0 + n.at)
+        osc.stop(t0 + n.at + length + 0.05)
+      }
+    }
   }
 
   private loadBuffer(path: string): Promise<AudioBuffer> {

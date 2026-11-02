@@ -14,6 +14,8 @@ export interface Calibration {
 export type TimingWindow = 'relaxed' | 'standard' | 'tight'
 export type KeyLabels = 'none' | 'c' | 'all'
 
+export type MotionSetting = 'full' | 'reduced' | 'minimal'
+
 export interface Settings {
   /** Chosen MIDI input, by port name (port ids can change between sessions). */
   inputName?: string
@@ -24,6 +26,10 @@ export interface Settings {
   /** Measured delay between hearing a click and the key arriving, in ms. Used when grading timing. */
   inputOffsetMs?: number
   instrument: string
+  /** How much the interface moves: everything, a quiet fade only, or nothing. */
+  motion: MotionSetting
+  /** Small sounds that go with rewards. Off until the player turns them on. */
+  uiSounds: boolean
   /** Instruments the player has been shown as unlocked, so new ones can be pointed out. Unset until first load. */
   seenInstruments?: string[]
   /** 0 to 1. */
@@ -50,6 +56,8 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   middleC: 3,
   instrument: 'piano',
+  motion: 'full',
+  uiSounds: false,
   volume: 0.8,
   metronomeVolume: 0.45,
   dailyBudgetMin: 30,

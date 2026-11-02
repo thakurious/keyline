@@ -10,6 +10,15 @@
  * Keyline design tokens. Values mirror design-system/project/tokens.json.
  * The default Tailwind palette is removed so every colour in the app comes from these tokens.
  */
+/* Motion tokens (docs/04 §7b). lib/motion.ts mirrors them for the animation library. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 240ms;
+  --motion-slow: 480ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -213,5 +222,12 @@
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
   }
+}
+/* The Minimal motion setting does the same for everyone, whatever the system says. */
+:root[data-motion="minimal"] *,
+:root[data-motion="minimal"] *::before,
+:root[data-motion="minimal"] *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every component transition */

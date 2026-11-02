@@ -24,7 +24,17 @@ import { SegmentedControl, Select, Slider, Switch, TextField } from '@/component
 import { Panel } from '@/components/ui/Panel'
 import { ProgressBar, ProgressRing } from '@/components/ui/Progress'
 import { StatTile } from '@/components/ui/StatTile'
+import { type Celebration, useCelebrations } from '@/stores/celebrations'
 import { PageHeader } from './PageHeader'
+
+const DEMO_CELEBRATIONS: Celebration[] = [
+  { kind: 'xp', icon: 'sparkle', title: '+45 XP', detail: 'Clean, careful work.' },
+  { kind: 'star', icon: 'star', title: 'Three stars', detail: 'Every note, in time.' },
+  { kind: 'tier', icon: 'trophy', title: 'Silver: C major scale', detail: 'Three clean days.' },
+  { kind: 'level', icon: 'chart', title: 'Level 6', detail: 'Keep going.' },
+  { kind: 'achievement', icon: 'trophy', title: 'Steady hands', detail: 'Ten clean takes in a row.' },
+  { kind: 'instrument', icon: 'piano', title: 'New instrument: Oboe', detail: 'Find it in the Orchestra.' },
+]
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -125,6 +135,27 @@ export function ComponentGallery() {
             ]}
           />
           <TextField label="What should we call you?" placeholder="Your name" />
+        </div>
+      </Section>
+
+      <Section title="Celebrations">
+        <p className="m-0 text-body-sm text-ink-muted">
+          Each button pushes a reward into the queue, in the order the player would earn it. Click a card or
+          press Escape to move on.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {DEMO_CELEBRATIONS.map((c) => (
+            <Button key={c.kind} size="sm" onClick={() => useCelebrations.getState().push(c)}>
+              {c.kind}
+            </Button>
+          ))}
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => useCelebrations.getState().push(...DEMO_CELEBRATIONS)}
+          >
+            All of them
+          </Button>
         </div>
       </Section>
 

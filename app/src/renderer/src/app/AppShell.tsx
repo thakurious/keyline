@@ -1,10 +1,12 @@
 import { Outlet, useNavigate } from '@tanstack/react-router'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { isUnlocked, newInstruments } from '@/audio/unlocks'
+import { CelebrationLayer } from '@/components/game/CelebrationLayer'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { dueSkills } from '@/engine/review'
+import { useCelebrations } from '@/stores/celebrations'
 import { keyCount, useDevice } from '@/stores/device'
 import { useProgress } from '@/stores/progress'
 import { useSettings } from '@/stores/settings'
@@ -66,6 +68,31 @@ export function AppShell() {
     INSTRUMENTS.map((i) => i.id),
   ).length
 
+  // Announce an instrument the moment it unlocks (not the ones already open when the app starts).
+  const known = useRef<Set<string> | undefined>(undefined)
+  useEffect(() => {
+    if (!loaded) return
+    const open = new Set(INSTRUMENTS.filter((i) => isUnlocked(i.id, snapshot)).map((i) => i.id))
+    if (known.current) {
+      const fresh = INSTRUMENTS.filter((i) => open.has(i.id) && !known.current?.has(i.id))
+      useCelebrations.getState().push(
+        ...fresh.map((i) => ({
+          kind: 'instrument' as const,
+          key: i.id,
+          icon: 'piano' as const,
+          title: `New instrument: ${i.label}`,
+          detail: 'Find it in the Orchestra.',
+        })),
+      )
+    }
+    known.current = open
+  }, [loaded, snapshot])
+
+  const motion = useSettings((s) => s.motion)
+  useEffect(() => {
+    document.documentElement.dataset.motion = motion
+  }, [motion])
+
   const due = dueSkills(snapshot).length
   const newEntries = Object.values(snapshot.codex).filter((c) => !c.seen).length
   const nav = NAV.map((item) =>
@@ -97,6 +124,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+      <CelebrationLayer />
     </div>
   )
 }

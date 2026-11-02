@@ -1,0 +1,38 @@
+import { useEffect, useState } from 'react'
+import { type MotionSetting, useSettings } from '@/stores/settings'
+
+/** Durations in seconds and easings, the same values as the CSS tokens in styles/app.css. */
+export const MOTION = {
+  fast: 0.12,
+  base: 0.24,
+  slow: 0.48,
+  easeOut: [0.22, 1, 0.36, 1] as [number, number, number, number],
+  easeInOut: [0.65, 0, 0.35, 1] as [number, number, number, number],
+  spring: { type: 'spring', stiffness: 380, damping: 28, mass: 0.9 } as const,
+}
+
+/**
+ * What to do with motion, given the player's setting and the system's: `full` plays everything, `reduced` swaps
+ * movement for a quick fade, `minimal` shows end states at once. The system asking for less always wins over `full`.
+ */
+export function effectiveMotion(setting: MotionSetting, systemReduces: boolean): MotionSetting {
+  if (setting === 'minimal') return 'minimal'
+  return systemReduces ? 'reduced' : setting
+}
+
+function systemReduces(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** The motion level to use now; follows both the Settings choice and the system preference. */
+export function useMotion(): MotionSetting {
+  const setting = useSettings((s) => s.motion)
+  const [reduces, setReduces] = useState(systemReduces)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const on = () => setReduces(query.matches)
+    query.addEventListener('change', on)
+    return () => query.removeEventListener('change', on)
+  }, [])
+  return effectiveMotion(setting, reduces)
+}
