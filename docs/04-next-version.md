@@ -263,8 +263,7 @@ level, achievements, codex entries, instruments) appear as static text.
 - **Library.** Use the `motion` package (the successor to Framer Motion; small, supports layout and enter/exit animation
   in React) for UI choreography, CSS keyframes for simple loops, and a single small canvas layer (hand-written
   particles, about 150 lines) for confetti, sparks and glow. No Lottie: files add weight and assets to maintain.
-  *Decision needed if you would rather stay dependency-free: CSS and Web Animations alone can do most of this, at the
-  cost of more code for sequencing and enter/exit.*
+  *Decided 2026-11-02: `motion` is approved.*
 - **Motion tokens.** `--motion-fast: 120ms`, `--motion-base: 240ms`, `--motion-slow: 480ms`, easings (`out`, `in-out`,
   `spring`) and spring presets, in `styles/app.css` next to the colour tokens, mirrored in a `lib/motion.ts` for the
   library. Add them to the component gallery.
@@ -392,7 +391,7 @@ Priority: **A** = foundation of the feel, build first. **B** = high value, build
 
 ### F5. Risks and decisions
 
-- **Dependency.** `motion` adds about 20–30 KB; accept, or do it with CSS and the Web Animations API.
+- **Dependency.** `motion` adds about 20–30 KB; approved. Keep imports to what is used so the bundle stays small.
 - **Performance.** The play view is the priority: animation there must not delay audio. Everything animated runs off the main audio path and drops frames before it drops notes.
 - **Too much.** Reward fatigue is real. The queue merges and caps sequences, and a Settings choice offers *Full*, *Reduced*
   and *Minimal* motion.
@@ -432,8 +431,8 @@ count of features.
 
 ## 11. Open questions for the product owner
 
-0. Motion (§7b): is a small animation dependency (`motion`, about 20–30 KB) acceptable, or CSS only? And should UI sounds
-   be on by default?
+0. Motion (§7b): ~~is a small animation dependency acceptable?~~ **Yes, the `motion` package is approved**
+   (product owner, 2026-11-02). Still open: should UI sounds be on by default?
 
 1. Is the app **commercial**? That decides whether Creative Commons Sampling Plus or share-alike sources are usable,
    and whether attribution pages are enough.
