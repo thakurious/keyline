@@ -112,6 +112,9 @@ an app. A licensed commercial library could be a later, separately negotiated "f
 - B0: Licence audit, written down per pack (copy of each licence file in `resources/licences/`). Blocks B1.
 - B1: Sample pipeline script (`scripts/build-packs.mjs`): trim, normalise, loop where needed, encode, write the
   manifest. Reproducible from the source folders.
+  First version is in (`app/scripts/build-packs.mjs`, reads an SFZ, keeps the middle velocity layer per note, trims to
+  5 s, mono Opus at 48 kbps). Test results from VSCO 2 CE: oboe 0.34 MB (9 notes), trombone 0.31 MB (11), solo violin
+  0.54 MB (15), against the 4 MB target. Still to do: normalising, looping for held notes, and listening checks.
 - B2: Pack manager in the main process (download, verify, cache, fall back) and a loader in `audio/instruments.ts`.
 - B3: Replace the celesta and choir stand-ins; add harp, oboe, bassoon, trombone, tuba, timpani, glockenspiel,
   organ and the string sections. Check each against its range card.
