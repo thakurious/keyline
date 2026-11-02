@@ -461,3 +461,7 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   Rewritten in full so far: the thirteen intervals, the scale chapters 03.03–03.04 and 03.06–03.17, and the triad and
   seventh-chord chapters 04.11.01–04.11.11. Still to do: the remaining Scales chapters (03.18 on), Harmony concepts,
   Foundations, Rhythm, Orchestration, Analysis and the Play System roles.
+
+## Next version
+
+The plan for v0.2 (first-session redesign, the Orchestra, Your Film, the Key Map, Flow) is in `docs/04-next-version.md`.
