@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes and other scales done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps, rare modes, other scales and the chord collection done), hardware branches after |
 
 ## Where we are (2026-11-02)
 
@@ -32,7 +32,7 @@ rest of step 11 in this order, one part per commit:
    2. ~~**Rare modes**~~ Done (2026-11-02). `content/side-quests.ts`: Phrygian, Mixolydian, Locrian and the mode wheel.
    3. ~~**Other scales**~~ Done (2026-11-02). `content/side-quests.ts`: harmonic minor, melodic minor, blues, whole-tone,
       octatonic, Phrygian dominant.
-   4. The chord collection.
+   4. ~~**The chord collection**~~ Done (2026-11-02). `content/side-quests.ts`: three sweeps and six families.
    5. Harmony lab, ear trials, tempo trials and the melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
@@ -280,3 +280,29 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
     by the campaign or by a quest's first steps.
   - *Rewards.* Beyond Major and Minor (one scale at bronze in all twelve keys) and Every Scale in the Book (all six).
     The Practice builder's scale list gained the four new scales.
+- **Chord collection** (`C.augmented`, `C.diminished-seventh`, `C.half-diminished`, `C.ninths`, `C.elevenths`,
+  `C.thirteenths`, `C.altered`, `C.quartal`, `C.polychords`):
+  - *Two kinds of quest.* Augmented, diminished seventh and half-diminished are 12-root sweeps (the shapes already
+    existed). The rest are families played on three roots, C, F and G (`COLLECTION_ROOTS`, in `shared/quests.ts`), as a
+    `set` goal: every chord of the family on every root, so ninths are 9 skills. A sweep of every extended chord on
+    twelve roots would have been 36 or more skills per quest and little more to learn. Set goals take a `unit`
+    ("chord", "mode") for the card's wording. Chips are chart symbols from `chordSymbol`: Cmaj9, G7♭9, D|C.
+  - *New chords* (`engine/theory/chord.ts`, tested for spelling, voicing and parsing): maj9, dom9, m9, dom11, m11, maj13,
+    dom13, m13; the altered dominants 7♭9, 7♯9, 7♯5, 7♭5; quartal3 and quartal4; and three polychords.
+    Extended chords are voiced as a pianist plays them: no fifth (and no eleventh) in a thirteenth, no third in a
+    dominant eleventh. The tones are listed in the order they stack, so `voiceClose` builds them upwards.
+  - *Polychords* are qualities of their own, a major triad on the root plus a second major triad (D over C, B♭ over C,
+    F♯ over C), written `D|C` so they are not mistaken for slash chords (`C/E`). `polychordUpper` gives the upper root.
+    The upper triad of F♯|C is stacked in second inversion so that the whole chord spans 18 semitones and fits 25 keys.
+  - *Chords that don't fit.* A thirteenth from B is wider than 25 keys can hold from its root. `placeChord` now turns
+    a chord that can't stand in its requested position into the first inversion that fits, and the exercise names it
+    (the prompt says "first inversion", the symbol shows the bass). A test checks that every quality from all twelve
+    roots fits 24 semitones.
+  - *Symbols and the glossary.* `parseChordSymbol` reads the new suffixes (9, m9, maj9, 11, m11, 13, maj13, m13, 7♭9, 7♯9,
+    7♯5, 7♭5, quartal), so they work in progressions typed in My music. The glossary gained ninths, elevenths,
+    thirteenths, altered dominants, quartal chords and polychords, and `terms.ts` maps each new quality to them.
+    Numerals (`V9`) are not extended; the harmony lab will decide if it needs them.
+  - *Unlock.* Dominant seventh at bronze for the dim7, half-diminished, ninth and altered quests; major triad in 3 keys for
+    augmented and polychords; sus4 for quartal; the dominant ninth (met in the ninths' first steps) for elevenths and
+    thirteenths.
+  - *Rewards.* Chord Collector (one family finished) and The Whole Collection (every family and all three sweeps).

@@ -1,4 +1,14 @@
-import { MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS } from '@shared/quests'
+import {
+  CHORD_SETS,
+  CHORD_SWEEPS,
+  chordSetSkills,
+  MODE_SWEEPS,
+  MODE_WHEEL,
+  SCALE_SWEEPS,
+  SWEEPS,
+} from '@shared/quests'
+import { chordSymbol, type Quality } from '@/engine/theory/chord'
+import { parseNote } from '@/engine/theory/note'
 import type { Rule } from '@/engine/unlock'
 import type { MissionItem, Quest, QuestGoal, QuestLine } from './types'
 
@@ -463,6 +473,314 @@ function scaleQuest(id: string): Quest {
   }
 }
 
+/** The chord collection's quests, written once: the sweeps and the families share the shape of their text. */
+interface ChordText {
+  title: string
+  unlock: Rule
+  intro: string[]
+  firstSteps: MissionItem[]
+}
+
+const CHORD_SWEEP_TEXT: Record<string, ChordText> = {
+  augmented: {
+    title: 'Augmented triads on every note',
+    unlock: { skill: 'triad.major', tier: 'bronze', keys: 3 },
+    intro: [
+      'An augmented triad is a major triad with its top note pushed up a half step: C, E and G♯. Two major thirds stacked leave a gap that does not settle, which is the floating sound you met in the whole-tone scale.',
+      'It has an odd property that makes the sweep shorter than it looks: C, E and A♭ augmented are the same three keys, so there are only four different augmented chords. Your hands learn four shapes; Keyline asks you to name them on every root.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'aug' },
+        instruction:
+          'C augmented: C, E and G♯. Play a C major chord, then push the top note up a half step. Hold it and hear it hang.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['C', 'E', 'Ab'], qualities: ['aug'], count: 6 },
+        instruction:
+          'C, E and A♭ augmented: the same three keys under three different names. Notice that your hand does not move.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['D', 'Gb', 'Bb'], qualities: ['aug'], count: 6 },
+        instruction:
+          'D, G♭ and B♭ augmented, the second of the four. Build each one as a major triad and lift the fifth.',
+      },
+    ],
+  },
+  'diminished-seventh': {
+    title: 'Diminished sevenths on every note',
+    unlock: { skill: 'chord.dom7', tier: 'bronze' },
+    intro: [
+      'The diminished seventh stacks three minor thirds, and every note is the same distance from the next. That is why it sounds like a trapdoor: nothing in it says which note is home, so it can resolve almost anywhere.',
+      'There are only three different diminished sevenths, and each one has four names. This sweep plays it on all twelve roots, and you will find yourself recognising the same four keys by their shape.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'dim7' },
+        instruction:
+          'C diminished seventh: C, E♭, G♭ and A. Three equal steps of three half steps. Your hand makes an even, slightly stretched shape.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['C', 'Eb', 'Gb', 'A'], qualities: ['dim7'], count: 8 },
+        instruction:
+          'C, E♭, G♭ and A diminished sevenths: one chord with four names. The notes do not change, only what Keyline calls them.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['Db', 'D'], qualities: ['dim7'], count: 6 },
+        instruction: 'D♭ and D diminished sevenths: the other two. Slide the shape up a half step each time.',
+      },
+    ],
+  },
+  'half-diminished': {
+    title: 'Half-diminished sevenths on every note',
+    unlock: { skill: 'chord.dom7', tier: 'bronze' },
+    intro: [
+      'A half-diminished seventh is a diminished triad with a minor seventh on top: B, D, F and A. Compared with the fully diminished chord, its top note is a whole step higher, so the chord is softer and sadder, with less shock in it.',
+      'It is the ii chord of every minor key and the vii chord of every major one, which makes it the usual first step in a minor ii–V–i. This sweep plays it on all twelve roots.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'B', quality: 'm7b5' },
+        instruction:
+          'B half-diminished: B, D, F and A. It is the chord on the seventh note of C major, and the only seventh chord of that key built that way.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['B', 'E', 'A'], qualities: ['m7b5'], count: 6 },
+        instruction:
+          'B, E and A half-diminished. Each is a minor seventh chord with its fifth lowered: the middle note of the shape drops by one key.',
+      },
+      {
+        spec: { kind: 'progression', key: 'Am', numerals: ['iiø7', 'V7', 'i'], repeat: 2 },
+        instruction:
+          'B half-diminished, E7, A minor: the minor ii–V–i. The half-diminished chord leans on the dominant, which then leans home.',
+      },
+    ],
+  },
+}
+
+const CHORD_SET_TEXT: Record<string, ChordText> = {
+  ninths: {
+    title: 'Ninths',
+    unlock: { skill: 'chord.dom7', tier: 'bronze' },
+    intro: [
+      'Take a seventh chord and add the ninth on top, the second note of the scale an octave up, and you have a ninth chord. It sounds softer and more spread out than the seventh underneath, which is why it is the sound of soul, jazz and a lot of gentle film writing.',
+      'There are three to collect: major ninth, dominant ninth and minor ninth. The letters tell you which seventh sits underneath. Play each on C, F and G.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'maj9' },
+        instruction:
+          'C major ninth: C, E, G, B and D. A major seventh chord with the D on top. Press all five and listen to how calm it is.',
+      },
+      {
+        spec: { kind: 'chord', root: 'G', quality: 'dom9' },
+        instruction:
+          'G ninth: G, B, D, F and A. A G7 with the A added. It still pulls towards C, but more gently.',
+      },
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'm9' },
+        instruction:
+          'C minor ninth: C, E♭, G, B♭ and D. The same shape as the major ninth, with the third and seventh lowered.',
+      },
+      {
+        spec: {
+          kind: 'chords',
+          roots: ['C', 'F', 'G'],
+          qualities: ['maj9', 'dom9', 'm9'],
+          count: 9,
+        },
+        instruction: 'All three on C, F and G, in any order. Name the seventh underneath before you play.',
+      },
+    ],
+  },
+  elevenths: {
+    title: 'Elevenths',
+    unlock: { skill: 'chord.dom9', tier: 'bronze' },
+    intro: [
+      'An eleventh chord adds the fourth of the scale, an octave up, to a ninth chord. In a major or dominant chord that fourth rubs against the major third, so a dominant eleventh is played without its third and sounds like a sus chord with a seventh and a ninth.',
+      'A minor eleventh has no such clash, because its third is already minor. It is the most atmospheric of the extended chords, and the one that turns up most often in ambient film writing. Collect both, on C, F and G.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'm11' },
+        instruction:
+          'C minor eleven: C, E♭, G, B♭, D and F. A minor ninth with the F on top. It needs two hands, one for the bottom three notes and one for the top three.',
+      },
+      {
+        spec: { kind: 'chord', root: 'G', quality: 'dom11' },
+        instruction:
+          'G eleven: G, D, F, A and C, with no third. The B is missing on purpose, because it would clash with the C.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['C', 'F', 'G'], qualities: ['dom11', 'm11'], count: 6 },
+        instruction: 'Both on C, F and G. Look for the same shape each time, wherever it starts.',
+      },
+    ],
+  },
+  thirteenths: {
+    title: 'Thirteenths',
+    unlock: { skill: 'chord.dom9', tier: 'bronze' },
+    intro: [
+      'A thirteenth chord adds the sixth of the scale, an octave up, to a ninth chord. In theory it has all seven notes; in practice you play the root, the third, the seventh, the ninth and the thirteenth, and leave out the fifth.',
+      'The thirteenth is the same note as the sixth, but the seventh underneath makes it a richer, more grown-up sound than a sixth chord. It is the big dominant sound of jazz. Collect the major, dominant and minor versions on C, F and G.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'dom13' },
+        instruction:
+          'C thirteen: C, E, B♭, D and A. Root, third, seventh, ninth and thirteenth, with no fifth. Spread across both hands it sounds enormous.',
+      },
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'maj13' },
+        instruction: 'C major thirteen: C, E, B, D and A. The B is natural this time, so it is sweeter.',
+      },
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'm13' },
+        instruction: 'C minor thirteen: C, E♭, B♭, D and A. The third drops to E♭, and the rest stays.',
+      },
+      {
+        spec: {
+          kind: 'chords',
+          roots: ['C', 'F', 'G'],
+          qualities: ['maj13', 'dom13', 'm13'],
+          count: 9,
+        },
+        instruction:
+          'All three on C, F and G. On a small keyboard Keyline may turn the chord upside down to fit; the notes are the same.',
+      },
+    ],
+  },
+  altered: {
+    title: 'Altered dominants',
+    unlock: { skill: 'chord.dom7', tier: 'bronze' },
+    intro: [
+      'An altered dominant is a dominant seventh with its fifth or ninth nudged by a half step. The change adds tension, so the chord pulls even harder towards the chord it leads to. Jazz turnarounds and a lot of tense film harmony are made of them.',
+      'There are four to collect: seven flat nine, seven sharp nine, seven sharp five and seven flat five. Play each on C, F and G, and listen for what the altered note does to the pull.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'G', quality: 'dom7b9' },
+        instruction:
+          'G seven flat nine: G, B, D, F and A♭. A G7 with an A♭ on top, a half step above the root. It is dark and tense.',
+      },
+      {
+        spec: { kind: 'chord', root: 'G', quality: 'dom7s9' },
+        instruction:
+          'G seven sharp nine: G, B, D, F and A♯. The A♯ sits next to the B, so the major and minor thirds are heard together. This is the Hendrix chord.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['G'], qualities: ['dom7s5', 'dom7b5'], count: 4 },
+        instruction:
+          'G seven sharp five (G, B, D♯, F) and seven flat five (G, B, D♭, F): the fifth moves up or down a half step. Compare the two.',
+      },
+      {
+        spec: {
+          kind: 'chords',
+          roots: ['C', 'F', 'G'],
+          qualities: ['dom7b9', 'dom7s9', 'dom7s5', 'dom7b5'],
+          count: 8,
+        },
+        instruction: 'All four on C, F and G. Say what has moved before you play it.',
+      },
+    ],
+  },
+  quartal: {
+    title: 'Quartal voicings',
+    unlock: { skill: 'chord.sus4', tier: 'bronze' },
+    intro: [
+      'Most chords are built from thirds. A quartal chord is built from fourths instead: C, F and B♭, each a perfect fourth above the last. With no third in it, it is neither major nor minor, and it hangs in the air.',
+      'It is the signature sound of modern jazz piano and of a lot of open, ambient film music. Every gap is the same size, so one hand shape slides up and down the keyboard. Collect the three-note and four-note versions on C, F and G.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'quartal3' },
+        instruction:
+          'C, F and B♭: two perfect fourths stacked. Fingers 1, 2 and 4 or 5 make an easy shape. There is no third, so listen to how open it feels.',
+      },
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'quartal4' },
+        instruction: 'Add one more fourth on top: C, F, B♭ and E♭. Four notes, three gaps, the same size.',
+      },
+      {
+        spec: { kind: 'chords', roots: ['C', 'F', 'G'], qualities: ['quartal3', 'quartal4'], count: 6 },
+        instruction: 'Both on C, F and G. Keep the hand shape and let it slide.',
+      },
+    ],
+  },
+  polychords: {
+    title: 'Polychords',
+    unlock: { skill: 'triad.major', tier: 'bronze', keys: 3 },
+    intro: [
+      'A polychord is two chords played at once, one over the other, usually a triad in each hand. Written D|C, it means a D major chord over a C major chord. Each triad is simple; together they sound dense and bright.',
+      'There are three to collect, each with a lower C major chord. The second chord is a whole step above, then the flat seventh, then a tritone. The last is the pair Stravinsky put into *Petrushka*, and it is still the sound of magic and menace in a film.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'polyWhole' },
+        instruction:
+          'D major over C major: C, E and G in the left hand, D, F♯ and A in the right. Play the lower chord first, then add the upper.',
+      },
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'polyFlat7' },
+        instruction:
+          'B♭ major over C major: C, E, G, B♭, D and F. This is the easy one to hear, because both chords belong to F major with the C on the bottom. It sounds like C eleven with colour.',
+      },
+      {
+        spec: { kind: 'chord', root: 'C', quality: 'polyTritone' },
+        instruction:
+          'F♯ major over C major: the Petrushka chord. The two chords have no notes in common and a tritone between their roots, so the sound is wild.',
+      },
+      {
+        spec: {
+          kind: 'chords',
+          roots: ['C', 'F', 'G'],
+          qualities: ['polyWhole', 'polyFlat7', 'polyTritone'],
+          count: 9,
+        },
+        instruction:
+          'All three over C, F and G. Think of two triads, one in each hand, and put them down together.',
+      },
+    ],
+  },
+}
+
+function chordSweep(id: string): Quest {
+  const def = CHORD_SWEEPS.find((s) => s.id === id)
+  const text = CHORD_SWEEP_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown chord sweep ${id}`)
+  return {
+    id: `C.${id}`,
+    title: text.title,
+    minutes: 15,
+    intro: text.intro,
+    goal: { kind: 'sweep', concept: def.concept, keys: def.keys },
+    firstSteps: text.firstSteps,
+    unlock: text.unlock,
+  }
+}
+
+function chordSet(id: string): Quest {
+  const def = CHORD_SETS.find((s) => s.id === id)
+  const text = CHORD_SET_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown chord set ${id}`)
+  return {
+    id: `C.${id}`,
+    title: text.title,
+    minutes: 15,
+    intro: text.intro,
+    goal: {
+      kind: 'set',
+      unit: ['chord', 'chords'],
+      skills: chordSetSkills(def).map((skill) => {
+        const [concept = '', root = ''] = skill.split('@')
+        return { skill, label: chordSymbol({ root: parseNote(root), quality: concept.slice(6) as Quality }) }
+      }),
+    },
+    firstSteps: text.firstSteps,
+    unlock: text.unlock,
+  }
+}
+
 const WHEEL_LABELS = [
   'C Ionian',
   'D Dorian',
@@ -483,6 +801,7 @@ const MODE_WHEEL_QUEST: Quest = {
   ],
   goal: {
     kind: 'set',
+    unit: ['mode', 'modes'],
     skills: MODE_WHEEL.map((skill, i) => ({ skill, label: WHEEL_LABELS[i] ?? skill })),
   },
   unlock: {
@@ -512,5 +831,12 @@ export const QUEST_LINES: QuestLine[] = [
     framing:
       'Major and minor cover most of what you will play, but film, jazz, blues and game music reach for scales with a different shape. Each of these is a few guided steps and then a sweep through every key.',
     quests: SCALE_SWEEPS.map((s) => scaleQuest(s.id)),
+  },
+  {
+    id: 'chords',
+    title: 'Chord collection',
+    framing:
+      'The chords of the main course are the ones every chart is made of. These are the rest of the shelf: the ones that add colour, tension or width. Some you will play on every note, others on three roots, and every one of them has a place in film and jazz.',
+    quests: [...CHORD_SWEEPS.map((s) => chordSweep(s.id)), ...CHORD_SETS.map((s) => chordSet(s.id))],
   },
 ]

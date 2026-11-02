@@ -182,6 +182,23 @@ export const CONCEPTS: Concept[] = [
   chordConcept('chord.m7b5', 'm7b5', 'The half-diminished seventh', 'side'),
   chordConcept('chord.dim7', 'dim7', 'The diminished seventh', 'side'),
   chordConcept('chord.mMaj7', 'mMaj7', 'The minor-major seventh', 'side'),
+  chordConcept('chord.maj9', 'maj9', 'The major ninth', 'side'),
+  chordConcept('chord.dom9', 'dom9', 'The dominant ninth', 'side'),
+  chordConcept('chord.m9', 'm9', 'The minor ninth', 'side'),
+  chordConcept('chord.dom11', 'dom11', 'The dominant eleventh', 'side'),
+  chordConcept('chord.m11', 'm11', 'The minor eleventh', 'side'),
+  chordConcept('chord.maj13', 'maj13', 'The major thirteenth', 'side'),
+  chordConcept('chord.dom13', 'dom13', 'The dominant thirteenth', 'side'),
+  chordConcept('chord.m13', 'm13', 'The minor thirteenth', 'side'),
+  chordConcept('chord.dom7b9', 'dom7b9', 'The seven flat nine', 'side'),
+  chordConcept('chord.dom7s9', 'dom7s9', 'The seven sharp nine', 'side'),
+  chordConcept('chord.dom7s5', 'dom7s5', 'The seven sharp five', 'side'),
+  chordConcept('chord.dom7b5', 'dom7b5', 'The seven flat five', 'side'),
+  chordConcept('chord.quartal3', 'quartal3', 'The three-note quartal chord', 'side'),
+  chordConcept('chord.quartal4', 'quartal4', 'The four-note quartal chord', 'side'),
+  chordConcept('chord.polyWhole', 'polyWhole', 'The polychord a whole step up', 'side'),
+  chordConcept('chord.polyFlat7', 'polyFlat7', 'The polychord from the flat seventh', 'side'),
+  chordConcept('chord.polyTritone', 'polyTritone', 'The polychord a tritone up', 'side'),
 
   // The chords of a key
   {

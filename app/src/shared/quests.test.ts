@@ -2,7 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { ACHIEVEMENTS } from './achievements'
 import type { Tier } from './progress'
 import { EMPTY_SNAPSHOT } from './progress'
-import { MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS, sweepStage, sweepTiers } from './quests'
+import {
+  CHORD_SETS,
+  CHORD_SWEEPS,
+  chordSetSkills,
+  MODE_SWEEPS,
+  MODE_WHEEL,
+  SCALE_SWEEPS,
+  SWEEPS,
+  sweepStage,
+  sweepTiers,
+} from './quests'
 
 const tiers = (n: number, tier: Tier | null) => Array.from({ length: n }, () => tier)
 
@@ -112,5 +122,39 @@ describe('other scale achievements', () => {
     expect(earned(['scale.blues'])).toContain('beyond-major-and-minor')
     expect(earned(['scale.blues'])).not.toContain('every-scale-in-the-book')
     expect(earned(SCALE_SWEEPS.map((s) => s.concept))).toContain('every-scale-in-the-book')
+  })
+})
+
+describe('chord collection achievements', () => {
+  const earned = (ids: string[]) => {
+    const snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: Object.fromEntries(ids.map((id) => [id, { tier: 'bronze' as Tier }])) as never,
+    }
+    return ACHIEVEMENTS.filter((a) => {
+      const [value, target] = a.progress({ snapshot, goalMinutes: 30, today: '2026-11-02' })
+      return value >= target
+    }).map((a) => a.id)
+  }
+
+  it('lists every chord of a family on three roots', () => {
+    const ninths = CHORD_SETS.find((s) => s.id === 'ninths')
+    expect(ninths && chordSetSkills(ninths)).toHaveLength(9)
+  })
+
+  it('needs every chord of a family, on every root', () => {
+    const ninths = CHORD_SETS.find((s) => s.id === 'ninths')
+    if (!ninths) throw new Error('missing ninths')
+    const skills = chordSetSkills(ninths)
+    expect(earned(skills.slice(1))).not.toContain('chord-collector')
+    expect(earned(skills)).toContain('chord-collector')
+  })
+
+  it('wants every family and every chord sweep for the whole collection', () => {
+    const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
+    const sets = CHORD_SETS.flatMap(chordSetSkills)
+    const sweeps = CHORD_SWEEPS.flatMap((s) => keys.map((k) => `${s.concept}@${k}`))
+    expect(earned([...sets, ...sweeps.slice(1)])).not.toContain('whole-collection')
+    expect(earned([...sets, ...sweeps])).toContain('whole-collection')
   })
 })

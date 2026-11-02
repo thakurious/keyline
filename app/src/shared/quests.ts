@@ -44,6 +44,31 @@ export const SCALE_SWEEPS: SweepDef[] = [
   { id: 'phrygian-dominant', concept: 'scale.phrygianDominant', keys: 12 },
 ]
 
+/** The chord collection's single-shape sweeps (docs/03 §6): augmented, diminished seventh, half-diminished. */
+export const CHORD_SWEEPS: SweepDef[] = [
+  { id: 'augmented', concept: 'triad.aug', keys: 12 },
+  { id: 'diminished-seventh', concept: 'chord.dim7', keys: 12 },
+  { id: 'half-diminished', concept: 'chord.m7b5', keys: 12 },
+]
+
+/** The roots a chord set is collected on, all in the first ring. */
+export const COLLECTION_ROOTS = ['C', 'F', 'G']
+
+/** The rest of the chord collection: families played on a few roots rather than all twelve. */
+export const CHORD_SETS: { id: string; concepts: string[] }[] = [
+  { id: 'ninths', concepts: ['chord.maj9', 'chord.dom9', 'chord.m9'] },
+  { id: 'elevenths', concepts: ['chord.dom11', 'chord.m11'] },
+  { id: 'thirteenths', concepts: ['chord.maj13', 'chord.dom13', 'chord.m13'] },
+  { id: 'altered', concepts: ['chord.dom7b9', 'chord.dom7s9', 'chord.dom7s5', 'chord.dom7b5'] },
+  { id: 'quartal', concepts: ['chord.quartal3', 'chord.quartal4'] },
+  { id: 'polychords', concepts: ['chord.polyWhole', 'chord.polyFlat7', 'chord.polyTritone'] },
+]
+
+/** Skill ids of a chord set: every chord on every collection root. */
+export function chordSetSkills(set: { concepts: string[] }): string[] {
+  return set.concepts.flatMap((c) => COLLECTION_ROOTS.map((r) => `${c}@${r}`))
+}
+
 /** The mode wheel: the seven modes on the white keys, each from its own note. */
 export const MODE_WHEEL: string[] = [
   'scale.major@C',

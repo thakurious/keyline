@@ -22,6 +22,16 @@ const M2: Tone = { steps: 1, semitones: 2, role: 'ext', label: '2' }
 const P4: Tone = { steps: 3, semitones: 5, role: 'ext', label: '4' }
 const M6: Tone = { steps: 5, semitones: 9, role: 'ext', label: '6' }
 const M9: Tone = { steps: 1, semitones: 2, role: 'ext', label: '9' }
+const m9: Tone = { steps: 1, semitones: 1, role: 'ext', label: '♭9' }
+const A9: Tone = { steps: 1, semitones: 3, role: 'ext', label: '♯9' }
+const P11: Tone = { steps: 3, semitones: 5, role: 'ext', label: '11' }
+const A11: Tone = { steps: 3, semitones: 6, role: 'ext', label: '♯11' }
+const M13: Tone = { steps: 5, semitones: 9, role: 'ext', label: '13' }
+// Tones that only the polychords and quartal chords use.
+const m7up: Tone = { steps: 6, semitones: 10, role: 'seventh', label: '♭7' }
+// The C♯ of an F♯ triad over C: spelled C♯, the letter after B, never D♭.
+const m9up: Tone = { steps: 7, semitones: 13, role: 'ext', label: '♭9' }
+const m10: Tone = { steps: 2, semitones: 3, role: 'ext', label: '♭10' }
 
 /** Chord qualities with their tones, the suffix used in chord symbols, and a plain name. */
 export const QUALITIES = {
@@ -44,7 +54,48 @@ export const QUALITIES = {
   madd9: { tones: [R, M9, m3, P5], suffix: 'm(add9)', name: 'minor added ninth' },
   six: { tones: [R, M3, P5, M6], suffix: '6', name: 'major sixth' },
   m6: { tones: [R, m3, P5, M6], suffix: 'm6', name: 'minor sixth' },
+  // Extended chords, voiced the way a pianist plays them: the fifth (and the eleventh in a thirteenth) is left out,
+  // and a dominant eleventh has no third. Every one stacks upwards in the order listed.
+  maj9: { tones: [R, M3, P5, M7, M9], suffix: 'maj9', name: 'major ninth' },
+  dom9: { tones: [R, M3, P5, m7, M9], suffix: '9', name: 'dominant ninth' },
+  m9: { tones: [R, m3, P5, m7, M9], suffix: 'm9', name: 'minor ninth' },
+  dom11: { tones: [R, P5, m7, M9, P11], suffix: '11', name: 'dominant eleventh' },
+  m11: { tones: [R, m3, P5, m7, M9, P11], suffix: 'm11', name: 'minor eleventh' },
+  maj13: { tones: [R, M3, M7, M9, M13], suffix: 'maj13', name: 'major thirteenth' },
+  dom13: { tones: [R, M3, m7, M9, M13], suffix: '13', name: 'dominant thirteenth' },
+  m13: { tones: [R, m3, m7, M9, M13], suffix: 'm13', name: 'minor thirteenth' },
+  // Altered dominants: a dominant seventh with the fifth or ninth moved.
+  dom7b9: { tones: [R, M3, P5, m7, m9], suffix: '7♭9', name: 'dominant seventh flat nine' },
+  dom7s9: { tones: [R, M3, P5, m7, A9], suffix: '7♯9', name: 'dominant seventh sharp nine' },
+  dom7s5: { tones: [R, M3, A5, m7], suffix: '7♯5', name: 'dominant seventh sharp five' },
+  dom7b5: { tones: [R, M3, d5, m7], suffix: '7♭5', name: 'dominant seventh flat five' },
+  // Stacked fourths, with no third to say major or minor.
+  quartal3: { tones: [R, P4, m7], suffix: 'quartal', name: 'quartal chord (three notes)' },
+  quartal4: { tones: [R, P4, m7, m10], suffix: 'quartal4', name: 'quartal chord (four notes)' },
+  // Polychords: a major triad on the root with a second major triad over it, written upper|lower (see POLYCHORDS).
+  polyWhole: {
+    tones: [R, M3, P5, M9, A11, M13],
+    suffix: '|',
+    name: 'polychord',
+  },
+  polyFlat7: {
+    tones: [R, M3, P5, m7up, M9, P11],
+    suffix: '|',
+    name: 'polychord',
+  },
+  polyTritone: {
+    tones: [R, M3, P5, m7up, m9up, A11],
+    suffix: '|',
+    name: 'polychord',
+  },
 } satisfies Record<string, { tones: Tone[]; suffix: string; name: string }>
+
+/** Polychords: where the second major triad's root sits above the root of the chord, in letters and semitones. */
+const POLYCHORDS: Partial<Record<Quality, { steps: number; semitones: number }>> = {
+  polyWhole: { steps: 1, semitones: 2 },
+  polyFlat7: { steps: 6, semitones: 10 },
+  polyTritone: { steps: 3, semitones: 6 },
+}
 
 export type Quality = keyof typeof QUALITIES
 
@@ -71,11 +122,21 @@ export function chordTones(chord: Chord): ChordTone[] {
 
 /** "Dm7", "F♯°", "C/E". */
 export function chordSymbol(chord: Chord): string {
+  const upper = polychordUpper(chord)
+  if (upper) return `${noteText(upper)}|${noteText(chord.root)}`
   const base = `${noteText(chord.root)}${QUALITIES[chord.quality].suffix}`
   return chord.bass && pc(chord.bass) !== pc(chord.root) ? `${base}/${noteText(chord.bass)}` : base
 }
 
+/** The root of the upper triad of a polychord, or undefined for any other chord. */
+export function polychordUpper(chord: Chord): Note | undefined {
+  const over = POLYCHORDS[chord.quality]
+  return over ? transpose(chord.root, over.steps, over.semitones) : undefined
+}
+
 export function chordName(chord: Chord): string {
+  const upper = polychordUpper(chord)
+  if (upper) return `${noteText(upper)} major over ${noteText(chord.root)} major`
   return `${noteText(chord.root)} ${QUALITIES[chord.quality].name}`
 }
 
@@ -116,6 +177,24 @@ const SUFFIXES: [string, Quality][] = (
   [
     ['m(maj7)', 'mMaj7'],
     ['mMaj7', 'mMaj7'],
+    ['quartal4', 'quartal4'],
+    ['quartal', 'quartal3'],
+    ['maj13', 'maj13'],
+    ['maj9', 'maj9'],
+    ['m13', 'm13'],
+    ['m11', 'm11'],
+    ['m9', 'm9'],
+    ['13', 'dom13'],
+    ['11', 'dom11'],
+    ['9', 'dom9'],
+    ['7♭9', 'dom7b9'],
+    ['7b9', 'dom7b9'],
+    ['7♯9', 'dom7s9'],
+    ['7#9', 'dom7s9'],
+    ['7♯5', 'dom7s5'],
+    ['7#5', 'dom7s5'],
+    ['7♭5', 'dom7b5'],
+    ['7b5', 'dom7b5'],
     ['m(add9)', 'madd9'],
     ['madd9', 'madd9'],
     ['m7♭5', 'm7b5'],

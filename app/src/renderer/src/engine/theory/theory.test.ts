@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { isBlack } from '@/lib/music'
-import { chordSymbol, chordTones, voiceClose } from './chord'
+import { chordTarget } from '../generators/chords'
+import {
+  chordName,
+  chordSymbol,
+  chordTones,
+  parseChordSymbol,
+  polychordUpper,
+  QUALITIES,
+  type Quality,
+  voiceClose,
+} from './chord'
 import { ALL_KEYS, CIRCLE, keyName, parseKey, relative, signature } from './key'
 import { noteText, parseNote, pc, toMidi, transpose } from './note'
 import { diatonicChord, numeralOf, parseNumeral } from './numeral'
@@ -228,5 +238,77 @@ describe('numerals', () => {
     expect(numeralOf(parseNumeral('I', D), D, 1)).toBe('I6')
     expect(numeralOf(parseNumeral('V7', D), D, 1)).toBe('V65')
     expect(numeralOf(parseNumeral('V7', D), D, 3)).toBe('V42')
+  })
+})
+
+describe('the chord collection', () => {
+  const tones = (symbol: string) => {
+    const chord = parseChordSymbol(symbol)
+    if (!chord) throw new Error(symbol)
+    return chordTones(chord)
+      .map((t) => noteText(t.note))
+      .join(' ')
+  }
+
+  it('spells ninths, elevenths and thirteenths the way they are played', () => {
+    expect(tones('Cmaj9')).toBe('C E G B D')
+    expect(tones('G9')).toBe('G B D F A')
+    expect(tones('Dm9')).toBe('D F A C E')
+    expect(tones('C11')).toBe('C G B♭ D F')
+    expect(tones('Am11')).toBe('A C E G B D')
+    expect(tones('C13')).toBe('C E B♭ D A')
+    expect(tones('Fmaj13')).toBe('F A E G D')
+    expect(tones('Gm13')).toBe('G B♭ F A E')
+    expect(tones('E♭9')).toBe('E♭ G B♭ D♭ F')
+  })
+
+  it('spells altered dominants', () => {
+    expect(tones('G7♭9')).toBe('G B D F A♭')
+    expect(tones('G7#9')).toBe('G B D F A♯')
+    expect(tones('G7♯5')).toBe('G B D♯ F')
+    expect(tones('G7b5')).toBe('G B D♭ F')
+  })
+
+  it('stacks quartal chords in fourths', () => {
+    expect(tones('Cquartal')).toBe('C F B♭')
+    expect(tones('Cquartal4')).toBe('C F B♭ E♭')
+    const voiced = voiceClose({ root: parseNote('C'), quality: 'quartal4' }, 0, 48).map((v) => v.midi)
+    expect(voiced).toEqual([48, 53, 58, 63])
+  })
+
+  it('writes polychords as two triads, one over the other', () => {
+    const poly = (quality: 'polyWhole' | 'polyFlat7' | 'polyTritone', root: string) =>
+      ({ root: parseNote(root), quality }) as const
+    expect(chordSymbol(poly('polyWhole', 'C'))).toBe('D|C')
+    expect(chordName(poly('polyTritone', 'C'))).toBe('F♯ major over C major')
+    expect(
+      chordTones(poly('polyWhole', 'C'))
+        .map((t) => noteText(t.note))
+        .join(' '),
+    ).toBe('C E G D F♯ A')
+    expect(
+      chordTones(poly('polyFlat7', 'C'))
+        .map((t) => noteText(t.note))
+        .join(' '),
+    ).toBe('C E G B♭ D F')
+    expect(
+      chordTones(poly('polyTritone', 'C'))
+        .map((t) => noteText(t.note))
+        .join(' '),
+    ).toBe('C E G B♭ C♯ F♯')
+    expect(polychordUpper({ root: parseNote('D♭'), quality: 'polyWhole' })).toEqual(parseNote('E♭'))
+    expect(polychordUpper({ root: parseNote('C'), quality: 'major' })).toBeUndefined()
+  })
+
+  it('voices every chord of the collection from every root inside 25 keys', () => {
+    const qualities = Object.keys(QUALITIES).filter((q) => !['power'].includes(q)) as Quality[]
+    for (const quality of qualities) {
+      for (const root of ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']) {
+        const target = chordTarget({ root: parseNote(root), quality }, 0, [48, 72])
+        const midis = target.notes.map((n) => n.midi)
+        expect(Math.min(...midis), `${root} ${quality}`).toBeGreaterThanOrEqual(48)
+        expect(Math.max(...midis), `${root} ${quality}`).toBeLessThanOrEqual(72)
+      }
+    }
   })
 })

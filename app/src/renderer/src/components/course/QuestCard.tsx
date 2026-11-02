@@ -22,7 +22,7 @@ export function QuestCard({
   const playable = keysToPlay(status)
   const closed = keys.filter((k) => !k.open).length
   const done = keys.filter((k) => k.tier).length
-  const [one, many] = quest.goal.kind === 'set' ? ['mode', 'modes'] : ['key', 'keys']
+  const [one, many] = quest.goal.kind === 'set' ? (quest.goal.unit ?? ['item', 'items']) : ['key', 'keys']
 
   return (
     <article

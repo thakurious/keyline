@@ -1,4 +1,4 @@
-import { MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS } from '@shared/quests'
+import { CHORD_SETS, CHORD_SWEEPS, MODE_SWEEPS, MODE_WHEEL, SCALE_SWEEPS, SWEEPS } from '@shared/quests'
 import { describe, expect, it } from 'vitest'
 import { unlockRule } from '@/engine/campaign'
 import { conceptById, keysFor } from '@/engine/concepts'
@@ -59,6 +59,25 @@ describe('side quest content', () => {
     const scales = QUEST_LINES.find((l) => l.id === 'scales')?.quests ?? []
     expect(scales.map((q) => q.id)).toEqual(SCALE_SWEEPS.map((s) => `O.${s.id}`))
     expect(scales.every((q) => q.firstSteps?.length)).toBe(true)
+  })
+
+  it('has a quest for every chord sweep and chord family', () => {
+    const chords = QUEST_LINES.find((l) => l.id === 'chords')?.quests ?? []
+    expect(chords.map((q) => q.id)).toEqual([
+      ...CHORD_SWEEPS.map((s) => `C.${s.id}`),
+      ...CHORD_SETS.map((s) => `C.${s.id}`),
+    ])
+    expect(chords.every((q) => q.firstSteps?.length)).toBe(true)
+  })
+
+  it('writes the chips of a chord family the way a chart would', () => {
+    const labels = (id: string) => {
+      const quest = QUESTS.find((q) => q.id === id)
+      return quest ? questStatus(quest, viewWith({})).keys.map((k) => k.label) : []
+    }
+    expect(labels('C.ninths')).toEqual(['Cmaj9', 'Fmaj9', 'Gmaj9', 'C9', 'F9', 'G9', 'Cm9', 'Fm9', 'Gm9'])
+    expect(labels('C.altered').slice(0, 3)).toEqual(['C7♭9', 'F7♭9', 'G7♭9'])
+    expect(labels('C.polychords').slice(0, 3)).toEqual(['D|C', 'G|F', 'A|G'])
   })
 
   it('opens rare modes after Dorian (4.8), and the wheel once the three modes are met', () => {

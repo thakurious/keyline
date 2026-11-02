@@ -1,5 +1,8 @@
 import type { Snapshot, Tier } from './progress'
 import {
+  CHORD_SETS,
+  CHORD_SWEEPS,
+  chordSetSkills,
   MODE_SWEEPS,
   MODE_WHEEL,
   SCALE_SWEEPS,
@@ -60,6 +63,11 @@ const sweepsAt = (c: AchievementContext, stage: SweepStage, defs: SweepDef[] = S
     const reached = sweepStage(sweepTiers(c.snapshot.skills, w.concept), w.keys)
     return reached !== null && SWEEP_STAGES.indexOf(reached) >= SWEEP_STAGES.indexOf(stage)
   }).length
+
+/** How many chord-collection sets (docs/03 §6) have every chord played cleanly on every collection root. */
+const setsDone = (c: AchievementContext) =>
+  CHORD_SETS.filter((set) => chordSetSkills(set).every((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1))
+    .length
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -277,6 +285,27 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'platinum',
     icon: 'book',
     progress: (c) => [sweepsAt(c, 'bronze', SCALE_SWEEPS), SCALE_SWEEPS.length],
+  },
+  {
+    id: 'chord-collector',
+    title: 'Chord Collector',
+    description:
+      'Play every chord of one family in the chord collection (ninths, elevenths, thirteenths, altered dominants, quartal chords or polychords) cleanly.',
+    tier: 'silver',
+    icon: 'layers',
+    progress: (c) => [setsDone(c), 1],
+  },
+  {
+    id: 'whole-collection',
+    title: 'The Whole Collection',
+    description:
+      'Finish every family in the chord collection, and take augmented, diminished seventh and half-diminished chords to bronze in all twelve keys.',
+    tier: 'platinum',
+    icon: 'trophy',
+    progress: (c) => [
+      setsDone(c) + sweepsAt(c, 'bronze', CHORD_SWEEPS),
+      CHORD_SETS.length + CHORD_SWEEPS.length,
+    ],
   },
 ]
 

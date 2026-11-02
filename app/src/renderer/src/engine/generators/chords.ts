@@ -23,11 +23,11 @@ export function chordSkill(chord: Chord, inversion: number): string {
   return `${family}.${chord.quality}${inversion ? `.inv${inversion}` : ''}@${noteId(chord.root)}`
 }
 
-/** The close voicing that sits inside the keyboard, nearest its middle. */
-function placeChord(chord: Chord, inversion: number, range: [number, number]) {
+/** The close voicing of one inversion that sits inside the keyboard, nearest its middle; undefined if none fits. */
+function fitChord(chord: Chord, inversion: number, range: [number, number]): VoicedNote[] | undefined {
   const [lo, hi] = range
   const centre = (lo + hi) / 2
-  let best = voiceClose(chord, inversion, lo)
+  let best: VoicedNote[] | undefined
   let bestScore = Number.POSITIVE_INFINITY
   for (let floor = lo; floor <= hi; floor++) {
     const v = voiceClose(chord, inversion, floor)
@@ -41,6 +41,20 @@ function placeChord(chord: Chord, inversion: number, range: [number, number]) {
     }
   }
   return best
+}
+
+/**
+ * The close voicing that sits inside the keyboard. A chord too wide to stand on its root (a thirteenth from B on 25
+ * keys) is turned into the first inversion that fits, and the exercise names it, rather than running off the end.
+ */
+function placeChord(chord: Chord, inversion: number, range: [number, number]) {
+  const wanted = fitChord(chord, inversion, range)
+  if (wanted) return { voiced: wanted, inversion }
+  for (let inv = 0; inv <= inversionCount(chord.quality); inv++) {
+    const voiced = fitChord(chord, inv, range)
+    if (voiced) return { voiced, inversion: inv }
+  }
+  return { voiced: voiceClose(chord, inversion, range[0]), inversion }
 }
 
 /**
@@ -77,7 +91,9 @@ export function chordTarget(
   range: [number, number],
   numeral?: string,
 ): Omit<Target, 'start'> {
-  const voiced = placeChord(chord, inversion, range)
+  const placed = placeChord(chord, inversion, range)
+  const voiced = placed.voiced
+  inversion = placed.inversion
   const bass = voiced[0]?.note
   const symbol = chordSymbol({ ...chord, bass: inversion ? bass : undefined })
   return {
