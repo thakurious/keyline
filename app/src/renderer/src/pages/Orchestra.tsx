@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import { audio } from '@/audio/engine'
+import { useEffect, useState } from 'react'
 import { INSTRUMENTS, type InstrumentDef } from '@/audio/instruments'
+import { hearInstrument } from '@/audio/preview'
 import { newInstruments, unlockStatus } from '@/audio/unlocks'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -45,18 +45,17 @@ const FAMILIES: { family: InstrumentDef['family']; title: string; blurb: string 
   { family: 'Reward', title: 'Special sounds', blurb: 'Earned with the big Cues.' },
 ]
 
-/** Plays a chord on an instrument without changing the one the player chose, then goes back to theirs. */
-async function hear(id: string, current: string) {
-  await audio.setInstrument(id)
-  audio.playChord([60, 64, 67, 72], 1.8)
-  window.setTimeout(() => void audio.setInstrument(current), 2300)
-}
-
 export function Orchestra() {
   const snapshot = useProgress((s) => s.snapshot)
   const current = useSettings((s) => s.instrument)
   const update = useSettings((s) => s.update)
   const seen = useSettings((s) => s.seenInstruments)
+  const [playing, setPlaying] = useState<string>()
+  const hear = (id: string) => {
+    setPlaying(id)
+    window.setTimeout(() => setPlaying(undefined), 1900)
+    void hearInstrument(id, current)
+  }
   const fresh = new Set(
     newInstruments(
       snapshot,
@@ -104,16 +103,18 @@ export function Orchestra() {
               <p className="m-0 text-body-sm text-ink-muted">{blurb}</p>
             </header>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
-              {list.map((inst) => {
+              {list.map((inst, index) => {
                 const st = status.get(inst.id)
                 if (!st) return null
                 return (
                   <div
                     key={inst.id}
                     className={cn(
-                      'flex min-w-0 flex-col gap-2 rounded-md border border-line bg-stage-100 p-4',
+                      'kl-rise flex min-w-0 flex-col gap-2 rounded-md border border-line bg-stage-100 p-4',
                       !st.unlocked && 'opacity-80',
+                      (fresh.has(inst.id) || playing === inst.id) && 'kl-glow border-brass/50',
                     )}
+                    style={{ animationDelay: `${Math.min(index * 30, 360)}ms` }}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div
@@ -136,7 +137,7 @@ export function Orchestra() {
                     </div>
                     {st.unlocked ? (
                       <div className="flex gap-2">
-                        <Button size="sm" icon="volume" onClick={() => void hear(inst.id, current)}>
+                        <Button size="sm" icon="volume" onClick={() => hear(inst.id)}>
                           Hear
                         </Button>
                         {current !== inst.id && (

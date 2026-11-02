@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { CIRCLE, type KeyId, keyName, parseKey } from '@/engine/theory/key'
 import { noteText } from '@/engine/theory/note'
 import { cn } from '@/lib/cn'
@@ -51,6 +52,19 @@ function shortName(id: KeyId): string {
  */
 export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps) {
   const scale = size / 520
+  // A key whose mastery went up since the last look lights up for a moment (claiming it).
+  const last = useRef<Record<string, number>>({})
+  const [claimed, setClaimed] = useState<string[]>([])
+  useEffect(() => {
+    const gained = Object.entries(regions)
+      .filter(([id, r]) => id in last.current && r.mastery > (last.current[id] ?? 0))
+      .map(([id]) => id)
+    last.current = Object.fromEntries(Object.entries(regions).map(([id, r]) => [id, r.mastery]))
+    if (!gained.length) return
+    setClaimed(gained)
+    const t = window.setTimeout(() => setClaimed([]), 1200)
+    return () => window.clearTimeout(t)
+  }, [regions])
   const cells = CIRCLE.flatMap(({ major, minor }, i) => [
     { id: major, deg: i * 30, ring: RINGS.major },
     { id: minor, deg: i * 30, ring: RINGS.minor },
@@ -58,13 +72,14 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 520 520" aria-hidden className="absolute inset-0">
-        {cells.map((c) => (
+        {cells.map((c, i) => (
           <path
             key={c.id}
             d={wedge(c.ring[0], c.ring[1], c.deg)}
-            style={{ fill: fill(regions[c.id]) }}
+            style={{ fill: fill(regions[c.id]), animationDelay: `${i * 22}ms` }}
             className={cn(
-              'stroke-stage-50 [stroke-width:3] transition-[fill] duration-300',
+              'kl-rise stroke-stage-50 [stroke-width:3] transition-[fill] duration-300',
+              claimed.includes(c.id) && 'kl-claim',
               c.id === selected && 'stroke-sky [stroke-width:2.5]',
             )}
           />

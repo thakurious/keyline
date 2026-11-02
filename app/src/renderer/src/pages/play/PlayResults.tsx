@@ -1,8 +1,10 @@
 import { ACHIEVEMENTS } from '@shared/achievements'
 import { levelFor } from '@shared/rules'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { AnimatePresence } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { playUiSound } from '@/audio/ui-sounds'
+import { CUE_LEAD, CueCinematic } from '@/components/game/CueCinematic'
 import { CountUp, Reveal, StarsReveal } from '@/components/game/reveal'
 import { MasteryBadge, StarRating } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
@@ -16,6 +18,7 @@ import type { Take } from '@/engine/take'
 import { takesToMidi } from '@/engine/take'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
+import { useMotion } from '@/lib/motion'
 import { useProgress } from '@/stores/progress'
 import { type SessionConfig, useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
@@ -28,6 +31,7 @@ const STAR_STEP = 0.4
 
 /** The small sounds, if the player has them on, follow the same timeline as the reveal. */
 function ResultSounds(p: {
+  start: number
   stars: number
   earnedAt: number
   tiersAt: number
@@ -37,12 +41,12 @@ function ResultSounds(p: {
   tiers: number
   achievements: number
 }) {
-  const { stars, earnedAt, tiersAt, achievementsAt, xp, levelUp, tiers, achievements } = p
+  const { start, stars, earnedAt, tiersAt, achievementsAt, xp, levelUp, tiers, achievements } = p
   useEffect(() => {
     const timers: number[] = []
     const at = (seconds: number, sound: Parameters<typeof playUiSound>[0]) =>
       timers.push(window.setTimeout(() => playUiSound(sound), seconds * 1000))
-    for (let i = 0; i < stars; i++) at(STAR_START + i * STAR_STEP, 'star')
+    for (let i = 0; i < stars; i++) at(start + i * STAR_STEP, 'star')
     if (xp) at(earnedAt, 'xp')
     if (levelUp) at(earnedAt + 1, 'level')
     if (tiers) at(tiersAt, 'tier')
@@ -50,7 +54,7 @@ function ResultSounds(p: {
     return () => {
       for (const t of timers) window.clearTimeout(t)
     }
-  }, [stars, earnedAt, tiersAt, achievementsAt, xp, levelUp, tiers, achievements])
+  }, [start, stars, earnedAt, tiersAt, achievementsAt, xp, levelUp, tiers, achievements])
   return null
 }
 
@@ -102,6 +106,8 @@ export function PlayResults() {
   }, [recorded, config, list, markRecorded, startedAt, goalMinutes])
   const outcome = recorded ? lastOutcome : undefined
   const [saved, setSaved] = useState<{ path?: string; error?: string }>()
+  const [cinema, setCinema] = useState(true)
+  const motionLevel = useMotion()
 
   if (!config || !list.length) {
     return (
@@ -132,7 +138,10 @@ export function PlayResults() {
   const feedback = sessionFeedback(list, stars)
 
   // The reveal, in seconds: stars one by one, then the XP, the level, tier-ups and achievements.
-  const earnedAt = STAR_START + Math.max(stars, 1) * STAR_STEP + 0.2
+  const cueCleared = Boolean(config.cue) && stars >= 1
+  const lead = cueCleared && motionLevel === 'full' ? CUE_LEAD : 0
+  const starStart = STAR_START + lead
+  const earnedAt = starStart + Math.max(stars, 1) * STAR_STEP + 0.2
   const levelBefore = outcome ? levelFor(outcome.xpBefore).level : 0
   const levelAfter = outcome ? levelFor(outcome.xpBefore + outcome.xpGained).level : 0
   const tiersAt = earnedAt + (levelBefore < levelAfter ? 1.6 : 1)
@@ -141,7 +150,13 @@ export function PlayResults() {
   return (
     <div className="h-full overflow-y-auto bg-[radial-gradient(90%_60%_at_50%_0%,color-mix(in_oklab,var(--color-brass)_10%,var(--color-stage-50))_0%,var(--color-stage-50)_70%)]">
       <div className="app-drag fixed inset-x-0 top-0 h-9" />
+      <AnimatePresence>
+        {cueCleared && cinema && motionLevel !== 'minimal' && (
+          <CueCinematic title={config.title} onDone={() => setCinema(false)} />
+        )}
+      </AnimatePresence>
       <ResultSounds
+        start={starStart}
         stars={stars}
         earnedAt={earnedAt}
         tiersAt={tiersAt}
@@ -154,7 +169,7 @@ export function PlayResults() {
       <div className="mx-auto flex max-w-[1080px] flex-col gap-7 px-10 py-12">
         <header className="flex flex-col items-center gap-3.5 text-center">
           <span className="text-label font-semibold text-brass uppercase">{config.title} · complete</span>
-          <StarsReveal stars={stars} size={40} start={STAR_START} step={STAR_STEP} />
+          <StarsReveal stars={stars} size={40} start={starStart} step={STAR_STEP} />
           <h1 className="m-0 font-display text-[48px]/[54px] font-medium">{HEADLINE[stars]}</h1>
         </header>
 

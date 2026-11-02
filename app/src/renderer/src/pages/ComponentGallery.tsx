@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { type ReactNode, useState } from 'react'
 import { CueCard } from '@/components/game/CueCard'
+import { CueCinematic } from '@/components/game/CueCinematic'
 import { LessonNode } from '@/components/game/LessonNode'
 import { MasteryHeatmap } from '@/components/game/MasteryHeatmap'
 import { AchievementCard, LevelBar, MasteryBadge, StarRating, Streak } from '@/components/game/rewards'
@@ -60,6 +62,7 @@ const LANE: LaneNote[] = [
 
 /** Developer page: every design-system component in one place, to check them against the design. */
 export function ComponentGallery() {
+  const [cinema, setCinema] = useState(false)
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-16">
       <PageHeader
@@ -138,6 +141,9 @@ export function ComponentGallery() {
         </div>
       </Section>
 
+      <AnimatePresence>
+        {cinema && <CueCinematic title="Main Titles" onDone={() => setCinema(false)} />}
+      </AnimatePresence>
       <Section title="Celebrations">
         <p className="m-0 text-body-sm text-ink-muted">
           Each button pushes a reward into the queue, in the order the player would earn it. Click a card or
@@ -149,6 +155,9 @@ export function ComponentGallery() {
               {c.kind}
             </Button>
           ))}
+          <Button size="sm" onClick={() => setCinema(true)}>
+            cue cinematic
+          </Button>
           <Button
             size="sm"
             variant="primary"

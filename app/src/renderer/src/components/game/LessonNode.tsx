@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { Badge } from '../ui/Badge'
 import { Icon, type IconName } from '../ui/Icon'
@@ -50,6 +51,18 @@ export function LessonNode({
   onClick,
 }: LessonNodeProps) {
   const disabled = state === 'locked' || state === 'hardware'
+  // A lesson that was locked a moment ago and is open now lights up, once.
+  const before = useRef(state)
+  const [opened, setOpened] = useState(false)
+  useEffect(() => {
+    const was = before.current
+    before.current = state
+    if ((was === 'locked' || was === 'hardware') && state !== 'locked' && state !== 'hardware') {
+      setOpened(true)
+      const t = window.setTimeout(() => setOpened(false), 2000)
+      return () => window.clearTimeout(t)
+    }
+  }, [state])
   return (
     <button
       type="button"
@@ -57,6 +70,7 @@ export function LessonNode({
       onClick={onClick}
       className={cn(
         'flex w-full min-w-0 items-center gap-4 rounded-md border border-line px-4 py-3 text-left',
+        opened && 'kl-glow border-brass/60',
         disabled ? 'bg-transparent hover:bg-stage-100/60' : 'bg-stage-100 hover:bg-stage-200',
         state === 'current' &&
           'border-[color-mix(in_oklab,var(--color-sky)_55%,var(--color-line))] bg-stage-200',
@@ -64,7 +78,11 @@ export function LessonNode({
     >
       <span
         aria-hidden
-        className={cn('grid size-9 shrink-0 place-items-center rounded-full', GLYPH_STYLE[state])}
+        className={cn(
+          'grid size-9 shrink-0 place-items-center rounded-full',
+          GLYPH_STYLE[state],
+          opened && 'kl-pop',
+        )}
       >
         <Icon name={GLYPH[state]} size={16} />
       </span>

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
+import { CODEX } from '@/content/codex'
 import { newlyEarned } from '@/engine/codex'
 import { dailyTasks } from '@/engine/daily'
 import { ALL_KEYS, ringOf } from '@/engine/theory/key'
 import { localDate } from '@/lib/dates'
+import { useCelebrations } from '@/stores/celebrations'
 import { useProgress } from '@/stores/progress'
 import { useProgressView, useWeekly } from './useProgressView'
 
@@ -36,6 +38,24 @@ export function ProgressBridge() {
     void useProgress
       .getState()
       .unlockCodex(ids)
+      .then(() => {
+        useCelebrations.getState().push(
+          ...ids.flatMap((id) => {
+            const entry = CODEX.find((e) => e.id === id)
+            return entry
+              ? [
+                  {
+                    kind: 'codex' as const,
+                    key: id,
+                    icon: 'sparkle' as const,
+                    title: `Mood Codex: ${entry.name}`,
+                    detail: entry.feeling,
+                  },
+                ]
+              : []
+          }),
+        )
+      })
       .finally(() => {
         unlocking.current = false
       })
@@ -50,6 +70,15 @@ export function ProgressBridge() {
     void useProgress
       .getState()
       .claimWeekly(weekly.challenge.week, weekly.challenge.xp)
+      .then(() =>
+        useCelebrations.getState().push({
+          kind: 'weekly',
+          key: weekly.challenge.week,
+          icon: 'trophy',
+          title: 'Weekly challenge complete',
+          detail: `+${weekly.challenge.xp} XP`,
+        }),
+      )
       .finally(() => {
         claiming.current = false
       })

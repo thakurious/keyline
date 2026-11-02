@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
+import { hearInstrument } from '@/audio/preview'
 import { playUiSound, type UiSound } from '@/audio/ui-sounds'
 import { Icon } from '@/components/ui/Icon'
 import { MOTION, useMotion } from '@/lib/motion'
 import { type CelebrationKind, useCelebrations } from '@/stores/celebrations'
+import { useSettings } from '@/stores/settings'
 
 const SOUND: Record<CelebrationKind, UiSound> = {
   xp: 'xp',
@@ -36,6 +38,10 @@ export function CelebrationLayer() {
   useEffect(() => {
     if (!current) return
     playUiSound(SOUND[current.kind])
+    // A new instrument is heard the moment it arrives (with the small sounds on).
+    const settings = useSettings.getState()
+    if (current.kind === 'instrument' && current.key && settings.uiSounds)
+      window.setTimeout(() => void hearInstrument(current.key as string, settings.instrument), 450)
     const timer = window.setTimeout(next, motionLevel === 'full' ? SHOWN_MS : SHOWN_MS - 800)
     return () => window.clearTimeout(timer)
   }, [current, next, motionLevel])

@@ -410,6 +410,15 @@ sounds on the same timeline if the player has them on. Checked in the running ap
 from the F-B rows: XP flying to a bar in the header, the medal drawing in for a tier-up, a combo glow (needs E), and a
 hold-to-skip on the results sequence.
 
+**F-C, unlocks, is built in part.** A cleared Cue plays a letterbox cinematic (bars close in, the title holds, the bars
+open on the results; click or Escape skips it; the results wait for it on Full motion), checked in the running app
+through the gallery. A new Mood Codex entry and a finished weekly challenge now arrive through the reward queue. An
+instrument that unlocks is also *played* (with the small sounds on). The Orchestra page's cards rise in one after
+another and new or heard ones glow; a lesson that has just opened glows on the Course page; a key on the Key Map lights
+up when its mastery rises, and the wedges come in one by one when it first appears. Not yet done from the F-C rows: the
+achievement card sliding to the Achievements page, the codex card flip, the path of light between Acts, the hinged lock,
+and the exam certificate.
+
 ### F5. Risks and decisions
 
 - **Dependency.** `motion` adds about 20–30 KB; approved. Keep imports to what is used so the bundle stays small.
