@@ -14,7 +14,7 @@ import { ACTS, actLabel, COURSE, QUEST_LINES, STYLE_PATHS } from '@/content'
 import { chapterHead } from '@/content/theory'
 import type { Act } from '@/content/types'
 import { conceptById } from '@/engine/concepts'
-import { questSession, questStatus } from '@/engine/quests'
+import { firstStepsSession, questSession, questStatus } from '@/engine/quests'
 import { ALL_KEYS, type KeyId, keyName, parseKey, ringOf } from '@/engine/theory/key'
 import type { Tier } from '@/engine/unlock'
 import { cn } from '@/lib/cn'
@@ -107,9 +107,9 @@ export function Course() {
     )
   }
 
-  const playQuest = (id: string) => {
+  const playQuest = (id: string, firstSteps = false) => {
     const quest = QUEST_LINES.flatMap((l) => l.quests).find((q) => q.id === id)
-    const session = quest && questSession(questStatus(quest, view))
+    const session = quest && (firstSteps ? firstStepsSession(quest) : questSession(questStatus(quest, view)))
     if (!session) return
     useSession.getState().start(session, calibration ? [calibration.low, calibration.high] : [48, 72])
     void navigate({ to: '/play' })
@@ -186,7 +186,12 @@ export function Course() {
               </div>
               <div className="flex flex-col gap-3">
                 {line.quests.map((q) => (
-                  <QuestCard key={q.id} status={questStatus(q, view)} onPlay={() => playQuest(q.id)} />
+                  <QuestCard
+                    key={q.id}
+                    status={questStatus(q, view)}
+                    onPlay={() => playQuest(q.id)}
+                    onFirstSteps={() => playQuest(q.id, true)}
+                  />
                 ))}
               </div>
             </section>

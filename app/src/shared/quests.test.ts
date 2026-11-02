@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ACHIEVEMENTS } from './achievements'
 import type { Tier } from './progress'
 import { EMPTY_SNAPSHOT } from './progress'
-import { SWEEPS, sweepStage, sweepTiers } from './quests'
+import { MODE_SWEEPS, MODE_WHEEL, SWEEPS, sweepStage, sweepTiers } from './quests'
 
 const tiers = (n: number, tier: Tier | null) => Array.from({ length: n }, () => tier)
 
@@ -57,5 +57,37 @@ describe('sweep achievements', () => {
 
   it('has unique sweep ids', () => {
     expect(new Set(SWEEPS.map((s) => s.id)).size).toBe(SWEEPS.length)
+  })
+})
+
+describe('rare mode achievements', () => {
+  const earned = (skills: Record<string, Tier>) => {
+    const snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: Object.fromEntries(Object.entries(skills).map(([id, tier]) => [id, { tier }])) as never,
+    }
+    return ACHIEVEMENTS.filter((a) => {
+      const [value, target] = a.progress({ snapshot, goalMinutes: 30, today: '2026-11-02' })
+      return value >= target
+    }).map((a) => a.id)
+  }
+
+  it('needs all seven modes on the wheel', () => {
+    expect(earned(Object.fromEntries(MODE_WHEEL.slice(1).map((id) => [id, 'bronze' as Tier])))).not.toContain(
+      'wheel-of-modes',
+    )
+    expect(earned(Object.fromEntries(MODE_WHEEL.map((id) => [id, 'bronze' as Tier])))).toContain(
+      'wheel-of-modes',
+    )
+  })
+
+  it('needs every rare mode in all twelve keys', () => {
+    const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
+    const all = Object.fromEntries(
+      MODE_SWEEPS.flatMap((m) => keys.map((k) => [`${m.concept}@${k}`, 'bronze' as Tier])),
+    )
+    expect(earned(all)).toContain('off-the-beaten-mode')
+    const { [`${MODE_SWEEPS[0]?.concept}@C`]: _drop, ...missing } = all
+    expect(earned(missing)).not.toContain('off-the-beaten-mode')
   })
 })

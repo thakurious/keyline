@@ -1,7 +1,7 @@
 import { SWEEP_STAGES } from '@shared/quests'
-import { SWEEP_STAGE_TEXT } from '@/content/side-quests'
+import { stageText } from '@/content/side-quests'
 import { keysToPlay, type QuestStatus } from '@/engine/quests'
-import { keyName, parseKey, ringOf } from '@/engine/theory/key'
+import { ringOf } from '@/engine/theory/key'
 import { cn } from '@/lib/cn'
 import { TIER_COLOR, TIER_LABEL } from '../game/rewards'
 import { Badge } from '../ui/Badge'
@@ -9,11 +9,20 @@ import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 
 /** One side quest on the course map: its three stages, its keys round the circle, and the next sitting. */
-export function QuestCard({ status, onPlay }: { status: QuestStatus; onPlay: () => void }) {
+export function QuestCard({
+  status,
+  onPlay,
+  onFirstSteps,
+}: {
+  status: QuestStatus
+  onPlay: () => void
+  onFirstSteps: () => void
+}) {
   const { quest, stage, next, keys, locked } = status
   const playable = keysToPlay(status)
   const closed = keys.filter((k) => !k.open).length
   const done = keys.filter((k) => k.tier).length
+  const [one, many] = quest.goal.kind === 'set' ? ['mode', 'modes'] : ['key', 'keys']
 
   return (
     <article
@@ -28,7 +37,7 @@ export function QuestCard({ status, onPlay }: { status: QuestStatus; onPlay: () 
           {quest.title}
         </h3>
         <span className="font-mono text-[12px] text-ink-muted">
-          {done}/{keys.length} keys · {quest.minutes} min
+          {done}/{keys.length} {many} · {quest.minutes} min
         </span>
       </header>
 
@@ -70,7 +79,7 @@ export function QuestCard({ status, onPlay }: { status: QuestStatus; onPlay: () 
             {keys.map((k) => (
               <li
                 key={k.key}
-                title={`${keyName(parseKey(k.key))}: ${k.open ? TIER_LABEL[k.tier ?? 'none'] : `opens with ring ${ringOf(k.key)}`}`}
+                title={`${k.label}: ${k.open ? TIER_LABEL[k.tier ?? 'none'] : `opens with ring ${ringOf(k.key)}`}`}
                 className={cn(
                   'grid h-8 min-w-10 place-items-center rounded-sm px-1.5 font-mono text-[12px]',
                   k.open ? 'text-ink' : 'text-ink-faint opacity-60',
@@ -82,7 +91,7 @@ export function QuestCard({ status, onPlay }: { status: QuestStatus; onPlay: () 
                     : undefined
                 }
               >
-                {k.key.replace('b', '♭').replace('#', '♯')}
+                {k.label}
               </li>
             ))}
           </ul>
@@ -93,11 +102,16 @@ export function QuestCard({ status, onPlay }: { status: QuestStatus; onPlay: () 
                 ? 'Every key is clean at tempo. This one is yours.'
                 : playable.length === 0
                   ? `The rest of the keys open after the next Cue (${closed} still closed).`
-                  : `${TIER_LABEL[next]}: ${SWEEP_STAGE_TEXT[next]} ${playable.length} ${playable.length === 1 ? 'key' : 'keys'} to go.`}
+                  : `${TIER_LABEL[next]}: ${stageText(quest.goal, next)} ${playable.length} ${playable.length === 1 ? one : many} to go.`}
             </p>
+            {quest.firstSteps && (
+              <Button variant={stage || done ? 'ghost' : 'secondary'} size="sm" onClick={onFirstSteps}>
+                First steps
+              </Button>
+            )}
             {next && playable.length > 0 && (
               <Button variant="primary" size="sm" onClick={onPlay}>
-                Play {Math.min(6, playable.length)} {Math.min(6, playable.length) === 1 ? 'key' : 'keys'}
+                Play {Math.min(6, playable.length)} {Math.min(6, playable.length) === 1 ? one : many}
               </Button>
             )}
             {stage && next === null && <Badge tone="success">Gold</Badge>}

@@ -69,7 +69,9 @@ export interface Act {
  */
 export type QuestGoal =
   /** A concept played in every key it has. Bronze, silver and gold are the tier every key has reached. */
-  { kind: 'sweep'; concept: string; keys: number }
+  | { kind: 'sweep'; concept: string; keys: number }
+  /** A short list of named skills, each played once round. The stage is the lowest tier on the list. */
+  | { kind: 'set'; skills: { skill: string; label: string }[] }
 
 export interface Quest {
   /** "S.major-scale". Quest ids never collide with mission ids. */
@@ -79,6 +81,8 @@ export interface Quest {
   /** Teacher-voice introduction, one paragraph per entry. */
   intro: string[]
   goal: QuestGoal
+  /** Guided first steps in wait mode for a quest that teaches something new, played before the sweep. */
+  firstSteps?: MissionItem[]
   /** Usually a single skill at bronze (docs/03 §9.4). */
   unlock: Rule
 }

@@ -1,12 +1,23 @@
-import { SWEEPS } from '@shared/quests'
-import type { Quest, QuestLine } from './types'
+import { MODE_SWEEPS, MODE_WHEEL, SWEEPS } from '@shared/quests'
+import type { MissionItem, Quest, QuestGoal, QuestLine } from './types'
 
-/** What a sweep says about each stage, the same for every concept. */
-export const SWEEP_STAGE_TEXT = {
-  bronze: 'Play it cleanly once in every key.',
-  silver: 'Clean in every key on three different days. Little and often does it.',
-  gold: 'Clean at tempo, twice, in every key. Switch the tempo mode on.',
+/** What a quest says about each stage, the same for every quest of a kind. */
+const STAGE_TEXT = {
+  sweep: {
+    bronze: 'Play it cleanly once in every key.',
+    silver: 'Clean in every key on three different days. Little and often does it.',
+    gold: 'Clean at tempo, twice, in every key. Switch the tempo mode on.',
+  },
+  set: {
+    bronze: 'Play each one cleanly once.',
+    silver: 'Clean on three different days, each one. Little and often does it.',
+    gold: 'Clean at tempo, twice, each one. Switch the tempo mode on.',
+  },
 } as const
+
+export function stageText(goal: QuestGoal, stage: 'bronze' | 'silver' | 'gold'): string {
+  return STAGE_TEXT[goal.kind][stage]
+}
 
 const SWEEP_TEXT: Record<string, { title: string; intro: string[] }> = {
   'major-scale': {
@@ -91,6 +102,150 @@ function sweep(id: string): Quest {
   }
 }
 
+/** Rare modes open with Dorian, the mode the campaign teaches first (docs/03 §9.4). */
+const AFTER_DORIAN = { mission: '4.8' } as const
+
+const MODE_TEXT: Record<string, { title: string; intro: string[]; firstSteps: MissionItem[] }> = {
+  phrygian: {
+    title: 'Phrygian: the dark one',
+    intro: [
+      'Phrygian is a minor scale with a lowered second note. On the white keys it starts on E, and the step from E up to F is a half step, a tight, anxious little move that you will recognise from flamenco guitar and from every film about something ancient waking up.',
+      'The chord that makes it sound like itself is ♭II, the major chord a half step above home. Play E minor, then F major, and you have heard the whole mode in two chords.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'scale', key: 'Em', scale: 'phrygian' },
+        instruction:
+          'E Phrygian: E, F, G, A, B, C, D, E, all white keys. Compare it with E minor, which has F♯; the F is the only difference, and it sits right next to the home note.',
+      },
+      {
+        spec: { kind: 'progression', key: 'Em', numerals: ['i', '♭II'], repeat: 2 },
+        instruction:
+          'E minor to F major and back. Your thumb stays near E and the other fingers step up a half step. Listen to how the F leans on the E.',
+      },
+      {
+        spec: {
+          kind: 'melody',
+          key: 'Em',
+          title: 'A Phrygian tune in E',
+          tokens: '1/q b2/q 1/h | 3/q b2/q 1/h | 5/q 4/q 3/q b2/q | 1/w',
+          chords: ['i', '♭II', 'i', '♭II'],
+        },
+        instruction:
+          'A short tune over E minor and F major. The F, the lowered second, keeps coming back like a worry. It ends on E, but not comfortably.',
+      },
+      {
+        spec: { kind: 'scale', key: 'Am', scale: 'phrygian' },
+        instruction: 'A Phrygian: A, B♭, C, D, E, F, G, A. The B♭ is the lowered second this time.',
+      },
+    ],
+  },
+  mixolydian: {
+    title: 'Mixolydian: the easy-going major',
+    intro: [
+      'Mixolydian is a major scale with a lowered seventh. It is bright like major but relaxed, with none of the pull towards home that a major seventh gives; that is why it sounds like rock riffs, folk tunes and the opening of a good adventure.',
+      'On the white keys it starts on G. The chord that shows it off is ♭VII, the major chord a whole step below home: G major, then F major, and the mode is there.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'scale', key: 'G', scale: 'mixolydian' },
+        instruction:
+          'G Mixolydian: G, A, B, C, D, E, F, G, all white keys. Set it against G major, which has F♯; the F natural is the only change, and it takes the pull out of the scale.',
+      },
+      {
+        spec: { kind: 'progression', key: 'G', numerals: ['I', '♭VII'], repeat: 2 },
+        instruction:
+          'G major to F major and back. The two chords are a whole step apart, and both are major. Hear how easy the move is, with no tension to resolve.',
+      },
+      {
+        spec: {
+          kind: 'melody',
+          key: 'G',
+          title: 'A Mixolydian tune in G',
+          tokens: '1/q 3/q 5/h | b7/q 5/q 4/h | 1/q 3/q 5/q b7/q | 1^/w',
+          chords: ['I', '♭VII', 'I', 'I'],
+        },
+        instruction:
+          'A short tune over G major and F major. The F in the second bar is the lowered seventh and the root of the second chord, so it is coloured; the tune settles on G.',
+      },
+      {
+        spec: { kind: 'scale', key: 'D', scale: 'mixolydian' },
+        instruction: 'D Mixolydian: D, E, F♯, G, A, B, C, D. The C natural is the lowered seventh.',
+      },
+    ],
+  },
+  locrian: {
+    title: 'Locrian: the unstable one',
+    intro: [
+      'Locrian is the odd one out. It has a lowered second and a lowered fifth, so the chord on its home note is diminished, and a diminished chord does not want to stay. It is rarely used as a home key, but it is the sound of a floor giving way, and it is worth knowing because horror and sci-fi cues lean on it.',
+      'On the white keys it starts on B. You will play the scale, the diminished chord it is built on, and the move up a half step to the major chord on ♭II.',
+    ],
+    firstSteps: [
+      {
+        spec: { kind: 'scale', key: 'Bm', scale: 'locrian' },
+        instruction:
+          'B Locrian: B, C, D, E, F, G, A, B, all white keys. Two notes are lower than in B minor: the C and the F. Listen to how nothing quite sits still.',
+      },
+      {
+        spec: { kind: 'chord', root: 'B', quality: 'dim' },
+        instruction:
+          'B diminished: B, D and F. A minor third and another minor third, stacked. Press all three and hold them; the chord is a held breath.',
+      },
+      {
+        spec: { kind: 'progression', key: 'Bm', numerals: ['i°', '♭II'], repeat: 2 },
+        instruction:
+          'B diminished to C major and back. The C is a half step up from home, the same step you heard in Phrygian, but here it lands on an unstable chord.',
+      },
+      {
+        spec: { kind: 'scale', key: 'Em', scale: 'locrian' },
+        instruction: 'E Locrian: E, F, G, A, B♭, C, D, E. The F and the B♭ are the two lowered notes.',
+      },
+    ],
+  },
+}
+
+function modeQuest(id: string): Quest {
+  const def = MODE_SWEEPS.find((s) => s.id === id)
+  const text = MODE_TEXT[id]
+  if (!def || !text) throw new Error(`Unknown mode ${id}`)
+  return {
+    id: `R.${id}`,
+    title: text.title,
+    minutes: 20,
+    intro: text.intro,
+    goal: { kind: 'sweep', concept: def.concept, keys: def.keys },
+    firstSteps: text.firstSteps,
+    unlock: AFTER_DORIAN,
+  }
+}
+
+const WHEEL_LABELS = [
+  'C Ionian',
+  'D Dorian',
+  'E Phrygian',
+  'F Lydian',
+  'G Mixolydian',
+  'A Aeolian',
+  'B Locrian',
+]
+
+const MODE_WHEEL_QUEST: Quest = {
+  id: 'R.wheel',
+  title: 'The mode wheel',
+  minutes: 12,
+  intro: [
+    'Play only the white keys, and start on a different one each time: C, D, E, F, G, A, B. You have the seven modes. They are the same seven notes with a different home, and each home gives its own colour. That is the whole idea of modes, and this quest has you play it from end to end.',
+    'Take them in order and listen for what moves. Between neighbours only one or two notes change character, but the home note changes everything about how the scale feels.',
+  ],
+  goal: {
+    kind: 'set',
+    skills: MODE_WHEEL.map((skill, i) => ({ skill, label: WHEEL_LABELS[i] ?? skill })),
+  },
+  unlock: {
+    all: MODE_SWEEPS.map((m) => ({ skill: m.concept, tier: 'bronze' as const })),
+  },
+}
+
 /** Side quests (docs/03 §6), in the order the course map lists them. */
 export const QUEST_LINES: QuestLine[] = [
   {
@@ -99,5 +254,12 @@ export const QUEST_LINES: QuestLine[] = [
     framing:
       'The course teaches each idea in a few keys and trusts you to spread it. A sweep is the spreading, done on purpose: one idea, every key, round the circle. Bronze, silver and gold ask for the same thing three times over, clean, clean again, and clean in time.',
     quests: SWEEPS.map((s) => sweep(s.id)),
+  },
+  {
+    id: 'modes',
+    title: 'Rare modes',
+    framing:
+      'Dorian and Lydian were colours you could use straight away. These three are rarer: one dark, one easy-going, one unstable. Meet each in a few steps, spread it through every key, and then play the whole wheel of seven.',
+    quests: [...MODE_SWEEPS.map((m) => modeQuest(m.id)), MODE_WHEEL_QUEST],
   },
 ]

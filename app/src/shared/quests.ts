@@ -27,6 +27,24 @@ export const SWEEPS: SweepDef[] = [
   { id: 'epic-loop', concept: 'progression.i-♭VI-♭III-♭VII', keys: 12 },
 ]
 
+/** The rare-mode sweeps (docs/03 §6): each mode in all twelve keys it can start on. */
+export const MODE_SWEEPS: SweepDef[] = [
+  { id: 'phrygian', concept: 'scale.phrygian', keys: 12 },
+  { id: 'mixolydian', concept: 'scale.mixolydian', keys: 12 },
+  { id: 'locrian', concept: 'scale.locrian', keys: 12 },
+]
+
+/** The mode wheel: the seven modes on the white keys, each from its own note. */
+export const MODE_WHEEL: string[] = [
+  'scale.major@C',
+  'scale.dorian@Dm',
+  'scale.phrygian@Em',
+  'scale.lydian@F',
+  'scale.mixolydian@G',
+  'scale.naturalMinor@Am',
+  'scale.locrian@Bm',
+]
+
 export type SweepStage = Exclude<Tier, 'platinum'>
 export const SWEEP_STAGES: SweepStage[] = ['bronze', 'silver', 'gold']
 

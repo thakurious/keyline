@@ -1,5 +1,14 @@
 import type { Snapshot, Tier } from './progress'
-import { SWEEP_STAGES, SWEEPS, type SweepStage, sweepStage, sweepTiers } from './quests'
+import {
+  MODE_SWEEPS,
+  MODE_WHEEL,
+  SWEEP_STAGES,
+  SWEEPS,
+  type SweepDef,
+  type SweepStage,
+  sweepStage,
+  sweepTiers,
+} from './quests'
 import { computeStreak, tierRank } from './rules'
 
 /** The core set of a key: what the key map measures and what "Ring One" asks for (docs/03 §3). */
@@ -45,8 +54,8 @@ const coreDoneIn = (c: AchievementContext, key: string) =>
   coreSkills(key).every((s) => tierRank(c.snapshot.skills[`${s.concept}@${key}`]?.tier) >= 1)
 
 /** How many circle sweeps (docs/03 §6) have every key at this stage or better. */
-const sweepsAt = (c: AchievementContext, stage: SweepStage) =>
-  SWEEPS.filter((w) => {
+const sweepsAt = (c: AchievementContext, stage: SweepStage, defs: SweepDef[] = SWEEPS) =>
+  defs.filter((w) => {
     const reached = sweepStage(sweepTiers(c.snapshot.skills, w.concept), w.keys)
     return reached !== null && SWEEP_STAGES.indexOf(reached) >= SWEEP_STAGES.indexOf(stage)
   }).length
@@ -231,6 +240,25 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'platinum',
     icon: 'metronome',
     progress: (c) => [sweepsAt(c, 'gold'), 1],
+  },
+  {
+    id: 'wheel-of-modes',
+    title: 'The Wheel of Modes',
+    description: 'Play all seven modes on the white keys cleanly: bronze on the mode wheel.',
+    tier: 'silver',
+    icon: 'sparkle',
+    progress: (c) => [
+      MODE_WHEEL.filter((id) => tierRank(c.snapshot.skills[id]?.tier) >= 1).length,
+      MODE_WHEEL.length,
+    ],
+  },
+  {
+    id: 'off-the-beaten-mode',
+    title: 'Off the Beaten Mode',
+    description: 'Take Phrygian, Mixolydian and Locrian to bronze in all twelve keys.',
+    tier: 'gold',
+    icon: 'map',
+    progress: (c) => [sweepsAt(c, 'bronze', MODE_SWEEPS), MODE_SWEEPS.length],
   },
 ]
 

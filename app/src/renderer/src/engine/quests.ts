@@ -1,8 +1,9 @@
 import { SWEEP_STAGES, type SweepStage, sweepStage } from '@shared/quests'
-import { SWEEP_STAGE_TEXT } from '@/content/side-quests'
+import { stageText } from '@/content/side-quests'
 import type { Quest } from '@/content/types'
-import type { SessionConfig } from '@/stores/session'
+import type { SessionConfig, SessionItem } from '@/stores/session'
 import { conceptById, keysFor, skillId } from './concepts'
+import { specForSkill, splitSkill } from './review'
 import { CIRCLE, type KeyId, keyName, parseKey, ringOf } from './theory/key'
 import { evaluate, type ProgressView, type Tier, tierAtLeast, whatIsMissing } from './unlock'
 
@@ -11,6 +12,8 @@ const KEYS_PER_SESSION = 6
 
 export interface QuestKey {
   key: KeyId
+  /** What the chip on the course map says: the key, or the mode on the mode wheel. */
+  label: string
   skill: string
   tier: Tier | undefined
   /** False while the key's ring is still closed. */
@@ -37,15 +40,27 @@ export function sweepKeys(concept: string, count: number): KeyId[] {
   return ordered.slice(0, count)
 }
 
+function questKeys(quest: Quest, view: ProgressView): QuestKey[] {
+  const { goal } = quest
+  const entries =
+    goal.kind === 'sweep'
+      ? sweepKeys(goal.concept, goal.keys).map((key) => {
+          const c = conceptById(goal.concept)
+          return {
+            key,
+            label: key.replace('b', '♭').replace('#', '♯'),
+            skill: c ? skillId(c, key) : `${goal.concept}@${key}`,
+          }
+        })
+      : goal.skills.map(({ skill, label }) => ({ key: splitSkill(skill).key ?? 'C', label, skill }))
+  return entries.map((e) => ({ ...e, tier: view.skillTier(e.skill), open: view.ringOpen(ringOf(e.key)) }))
+}
+
 export function questStatus(quest: Quest, view: ProgressView): QuestStatus {
-  const c = conceptById(quest.goal.concept)
-  const keys: QuestKey[] = sweepKeys(quest.goal.concept, quest.goal.keys).map((key) => {
-    const skill = c ? skillId(c, key) : `${quest.goal.concept}@${key}`
-    return { key, skill, tier: view.skillTier(skill), open: view.ringOpen(ringOf(key)) }
-  })
+  const keys = questKeys(quest, view)
   const stage = sweepStage(
     keys.map((k) => k.tier),
-    quest.goal.keys,
+    keys.length,
   )
   const locked = !evaluate(quest.unlock, view)
   return {
@@ -65,13 +80,21 @@ export function keysToPlay(status: QuestStatus): QuestKey[] {
   return status.keys.filter((k) => k.open && !tierAtLeast(k.tier, next))
 }
 
-/** The next sitting of a sweep: up to six keys below the stage being worked on, one exercise each. */
+/** The next sitting: up to six keys below the stage being worked on, one exercise each. */
 export function questSession(status: QuestStatus): SessionConfig | undefined {
   const next = status.next
-  const c = conceptById(status.quest.goal.concept)
-  if (!next || !c) return undefined
+  const { goal } = status.quest
+  if (!next) return undefined
   const keys = keysToPlay(status).slice(0, KEYS_PER_SESSION)
   if (keys.length === 0) return undefined
+  const items: SessionItem[] = []
+  for (const k of keys) {
+    const c = conceptById(goal.kind === 'sweep' ? goal.concept : splitSkill(k.skill).concept)
+    const spec = goal.kind === 'sweep' ? c?.spec(k.key) : specForSkill(k.skill)
+    if (!spec) continue
+    const what = goal.kind === 'sweep' ? `${c?.label} in ${keyName(parseKey(k.key))}` : k.label
+    items.push({ spec, instruction: `${what}. ${stageText(goal, next)}` })
+  }
   return {
     title: status.quest.title,
     subtitle: `Side quest · ${next} stage`,
@@ -79,9 +102,20 @@ export function questSession(status: QuestStatus): SessionConfig | undefined {
     allowTempo: true,
     returnTo: '/course',
     kind: 'practice',
-    items: keys.map(({ key }) => ({
-      spec: c.spec(key),
-      instruction: `${c.label} in ${keyName(parseKey(key))}. ${SWEEP_STAGE_TEXT[next]}`,
-    })),
+    items,
+  }
+}
+
+/** A quest's guided first steps as a session, for the player who has not met the idea before. */
+export function firstStepsSession(quest: Quest): SessionConfig | undefined {
+  if (!quest.firstSteps?.length) return undefined
+  return {
+    title: quest.title,
+    subtitle: 'Side quest · first steps',
+    mode: 'wait',
+    allowTempo: false,
+    returnTo: '/course',
+    kind: 'practice',
+    items: quest.firstSteps.map(({ spec, instruction, mode, tempo }) => ({ spec, instruction, mode, tempo })),
   }
 }

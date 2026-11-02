@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps done), hardware branches after |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps and rare modes done), hardware branches after |
 
 ## Where we are (2026-11-02)
 
@@ -29,9 +29,10 @@ rest of step 11 in this order, one part per commit:
    mediants, clusters and the minor-major seventh are still to write.
 2. **Side quests** (§6), one quest line per commit, never blocking:
    1. ~~**Circle sweeps**~~ Done (2026-11-02). `content/side-quests.ts` (`QUEST_LINES`), nine sweeps.
-   2. Rare modes, then other scales.
-   3. The chord collection.
-   4. Harmony lab, ear trials, tempo trials and the melody library.
+   2. ~~**Rare modes**~~ Done (2026-11-02). `content/side-quests.ts`: Phrygian, Mixolydian, Locrian and the mode wheel.
+   3. Other scales.
+   4. The chord collection.
+   5. Harmony lab, ear trials, tempo trials and the melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -245,3 +246,17 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   - *Decisions.* The sweeps are major and minor scales, major and minor triads on every root, the chords and seventh
     chords of all 24 keys, I–V–vi–IV, ii7–V7–Imaj7 (the course's ii–V–I) and the epic minor loop. The campaign
     teaches I–V–vi–IV in one key and the seventh chords in two, so those two open on that many.
+- **Rare modes** (`R.phrygian`, `R.mixolydian`, `R.locrian`, `R.wheel`):
+  - *Mode quests.* Each is a 12-key sweep of its scale (Phrygian and Locrian on the twelve minor keys, Mixolydian on
+    the twelve major ones, so the key names the tonic) with **first steps**: a new optional `Quest.firstSteps`, four
+    guided wait-mode items (the scale on its white keys, the chord that gives the mode away, a short tune over a
+    chord bed, a second key), played as a `practice` session from a "First steps" button. Nothing new is gated on them.
+  - *Mode wheel.* A new goal, `{ kind: 'set'; skills }`: a list of named skills whose lowest tier is the stage. The
+    wheel is the seven white-key modes, each from its own note (`MODE_WHEEL`, in `shared/quests.ts`). It reuses the
+    sweep stages, so `sweepStage` takes the list as one entry per skill. Its card says "modes", not "keys".
+  - *Unlock.* The three modes open on `{ mission: '4.8' }` as the spec says (the first quest rule that isn't a skill);
+    the wheel needs each mode at bronze in any one key, which the first steps give.
+  - *Rewards.* The Wheel of Modes (all seven at bronze) and Off the Beaten Mode (the three sweeps at bronze).
+  - *Chips* on a quest card carry a `label` (the key, or the mode on the wheel), and `stageText` gives the wording per
+    goal kind. No new theory was needed: the scales, `♭II`, `♭VII` and `i°` numerals and `b2`-style melody tokens
+    already existed.

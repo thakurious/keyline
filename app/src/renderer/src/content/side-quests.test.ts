@@ -1,10 +1,11 @@
-import { SWEEPS } from '@shared/quests'
+import { MODE_SWEEPS, MODE_WHEEL, SWEEPS } from '@shared/quests'
 import { describe, expect, it } from 'vitest'
 import { unlockRule } from '@/engine/campaign'
-import { conceptById, keysFor, skillId } from '@/engine/concepts'
+import { conceptById, keysFor } from '@/engine/concepts'
 import { fitsRange } from '@/engine/exercise'
 import { generate } from '@/engine/generators'
-import { keysToPlay, questSession, questStatus, sweepKeys } from '@/engine/quests'
+import { firstStepsSession, keysToPlay, questSession, questStatus, sweepKeys } from '@/engine/quests'
+import { specForSkill } from '@/engine/review'
 import { ringOf } from '@/engine/theory/key'
 import type { ProgressView, Tier } from '@/engine/unlock'
 import { COURSE, MISSIONS, QUEST_LINES, QUESTS } from './index'
@@ -49,47 +50,83 @@ describe('side quest content', () => {
     expect(sweeps.map((q) => q.id)).toEqual(SWEEPS.map((s) => `S.${s.id}`))
   })
 
+  it('has a quest for every rare mode, and the mode wheel', () => {
+    const modes = QUEST_LINES.find((l) => l.id === 'modes')?.quests ?? []
+    expect(modes.map((q) => q.id)).toEqual([...MODE_SWEEPS.map((m) => `R.${m.id}`), 'R.wheel'])
+  })
+
+  it('opens rare modes after Dorian (4.8), and the wheel once the three modes are met', () => {
+    const modes = QUEST_LINES.find((l) => l.id === 'modes')?.quests ?? []
+    for (const q of modes.filter((m) => m.id !== 'R.wheel')) expect(q.unlock).toEqual({ mission: '4.8' })
+    const wheel = modes.find((m) => m.id === 'R.wheel')
+    const bronze = Object.fromEntries(MODE_SWEEPS.map((m) => [`${m.concept}@X`, 'bronze' as Tier]))
+    expect(wheel && questStatus(wheel, viewWith({})).locked).toBe(true)
+    expect(wheel && questStatus(wheel, viewWith(bronze)).locked).toBe(false)
+  })
+
   for (const quest of QUESTS) {
     describe(`${quest.id} ${quest.title}`, () => {
-      const { concept, keys } = quest.goal
-      const c = conceptById(concept)
+      const { goal } = quest
 
       it('has a teacher-voice introduction', () => {
         expect(quest.intro.length).toBeGreaterThan(0)
         for (const p of quest.intro) expect(p.length).toBeGreaterThan(80)
       })
 
-      it('sweeps a real concept across exactly the keys it has', () => {
-        expect(c).toBeDefined()
-        expect(c && keysFor(c).length).toBe(keys)
-        expect(sweepKeys(concept, keys)).toHaveLength(keys)
-        expect(new Set(sweepKeys(concept, keys)).size).toBe(keys)
-      })
-
-      it('trains the skill of every key, on a 25-key keyboard', () => {
-        if (!c) return
-        for (const key of sweepKeys(concept, keys)) {
-          const ex = generate(c.spec(key), { range: KEYS25, seed: 5 })
-          expect(ex.skills, key).toContain(skillId(c, key))
-          expect(fitsRange(ex.targets, KEYS25), key).toBe(true)
-          expect(ex.octaveHint, key).toBe(0)
+      it('has a real, trainable skill behind every chip, on a 25-key keyboard', () => {
+        const entries = questStatus(quest, viewWith({})).keys
+        if (goal.kind === 'sweep') {
+          const c = conceptById(goal.concept)
+          expect(c).toBeDefined()
+          expect(c && keysFor(c).length).toBe(goal.keys)
+          expect(entries).toHaveLength(goal.keys)
+        } else expect(entries).toHaveLength(goal.skills.length)
+        expect(new Set(entries.map((e) => e.skill)).size).toBe(entries.length)
+        for (const e of entries) {
+          const spec = specForSkill(e.skill)
+          expect(spec, e.skill).toBeDefined()
+          if (!spec) continue
+          const ex = generate(spec, { range: KEYS25, seed: 5 })
+          expect(ex.skills, e.skill).toContain(e.skill)
+          expect(fitsRange(ex.targets, KEYS25), e.skill).toBe(true)
+          expect(ex.octaveHint, e.skill).toBe(0)
         }
       })
 
-      it('opens on a skill the campaign already teaches in enough keys', () => {
+      it('has first steps that fit a 25-key keyboard, in teacher voice', () => {
+        for (const item of quest.firstSteps ?? []) {
+          expect(item.instruction.length).toBeGreaterThan(30)
+          const ex = generate(item.spec, { range: KEYS25, seed: 5 })
+          expect(fitsRange(ex.targets, KEYS25), item.instruction).toBe(true)
+          expect(ex.octaveHint).toBe(0)
+        }
+      })
+
+      it('opens on something the campaign teaches, in enough keys', () => {
         const rule = quest.unlock
+        if ('mission' in rule) {
+          expect(
+            MISSIONS.some((m) => m.id === rule.mission),
+            rule.mission,
+          ).toBe(true)
+          return
+        }
+        if ('all' in rule) {
+          for (const r of rule.all) expect('skill' in r, JSON.stringify(r)).toBe(true)
+          return
+        }
         expect('skill' in rule).toBe(true)
-        if (!('skill' in rule)) return
-        expect(rule.skill).toBe(concept)
+        if (!('skill' in rule) || goal.kind !== 'sweep') return
+        expect(rule.skill).toBe(goal.concept)
         const played = new Set<string>()
         for (const m of MISSIONS) {
-          if (!m.concepts.includes(concept)) continue
+          if (!m.concepts.includes(goal.concept)) continue
           for (const item of m.items) {
             const ex = generate(item.spec, { range: KEYS25, seed: 5 })
-            for (const s of ex.skills) if (s.startsWith(`${concept}@`)) played.add(s)
+            for (const s of ex.skills) if (s.startsWith(`${goal.concept}@`)) played.add(s)
           }
         }
-        expect(played.size, concept).toBeGreaterThanOrEqual(rule.keys ?? 1)
+        expect(played.size, goal.concept).toBeGreaterThanOrEqual(rule.keys ?? 1)
       })
     })
   }
@@ -159,5 +196,53 @@ describe('quest status and sessions', () => {
     expect(status.stage).toBeNull()
     expect(keysToPlay(status)).toEqual([])
     expect(questSession(status)).toBeUndefined()
+  })
+})
+
+describe('the mode wheel', () => {
+  const wheel = QUESTS.find((q) => q.id === 'R.wheel')
+  if (!wheel) throw new Error('missing R.wheel')
+  const open = viewWith({
+    'scale.phrygian@Em': 'bronze',
+    'scale.mixolydian@G': 'bronze',
+    'scale.locrian@Bm': 'bronze',
+  })
+
+  it('is the seven modes of the white keys, each starting on its own note', () => {
+    const status = questStatus(wheel, open)
+    expect(status.keys.map((k) => k.skill)).toEqual(MODE_WHEEL)
+    expect(status.keys.map((k) => k.label[0])).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B'])
+    expect([status.stage, status.next]).toEqual([null, 'bronze'])
+  })
+
+  it('reaches a stage only when all seven have', () => {
+    const six = Object.fromEntries(MODE_WHEEL.slice(1).map((id) => [id, 'silver' as Tier]))
+    expect(questStatus(wheel, viewWith(six)).stage).toBeNull()
+    const all = Object.fromEntries(MODE_WHEEL.map((id) => [id, 'silver' as Tier]))
+    expect(questStatus(wheel, viewWith(all)).stage).toBe('silver')
+  })
+
+  it('plays one exercise per mode still short of the stage', () => {
+    const some = Object.fromEntries(MODE_WHEEL.slice(0, 3).map((id) => [id, 'bronze' as Tier]))
+    const session = questSession(
+      questStatus(
+        wheel,
+        viewWith({ ...Object.fromEntries(open.skillIds().map((id) => [id, 'bronze' as Tier])), ...some }),
+      ),
+    )
+    expect(session?.items.length).toBeGreaterThan(0)
+    expect(session?.items[0]?.instruction).toContain('Play each one')
+  })
+})
+
+describe('first steps', () => {
+  it("start a wait-mode practice session of the quest's own items", () => {
+    const phrygian = QUESTS.find((q) => q.id === 'R.phrygian')
+    const session = phrygian && firstStepsSession(phrygian)
+    expect(session?.items).toHaveLength(phrygian?.firstSteps?.length ?? -1)
+    expect(session?.mode).toBe('wait')
+    expect(session?.kind).toBe('practice')
+    const sweep = QUESTS.find((q) => q.id === 'S.major-scale')
+    expect(sweep && firstStepsSession(sweep)).toBeUndefined()
   })
 })
