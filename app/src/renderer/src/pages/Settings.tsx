@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { audio, useAudio } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
+import { isUnlocked } from '@/audio/unlocks'
 import { LiveKeyboard } from '@/components/music/LiveKeyboard'
 import { TimingCheck } from '@/components/setup/TimingCheck'
 import { DeviceChip } from '@/components/shell/DeviceChip'
@@ -64,7 +65,6 @@ export function Settings() {
   const device = useDevice()
   const audioState = useAudio()
   const progress = useProgress()
-  const stars = (mission: string) => progress.snapshot.missions[mission]?.stars ?? 0
   const [confirm, setConfirm] = useState<'settings' | 'progress'>()
   const [dataMessage, setDataMessage] = useState<string>()
 
@@ -208,12 +208,10 @@ export function Settings() {
             <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-5">
               <Select
                 label="Instrument"
-                options={INSTRUMENTS.filter((i) => !i.unlockedBy || stars(i.unlockedBy.mission) > 0).map(
-                  (i) => ({
-                    value: i.id,
-                    label: `${i.label} · ${i.family}`,
-                  }),
-                )}
+                options={INSTRUMENTS.filter((i) => isUnlocked(i.id, progress.snapshot)).map((i) => ({
+                  value: i.id,
+                  label: `${i.label} · ${i.family}`,
+                }))}
                 value={s.instrument}
                 onChange={(instrument) => s.update({ instrument })}
               />
@@ -221,14 +219,14 @@ export function Settings() {
                 Hear a C major chord
               </Button>
             </div>
-            {INSTRUMENTS.some((i) => i.unlockedBy && stars(i.unlockedBy.mission) === 0) && (
+            {INSTRUMENTS.some((i) => !isUnlocked(i.id, progress.snapshot)) && (
               <p className="m-0 text-body-sm text-ink-muted">
-                {INSTRUMENTS.filter((i) => i.unlockedBy && stars(i.unlockedBy.mission) === 0)
-                  .map(
-                    (i) =>
-                      `The ${i.label.toLowerCase()} unlocks with ${i.unlockedBy?.mission}, ${i.unlockedBy?.title}.`,
-                  )
-                  .join(' ')}
+                {INSTRUMENTS.filter((i) => !isUnlocked(i.id, progress.snapshot)).length} more instruments are
+                still to earn.{' '}
+                <Link to="/orchestra" className="text-sky-300 underline">
+                  See how in the Orchestra
+                </Link>
+                .
               </p>
             )}
             {audioState.error && <p className="m-0 text-body text-danger">{audioState.error}</p>}

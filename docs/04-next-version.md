@@ -128,6 +128,11 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   uprights, three harpsichords, two organs, two harps, tenor sax in three articulations, four recorders, ocarina,
   harmonica, vibraphone, balafon, marimba, chimes, wine glasses, kalimba and more). 72 packs, 1058 notes, 50 MB in all;
   every note decodes in the running app. `--only id,id` rebuilds a few. Still missing: a true celesta and a choir.
+- B5a (done 2026-11-02): **unlock rules and the Orchestra page.** `audio/unlocks.ts` gives 68 of the 78 instruments a rule:
+  pass a mission or Cue (most of them, spread over the Acts and style paths), reach a level, or reach a tier in a group of
+  skills. Ten are free from the start. The Orchestra page (sidebar, Library) lists them by family with a Hear button, a
+  Use button, and how to earn what is locked. Settings only offers unlocked instruments. Still to do: a celebration when
+  one unlocks, range cards, articulation unlocks tied to skills, and Studio upgrades (B5b, B6).
 - B2: Pack manager in the main process (download, verify, cache, fall back) and a loader in `audio/instruments.ts`.
 - B3: Replace the celesta and choir stand-ins; add harp, oboe, bassoon, trombone, tuba, timpani, glockenspiel,
   organ and the string sections. Check each against its range card.

@@ -14,8 +14,6 @@ export interface InstrumentDef {
   id: string
   label: string
   family: 'Keys' | 'Strings' | 'Woodwinds' | 'Brass' | 'Plucked' | 'Percussion' | 'Reward'
-  /** A reward (docs/03 §9.9): the Cue that unlocks it, passed at 1★. Every other instrument is free from the start. */
-  unlockedBy?: { mission: string; title: string }
   zones: Zone[]
   /** Seconds. */
   attack: number
@@ -126,13 +124,75 @@ const ORCHESTRA: InstrumentDef[] = [
   ensemble('xylophone', 'Xylophone', 'Percussion', [['xylophone-vsco']], { attack: 0.002, release: 0.25 }),
   ensemble('marimba', 'Marimba', 'Percussion', [['marimba']], { attack: 0.002, release: 0.4 }),
   ensemble('tubular-bells', 'Tubular bells', 'Percussion', [['tubular-bells']], RING),
-  ensemble('organ', 'Pipe organ', 'Keys', [['organ']], { attack: 0.02, release: 0.25 }),
-  ensemble('organ-soft', 'Pipe organ, soft', 'Keys', [['organ-soft']], { attack: 0.03, release: 0.3 }),
+  ensemble('organ', 'Organ (loud)', 'Keys', [['organ']], { attack: 0.02, release: 0.25 }),
+  ensemble('organ-soft', 'Organ (soft)', 'Keys', [['organ-soft']], { attack: 0.03, release: 0.3 }),
   ensemble('upright-piano', 'Upright piano', 'Keys', [['upright-piano']], { attack: 0.003, release: 0.35 }),
   ensemble('upright-piano-2', 'Upright piano (mellow)', 'Keys', [['upright-piano-2']], {
     attack: 0.003,
     release: 0.35,
   }),
+  // From the Versilian Community Sample Library (CC0).
+  ensemble('steinway', 'Grand piano (Steinway B)', 'Keys', [['steinway']], { attack: 0.002, release: 0.4 }),
+  ensemble('kawai', 'Grand piano (Kawai)', 'Keys', [['kawai']], { attack: 0.002, release: 0.4 }),
+  ensemble('upright-yamaha', 'Upright piano (Yamaha)', 'Keys', [['upright-yamaha']], {
+    attack: 0.003,
+    release: 0.35,
+  }),
+  ensemble('upright-knight', 'Upright piano (Knight)', 'Keys', [['upright-knight']], {
+    attack: 0.003,
+    release: 0.35,
+  }),
+  ensemble('harpsichord-italian', 'Harpsichord (Italian)', 'Keys', [['harpsichord-italian']], {
+    attack: 0.002,
+    release: 0.15,
+  }),
+  ensemble('harpsichord-flemish', 'Harpsichord (Flemish)', 'Keys', [['harpsichord-flemish']], {
+    attack: 0.002,
+    release: 0.15,
+  }),
+  ensemble('harpsichord-french', 'Harpsichord (French)', 'Keys', [['harpsichord-french']], {
+    attack: 0.002,
+    release: 0.15,
+  }),
+  ensemble('pipe-organ', 'Church organ', 'Keys', [['pipe-organ']], { attack: 0.03, release: 0.35 }),
+  ensemble('renaissance-organ', 'Renaissance organ', 'Keys', [['renaissance-organ']], {
+    attack: 0.03,
+    release: 0.3,
+  }),
+  ensemble('concert-harp', 'Concert harp', 'Plucked', [['concert-harp']], { attack: 0.002, release: 0.8 }),
+  ensemble('folk-harp', 'Folk harp', 'Plucked', [['folk-harp']], { attack: 0.002, release: 0.7 }),
+  ensemble('dan-tranh', 'Dan tranh (Vietnamese zither)', 'Plucked', [['dan-tranh']], {
+    attack: 0.002,
+    release: 0.5,
+  }),
+  ensemble('psaltery', 'Psaltery', 'Plucked', [['psaltery']], { attack: 0.002, release: 0.5 }),
+  ensemble('strumstick', 'Strumstick', 'Plucked', [['strumstick']], { attack: 0.002, release: 0.4 }),
+  ensemble('kalimba', 'Kalimba', 'Plucked', [['kalimba']], { attack: 0.002, release: 0.5 }),
+  ensemble('tenor-sax', 'Tenor saxophone', 'Woodwinds', [['tenor-sax']], { attack: 0.04 }),
+  ensemble('tenor-sax-straight', 'Tenor saxophone, straight tone', 'Woodwinds', [['tenor-sax-straight']], {
+    attack: 0.04,
+  }),
+  ensemble('tenor-sax-stac', 'Tenor saxophone, staccato', 'Woodwinds', [['tenor-sax-stac']], SHORT),
+  ensemble('recorder-soprano', 'Soprano recorder', 'Woodwinds', [['recorder-soprano']], { attack: 0.03 }),
+  ensemble('recorder-alto', 'Alto recorder', 'Woodwinds', [['recorder-alto']], { attack: 0.03 }),
+  ensemble('recorder-tenor', 'Tenor recorder', 'Woodwinds', [['recorder-tenor']], { attack: 0.03 }),
+  ensemble('recorder-bass', 'Bass recorder', 'Woodwinds', [['recorder-bass']], { attack: 0.04 }),
+  ensemble('ocarina', 'Ocarina', 'Woodwinds', [['ocarina']], { attack: 0.04 }),
+  ensemble('harmonica', 'Harmonica', 'Woodwinds', [['harmonica']], { attack: 0.04 }),
+  ensemble('vibraphone', 'Vibraphone', 'Percussion', [['vibraphone']], RING),
+  ensemble('vibraphone-hard', 'Vibraphone, hard mallets', 'Percussion', [['vibraphone-hard']], RING),
+  ensemble('vibraphone-bowed', 'Vibraphone, bowed', 'Percussion', [['vibraphone-bowed']], {
+    attack: 0.15,
+    release: 0.8,
+  }),
+  ensemble('balafon', 'Balafon', 'Percussion', [['balafon']], { attack: 0.002, release: 0.3 }),
+  ensemble('marimba-vcsl', 'Marimba (resonant)', 'Percussion', [['marimba-vcsl']], {
+    attack: 0.002,
+    release: 0.4,
+  }),
+  ensemble('hand-chimes', 'Hand chimes', 'Percussion', [['hand-chimes']], RING),
+  ensemble('tubular-glockenspiel', 'Tubular glockenspiel', 'Percussion', [['tubular-glockenspiel']], RING),
+  ensemble('wine-glasses', 'Wine glasses', 'Percussion', [['wine-glasses']], { attack: 0.08, release: 0.9 }),
 ]
 
 export const INSTRUMENTS: InstrumentDef[] = [
@@ -245,7 +305,6 @@ export const INSTRUMENTS: InstrumentDef[] = [
     id: 'celesta',
     label: 'Celesta',
     family: 'Reward',
-    unlockedBy: { mission: '3.C', title: 'The Letter' },
     zones: [zone('harp', 0, 66), zone('xylophone', 67)],
     attack: 0.002,
     release: 0.9,
@@ -256,7 +315,6 @@ export const INSTRUMENTS: InstrumentDef[] = [
     id: 'choir',
     label: 'Choir',
     family: 'Reward',
-    unlockedBy: { mission: '5.C', title: 'Main Titles' },
     zones: [zone('harmonium')],
     attack: 0.28,
     release: 0.9,

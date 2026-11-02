@@ -18,6 +18,7 @@ import { Course } from './pages/Course'
 import { EngineLab } from './pages/EngineLab'
 import { MissionBrief } from './pages/MissionBrief'
 import { MyMusic } from './pages/MyMusic'
+import { Orchestra } from './pages/Orchestra'
 import { Practice } from './pages/Practice'
 import { Progress } from './pages/Progress'
 import { PlayResults } from './pages/play/PlayResults'
@@ -92,6 +93,7 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/music', component: MyMusic }),
     createRoute({ getParentRoute: () => shellRoute, path: '/progress', component: Progress }),
     createRoute({ getParentRoute: () => shellRoute, path: '/achievements', component: Achievements }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/orchestra', component: Orchestra }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/components', component: ComponentGallery }),
     createRoute({ getParentRoute: () => shellRoute, path: '/dev/engine', component: EngineLab }),
