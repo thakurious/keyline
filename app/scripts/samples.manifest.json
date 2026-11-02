@@ -945,6 +945,282 @@
       "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harp/G5.mp3",
       "sha256": "41ae47b853334d7106cad1bc0fc2de538b366ef0af0d6d6efd6871a4f0752a4e",
       "bytes": 144012
+    },
+    {
+      "path": "xylophone/C5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/C5.mp3",
+      "sha256": "84e3a114c88d5735e6d0fc26dc141283947c5b2cc791ac36c33782d747e37a0a",
+      "bytes": 82664
+    },
+    {
+      "path": "xylophone/C6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/C6.mp3",
+      "sha256": "8a4e5edc7e0ba9087ef8d67d9f5e2e513a4c8350cd0939e06b0e0d5eea9c6adb",
+      "bytes": 46982
+    },
+    {
+      "path": "xylophone/C7.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/C7.mp3",
+      "sha256": "c9ac1b4d0f2791a6ff77403ae3400d498f2e6aacfc10fd6ff1dbbc1719e89e16",
+      "bytes": 36966
+    },
+    {
+      "path": "xylophone/C8.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/C8.mp3",
+      "sha256": "4f825f509118d267c1e2207b2b33797c899742967ce96e85e2ca8967378f65cd",
+      "bytes": 28828
+    },
+    {
+      "path": "xylophone/G4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/G4.mp3",
+      "sha256": "a5a0122e3111e4ac803d529d11bcff7f0655a76946ad3892af9f57a42310a799",
+      "bytes": 88298
+    },
+    {
+      "path": "xylophone/G5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/G5.mp3",
+      "sha256": "427bc39ed57eeeb0266195dc6dd5b3e5efe713c9cc29634e063aaceab05a176f",
+      "bytes": 62006
+    },
+    {
+      "path": "xylophone/G6.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/G6.mp3",
+      "sha256": "2458c64e03526575e2fec3b2c5c0975fecc3d09b4a306a3f0e99f52e85cb51da",
+      "bytes": 40096
+    },
+    {
+      "path": "xylophone/G7.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/xylophone/G7.mp3",
+      "sha256": "422fdd978130dfdd77535cbaeeb4885af47eb114420dce37720aca9650d292d7",
+      "bytes": 35088
+    },
+    {
+      "path": "harmonium/A2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/A2.mp3",
+      "sha256": "c3e3640b4234b2d8843ce7d8fbf47dc7e5eeb6d2276c7a6c663d7486408ccf29",
+      "bytes": 256066
+    },
+    {
+      "path": "harmonium/A3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/A3.mp3",
+      "sha256": "f8133ec5918cea29d4deebaeea5ced156813596f9c29390a251b2f938b361064",
+      "bytes": 217880
+    },
+    {
+      "path": "harmonium/A4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/A4.mp3",
+      "sha256": "0f66975b14cbceed57014d98ab59550465f9b65c1a6a8b6778b2bebb4d1be8da",
+      "bytes": 242920
+    },
+    {
+      "path": "harmonium/As2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/As2.mp3",
+      "sha256": "ed4a6f790f121aa267932b6763189d7efb8c0dd6872abe051acbbb949e8ddb1f",
+      "bytes": 211620
+    },
+    {
+      "path": "harmonium/As3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/As3.mp3",
+      "sha256": "08ff9131e5d546f88921acb50f62bde61e58f03578955dbc2b3d47f17a0994e5",
+      "bytes": 241042
+    },
+    {
+      "path": "harmonium/As4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/As4.mp3",
+      "sha256": "de1f3f69dc925d59bcef5fb03f3ae899708b34ac3816d4ef290272092fade391",
+      "bytes": 207238
+    },
+    {
+      "path": "harmonium/B2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/B2.mp3",
+      "sha256": "7d4d76723dcb49806416bd825b9b623d40d740b1ddfb6eb333889c15c8554038",
+      "bytes": 187832
+    },
+    {
+      "path": "harmonium/B3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/B3.mp3",
+      "sha256": "4b1b911e909dbde9fa7da027b8676bee201a467c913901076ac28cc63bed0570",
+      "bytes": 218506
+    },
+    {
+      "path": "harmonium/B4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/B4.mp3",
+      "sha256": "4a6020618815c7388b15c50a5ba604db6e445882d88c287b033495d9c634a97b",
+      "bytes": 214750
+    },
+    {
+      "path": "harmonium/C2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/C2.mp3",
+      "sha256": "10524e0c135abd044d0b79607fbc1bf8a26e868fe8d941f3d0d454264c9910f4",
+      "bytes": 252310
+    },
+    {
+      "path": "harmonium/C3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/C3.mp3",
+      "sha256": "40909ce0355d32e5fe6283eede7738abf992fcbe41017be76e358e737d68b10d",
+      "bytes": 291122
+    },
+    {
+      "path": "harmonium/C4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/C4.mp3",
+      "sha256": "d8d058988467d58077733bcb0a383c92e1fdedf8951060552dc4f9369e7a1a3e",
+      "bytes": 265456
+    },
+    {
+      "path": "harmonium/C5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/C5.mp3",
+      "sha256": "3913eee0186ae0255578089320874c5789b3b4664289966226fa3bde8699b518",
+      "bytes": 199726
+    },
+    {
+      "path": "harmonium/Cs2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Cs2.mp3",
+      "sha256": "6d25c4e5d8fc1aec4edb6b40ac2a67eec66eea2f80d78f60e12e4f02287ef0a4",
+      "bytes": 270464
+    },
+    {
+      "path": "harmonium/Cs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Cs3.mp3",
+      "sha256": "8426fdb7d57b36b4ac0ac97c5fa612ac00474c3358a49ec8b0a039ac89026ef5",
+      "bytes": 190962
+    },
+    {
+      "path": "harmonium/Cs4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Cs4.mp3",
+      "sha256": "a58722d082b41df1ddfb75a511e7a393fcdfdc3f7e958057e78a3ca762c16ca8",
+      "bytes": 232278
+    },
+    {
+      "path": "harmonium/Cs5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Cs5.mp3",
+      "sha256": "42198133a684fcc8b3234ed562aa08d089de14287a15cdea8b051ac24ebc3173",
+      "bytes": 210368
+    },
+    {
+      "path": "harmonium/D2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/D2.mp3",
+      "sha256": "1b13b66e70167f25d571cd2db9230f50f4f4ccaa9208a454125d3fb6b1dd312c",
+      "bytes": 208490
+    },
+    {
+      "path": "harmonium/D3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/D3.mp3",
+      "sha256": "fcfa20a758f5a56caa84e0a82e43dfd0729c903f82a111316233837d27912d94",
+      "bytes": 177190
+    },
+    {
+      "path": "harmonium/D4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/D4.mp3",
+      "sha256": "eafaa26722b023db94b6524f4198c6a2f3db38d63269a815c5764de1cf7c62e2",
+      "bytes": 250432
+    },
+    {
+      "path": "harmonium/D5.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/D5.mp3",
+      "sha256": "359d137c1ba3207b0f84797d4f85448da3baf8f28ce34fc929e0d82844799eb9",
+      "bytes": 235408
+    },
+    {
+      "path": "harmonium/Ds2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Ds2.mp3",
+      "sha256": "c62dbaea9247df0241327c383120d142adaf836111bea94b54c09a5dd2a92c4c",
+      "bytes": 200978
+    },
+    {
+      "path": "harmonium/Ds3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Ds3.mp3",
+      "sha256": "7f5deaf0568707701a3395fcbfa79387797c4b1c448b733d4747853623fb9fe9",
+      "bytes": 214124
+    },
+    {
+      "path": "harmonium/Ds4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Ds4.mp3",
+      "sha256": "f792ff1f61f0327ef956572273405ebbe04215448e063c7963fe908144f01d32",
+      "bytes": 249806
+    },
+    {
+      "path": "harmonium/E2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/E2.mp3",
+      "sha256": "130a3a99a31d956a4bebea3eb57288e66d8f7e691cfd01e7cf3510b7bc3b760e",
+      "bytes": 237912
+    },
+    {
+      "path": "harmonium/E3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/E3.mp3",
+      "sha256": "3e2fbab8daa2470295691e4f87e7e91269cc8231e80601f00b209497fd749e94",
+      "bytes": 186580
+    },
+    {
+      "path": "harmonium/E4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/E4.mp3",
+      "sha256": "3690a771fc3e39a69491bffd7bf4ef2751756506f88887c1f47df2dc2f2c67cb",
+      "bytes": 236034
+    },
+    {
+      "path": "harmonium/F2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/F2.mp3",
+      "sha256": "b5c20b894a78e714473949001d7e64e88360f82104cc918188e2983ac0416909",
+      "bytes": 249806
+    },
+    {
+      "path": "harmonium/F3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/F3.mp3",
+      "sha256": "bcaf4a99d6eb5e1a7c352b7c96b915961f02345f5dbc3f51fb3638c38e5a88df",
+      "bytes": 191588
+    },
+    {
+      "path": "harmonium/F4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/F4.mp3",
+      "sha256": "3b59fe99dc41adbad2e456aafea46c2fc2f2cab0b947b8544675c3973032f4d1",
+      "bytes": 275472
+    },
+    {
+      "path": "harmonium/Fs2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Fs2.mp3",
+      "sha256": "748abc96f73a1af54e64655e5f57580941ba8550eeb1623d5bf043de9e499406",
+      "bytes": 214750
+    },
+    {
+      "path": "harmonium/Fs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Fs3.mp3",
+      "sha256": "4d2aa7e572fe2bd3cbd2d943ef4caad46ef4278e54254b2bfd8041ddd27d104f",
+      "bytes": 241668
+    },
+    {
+      "path": "harmonium/G2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/G2.mp3",
+      "sha256": "caf42bfeaf33d7b02b1cc573d5914ac53d0c168ceeb890394da710c5427b868c",
+      "bytes": 216002
+    },
+    {
+      "path": "harmonium/G3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/G3.mp3",
+      "sha256": "0c5627cc261008196f00758c7ccb02b6fcd9cda47e77fe367274444a25770c1c",
+      "bytes": 249180
+    },
+    {
+      "path": "harmonium/G4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/G4.mp3",
+      "sha256": "5349ef930be5bb5ad69efa976c793a5b1dd4292046c679e3cb80963f950ef1b3",
+      "bytes": 236034
+    },
+    {
+      "path": "harmonium/Gs2.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Gs2.mp3",
+      "sha256": "430d10835141061d67a55d87561580482d800006a4ff7261e7667d10d7544c0c",
+      "bytes": 185328
+    },
+    {
+      "path": "harmonium/Gs3.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Gs3.mp3",
+      "sha256": "0d935f74c62595534934f6c7681c034ef8abe00900eef3a9667e0728fcc2c56c",
+      "bytes": 256692
+    },
+    {
+      "path": "harmonium/Gs4.mp3",
+      "url": "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/harmonium/Gs4.mp3",
+      "sha256": "010215c2572d44acd83d2699c8e96681e1be16e8c7b8f497167f75c24bbfc6e7",
+      "bytes": 173434
     }
   ]
 }

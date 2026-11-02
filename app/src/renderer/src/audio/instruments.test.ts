@@ -43,4 +43,18 @@ describe('velocityGain', () => {
     expect(velocityGain(64)).toBeLessThan(velocityGain(100))
     expect(velocityGain(127)).toBeCloseTo(1)
   })
+
+  it('keeps the celesta and the choir behind their Cues, and plays them from samples that exist', () => {
+    const rewards = INSTRUMENTS.filter((i) => i.unlockedBy)
+    expect(rewards.map((i) => [i.id, i.unlockedBy?.mission])).toEqual([
+      ['celesta', '3.C'],
+      ['choir', '5.C'],
+    ])
+    expect(INSTRUMENTS.filter((i) => !i.unlockedBy).length).toBeGreaterThan(8)
+    // The celesta is bells over a harp: the xylophone from G4 up, the harp below.
+    const celesta = instrumentById('celesta')
+    expect(zoneFor(celesta, 60).folder).toBe('harp')
+    expect(zoneFor(celesta, 72).folder).toBe('xylophone')
+    expect(instrumentById('choir').attack).toBeGreaterThan(0.2)
+  })
 })

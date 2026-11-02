@@ -12,7 +12,9 @@ export interface Zone {
 export interface InstrumentDef {
   id: string
   label: string
-  family: 'Keys' | 'Strings' | 'Woodwinds' | 'Brass' | 'Plucked'
+  family: 'Keys' | 'Strings' | 'Woodwinds' | 'Brass' | 'Plucked' | 'Reward'
+  /** A reward (docs/03 §9.9): the Cue that unlocks it, passed at 1★. Every other instrument is free from the start. */
+  unlockedBy?: { mission: string; title: string }
   zones: Zone[]
   /** Seconds. */
   attack: number
@@ -126,6 +128,30 @@ export const INSTRUMENTS: InstrumentDef[] = [
     attack: 0.002,
     release: 0.6,
     gain: 0.85,
+    velocityFilter: false,
+  },
+  // Rewards (docs/03 §9.9). There is no celesta or choir in the sample libraries Keyline uses, so each is a blend of
+  // what there is: bells (a xylophone above a harp) and a breathy reed with a slow attack.
+  {
+    id: 'celesta',
+    label: 'Celesta',
+    family: 'Reward',
+    unlockedBy: { mission: '3.C', title: 'The Letter' },
+    zones: [zone('harp', 0, 66), zone('xylophone', 67)],
+    attack: 0.002,
+    release: 0.9,
+    gain: 0.8,
+    velocityFilter: false,
+  },
+  {
+    id: 'choir',
+    label: 'Choir',
+    family: 'Reward',
+    unlockedBy: { mission: '5.C', title: 'Main Titles' },
+    zones: [zone('harmonium')],
+    attack: 0.28,
+    release: 0.9,
+    gain: 0.8,
     velocityFilter: false,
   },
 ]

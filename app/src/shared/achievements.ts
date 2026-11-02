@@ -404,6 +404,22 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     progress: (c) => [sweepsAt(c, 'bronze', TUNE_SWEEPS), TUNE_SWEEPS.length],
   },
   {
+    id: 'celesta',
+    title: 'Bells in the Score',
+    description: 'Score the Cue at the end of Act III, The Letter, and unlock the celesta in Settings.',
+    tier: 'silver',
+    icon: 'sparkle',
+    progress: (c) => [(c.snapshot.missions['3.C']?.stars ?? 0) > 0 ? 1 : 0, 1],
+  },
+  {
+    id: 'choir',
+    title: 'The Voices Join',
+    description: 'Score the Cue at the end of Act V, Main Titles, and unlock the choir in Settings.',
+    tier: 'gold',
+    icon: 'sparkle',
+    progress: (c) => [(c.snapshot.missions['5.C']?.stars ?? 0) > 0 ? 1 : 0, 1],
+  },
+  {
     id: 'weekly-regular',
     title: 'Challenge Accepted',
     description: 'Finish a weekly challenge: one idea, played clean in every key it was set for.',

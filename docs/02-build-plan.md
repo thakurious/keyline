@@ -14,7 +14,7 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests (eight quest lines, 48 quests), the three hardware branches, Act exams and the weekly challenge complete; only the instrument rewards remain (they need samples, see "Where we are") |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests (eight quest lines, 48 quests), the three hardware branches, Act exams, the weekly challenge and the instrument rewards complete |
 
 ## Where we are (2026-11-02)
 
@@ -44,12 +44,7 @@ rest of step 11 in this order, one part per commit:
    2. ~~**Piano Sketch** (61+)~~ Done (2026-11-02). `content/hardware.ts`: K.1–K.5.
    3. ~~**Orchestral Reduction** (88)~~ Done (2026-11-02). `content/hardware.ts`: F.1–F.5.
 4. **Rewards and extras:** ~~the weekly challenge (§9.10)~~ and ~~the Act exam (§9.6)~~ (both done 2026-11-02, below).
-   **Still open: instrument rewards** (celesta after Cue III, choir after Cue V). They need samples, and neither source the
-   app uses has them: tonejs-instruments has no celesta or choir (its list is bass, bassoon, cello, clarinet, contrabass,
-   flute, french horn, guitars, harmonium, harp, organ, piano, saxophone, trombone, trumpet, tuba, violin, xylophone), and
-   the Versilian Community Sample Library has no celesta or choir either. The sampler (`audio/instruments.ts`) and the
-   unlock rules (a Cue at 1★, as for rings) are ready for them. What is needed from the product owner: a source and licence
-   for a celesta and a choir (CC0 or CC BY, like the rest), or a decision to stand in the harp and the strings.
+   ~~**Instrument rewards**~~ (celesta after Cue III, choir after Cue V) done 2026-11-02, with stand-in samples (below).
 
 Also outstanding, outside step 11:
 - The teacher-voice editing pass on Deep Theory (see the theory note below), and Deep Theory chapters on chromatic
@@ -441,3 +436,12 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   `ProgressBridge` claims it and `claimWeekly` in the main process writes a `weekly:<Monday>` counter and an XP ledger row
   in one transaction, so two windows, or asking twice, cannot pay twice. Both go through the existing counter and ledger
   tables (so backups and reset already cover them). Achievements: Challenge Accepted and A Month of Mondays.
+- **Instrument rewards** (§9.9; `audio/instruments.ts`, Settings): the celesta (Cue III, 3.C) and the choir (Cue V, 5.C) appear in the Instrument
+  list once their Cue is at 1★, and Settings says which Cue unlocks the ones still shut. Two achievements: Bells in the Score and
+  The Voices Join. **Decision:** neither sample library the app uses has a celesta or a choir (tonejs-instruments, the Versilian
+  library), so, rather than wait, each is a blend of real samples from tonejs-instruments (CC BY 3.0, already credited): the
+  celesta is the xylophone from G4 up over the harp below, with a short attack and a long release; the choir is the
+  harmonium with a slow attack (0.28 s). They are labelled "Celesta" and "Choir" and are stand-ins. A real celesta or choir
+  sample set (CC0 or CC BY) would replace the zones in `INSTRUMENTS` and the manifest entries and nothing else. The
+  xylophone and harmonium samples (46 files) were added to `samples.manifest.json` with their checksums; `pnpm samples`
+  fetches them.
