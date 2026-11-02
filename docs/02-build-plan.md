@@ -14,9 +14,9 @@ The order we build the app in. Each step ends with something that runs.
 | 8 | **Theory courses.** Vault importer, Crash Course, Deep Theory, placement test, glossary, everywhere-glossary | Done (Deep Theory editing pass outstanding) |
 | 9 | **Library.** Mood Codex, My music (MIDI import, progression input, `.mid` export) | Done |
 | 10 | **Cues, onboarding, packaging.** Cue flow, first-run onboarding, installers for Linux, macOS and Windows | Done (`.deb`, signing and a macOS `.dmg` outstanding) |
-| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests and hardware branches next |
+| 11 | **Course content.** Acts III–V, style paths, side quests, hardware branches (`03-curriculum-engine.md` §4–§7) | In progress: the main campaign (Acts I–V) and the four style paths are complete; side quests under way (circle sweeps done), hardware branches after |
 
-## Where we are (2026-11-01)
+## Where we are (2026-11-02)
 
 Steps 1–10 are done. In step 11 the main campaign (Acts I–V, 47 missions and five Cues) is complete. Work through the
 rest of step 11 in this order, one part per commit:
@@ -27,8 +27,11 @@ rest of step 11 in this order, one part per commit:
    stays "Up next" while it lasts. Acts with a `path` letter are listed under "Style paths" on the Course page and
    labelled with `actLabel`. Clusters are passages (`content/pitch.ts`); the Deep Theory chapters on chromatic
    mediants, clusters and the minor-major seventh are still to write.
-2. **Side quests** (§6): circle sweeps, rare modes, other scales, chord collection, harmony lab, ear and tempo trials,
-   melody library. Never blocking.
+2. **Side quests** (§6), one quest line per commit, never blocking:
+   1. ~~**Circle sweeps**~~ Done (2026-11-02). `content/side-quests.ts` (`QUEST_LINES`), nine sweeps.
+   2. Rare modes, then other scales.
+   3. The chord collection.
+   4. Harmony lab, ear trials, tempo trials and the melody library.
 3. **Hardware branches** (§7): Two Hands (37+), Piano Sketch (61+), Orchestral Reduction (88), using `minKeys`.
 4. **Rewards and extras:** instrument rewards (celesta after Cue III, choir after Cue V; no samples for either yet),
    the weekly challenge (§9.10), and the Act exam (§9.6, a Cue plus a mixed drill).
@@ -212,4 +215,33 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   briefing as "Theory behind this" (recommended, not required).
 - New concepts: `orchestration.register`, `orchestration.spacing`, `orchestration.doubling` and `touch.shaping`, in
   a new `orchestration` family (technique concepts, not tied to a key).
-
+- **Side quests** (`content/side-quests.ts`, `engine/quests.ts`, `components/course/QuestCard.tsx`, `shared/quests.ts`):
+  - *Data shape.* A `QuestLine` (id, title, framing, quests) holds `Quest`s: id (`S.major-scale`, never a mission id),
+    title, minutes, teacher-voice intro, a `goal` and an `unlock` `Rule`. `QuestGoal` is a union with one member
+    so far, `{ kind: 'sweep'; concept; keys }`; later lines add goals (mode quests, trials, melodies) rather than
+    new quest types. Quests are not missions: they have no stars and no `mission_progress` row, which means no new
+    tables, and so nothing new in backup and restore. `QUEST_LINES` and `QUESTS` are exported beside `COURSE`, and
+    **not** in it, so the campaign never evaluates them. Nothing in a mission rule can name a quest (a test checks).
+  - *Stages.* A sweep's stage is the tier every one of its keys has reached: bronze (clean once), silver (clean on
+    three days), gold (clean at tempo twice); platinum counts as gold. `sweepStage` and `sweepTiers` are in `shared/`,
+    so the achievements in the main process and the Course page read progress the same way. The sweep definitions
+    (`SWEEPS`: concept and key count) live there too, and `content/side-quests.ts` adds the text; a test keeps the
+    two in step.
+  - *Playing.* "Play N keys" starts a `practice` session of up to six keys that are below the stage being worked on,
+    round the circle of fifths (each major followed by its relative minor), one exercise per key through
+    `concept.spec(key)`. Tiers come from the usual recording, so a sweep is just skills being played. A key whose ring
+    is still closed is shown dimmed with its ring and is never offered, so a sweep can only be finished after
+    Cue III (ring 4); the card says so.
+  - *Unlock.* `{ skill: concept, tier: 'bronze', keys: n }`, n being the number of keys the campaign already plays
+    the concept in (a test checks it), usually 3. `whatIsMissing` now names the concept ("Needs the major scale at
+    bronze in 3 keys") through an optional `conceptLabel` on `ProgressView`.
+  - *Course page.* "Side quests" under "Style paths" in the left column, one button per quest line; choosing one
+    replaces the Act panel with the line's framing and a card per quest (stages, one chip per key coloured by tier,
+    what is left, the play button).
+  - *Rewards.* Four achievements: Circle Walker (a sweep at bronze), All the Way Round (every sweep at bronze),
+    Steady Hands (silver) and The Golden Circle (gold). XP comes from the practice session as for any drill; a
+    bonus for crossing a stage is not built, because it would need the quest list in the main process. Titles are
+    the achievements' names.
+  - *Decisions.* The sweeps are major and minor scales, major and minor triads on every root, the chords and seventh
+    chords of all 24 keys, I–V–vi–IV, ii7–V7–Imaj7 (the course's ii–V–I) and the epic minor loop. The campaign
+    teaches I–V–vi–IV in one key and the seventh chords in two, so those two open on that many.

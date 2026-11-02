@@ -62,3 +62,31 @@ export interface Act {
   /** Style paths (docs/03 §5) sit beside the Acts: the letter their mission ids start with ("E" for E.1). */
   path?: string
 }
+
+/**
+ * What a side quest asks for (docs/03 §6). Quests are measured on skills, not on mission stars, and never stand
+ * in front of a main or path mission. More goals join the union as the other quest lines arrive.
+ */
+export type QuestGoal =
+  /** A concept played in every key it has. Bronze, silver and gold are the tier every key has reached. */
+  { kind: 'sweep'; concept: string; keys: number }
+
+export interface Quest {
+  /** "S.major-scale". Quest ids never collide with mission ids. */
+  id: string
+  title: string
+  minutes: number
+  /** Teacher-voice introduction, one paragraph per entry. */
+  intro: string[]
+  goal: QuestGoal
+  /** Usually a single skill at bronze (docs/03 §9.4). */
+  unlock: Rule
+}
+
+/** A group of side quests on the course map. */
+export interface QuestLine {
+  id: string
+  title: string
+  framing: string
+  quests: Quest[]
+}

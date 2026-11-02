@@ -30,6 +30,8 @@ export interface ProgressView {
   calibrated: boolean
   timingChecked: boolean
   missionTitle?: (id: string) => string | undefined
+  /** A concept's name in words, for "Needs the major scale at bronze in 3 keys". */
+  conceptLabel?: (concept: string) => string | undefined
 }
 
 export function tierAtLeast(tier: Tier | undefined, wanted: Tier): boolean {
@@ -70,7 +72,11 @@ export function whatIsMissing(rule: Rule, view: ProgressView): string | undefine
     const stars = rule.stars && rule.stars > 1 ? ` with ${rule.stars} stars` : ''
     return `Unlocks after ${rule.mission}${title ? ` (${title})` : ''}${stars}`
   }
-  if ('skill' in rule) return `Needs ${rule.skill} at ${rule.tier} in ${rule.keys ?? 1} keys`
+  if ('skill' in rule) {
+    const keys = rule.keys ?? 1
+    const name = (view.conceptLabel?.(rule.skill) ?? rule.skill).replace(/^The /, 'the ')
+    return `Needs ${name} at ${rule.tier} in ${keys} ${keys === 1 ? 'key' : 'keys'}`
+  }
   if ('chapter' in rule) return `Read Crash Course chapter ${rule.chapter} first`
   if ('ring' in rule) return 'These keys open after the next Cue'
   if ('minKeys' in rule) return `Needs ${rule.minKeys}+ keys`

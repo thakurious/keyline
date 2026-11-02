@@ -1,4 +1,5 @@
 import type { Snapshot, Tier } from './progress'
+import { SWEEP_STAGES, SWEEPS, type SweepStage, sweepStage, sweepTiers } from './quests'
 import { computeStreak, tierRank } from './rules'
 
 /** The core set of a key: what the key map measures and what "Ring One" asks for (docs/03 §3). */
@@ -42,6 +43,13 @@ const skillsAt = (c: AchievementContext, tier: Tier) =>
   Object.values(c.snapshot.skills).filter((s) => tierRank(s.tier) >= tierRank(tier)).length
 const coreDoneIn = (c: AchievementContext, key: string) =>
   coreSkills(key).every((s) => tierRank(c.snapshot.skills[`${s.concept}@${key}`]?.tier) >= 1)
+
+/** How many circle sweeps (docs/03 §6) have every key at this stage or better. */
+const sweepsAt = (c: AchievementContext, stage: SweepStage) =>
+  SWEEPS.filter((w) => {
+    const reached = sweepStage(sweepTiers(c.snapshot.skills, w.concept), w.keys)
+    return reached !== null && SWEEP_STAGES.indexOf(reached) >= SWEEP_STAGES.indexOf(stage)
+  }).length
 
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
@@ -191,6 +199,38 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'silver',
     icon: 'book',
     progress: (c) => [Object.keys(c.snapshot.theory).filter((id) => id.startsWith('dt.')).length, 25],
+  },
+  {
+    id: 'circle-walker',
+    title: 'Circle Walker',
+    description: 'Play one thing cleanly in every key of the circle: bronze on a circle sweep.',
+    tier: 'silver',
+    icon: 'map',
+    progress: (c) => [sweepsAt(c, 'bronze'), 1],
+  },
+  {
+    id: 'all-the-way-round',
+    title: 'All the Way Round',
+    description: 'Take every circle sweep to bronze.',
+    tier: 'gold',
+    icon: 'map',
+    progress: (c) => [sweepsAt(c, 'bronze'), SWEEPS.length],
+  },
+  {
+    id: 'steady-hands',
+    title: 'Steady Hands',
+    description: 'Take a circle sweep to silver: every key clean on three different days.',
+    tier: 'gold',
+    icon: 'layers',
+    progress: (c) => [sweepsAt(c, 'silver'), 1],
+  },
+  {
+    id: 'golden-circle',
+    title: 'The Golden Circle',
+    description: 'Take a circle sweep to gold: every key clean at tempo, twice.',
+    tier: 'platinum',
+    icon: 'metronome',
+    progress: (c) => [sweepsAt(c, 'gold'), 1],
   },
 ]
 

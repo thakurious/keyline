@@ -3,16 +3,18 @@ import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useCampaign } from '@/app/useProgressView'
 import { KeyMap, type KeyRegion } from '@/components/course/KeyMap'
+import { QuestCard } from '@/components/course/QuestCard'
 import { LessonNode } from '@/components/game/LessonNode'
 import { type Tier as BadgeTier, MasteryBadge } from '@/components/game/rewards'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
-import { ACTS, actLabel, COURSE, STYLE_PATHS } from '@/content'
+import { ACTS, actLabel, COURSE, QUEST_LINES, STYLE_PATHS } from '@/content'
 import { chapterHead } from '@/content/theory'
 import type { Act } from '@/content/types'
 import { conceptById } from '@/engine/concepts'
+import { questSession, questStatus } from '@/engine/quests'
 import { ALL_KEYS, type KeyId, keyName, parseKey, ringOf } from '@/engine/theory/key'
 import type { Tier } from '@/engine/unlock'
 import { cn } from '@/lib/cn'
@@ -34,6 +36,9 @@ export function Course() {
   const [actId, setActId] = useState<number>(current?.mission.act ?? 1)
   const act = COURSE.find((a) => a.id === actId) ?? ACTS[0]
   const actStatus = status.filter((s) => s.mission.act === actId)
+  // A quest line is shown in place of an Act when one is picked.
+  const [lineId, setLineId] = useState<string | null>(null)
+  const line = QUEST_LINES.find((l) => l.id === lineId)
 
   const regions = useMemo(() => {
     const out: Record<KeyId, KeyRegion> = {}
@@ -74,11 +79,14 @@ export function Course() {
       <button
         key={a.id}
         type="button"
-        onClick={() => setActId(a.id)}
-        aria-current={a.id === actId}
+        onClick={() => {
+          setActId(a.id)
+          setLineId(null)
+        }}
+        aria-current={!line && a.id === actId}
         className={cn(
           'flex flex-col gap-2 rounded-sm border px-3.5 py-3 text-left',
-          a.id === actId ? 'border-sky bg-stage-200' : 'border-line hover:bg-stage-100',
+          !line && a.id === actId ? 'border-sky bg-stage-200' : 'border-line hover:bg-stage-100',
         )}
       >
         <span className="flex items-baseline justify-between gap-2">
@@ -95,6 +103,39 @@ export function Course() {
           max={Math.max(1, st.length)}
           tone={complete === st.length ? 'success' : 'brass'}
         />
+      </button>
+    )
+  }
+
+  const playQuest = (id: string) => {
+    const quest = QUEST_LINES.flatMap((l) => l.quests).find((q) => q.id === id)
+    const session = quest && questSession(questStatus(quest, view))
+    if (!session) return
+    useSession.getState().start(session, calibration ? [calibration.low, calibration.high] : [48, 72])
+    void navigate({ to: '/play' })
+  }
+
+  const lineButton = (l: (typeof QUEST_LINES)[number]) => {
+    const states = l.quests.map((q) => questStatus(q, view))
+    const started = states.filter((q) => q.stage).length
+    return (
+      <button
+        key={l.id}
+        type="button"
+        onClick={() => setLineId(l.id)}
+        aria-current={l.id === lineId}
+        className={cn(
+          'flex flex-col gap-2 rounded-sm border px-3.5 py-3 text-left',
+          l.id === lineId ? 'border-sky bg-stage-200' : 'border-line hover:bg-stage-100',
+        )}
+      >
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[14px] font-semibold">{l.title}</span>
+          <span className="font-mono text-[12px] text-ink-muted">
+            {started}/{l.quests.length}
+          </span>
+        </span>
+        <ProgressBar value={started} max={Math.max(1, l.quests.length)} tone="sky" />
       </button>
     )
   }
@@ -129,60 +170,80 @@ export function Course() {
               Four genres, five missions and a Cue each. They open after Cue IV; take them in any order.
             </p>
             {STYLE_PATHS.map(actButton)}
+            <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">Side quests</span>
+            <p className="m-0 mb-1 text-body-sm text-ink-muted">
+              Optional, and they never hold anything up. Bronze, silver and gold in every key.
+            </p>
+            {QUEST_LINES.map(lineButton)}
           </nav>
 
-          <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
-            <div className="flex flex-col gap-3 rounded-lg border border-line bg-[radial-gradient(120%_160%_at_100%_0%,color-mix(in_oklab,var(--color-sky)_8%,var(--color-stage-100))_0%,var(--color-stage-100)_60%)] p-7">
-              <span className="text-label font-semibold text-ink-muted uppercase">{actLabel(act)}</span>
-              <h2 className="m-0 font-display text-[34px]/10 font-medium">{act?.title}</h2>
-              <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{act?.framing}</p>
-              <span className="font-mono text-[13px] text-ink-muted">
-                {done} of {total} complete
-              </span>
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {actStatus.map((s) => (
-                <div key={s.mission.id} className="flex flex-col gap-1.5">
-                  <LessonNode
-                    number={s.mission.id}
-                    title={s.mission.title}
-                    kind={s.mission.kind === 'cue' ? 'cue' : 'lesson'}
-                    state={s.state}
-                    stars={s.stars}
-                    minutes={s.mission.minutes}
-                    detail={s.lockedBecause ?? (s.mission.optional ? 'Optional' : undefined)}
-                    onClick={() =>
-                      void navigate({ to: '/mission/$missionId', params: { missionId: s.mission.id } })
-                    }
-                  />
-                  {s.needsChapter && (
-                    <div className="ml-14 flex flex-wrap items-center gap-3 text-body-sm text-ink-muted">
-                      This mission builds on Crash Course chapter {s.needsChapter},{' '}
-                      {chapterHead(`cc.${s.needsChapter}`)?.title}.
-                      <Button
-                        size="sm"
-                        onClick={() =>
-                          void navigate({
-                            to: '/theory/$chapterId',
-                            params: { chapterId: `cc.${s.needsChapter}` },
-                          })
-                        }
-                      >
-                        Read it
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => markChapterKnown(s.needsChapter as number)}
-                      >
-                        I already know this
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
+          {line ? (
+            <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
+              <div className="flex flex-col gap-3 rounded-lg border border-line bg-[radial-gradient(120%_160%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_8%,var(--color-stage-100))_0%,var(--color-stage-100)_60%)] p-7">
+                <span className="text-label font-semibold text-ink-muted uppercase">Side quests</span>
+                <h2 className="m-0 font-display text-[34px]/10 font-medium">{line.title}</h2>
+                <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{line.framing}</p>
+              </div>
+              <div className="flex flex-col gap-3">
+                {line.quests.map((q) => (
+                  <QuestCard key={q.id} status={questStatus(q, view)} onPlay={() => playQuest(q.id)} />
+                ))}
+              </div>
+            </section>
+          ) : (
+            <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
+              <div className="flex flex-col gap-3 rounded-lg border border-line bg-[radial-gradient(120%_160%_at_100%_0%,color-mix(in_oklab,var(--color-sky)_8%,var(--color-stage-100))_0%,var(--color-stage-100)_60%)] p-7">
+                <span className="text-label font-semibold text-ink-muted uppercase">{actLabel(act)}</span>
+                <h2 className="m-0 font-display text-[34px]/10 font-medium">{act?.title}</h2>
+                <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{act?.framing}</p>
+                <span className="font-mono text-[13px] text-ink-muted">
+                  {done} of {total} complete
+                </span>
+              </div>
+              <div className="flex flex-col gap-2.5">
+                {actStatus.map((s) => (
+                  <div key={s.mission.id} className="flex flex-col gap-1.5">
+                    <LessonNode
+                      number={s.mission.id}
+                      title={s.mission.title}
+                      kind={s.mission.kind === 'cue' ? 'cue' : 'lesson'}
+                      state={s.state}
+                      stars={s.stars}
+                      minutes={s.mission.minutes}
+                      detail={s.lockedBecause ?? (s.mission.optional ? 'Optional' : undefined)}
+                      onClick={() =>
+                        void navigate({ to: '/mission/$missionId', params: { missionId: s.mission.id } })
+                      }
+                    />
+                    {s.needsChapter && (
+                      <div className="ml-14 flex flex-wrap items-center gap-3 text-body-sm text-ink-muted">
+                        This mission builds on Crash Course chapter {s.needsChapter},{' '}
+                        {chapterHead(`cc.${s.needsChapter}`)?.title}.
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            void navigate({
+                              to: '/theory/$chapterId',
+                              params: { chapterId: `cc.${s.needsChapter}` },
+                            })
+                          }
+                        >
+                          Read it
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => markChapterKnown(s.needsChapter as number)}
+                        >
+                          I already know this
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       ) : (
         <div className="flex flex-wrap items-start gap-10">

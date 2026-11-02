@@ -1,0 +1,109 @@
+import { SWEEP_STAGES } from '@shared/quests'
+import { SWEEP_STAGE_TEXT } from '@/content/side-quests'
+import { keysToPlay, type QuestStatus } from '@/engine/quests'
+import { keyName, parseKey, ringOf } from '@/engine/theory/key'
+import { cn } from '@/lib/cn'
+import { TIER_COLOR, TIER_LABEL } from '../game/rewards'
+import { Badge } from '../ui/Badge'
+import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
+
+/** One side quest on the course map: its three stages, its keys round the circle, and the next sitting. */
+export function QuestCard({ status, onPlay }: { status: QuestStatus; onPlay: () => void }) {
+  const { quest, stage, next, keys, locked } = status
+  const playable = keysToPlay(status)
+  const closed = keys.filter((k) => !k.open).length
+  const done = keys.filter((k) => k.tier).length
+
+  return (
+    <article
+      className={cn(
+        'flex flex-col gap-4 rounded-md border border-line p-5',
+        locked ? 'bg-transparent' : 'bg-stage-100',
+      )}
+    >
+      <header className="flex flex-wrap items-baseline justify-between gap-3">
+        <h3 className="m-0 flex items-center gap-2 text-[17px] font-semibold">
+          {locked && <Icon name="lock" size={15} className="text-ink-faint" />}
+          {quest.title}
+        </h3>
+        <span className="font-mono text-[12px] text-ink-muted">
+          {done}/{keys.length} keys · {quest.minutes} min
+        </span>
+      </header>
+
+      {locked ? (
+        <p className="m-0 text-body-sm text-ink-muted">{status.lockedBecause}</p>
+      ) : (
+        <>
+          {quest.intro.map((p) => (
+            <p key={p.slice(0, 24)} className="m-0 max-w-[68ch] text-body-sm text-ink-muted">
+              {p}
+            </p>
+          ))}
+
+          <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Stages">
+            {SWEEP_STAGES.map((s) => {
+              const reached = stage !== null && SWEEP_STAGES.indexOf(stage) >= SWEEP_STAGES.indexOf(s)
+              return (
+                <li
+                  key={s}
+                  className={cn(
+                    'flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold',
+                    reached ? 'border-transparent bg-stage-200 text-ink' : 'border-line text-ink-muted',
+                    s === next && 'border-sky text-ink',
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="size-3 rounded-full"
+                    style={{ background: reached ? TIER_COLOR[s] : 'var(--color-line-control)' }}
+                  />
+                  {TIER_LABEL[s]}
+                  {reached && <Icon name="check" size={12} />}
+                </li>
+              )
+            })}
+          </ol>
+
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Keys">
+            {keys.map((k) => (
+              <li
+                key={k.key}
+                title={`${keyName(parseKey(k.key))}: ${k.open ? TIER_LABEL[k.tier ?? 'none'] : `opens with ring ${ringOf(k.key)}`}`}
+                className={cn(
+                  'grid h-8 min-w-10 place-items-center rounded-sm px-1.5 font-mono text-[12px]',
+                  k.open ? 'text-ink' : 'text-ink-faint opacity-60',
+                  !k.tier && 'shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                )}
+                style={
+                  k.tier
+                    ? { background: `color-mix(in oklab, ${TIER_COLOR[k.tier]} 55%, var(--color-stage-0))` }
+                    : undefined
+                }
+              >
+                {k.key.replace('b', '♭').replace('#', '♯')}
+              </li>
+            ))}
+          </ul>
+
+          <footer className="flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 max-w-[52ch] text-body-sm text-ink-muted">
+              {next === null
+                ? 'Every key is clean at tempo. This one is yours.'
+                : playable.length === 0
+                  ? `The rest of the keys open after the next Cue (${closed} still closed).`
+                  : `${TIER_LABEL[next]}: ${SWEEP_STAGE_TEXT[next]} ${playable.length} ${playable.length === 1 ? 'key' : 'keys'} to go.`}
+            </p>
+            {next && playable.length > 0 && (
+              <Button variant="primary" size="sm" onClick={onPlay}>
+                Play {Math.min(6, playable.length)} {Math.min(6, playable.length) === 1 ? 'key' : 'keys'}
+              </Button>
+            )}
+            {stage && next === null && <Badge tone="success">Gold</Badge>}
+          </footer>
+        </>
+      )}
+    </article>
+  )
+}
