@@ -459,5 +459,5 @@ seeded through `window.keyline.progress` to reach later missions), screenshots l
   drops, with that file, keyed by vault and note order, and leaves everything else of the note as it is. Each opening says where the
   chapter is going and what to listen for. Moving one into its note and deleting its file gives the same result, so nothing
   is lost if the vaults are edited later. The harmony-lab quest cards now list "Theory behind this" (`Quest.theory`), linking
-  these chapters. Still to do: the same for the other Deep Theory parts (about 125 chapters), the chapters on chromatic
+  these chapters. Still to do: the same for the other Deep Theory parts (about 85 chapters: the rest of Harmony's keys and notes, Rhythm, Analysis, Reference, the Play System volumes and the mode and interval sub-notes), the chapters on chromatic
   mediants, clusters and the minor-major seventh, and the clipped table-summary sentences inside chapters.
