@@ -115,6 +115,11 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   First version is in (`app/scripts/build-packs.mjs`, reads an SFZ, keeps the middle velocity layer per note, trims to
   5 s, mono Opus at 48 kbps). Test results from VSCO 2 CE: oboe 0.34 MB (9 notes), trombone 0.31 MB (11), solo violin
   0.54 MB (15), against the 4 MB target. Still to do: normalising, looping for held notes, and listening checks.
+  A batch of 18 more VSCO 2 CE instruments (string sections, pizzicato, tremolo, clarinet, flute, bassoon, piccolo,
+  horn, trumpet, tuba, harp, timpani, glockenspiel, tubular bells, organ) came to 7.7 MB in all, so the whole
+  orchestra is about 9 MB at these settings. That is small enough to **bundle in the installer**; download-on-unlock
+  (B2) is then optional and the hosting question (§11, 2) matters less. `Contrabass-KS.sfz` is a keyswitch map and
+  fails; use `ContrabassSusVB.sfz`.
 - B2: Pack manager in the main process (download, verify, cache, fall back) and a loader in `audio/instruments.ts`.
 - B3: Replace the celesta and choir stand-ins; add harp, oboe, bassoon, trombone, tuba, timpani, glockenspiel,
   organ and the string sections. Check each against its range card.
