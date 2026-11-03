@@ -104,6 +104,10 @@ class AudioEngine {
   // Vibrato: one slow oscillator, shared by every voice of an instrument with an expressive mode.
   private vibrato?: GainNode
   private expressive = false
+  // Moves the sound of what the player plays by whole octaves, so a 25-key keyboard still lands where an instrument sounds good.
+  private transpose = 0
+  private clickVolume = 0.45
+  private clickMuted = false
   private def: InstrumentDef = instrumentById('piano')
   private loaded = new Map<string, LoadedSample[]>()
   private bufferCache = new Map<string, Promise<AudioBuffer>>()
@@ -174,7 +178,15 @@ class AudioEngine {
   setVolume(volume: number, metronome: number): void {
     this.context()
     if (this.instBus) this.instBus.gain.value = volume
-    if (this.clickBus) this.clickBus.gain.value = metronome
+    this.clickVolume = metronome
+    if (this.clickBus) this.clickBus.gain.value = this.clickMuted ? 0 : metronome
+  }
+
+  /** Silences the metronome at once, including a count-in already scheduled; the beats still run. */
+  setClickMuted(muted: boolean): void {
+    this.context()
+    this.clickMuted = muted
+    if (this.clickBus) this.clickBus.gain.value = muted ? 0 : this.clickVolume
   }
 
   /** Turns an instrument's expressive mode on or off: notes struck while it is on follow the vibrato. */
@@ -338,17 +350,24 @@ class AudioEngine {
     }
   }
 
-  noteOn(midi: number, velocity: number, when?: number): void {
+  /** Moves everything played on the keyboard up or down by this many semitones (a multiple of 12). */
+  setTranspose(semitones: number): void {
+    this.transpose = semitones
+  }
+
+  noteOn(key: number, velocity: number, when?: number): void {
     const ctx = this.context()
     if (!this.instBus) return
+    // `key` is the key pressed (voices are kept under it); `midi` is the pitch heard.
+    const midi = Math.max(0, Math.min(127, key + this.transpose))
     const zone = zoneFor(this.def, midi)
     const sample = nearestSample(this.loaded.get(zone.folder) ?? [], midi)
     if (!sample) return
     const t = when ?? ctx.currentTime
 
     // Re-striking a key that is still ringing: let the old voice go quickly.
-    this.release(midi, t, 0.03)
-    this.sustained.delete(midi)
+    this.release(key, t, 0.03)
+    this.sustained.delete(key)
 
     const source = ctx.createBufferSource()
     source.buffer = sample.buffer
@@ -372,14 +391,14 @@ class AudioEngine {
     source.start(t)
     source.onended = () => {
       gain.disconnect()
-      const list = this.voices.get(midi)
+      const list = this.voices.get(key)
       if (list)
         this.voices.set(
-          midi,
+          key,
           list.filter((v) => v.source !== source),
         )
     }
-    this.voices.set(midi, [...(this.voices.get(midi) ?? []), { source, gain }])
+    this.voices.set(key, [...(this.voices.get(key) ?? []), { source, gain }])
   }
 
   noteOff(midi: number, when?: number): void {

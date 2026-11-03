@@ -33,6 +33,8 @@ export interface Settings {
   uiSounds: boolean
   /** Instruments the player has been shown as unlocked, so new ones can be pointed out. Unset until first load. */
   seenInstruments?: string[]
+  /** Octaves the sound is moved up or down from where the instrument is placed for this keyboard, -2 to 2. */
+  soundOctave: number
   /** 0 to 1. */
   volume: number
   metronomeVolume: number
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   instrument: 'piano',
   motion: 'full',
   uiSounds: false,
+  soundOctave: 0,
   volume: 0.8,
   metronomeVolume: 0.45,
   dailyBudgetMin: 30,

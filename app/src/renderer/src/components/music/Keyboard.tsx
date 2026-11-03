@@ -26,6 +26,8 @@ export interface KeyboardProps {
   height?: number
   className?: string
   ariaLabel?: string
+  /** Prints the note name on every key, with any label (a chord degree) above it. */
+  names?: boolean
   /** Makes the keys playable with the pointer (for players without a MIDI keyboard). */
   onKey?: (midi: number, down: boolean) => void
 }
@@ -56,6 +58,7 @@ export function Keyboard({
   height = 132,
   className,
   ariaLabel,
+  names,
   onKey,
 }: KeyboardProps) {
   const layout = keyLayout(low, high)
@@ -119,22 +122,48 @@ export function Keyboard({
                 <span
                   className={cn(
                     'absolute left-1/2 grid size-[18px] -translate-x-1/2 place-items-center rounded-full font-mono text-note font-semibold',
-                    k.black ? 'bottom-5 bg-ink text-stage-0' : 'bottom-6 bg-stage-0 text-ink',
+                    k.black ? (names ? 'bottom-9' : 'bottom-5') : names ? 'bottom-12' : 'bottom-6',
+                    k.black ? 'bg-ink text-stage-0' : 'bg-stage-0 text-ink',
                   )}
                 >
                   {state.finger}
                 </span>
               )}
-              {showLabel && (
-                <span
-                  className={cn(
-                    'pointer-events-none absolute inset-x-0 text-center font-mono font-semibold',
-                    k.black ? 'bottom-1.5 text-[9px]/3' : 'bottom-[7px] text-note',
-                    filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
+              {names ? (
+                <>
+                  {state.label !== undefined && (
+                    <span
+                      className={cn(
+                        'pointer-events-none absolute inset-x-0 text-center font-mono font-semibold',
+                        k.black ? 'bottom-[19px] text-[9px]/3' : 'bottom-[24px] text-note',
+                        filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
+                      )}
+                    >
+                      {state.label}
+                    </span>
                   )}
-                >
-                  {state.label ?? noteName(k.midi, middleC)}
-                </span>
+                  <span
+                    className={cn(
+                      'pointer-events-none absolute inset-x-0 text-center font-mono',
+                      k.black ? 'bottom-1.5 text-[9px]/3' : 'bottom-[7px] text-[10px]/3',
+                      filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
+                    )}
+                  >
+                    {noteName(k.midi, middleC)}
+                  </span>
+                </>
+              ) : (
+                showLabel && (
+                  <span
+                    className={cn(
+                      'pointer-events-none absolute inset-x-0 text-center font-mono font-semibold',
+                      k.black ? 'bottom-1.5 text-[9px]/3' : 'bottom-[7px] text-note',
+                      filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
+                    )}
+                  >
+                    {state.label ?? noteName(k.midi, middleC)}
+                  </span>
+                )
               )}
             </div>
           )

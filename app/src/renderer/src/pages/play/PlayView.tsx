@@ -11,6 +11,7 @@ import { TimingCheck } from '@/components/setup/TimingCheck'
 import { ArticulationPicker } from '@/components/shell/ArticulationPicker'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { InstrumentPicker } from '@/components/shell/InstrumentPicker'
+import { SoundOctave } from '@/components/shell/SoundOctave'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -91,16 +92,23 @@ export function PlayView() {
   // Timing is measured the first time it matters: before the first attempt in tempo mode, never at launch.
   const timingOffset = useSettings((s) => s.inputOffsetMs)
   const [timingSkipped, setTimingSkipped] = useState(false)
+  // Without a keyboard the player chooses: wait for one, or use the on-screen keys.
+  const [onScreenOk, setOnScreenOk] = useState(false)
+  const needsKeyboard = !device.connected && !onScreenOk
   const needsTiming = mode === 'tempo' && timingOffset === undefined && !timingSkipped && device.connected
   const player = usePlayer({
-    exercise: needsTiming ? undefined : exercise,
+    exercise: needsTiming || needsKeyboard ? undefined : exercise,
     mode,
     tempo,
-    metronome,
     run,
     accompany: item?.accompany,
     onFinish,
   })
+  // The metronome is muted at once, with no restart; the beats and the count-in numbers carry on.
+  useEffect(() => {
+    audio.setClickMuted(!metronome)
+    return () => audio.setClickMuted(false)
+  }, [metronome])
   const [laneRef, laneHeight] = useHeight<HTMLDivElement>()
 
   const isLast = index >= exercises.length - 1
@@ -266,6 +274,29 @@ export function PlayView() {
       data-create-tonic={create ? create.tonic : undefined}
       data-create-last={create ? String(player.current === exercise.targets.length - 1) : undefined}
     >
+      {needsKeyboard && (
+        <div
+          role="dialog"
+          aria-label="Connect your keyboard"
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-stage-0/95 p-8"
+        >
+          <div className="flex max-w-[520px] flex-col gap-4">
+            <h2 className="m-0 font-display text-[32px]/[38px] font-medium">Connect your keyboard</h2>
+            <p className="m-0 text-[16px]/[26px]">
+              Keyline listens to your MIDI keyboard. Plug it in and this screen closes by itself. If you have
+              none to hand, you can click the keys on screen instead.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="primary" onClick={() => setOnScreenOk(true)}>
+                Use the on-screen keys
+              </Button>
+              <Button variant="ghost" onClick={() => void navigate({ to: config.returnTo })}>
+                Leave
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       {needsTiming && (
         <div
           role="dialog"
@@ -349,6 +380,7 @@ export function PlayView() {
           )}
           <InstrumentPicker />
           <ArticulationPicker />
+          <SoundOctave />
           <Button size="sm" variant="ghost" icon="volume" label="Hear it" onClick={hear} />
           <Button
             size="sm"
@@ -442,6 +474,7 @@ export function PlayView() {
               }
               middleC={middleC}
               labels="active"
+              names
               height={150}
               onKey={device.connected ? undefined : pressVirtual}
             />

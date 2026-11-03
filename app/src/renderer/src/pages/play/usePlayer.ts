@@ -57,7 +57,6 @@ interface Options {
   exercise?: Exercise
   mode: PlayMode
   tempo: number
-  metronome: boolean
   /** Bump to restart the same exercise. */
   run: number
   /** Set false to silence the exercise's accompaniment (earlier passes, other parts, a chord bed). */
@@ -70,15 +69,7 @@ interface Options {
  * Runs one exercise: a frame clock for the lane, the right grader for the mode, MIDI routed into it, and a
  * callback once it is finished.
  */
-export function usePlayer({
-  exercise,
-  mode,
-  tempo,
-  metronome,
-  run,
-  accompany,
-  onFinish,
-}: Options): PlayerState {
+export function usePlayer({ exercise, mode, tempo, run, accompany, onFinish }: Options): PlayerState {
   const grader = useRef<WaitGrader | TempoGrader | CreateGrader | undefined>(undefined)
   const finishedRef = useRef(false)
   const onFinishRef = useRef(onFinish)
@@ -174,7 +165,7 @@ export function usePlayer({
       const countBeats = ex.beatsPerBar
       const ctxStart = audio.currentTime + 0.4
       const totalBeats = countBeats + Math.ceil(endBeat)
-      for (let i = 0; i < (metronome ? totalBeats : countBeats); i++) {
+      for (let i = 0; i < totalBeats; i++) {
         cancels.push(audio.click(ctxStart + i * beatSec, i % ex.beatsPerBar === 0))
       }
       // The backing is scheduled on the same clock as the clicks.
@@ -253,7 +244,7 @@ export function usePlayer({
       // Backing notes already scheduled would otherwise carry on into the next exercise.
       if (backing.length) audio.allNotesOff()
     }
-  }, [exercise, mode, tempo, metronome, run, accompany])
+  }, [exercise, mode, tempo, run, accompany])
 
   return { at, current, last, finished, wrongNotes, countIn, results }
 }

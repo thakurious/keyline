@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { INSTRUMENTS } from './instruments'
-import { midiOf, RANGES } from './ranges'
+import { autoOctaveShift, midiOf, RANGES } from './ranges'
 
 describe('range cards', () => {
   it('reads note names', () => {
@@ -33,5 +33,24 @@ describe('range cards', () => {
             i.id,
           )
           .toBeTruthy()
+  })
+})
+
+describe('autoOctaveShift', () => {
+  const small: [number, number] = [48, 72]
+  it('lifts a violin up an octave on the low octaves of a 25-key keyboard', () => {
+    expect(autoOctaveShift('violins', small)).toBe(12)
+  })
+  it('leaves the instruments that already sit there, and the ones with no range card', () => {
+    expect(autoOctaveShift('cellos', small)).toBe(0)
+    expect(autoOctaveShift('piano', small)).toBe(0)
+  })
+  it('keeps a bass inside its range', () => {
+    const shift = autoOctaveShift('basses', small)
+    expect(shift).toBeLessThan(0)
+    expect(small[0] + shift).toBeGreaterThanOrEqual(RANGES.basses?.full[0] ?? 0)
+  })
+  it('does not move anything on a full-size keyboard that already covers the range', () => {
+    expect(autoOctaveShift('violins', [21, 108])).toBe(0)
   })
 })

@@ -109,3 +109,24 @@ export const RANGES: Record<string, RangeCard> = {
   celesta: CELESTA,
   glockenspiel: GLOCKENSPIEL,
 }
+
+/**
+ * How many semitones (a whole number of octaves) to move the sound of an instrument so that a keyboard from `low` to
+ * `high` plays where the instrument sounds good: a violin played on the low octaves of a 25-key keyboard moves up one.
+ * The notes are kept inside the instrument's full range where the keyboard allows. Instruments with no range card
+ * (pianos, organs, percussion) are not moved.
+ */
+export function autoOctaveShift(instrument: string, [low, high]: [number, number]): number {
+  const card = RANGES[instrument]
+  // A keyboard of five octaves or more already reaches where the instrument sounds; the player picks the octave.
+  if (!card || high - low >= 60) return 0
+  const [from, to] = card.comfortable ?? card.full
+  let shift = Math.round(((from + to) / 2 - (low + high) / 2) / 12) * 12
+  const [floor, ceiling] = card.full
+  // Only a keyboard narrower than the instrument can be kept inside it; a wide one is simply centred.
+  if (high - low <= ceiling - floor) {
+    if (low + shift < floor) shift = Math.ceil((floor - low) / 12) * 12
+    if (high + shift > ceiling) shift = Math.min(shift, Math.floor((ceiling - high) / 12) * 12)
+  }
+  return shift + 0
+}
