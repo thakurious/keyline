@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Builds Keyline's instrument packs from CC0 sample libraries (VSCO 2 Community Edition as SFZ, VCSL as plain WAV folders).
 //   node scripts/build-packs.mjs --all <vsco2-folder> <vcsl-folder>  builds every pack in PACKS and VCSL_PACKS below
+//   node scripts/build-packs.mjs --extra <id> <folder> [--seconds 5] [--kbps 64]  builds one pack from a folder of WAVs named
+//     with their note (Celesta_C4.wav) and adds it to the index, keeping every other pack. Used for the celesta and choir.
 //   node scripts/build-packs.mjs <instrument.sfz> <out-dir> [--seconds 5] [--kbps 64]   builds one, to try it
 // Per note it keeps the middle velocity layer and the first round-robin, trims, evens out the level between packs,
 // mixes to mono and encodes Opus. Packs land in resources/packs/<id>/<midi>.ogg, and src/renderer/src/audio/packs.json
@@ -234,7 +236,20 @@ const flag = (name, fallback) => {
   return i < 0 ? fallback : Number(args[i + 1])
 }
 
-if (args[0] === '--all') {
+if (args[0] === '--extra') {
+  const [, id, dir] = args
+  if (!id || !dir) throw new Error('usage: build-packs.mjs --extra <id> <folder> [--seconds 5] [--kbps 64]')
+  const index = JSON.parse(readFileSync(INDEX, 'utf8'))
+  const r = buildPack(pickFromFolder(dir), join(PACK_DIR, id), {
+    seconds: flag('seconds', 5),
+    kbps: flag('kbps', 64),
+  })
+  index[id] = r.files
+  writeFileSync(INDEX, `${JSON.stringify(index, null, 2)}\n`)
+  console.log(
+    `${id}: ${r.files.length} notes, ${(r.bytes / 1024 / 1024).toFixed(2)} MB, gain ${r.gain.toFixed(1)} dB`,
+  )
+} else if (args[0] === '--all') {
   const [, vsco, vcsl] = args
   if (!vsco || !vcsl) throw new Error('usage: build-packs.mjs --all <vsco2-folder> <vcsl-folder>')
   // --only a,b rebuilds just those packs and keeps the rest of the index.

@@ -36,12 +36,21 @@
     "note": "Converted the same way as VSCO 2 CE."
   },
   {
-    "id": "stand-ins",
-    "name": "Celesta and Choir",
-    "author": "Keyline",
-    "licence": "Stand-ins",
-    "url": "",
-    "covers": "Celesta and Choir",
-    "note": "Blends of the sounds above. A real celesta and choir are still to be sourced."
+    "id": "celesta",
+    "name": "A Sampled Celesta",
+    "author": "Neil Bickford",
+    "licence": "CC0 1.0",
+    "url": "https://gitlab.com/Nbickford/a-sampled-celesta",
+    "covers": "Celesta",
+    "note": "Recordings of a Mustel celesta at UCLA's Schoenberg Hall. Keyline renders notes from the tuned, denoised mix SoundFont and compresses them to mono Opus."
+  },
+  {
+    "id": "choir",
+    "name": "Choir samples derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), via epic-choir by thepok",
+    "author": "Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo",
+    "licence": "CC BY 4.0",
+    "url": "https://doi.org/10.5281/zenodo.1442513",
+    "covers": "Choir",
+    "note": "A soprano, alto, tenor and bass \"ah\" choir built from the real singers of VocalSet, cut and compressed by Keyline. No endorsement by the VocalSet authors is implied."
   }
 ]

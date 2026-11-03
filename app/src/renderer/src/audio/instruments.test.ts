@@ -44,11 +44,11 @@ describe('velocityGain', () => {
     expect(velocityGain(127)).toBeCloseTo(1)
   })
 
-  it('plays the celesta and choir from samples that exist', () => {
-    // The celesta is bells over a harp: the xylophone from G4 up, the harp below.
-    const celesta = instrumentById('celesta')
-    expect(zoneFor(celesta, 60).folder).toBe('harp')
-    expect(zoneFor(celesta, 72).folder).toBe('xylophone')
+  it('plays the celesta and choir from their own recorded packs', () => {
+    expect(zoneFor(instrumentById('celesta'), 72).folder).toBe('celesta')
+    expect(zoneFor(instrumentById('choir'), 60).folder).toBe('choir')
+    expect(samplesFor('celesta').length).toBeGreaterThan(15)
+    expect(samplesFor('choir').length).toBeGreaterThan(10)
     expect(instrumentById('choir').attack).toBeGreaterThan(0.2)
   })
 })

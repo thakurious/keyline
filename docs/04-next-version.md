@@ -175,9 +175,12 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   three triad skills); either rule opens it and the Orchestra page says both. **Expressive modes** (`audio/expressive.ts`):
   passing a Create mission (3.5 for strings, 3.8 for woodwinds, 5.9 for brass) turns the mod wheel into vibrato on that
   group (a shared 5.4 Hz oscillator on the voices' detune, up to 35 cents), shown on the Orchestra cards. Not listened to.
-  **B3 stays open:** a web search found no celesta or choir under CC0 (Dave Choir's licence is unstated, other choirs are
-  non-commercial or SoundFont-only), so nothing was bundled; it needs a source and a licence decision from the product
-  owner. B2 (the pack manager) is not needed while the packs are bundled.
+  **B3 is done (2026-11-03):** the celesta is a real Mustel celesta from *A Sampled Celesta* by Neil Bickford (audio CC0,
+  the tuned and denoised mix SoundFont, 21 notes rendered with fluidsynth, 0.4 MB), and the choir is *epic-choir* by
+  thepok, built from the real singers of VocalSet (CC BY 4.0, the "ah" vowel at mezzo-forte, bass, tenor, alto and
+  soprano parts laid across the keyboard, 17 notes, 0.9 MB). Both come through `build-packs.mjs --extra`, are credited in
+  `credits.json` (the choir's wording is the one its licence asks for), and their licence files are in
+  `resources/licences/`. All 38 notes decode in the running app; they have not been listened to. B2 (the pack manager) is not needed while the packs are bundled.
 - Fixed on the way (2026-11-03): six motion classes from phase F (`kl-glow`, `kl-shine`, `kl-loading`, `kl-flicker`,
   `kl-bob`, `kl-claim`) were used in components but had no CSS, so those effects did nothing; they are now defined, and
   Reduced motion turns the looping ones off.

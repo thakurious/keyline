@@ -299,28 +299,10 @@ export const INSTRUMENTS: InstrumentDef[] = [
   },
   // The orchestra: CC0 recordings from VSCO 2 Community Edition (see resources/CREDITS.md), built by scripts/build-packs.mjs.
   ...ORCHESTRA,
-  // Rewards (docs/03 §9.9). There is no celesta or choir in the sample libraries Keyline uses, so each is a blend of
-  // what there is: bells (a xylophone above a harp) and a breathy reed with a slow attack.
-  {
-    id: 'celesta',
-    label: 'Celesta',
-    family: 'Reward',
-    zones: [zone('harp', 0, 66), zone('xylophone', 67)],
-    attack: 0.002,
-    release: 0.9,
-    gain: 0.8,
-    velocityFilter: false,
-  },
-  {
-    id: 'choir',
-    label: 'Choir',
-    family: 'Reward',
-    zones: [zone('harmonium')],
-    attack: 0.28,
-    release: 0.9,
-    gain: 0.8,
-    velocityFilter: false,
-  },
+  // Rewards (docs/03 §9.9): the celesta is a real Mustel celesta (CC0, A Sampled Celesta by Neil Bickford) and the choir a
+  // real SATB choir (CC BY 4.0, epic-choir built from VocalSet). Both are built by scripts/build-packs.mjs --extra.
+  ensemble('celesta', 'Celesta', 'Reward', [['celesta']], RING),
+  ensemble('choir', 'Choir', 'Reward', [['choir']], { attack: 0.25, release: 0.9 }),
 ]
 
 export function instrumentById(id: string): InstrumentDef {

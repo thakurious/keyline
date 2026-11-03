@@ -4374,5 +4374,161 @@
       "file": "71.ogg",
       "key": 71
     }
+  ],
+  "celesta": [
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "51.ogg",
+      "key": 51
+    },
+    {
+      "file": "54.ogg",
+      "key": 54
+    },
+    {
+      "file": "57.ogg",
+      "key": 57
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "63.ogg",
+      "key": 63
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "69.ogg",
+      "key": 69
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "75.ogg",
+      "key": 75
+    },
+    {
+      "file": "78.ogg",
+      "key": 78
+    },
+    {
+      "file": "81.ogg",
+      "key": 81
+    },
+    {
+      "file": "84.ogg",
+      "key": 84
+    },
+    {
+      "file": "87.ogg",
+      "key": 87
+    },
+    {
+      "file": "90.ogg",
+      "key": 90
+    },
+    {
+      "file": "93.ogg",
+      "key": 93
+    },
+    {
+      "file": "96.ogg",
+      "key": 96
+    },
+    {
+      "file": "99.ogg",
+      "key": 99
+    },
+    {
+      "file": "102.ogg",
+      "key": 102
+    },
+    {
+      "file": "105.ogg",
+      "key": 105
+    },
+    {
+      "file": "108.ogg",
+      "key": 108
+    }
+  ],
+  "choir": [
+    {
+      "file": "46.ogg",
+      "key": 46
+    },
+    {
+      "file": "48.ogg",
+      "key": 48
+    },
+    {
+      "file": "50.ogg",
+      "key": 50
+    },
+    {
+      "file": "52.ogg",
+      "key": 52
+    },
+    {
+      "file": "54.ogg",
+      "key": 54
+    },
+    {
+      "file": "56.ogg",
+      "key": 56
+    },
+    {
+      "file": "58.ogg",
+      "key": 58
+    },
+    {
+      "file": "60.ogg",
+      "key": 60
+    },
+    {
+      "file": "62.ogg",
+      "key": 62
+    },
+    {
+      "file": "64.ogg",
+      "key": 64
+    },
+    {
+      "file": "66.ogg",
+      "key": 66
+    },
+    {
+      "file": "68.ogg",
+      "key": 68
+    },
+    {
+      "file": "70.ogg",
+      "key": 70
+    },
+    {
+      "file": "72.ogg",
+      "key": 72
+    },
+    {
+      "file": "74.ogg",
+      "key": 74
+    },
+    {
+      "file": "76.ogg",
+      "key": 76
+    },
+    {
+      "file": "78.ogg",
+      "key": 78
+    }
   ]
 }
