@@ -26,6 +26,8 @@ export interface KeyboardProps {
   height?: number
   className?: string
   ariaLabel?: string
+  /** Makes the keys playable with the pointer (for players without a MIDI keyboard). */
+  onKey?: (midi: number, down: boolean) => void
 }
 
 function keyClasses(black: boolean, state: KeyState): string {
@@ -54,6 +56,7 @@ export function Keyboard({
   height = 132,
   className,
   ariaLabel,
+  onKey,
 }: KeyboardProps) {
   const layout = keyLayout(low, high)
   return (
@@ -84,7 +87,18 @@ export function Keyboard({
           return (
             <div
               key={k.midi}
+              onPointerDown={
+                onKey
+                  ? (e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId)
+                      onKey(k.midi, true)
+                    }
+                  : undefined
+              }
+              onPointerUp={onKey ? () => onKey(k.midi, false) : undefined}
+              onPointerCancel={onKey ? () => onKey(k.midi, false) : undefined}
               className={cn(
+                onKey && 'cursor-pointer touch-none',
                 'absolute top-0 box-border rounded-b-xs transition-[background-color,box-shadow,transform] duration-75',
                 filled && (k.black ? 'translate-y-px' : 'translate-y-[2px]'),
                 state.status === 'correct' && 'kl-hit',

@@ -15,8 +15,10 @@ import { Panel } from '@/components/ui/Panel'
 import { ProgressBar, ProgressRing } from '@/components/ui/Progress'
 import { actLabel, actOf } from '@/content'
 import { skillSession } from '@/content/session'
+import { chapterHead } from '@/content/theory'
 import { conceptById, skillId } from '@/engine/concepts'
 import { generate } from '@/engine/generators'
+import { optionalReads } from '@/engine/reads'
 import { dueSkills, skillLabel } from '@/engine/review'
 import { keyName, parseKey } from '@/engine/theory/key'
 import { WEEKLY_XP } from '@/engine/weekly'
@@ -64,6 +66,9 @@ export function Today() {
   const missionKeys = mission
     ? [mission.home, ...(mission.apply ?? [])].filter((k): k is string => Boolean(k))
     : []
+
+  // Short reads the next missions build on, offered without any gate.
+  const reads = optionalReads(status, snapshot.chapters)
 
   // The day so far.
   const day = snapshot.days[today]
@@ -282,6 +287,32 @@ export function Today() {
           )}
         </div>
       </section>
+
+      {reads.length > 0 && (
+        <section className="kl-rise">
+          <Panel eyebrow="Short reads">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {reads.map((r) => {
+                const head = chapterHead(`cc.${r.chapter}`)
+                return (
+                  <li key={r.chapter} className="flex flex-wrap items-center gap-3">
+                    <Link
+                      to="/theory/$chapterId"
+                      params={{ chapterId: `cc.${r.chapter}` }}
+                      className="font-semibold text-ink no-underline hover:underline"
+                    >
+                      {head?.title ?? `Chapter ${r.chapter}`}
+                    </Link>
+                    <span className="text-body-sm text-ink-muted">
+                      {head ? `${head.minutes} min · ` : ''}helps with {r.forMission}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </Panel>
+        </section>
+      )}
 
       <section
         className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6"

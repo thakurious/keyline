@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import type { Take } from '@/engine/take'
 import type { MiddleC } from '@/lib/music'
 
 export interface Calibration {
@@ -15,6 +16,14 @@ export type TimingWindow = 'relaxed' | 'standard' | 'tight'
 export type KeyLabels = 'none' | 'c' | 'all'
 
 export type MotionSetting = 'full' | 'reduced' | 'minimal'
+
+/** The first tune the player played, kept as the opening line of their film (docs/04 §3, until the takes table). */
+export interface FirstTake {
+  take: Take
+  tempo: number
+  title: string
+  at: string
+}
 
 export interface Settings {
   /** Chosen MIDI input, by port name (port ids can change between sessions). */
@@ -51,6 +60,8 @@ export interface Settings {
   onboarded?: boolean
   /** Where the welcome is up to, so measuring the keyboard on its own screen can come back to it. */
   welcomeStep?: number
+  /** The first tune played in the welcome. */
+  firstTake?: FirstTake
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -83,7 +94,13 @@ export const useSettings = create<SettingsStore>()(
       ...DEFAULT_SETTINGS,
       update: (patch) => set(patch),
       reset: () =>
-        set({ ...DEFAULT_SETTINGS, calibration: undefined, inputName: undefined, thruOutputName: undefined }),
+        set({
+          ...DEFAULT_SETTINGS,
+          calibration: undefined,
+          firstTake: undefined,
+          inputName: undefined,
+          thruOutputName: undefined,
+        }),
     }),
     { name: 'keyline.settings', version: 1 },
   ),

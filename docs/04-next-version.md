@@ -26,8 +26,9 @@ v0.2 turns progress into something the player can *hear and keep*, and makes the
 | D | **The Key Map** | 24 territories to claim, one per key | S |
 | E | **Flow: combo and dynamic backing band** | Playing well makes the music itself richer | M |
 | F | **Motion: animation and feedback everywhere** | Every reward, unlock and success is felt, not just shown | L |
+| G | **Try it: playable theory** | Every "At the keyboard" guide in the theory can be played, and the app tells you if you got it right | M |
 
-Order of build: **A → B → D → C → E**, with **F** started early (its foundation, §7b, comes with M1) and rolled out screen by screen alongside the others. B before C because the Film plays its layers through the instruments.
+Order of build: **A → B → D → C → E**, with **G** after A (it needs only MIDI and the grader, so it can ship any time), and **F** started early (its foundation, §7b, comes with M1) and rolled out screen by screen alongside the others. B before C because the Film plays its layers through the instruments.
 D is small and sits on existing data, so it can ship alongside B.
 
 ---
@@ -45,6 +46,20 @@ D is small and sits on existing data, so it can ship alongside B.
    If a keyboard is not connected, the on-screen keyboard works for the hook.
 4. *Crash Course on demand.* Chapters stay as "Read first" gates only where a mission needs them, and Today offers
    them as short optional reads.
+
+**Built so far (2026-11-03).** Points 1 to 3 are in. The welcome is now Welcome (name) → Your first notes → Your film
+→ Where to start. "Your first notes" plays a four-note, two-bar tune (E, G, A, C over C and F chords, `content/hook.ts`,
+a `passage` session in wait mode with the chords as backing) in the play view; the notes are not marked and it adds no
+progress. The take is kept in settings as `firstTake` (to move to the `takes` table in C1), and "Your film" says "That
+is the opening of your film" with a *Hear it back* button. Keyboard measuring and the timing check are gone from the
+welcome: the timing check now opens in the play view the first time tempo mode is chosen (skippable), and a
+not-yet-measured keyboard is still offered by the set-up notice. Without a MIDI keyboard the on-screen keys can be
+clicked, in any play session. Point 4: "Read first" gates already apply only to missions that name a chapter, and Today now has a **Short reads**
+panel (`engine/reads.ts`) offering the unread chapters the next few missions build on, with no gate. Checked in the
+running app with a fresh profile and notes sent through "Midi Through": the tune plays through, the take is stored, the
+welcome carries on, and choosing Tempo before timing is measured opens the timing check. Clicking the on-screen keys is
+untested in the app (this machine always has a MIDI port). The film's title card after the take is left for a later
+polish pass.
 
 **Done when.** A new user with a MIDI keyboard reaches a played, stored first take in under two minutes, with no
 settings page visited. Verified by the Playwright run with a fresh `--user-data-dir`.
@@ -446,6 +461,97 @@ certificate; they can come later if wanted.
 - **Sound.** UI sounds add a second audio layer. They sit on their own quiet bus and respect the instrument volume.
 - **Testing by eye.** Animation quality needs a human; the plan is video review at each phase, not only tests.
 
+## 7c. G: Try it (playable theory)
+
+**Problem.** The theory has 210 "At the keyboard" callouts (`> [!keys]`), but they are prose: "Play C and E together,
+then lower the E to E♭." The player has to read, find the keys, and judge their own result. The app already hears the
+keyboard, so it can check.
+
+**Design.**
+1. *A button on the callout.* When a MIDI keyboard is connected (or the on-screen keyboard is on), an "At the
+   keyboard" callout shows **Try it**. Without a keyboard the callout stays as text, as now.
+2. *A dialog with the steps.* Try it opens a dialog with the callout's steps one at a time, each with a short prompt
+   ("Play C and E together"), a keyboard that shows what the player presses, and a **Hear it** button that plays the
+   target through the current instrument. The dialog does not need a mission, a take, or the lane.
+3. *Feedback per step.* Right: the keys and prompt turn green with the existing hit pulse, and the next step comes in.
+   Wrong: it says *what* was played and how it differs ("You played C and E♭, a minor third. The major third is one
+   half step wider"), shows the target keys on the keyboard, and lets the player retry. After three misses it offers
+   to play the answer. There is no penalty, no stars and no fail state; this is exploring, not an exam.
+4. *Finish.* Last step done: a short "Done" line, and a link to the related missions. The chapter notes it as tried.
+5. *Optional XP.* A small, capped reward for the first time a callout is completed (not for repeats), so it does not
+   become a farm. Open question below.
+
+**What can be checked.** Most callouts mix three kinds of step:
+
+| Step kind | Example | Checked how |
+|---|---|---|
+| Notes or chord | "Play C and E together" | Pitch classes pressed together within a short window (a chord match, any octave unless stated) |
+| Sequence | "C up to F, F up to B♭, B♭ up to E♭" | Notes in order, wait mode, pitch exact or by pitch class |
+| Scale or pattern | "Play the C minor scale up and down" | Notes in order against a generated target (`engine/theory`), optional start key |
+| Listening or singing | "sing the top note", "listen to the smile fade" | **Not checkable.** Shown as a "Listen" step with a Continue button |
+
+From a read of about twenty callouts, chord and interval steps are common, sequences and scales come next, and some
+sentences are only listening advice (the exact split is not measured; G1's coverage count will show it). The dialog should mix play steps and Continue steps and not pretend
+everything can be graded.
+
+**Authoring (the real work).** Prose cannot be parsed reliably, so each callout needs structured steps next to the
+text. Keep the prose as it is and add a block, written by hand or drafted by a script and then reviewed:
+
+````
+> [!keys] At the keyboard
+> Play C and E together and hold them... (existing text)
+>
+> ```try
+> chord C4 E4 "A major third"
+> chord C4 Eb4 "Lower the E: a minor third"
+> listen "Sing the top note"
+> ```
+````
+
+- A small parser in the content build (`scripts/` and `content/theory/`) turns `try` blocks into
+  `steps: TryStep[]` on the callout. A test fails the build if a block names a note it cannot parse, and a count
+  test reports how many of the 210 callouts have steps, so coverage is visible.
+- Step kinds: `chord` (set of notes, order free), `seq` (notes in order), `scale` (key + type, direction),
+  `listen` (text only). Prompt text and an optional "why" line are free.
+- Start with the 30 or so callouts in chapters 02.08–02.11 (intervals) and the scale and chord chapters, since those
+  map cleanly. A drafting pass with a model can propose the steps for the rest; each is reviewed by a person before it
+  ships, because a wrong target is worse than no button.
+
+**Engine.** A `TryRunner` reuses `onMidi` (`midi/service.ts`) and the matching helper in `engine/grader/types.ts`
+(`matches`); the wait grader's logic for sequences, with no clock. It returns, per step: `ok`, `played` (what the
+player pressed), and a diff against the target, which `engine/theory` turns into a sentence (interval name, missing or
+extra notes, wrong octave). Where a keyboard is absent, the on-screen keyboard feeds the same runner.
+
+**UI.** `components/theory/TryDialog.tsx` (built on the existing dialog and `Keyboard`, with `KeyState` for target
+and pressed keys); a **Try it** button in `Callout.tsx` for `kind="keys"` when the callout has steps. Motion follows F
+(hit pulse, shake on a miss, reduced-motion respected). The dialog traps focus, closes with Escape, and works with
+the keyboard only (Continue on Enter).
+
+**Also useful, same machinery.** Codex entries have a `play` callout too (`pages/Codex.tsx`); once the runner exists
+those can use it with no extra engine work.
+
+**Tasks.**
+- G1: `TryStep` model, `try` block parser, tests, coverage count.
+- G2: `TryRunner` with chord, sequence and scale checking, plus the "what you played" diff sentences, with tests.
+- G3: `TryDialog` and the **Try it** button; on-screen keyboard fallback; motion and sounds.
+- G4: Author steps for the intervals and scales chapters (first 30 callouts).
+- G5: Author the rest with a drafting pass and human review; track "tried" per callout in the profile.
+- G6: Codex entries and Today's optional reads link to Try it.
+
+**Done when.** With a MIDI keyboard connected, the Major 3rd chapter's callout opens a dialog, accepts C+E, and says
+"minor third" when E♭ is played; with no keyboard the button is absent. Verified with a fake MIDI input in the
+Playwright run.
+
+**Risks.**
+- *Octave and voicing ambiguity.* "Play C and E" accepts any octave by default; the step says when it must not.
+- *Bad targets.* The authoring review and a test that plays each step's own target through the matcher (it must pass)
+  guard against typos.
+- *Prompts that trap.* Sustain pedal or held notes from the last step must not count toward the next one; the runner
+  clears on step change.
+- *Scope creep into exercises.* Keep it light. Anything needing timing or scoring belongs in a mission.
+
+---
+
 ## 8. Supporting items (smaller, build alongside)
 
 - **Welcome-back session.** After a gap, offer a 3-minute review instead of the full due list.
@@ -465,6 +571,7 @@ certificate; they can come later if wanted.
 | M1b | F-A, F-B | Reward queue and play-feedback animation in; reduced motion respected |
 | M2b | F-C | Every unlock type animates (instruments, codex, achievements, Key Map) |
 | M4b | F-D, F-E | Home, learning and polish animations in; video review passes |
+| M3b | G1–G4 | The intervals and scales callouts are playable with a MIDI keyboard; coverage count reported |
 | M5 | Welcome-back, mutation drills | Retention review (see §10) |
 
 Each milestone ends with the usual checks (`pnpm lint`, `typecheck`, `test`, `build`) and a Playwright run of the new
@@ -487,3 +594,5 @@ count of features.
 2. Where do instrument packs **download from** (a static host you control), and is an offline "full" build wanted?
 3. Should **audio export** of the Film (not just `.mid`) be in scope for v0.2?
 4. Appetite for a **paid premium library** as a final unlock, if licensable?
+5. Should completing a **Try it** give XP (capped, first time only), or stay reward-free?
+6. For Try it: octave-free matching by default, or should the dialog ask for the exact octave when it shows the keyboard?

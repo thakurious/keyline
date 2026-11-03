@@ -31,6 +31,22 @@ function emit(event: MidiEvent) {
   for (const l of listeners) l(event)
 }
 
+/**
+ * A key pressed on the on-screen keyboard, for players without a MIDI keyboard connected. It travels the same
+ * path as a real one: the held keys, the sound and the exercise all hear it.
+ */
+export function pressVirtual(note: number, down: boolean, velocity = 80): void {
+  const device = useDevice.getState()
+  const time = performance.now()
+  if (down) {
+    useDevice.setState({ held: [...new Set([...device.held, note])].sort((a, b) => a - b) })
+    emit({ type: 'noteon', note, velocity, time })
+  } else {
+    useDevice.setState({ held: device.held.filter((n) => n !== note) })
+    emit({ type: 'noteoff', note, velocity: 0, time })
+  }
+}
+
 function toInfo(port: MIDIPort): PortInfo {
   return { id: port.id, name: port.name ?? 'Unnamed port', manufacturer: port.manufacturer ?? undefined }
 }

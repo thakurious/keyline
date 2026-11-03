@@ -1,17 +1,16 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import { audio } from '@/audio/engine'
 import { Keyboard } from '@/components/music/Keyboard'
 import { LiveKeyboard } from '@/components/music/LiveKeyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
-import { TimingCheck } from '@/components/setup/TimingCheck'
 import { Mark, Wordmark } from '@/components/shell/Brand'
 import { DeviceChip } from '@/components/shell/DeviceChip'
-import { Button, buttonClass } from '@/components/ui/Button'
-import { Select } from '@/components/ui/inputs'
+import { Button } from '@/components/ui/Button'
+import { hookSession } from '@/content/hook'
 import { warmUpSession } from '@/content/session'
+import { takeNotes } from '@/engine/take'
 import { cn } from '@/lib/cn'
-import { noteName } from '@/lib/music'
-import { selectInput } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
 import { useSession } from '@/stores/session'
 import { type Settings, useSettings } from '@/stores/settings'
@@ -36,7 +35,7 @@ const LEVELS: { value: Level; title: string; detail: string }[] = [
   },
 ]
 
-const STEPS = ['About you', 'Your keyboard', 'Your timing', 'Where to start']
+const STEPS = ['Welcome', 'Your first notes', 'Your film', 'Where to start']
 
 // The decorative lane beside the welcome: a slow D minor phrase, the kind of thing the course leads to.
 const n = (midi: number, start: number, dur: number, role: LaneNote['role']): LaneNote => ({
@@ -106,9 +105,18 @@ export function Welcome() {
           ))}
         </ol>
         <div className="flex max-w-[640px] flex-col gap-5" data-welcome-step={step}>
-          {step === 0 && <AboutYou onNext={() => go(1)} />}
-          {step === 1 && <YourKeyboard onBack={() => go(0)} onNext={() => go(2)} />}
-          {step === 2 && <YourTiming onBack={() => go(1)} onNext={() => go(3)} />}
+          {step === 0 && <Greeting onNext={() => go(1)} />}
+          {step === 1 && (
+            <FirstNotes
+              onSkip={() => go(2)}
+              onPlay={() => {
+                const c = settings.calibration
+                useSession.getState().start(hookSession(), c ? [c.low, c.high] : [48, 72])
+                void navigate({ to: '/play' })
+              }}
+            />
+          )}
+          {step === 2 && <YourFilm onNext={() => go(3)} />}
           {step === 3 && (
             <WhereToStart
               level={settings.level ?? 'new'}
@@ -171,27 +179,22 @@ function Nav({ onBack, next, note }: { onBack?: () => void; next: React.ReactNod
   )
 }
 
-function AboutYou({ onNext }: { onNext: () => void }) {
-  const { playerName, level, update } = useSettings()
+function Greeting({ onNext }: { onNext: () => void }) {
+  const { playerName, update } = useSettings()
   const [name, setName] = useState(playerName ?? '')
   return (
     <>
       <h1 className="m-0 font-display text-[48px]/[54px] font-medium">Welcome. Let’s get you playing.</h1>
       <p className="m-0 text-[17px]/[28px]">
         Keyline is here to make you comfortable at a MIDI keyboard: playing the chords you want, finding the
-        melody you can hear in your head, and knowing which notes will give you the sound you are after. We
-        won’t try to turn you into a concert pianist. Everything here is aimed at the moment you sit down in
-        your DAW and want to play an idea in.
-      </p>
-      <p className="m-0 text-[17px]/[28px] text-ink-muted">
-        Before we start, tell us a little about yourself, so the first lessons are neither too easy nor too
-        hard.
+        melody you can hear in your head, and knowing which notes will give you the sound you are after. There
+        is no set-up first. In a moment you will play four notes.
       </p>
       <form
         className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault()
-          update({ playerName: name.trim() || undefined, level: level ?? 'new' })
+          update({ playerName: name.trim() || undefined })
           onNext()
         }}
       >
@@ -208,96 +211,52 @@ function AboutYou({ onNext }: { onNext: () => void }) {
             className="h-11 max-w-[360px] rounded-sm border border-line-control bg-stage-200 px-3 text-[16px] text-ink outline-none focus-visible:border-sky"
           />
         </div>
-        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="mb-2 text-label font-semibold text-ink-muted uppercase">
-            Which sounds most like you?
-          </legend>
-          {LEVELS.map((l) => (
-            <label
-              key={l.value}
-              className={cn(
-                'flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3',
-                (level ?? 'new') === l.value ? 'border-brass/60 bg-brass/8' : 'border-line bg-stage-100',
-              )}
-            >
-              <input
-                type="radio"
-                name="level"
-                value={l.value}
-                checked={(level ?? 'new') === l.value}
-                onChange={() => update({ level: l.value })}
-                className="mt-1 accent-brass"
-              />
-              <span className="flex flex-col gap-0.5">
-                <strong className="font-semibold">{l.title}</strong>
-                <span className="text-body-sm text-ink-muted">{l.detail}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
         <Nav
           next={
             <Button type="submit" variant="primary" size="lg">
               Continue
             </Button>
           }
-          note="Next, we’ll connect your keyboard. You can change your name later in Settings."
+          note="You can change your name later in Settings."
         />
       </form>
     </>
   )
 }
 
-function YourKeyboard({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
+function FirstNotes({ onPlay, onSkip }: { onPlay: () => void; onSkip: () => void }) {
+  const calibration = useSettings((s) => s.calibration)
   const device = useDevice()
-  const { calibration, middleC } = useSettings()
-  const keys = keyCount(calibration?.low, calibration?.high)
-
-  let status: string
-  if (device.status === 'denied' || device.status === 'unsupported')
-    status =
-      'Keyline can’t reach MIDI on this computer right now. You can carry on without a keyboard and connect one later; Settings will help if it still doesn’t appear after a restart.'
-  else if (!device.connected)
-    status =
-      'Plug in your MIDI keyboard now. Keyline finds it straight away, so there’s no need to restart. If it’s already plugged in, try a different USB port or cable.'
-  else if (!calibration)
-    status = `We found your ${device.name ?? 'keyboard'}. Now let’s measure it: you press the lowest key and then the highest, and from then on every exercise fits under your hands.`
-  else
-    status = `Your ${calibration.deviceName} has ${keys} keys, from ${noteName(calibration.low, middleC)} to ${noteName(calibration.high, middleC)}. Every exercise will fit inside that range. Press a few keys and you’ll see them light up on the right.`
-
+  const status =
+    device.status === 'denied' || device.status === 'unsupported'
+      ? 'Keyline can’t reach MIDI on this computer right now, so you will click the keys on screen. You can connect a keyboard later from Settings.'
+      : device.connected
+        ? `We found your ${device.name ?? 'keyboard'}. Press a few keys and watch them light up on the right.`
+        : 'Plug in your MIDI keyboard and it appears here straight away. Without one, you can click the keys on screen.'
   return (
     <>
-      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">Connect your keyboard</h1>
-      <p className="m-0 text-[17px]/[28px]">{status}</p>
-      <div className="flex flex-wrap items-center gap-4">
-        <DeviceChip connected={device.connected} name={device.name} keys={keys} octave={device.octaveShift} />
-        {device.inputs.length > 1 && (
-          <Select
-            label="Keyboard"
-            value={device.activeInputId ?? ''}
-            onChange={(id) => selectInput(id)}
-            options={device.inputs.map((p) => ({ value: p.id, label: p.name }))}
-          />
-        )}
-      </div>
-      <p className="m-0 text-body-sm text-ink-muted">
-        Keyline teaches on 25 keys, so a small keyboard like the MPK mini is all you need. A bigger one opens
-        extra two-handed lessons later on.
+      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">Your first notes</h1>
+      <p className="m-0 text-[17px]/[28px]">
+        Four notes will reach the line, one after another. Play each as it arrives and a warm chord sounds
+        underneath. The music waits for you, and nothing is marked.
       </p>
+      <p className="m-0 text-[17px]/[28px] text-ink-muted">{status}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <DeviceChip
+          connected={device.connected}
+          name={device.name}
+          keys={keyCount(calibration?.low, calibration?.high)}
+          octave={device.octaveShift}
+        />
+      </div>
       <Nav
-        onBack={onBack}
         next={
           <>
-            {device.connected && (
-              <Link
-                to="/setup/calibrate"
-                className={cn(buttonClass(calibration ? 'secondary' : 'primary', 'lg'), 'no-underline')}
-              >
-                {calibration ? 'Measure again' : 'Measure my keyboard'}
-              </Link>
-            )}
-            <Button variant={calibration ? 'primary' : 'ghost'} size="lg" onClick={onNext}>
-              {calibration ? 'Continue' : 'Do this later'}
+            <Button variant="primary" size="lg" icon="play" onClick={onPlay}>
+              Play four notes
+            </Button>
+            <Button variant="ghost" size="lg" onClick={onSkip}>
+              Skip
             </Button>
           </>
         }
@@ -306,26 +265,76 @@ function YourKeyboard({ onBack, onNext }: { onBack: () => void; onNext: () => vo
   )
 }
 
-function YourTiming({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
-  const measured = useSettings((s) => s.inputOffsetMs) !== undefined
+function YourFilm({ onNext }: { onNext: () => void }) {
+  const { level, update, firstTake, playerName } = useSettings()
+  const hear = () => {
+    if (!firstTake) return
+    const { notes } = takeNotes(firstTake.take)
+    audio.playPassage(notes.map((n) => ({ midi: n.midi, start: n.start / 1000, dur: n.dur / 1000 })))
+  }
   return (
     <>
-      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">Check your timing</h1>
-      <p className="m-0 text-[17px]/[28px]">
-        Every computer takes a moment to turn a key press into sound, and every player has their own sense of
-        where the beat is. Play along with the clicks, pressing any key on each one, and Keyline will measure
-        the small delay on your setup. Later, when lessons check your timing, they will allow for it, so you
-        are judged on your playing and not on your sound card.
-      </p>
-      <TimingCheck />
+      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">
+        {firstTake ? 'That is the opening of your film.' : 'Tell us about yourself'}
+      </h1>
+      {firstTake ? (
+        <div className="flex flex-col gap-3">
+          <p className="m-0 text-[17px]/[28px]">
+            {playerName ? `${playerName}, you` : 'You'} just played the first line of the score. Keyline keeps
+            it: as you learn, the film grows around it, and the instruments you earn will play it back.
+          </p>
+          <div>
+            <Button variant="secondary" icon="play" onClick={hear}>
+              Hear it back
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <p className="m-0 text-[17px]/[28px]">
+          Tell us a little about yourself, so the first lessons are neither too easy nor too hard.
+        </p>
+      )}
+      <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend className="mb-2 text-label font-semibold text-ink-muted uppercase">
+          Which sounds most like you?
+        </legend>
+        {LEVELS.map((l) => (
+          <label
+            key={l.value}
+            className={cn(
+              'flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3',
+              (level ?? 'new') === l.value ? 'border-brass/60 bg-brass/8' : 'border-line bg-stage-100',
+            )}
+          >
+            <input
+              type="radio"
+              name="level"
+              value={l.value}
+              checked={(level ?? 'new') === l.value}
+              onChange={() => update({ level: l.value })}
+              className="mt-1 accent-brass"
+            />
+            <span className="flex flex-col gap-0.5">
+              <strong className="font-semibold">{l.title}</strong>
+              <span className="text-body-sm text-ink-muted">{l.detail}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <Nav
-        onBack={onBack}
         next={
-          <Button variant={measured ? 'primary' : 'ghost'} size="lg" onClick={onNext}>
-            {measured ? 'Continue' : 'Skip for now'}
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={() => {
+              update({ level: level ?? 'new' })
+              onNext()
+            }}
+          >
+            Continue
           </Button>
         }
-        note={measured ? undefined : 'You can do this any time from Settings.'}
+        note="Keyboard measuring and the timing check come later, the first time a lesson needs them."
       />
     </>
   )

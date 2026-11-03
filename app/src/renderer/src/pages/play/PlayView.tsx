@@ -7,6 +7,7 @@ import { ChordReadout } from '@/components/music/ChordReadout'
 import { Judgement } from '@/components/music/Judgement'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
+import { TimingCheck } from '@/components/setup/TimingCheck'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { InstrumentPicker } from '@/components/shell/InstrumentPicker'
 import { Badge } from '@/components/ui/Badge'
@@ -20,6 +21,7 @@ import type { Take } from '@/engine/take'
 import { keyName, parseKey } from '@/engine/theory/key'
 import { mod12 } from '@/engine/theory/note'
 import { cn } from '@/lib/cn'
+import { pressVirtual } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
@@ -83,15 +85,36 @@ export function PlayView() {
     },
     [index, record, mode, tempo],
   )
-  const player = usePlayer({ exercise, mode, tempo, metronome, run, accompany: item?.accompany, onFinish })
+  // Timing is measured the first time it matters: before the first attempt in tempo mode, never at launch.
+  const timingOffset = useSettings((s) => s.inputOffsetMs)
+  const [timingSkipped, setTimingSkipped] = useState(false)
+  const needsTiming = mode === 'tempo' && timingOffset === undefined && !timingSkipped && device.connected
+  const player = usePlayer({
+    exercise: needsTiming ? undefined : exercise,
+    mode,
+    tempo,
+    metronome,
+    run,
+    accompany: item?.accompany,
+    onFinish,
+  })
   const [laneRef, laneHeight] = useHeight<HTMLDivElement>()
 
   const isLast = index >= exercises.length - 1
   const next = useCallback(() => {
     setDone(undefined)
-    if (isLast) void navigate({ to: '/play/results' })
+    if (isLast && config?.hook) {
+      // The welcome's first tune: keep the take as the opening of the player's film and go back to the welcome.
+      const take = useSession.getState().played[index]?.take
+      if (take)
+        useSettings.getState().update({
+          firstTake: { take, tempo: tempo, title: config.title, at: new Date().toISOString() },
+        })
+      useSettings.getState().update({ welcomeStep: 2 })
+      void navigate({ to: config.returnTo })
+    } else if (isLast) void navigate({ to: '/play/results' })
     else setIndex(index + 1)
-  }, [index, isLast, navigate])
+  }, [index, isLast, navigate, config, tempo])
   const again = useCallback(() => {
     setDone(undefined)
     setRun((r) => r + 1)
@@ -233,6 +256,27 @@ export function PlayView() {
       data-create-tonic={create ? create.tonic : undefined}
       data-create-last={create ? String(player.current === exercise.targets.length - 1) : undefined}
     >
+      {needsTiming && (
+        <div
+          role="dialog"
+          aria-label="Check your timing"
+          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-stage-0/95 p-8"
+        >
+          <div className="flex max-w-[560px] flex-col gap-4">
+            <h2 className="m-0 font-display text-[32px]/[38px] font-medium">One quick timing check</h2>
+            <p className="m-0 text-[16px]/[26px]">
+              Tempo mode checks your timing, so Keyline first measures the small delay on your setup. Press
+              any key on each click. It takes about twenty seconds and you only do it once.
+            </p>
+            <TimingCheck />
+            <div>
+              <Button variant="ghost" onClick={() => setTimingSkipped(true)}>
+                Skip for now
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       <header className="app-drag flex shrink-0 flex-wrap items-center gap-4 pt-1 pr-36">
         <Link to={config.returnTo} className={cn(buttonClass('ghost', 'sm'), 'app-no-drag')}>
           <Icon name="chevronLeft" size={14} /> Leave
@@ -388,6 +432,7 @@ export function PlayView() {
               middleC={middleC}
               labels="active"
               height={150}
+              onKey={device.connected ? undefined : pressVirtual}
             />
 
             <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
