@@ -46,6 +46,20 @@ Theory intro no longer assumes a keyboard, and its live figures can be played by
 connected; About says plainly that Keyline does not check for updates and that installing over it keeps your data; and
 the spelling and voice rules are written down in `docs/06-writing-style.md`.
 
+## Second pass (2026-11-03)
+
+A systematic pass over everything except sound, with a repeatable harness now in `app/e2e/`:
+- **Layout, 24 screens × 3 window sizes (1100, 1440, 1920 px):** no console errors, no horizontal scrolling, no text spilling out
+  of its card, no broken images, no overlapping controls (apart from the two known false alarms listed in `e2e/README.md`).
+- **Click-through:** about 430 clicks across every screen, skipping destructive ones: no error, no crash screen.
+- **Contrast:** the dim grey text (`--color-ink-faint`) was a hair under the 4.5:1 threshold and is lightened; nothing else fails.
+- **Keyboard:** every screen can be tabbed through; text fields now show a clear focus ring (they relied on a border change).
+- **Fixed in this pass:** the glossary's long entry names ("7♭9, 7♯9, 7♯5, 7♭5") no longer wrap over three lines; the Mood Codex
+  keyboards line up across a row; two lint warnings and a leftover `as never` cast in the composer are gone.
+- **Not covered:** anything that has to be heard; Windows and macOS; a real MIDI keyboard; the play view mid-exercise and the
+  results sequence under real play (checked earlier by hand, not by the harness); and screens in states I did not seed
+  (for example a full 24-key map, or a failed audio load).
+
 ## What is solid
 
 - **No console errors or warnings on any of the 23 routes**, on either profile.

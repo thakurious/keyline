@@ -22,7 +22,6 @@ import {
   chordName,
   chordPcs,
   isChordTone,
-  MODES,
   type ModeName,
   parseNumeral,
   voiceLead,
@@ -397,7 +396,7 @@ function composeReel(params: FilmParams, motif: Motif, role: Role, index: number
 }
 
 /** What is wrong with a composed reel, in words. The composer reseeds a reel until this list is empty. */
-export function issues(built: Built, mode: ModeName): string[] {
+export function issues(built: Built): string[] {
   const out: string[] = []
   const tune = [...built.theme].sort((a, b) => a.start - b.start)
   let strong = 0
@@ -446,7 +445,6 @@ export function issues(built: Built, mode: ModeName): string[] {
       parallels++
   }
   if (parallels > 1) out.push('parallel fifths with the bass')
-  void mode
   return out
 }
 
@@ -474,7 +472,7 @@ export function composeFilm(params: FilmParams, title = filmTitle(params.seed)):
   const roles = ARCS[params.mood][params.reels]
   const reels = roles.map((role, index) => {
     let built = composeReel(params, motif, role, index, 0)
-    for (let attempt = 1; attempt < 24 && issues(built, built.reel.mode).length; attempt++)
+    for (let attempt = 1; attempt < 24 && issues(built).length; attempt++)
       built = composeReel(params, motif, role, index, attempt)
     return built.reel
   })
@@ -485,8 +483,7 @@ export function composeFilm(params: FilmParams, title = filmTitle(params.seed)):
 export function attemptsNeeded(params: FilmParams, role: Role, index: number): number {
   const motif = makeMotif(rng(params.seed ^ 0x9e3779b9))
   for (let attempt = 0; attempt < 24; attempt++) {
-    if (!issues(composeReel(params, motif, role, index, attempt), MODES.major as never).length)
-      return attempt + 1
+    if (!issues(composeReel(params, motif, role, index, attempt)).length) return attempt + 1
   }
   return 24
 }
@@ -496,7 +493,7 @@ export function diagnose(params: FilmParams, role: Role, index: number, attempts
   const motif = makeMotif(rng(params.seed ^ 0x9e3779b9))
   return Array.from({ length: attempts }, (_, a) => {
     const built = composeReel(params, motif, role, index, a)
-    return issues(built, built.reel.mode)
+    return issues(built)
   })
 }
 

@@ -34,7 +34,7 @@
   --color-line-control: #646d86;
   --color-ink: #ece6da;
   --color-ink-muted: #a4a8b4;
-  --color-ink-faint: #757b8c;
+  --color-ink-faint: #7c8293;
   --color-brass: #e8ae5c;
   --color-brass-bright: #f4c787;
   --color-on-brass: #1b1206;
@@ -406,3 +406,11 @@
   animation-delay: 0ms !important;
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override every component transition */
+
+/* Text fields, selects and areas show a clear ring when focused from the keyboard, as buttons do. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

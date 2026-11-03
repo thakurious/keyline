@@ -84,7 +84,12 @@ export function Glossary({ q = '' }: { q?: string }) {
                 onClick={() => setSelected(e.id)}
                 className="flex items-baseline gap-2 border-b border-line-soft px-3.5 py-2 text-left last:border-0 hover:bg-stage-100 aria-pressed:bg-stage-200"
               >
-                <span className="font-display text-[17px] text-ink">{e.term}</span>
+                <span
+                  className="min-w-0 max-w-[65%] shrink-0 truncate font-display text-[17px] text-ink"
+                  title={e.term}
+                >
+                  {e.term}
+                </span>
                 {e.reads && <span className="truncate text-body-sm text-ink-muted">{e.reads}</span>}
               </button>
             ))}

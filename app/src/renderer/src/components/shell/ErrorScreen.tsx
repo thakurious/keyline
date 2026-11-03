@@ -24,7 +24,7 @@ export function ErrorScreen({
   error: unknown
   reset?: () => void
   /** Goes to Today through the router; without it the page is reloaded. */
-  onHome?: () => Promise<unknown> | void
+  onHome?: () => Promise<unknown> | undefined
 }) {
   const [copied, setCopied] = useState(false)
   const details = errorDetails(error)

@@ -174,8 +174,12 @@ export function Codex({ entryId }: { entryId?: string }) {
                     {KIND_LABEL[e.kind]}
                   </span>
                 </div>
-                <h3 className="m-0 font-display text-[21px]/[26px] font-medium text-ink">{e.name}</h3>
-                <p className="m-0 font-display text-[15px]/[21px] text-ink-muted italic">{e.feeling}</p>
+                <h3 className="m-0 min-h-[52px] font-display text-[21px]/[26px] font-medium text-ink">
+                  {e.name}
+                </h3>
+                <p className="m-0 min-h-[42px] font-display text-[15px]/[21px] text-ink-muted italic">
+                  {e.feeling}
+                </p>
                 <CardKeys entry={e} />
                 <p className="m-0 line-clamp-3 flex-1 text-[13px]/[19px] text-ink-muted">
                   {open ? e.film : unlockHint(e)}

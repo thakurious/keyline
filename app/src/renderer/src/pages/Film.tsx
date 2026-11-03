@@ -14,7 +14,7 @@ import { FILM_TITLE, REELS } from '@/content/film'
 import { layerSession, themeSession } from '@/content/filmSession'
 import { hookSession } from '@/content/hook'
 import { type ComposedFilm, composeFilm, type FilmParams, isFilmParams } from '@/engine/compose/compose'
-import { MODES, type ModeName } from '@/engine/compose/harmony'
+import type { ModeName } from '@/engine/compose/harmony'
 import {
   composedLanes,
   LAYERS,
