@@ -68,15 +68,18 @@ export function Screening({
   )
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label="Stop the Screening"
-      className="fixed inset-0 z-40 grid cursor-pointer place-items-center bg-[#05060a] p-10 text-center"
-      onClick={onClose}
-      onKeyDown={(e) => e.key === 'Enter' && onClose()}
+      role="dialog"
+      aria-label="The Screening"
+      className="fixed inset-0 z-40 grid place-items-center bg-[#05060a] p-10 text-center"
     >
+      <button
+        type="button"
+        aria-label="Stop the Screening"
+        className="absolute inset-0 cursor-pointer"
+        onClick={onClose}
+      />
       {card === 'credits' ? (
-        <div key="credits" className="kl-rise flex max-w-[640px] flex-col gap-5">
+        <div key="credits" className="kl-rise pointer-events-none relative flex max-w-[640px] flex-col gap-5">
           <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">The end</span>
           <span className="font-display text-[52px]/[58px] font-medium text-ink italic">{FILM_TITLE}</span>
           <p className="m-0 text-[17px]/[28px] text-ink-muted">
@@ -88,7 +91,10 @@ export function Screening({
           </p>
         </div>
       ) : card ? (
-        <div key={card.title} className="kl-rise flex max-w-[680px] flex-col gap-4">
+        <div
+          key={card.title}
+          className="kl-rise pointer-events-none relative flex max-w-[680px] flex-col gap-4"
+        >
           <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">{card.n}</span>
           <span className="font-display text-[56px]/[62px] font-medium text-ink italic">{card.title}</span>
           <p className="m-0 text-[18px]/[28px] text-ink-muted">{card.scene}</p>
