@@ -5,6 +5,8 @@ import {
   type DailyTask,
   type DayStats,
   EMPTY_SNAPSHOT,
+  type FilmProject,
+  type FilmProjectInput,
   type FilmTake,
   type FilmTakeInput,
   type MissionProgress,
@@ -54,6 +56,8 @@ create table if not exists codex_unlock (id text primary key, at text not null, 
 create table if not exists piece (id text primary key, name text not null, source text not null, meta text not null,
   units integer not null, data text not null, best text not null default '{}', created_at text not null,
   played_at text);
+create table if not exists film_project (id text primary key, title text not null, params text not null,
+  created_at text not null);
 create table if not exists film_take (reel text not null, slot text not null, kind text not null, tempo real not null,
   score real not null, notes text not null, raw text, at text not null, primary key (reel, slot, kind));
 `
@@ -311,6 +315,36 @@ export class ProgressStore {
       raw: r.raw === null ? undefined : JSON.parse(String(r.raw)),
       at: String(r.at),
     }))
+  }
+
+  createProject(input: FilmProjectInput, now = new Date()): FilmProject {
+    const id = `f${now.getTime().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`
+    const title = input.title.trim().slice(0, 80) || 'Untitled film'
+    this.run(
+      'insert into film_project (id, title, params, created_at) values (?, ?, ?, ?)',
+      id,
+      title,
+      JSON.stringify(input.params),
+      now.toISOString(),
+    )
+    return { id, title, params: input.params, createdAt: now.toISOString() }
+  }
+
+  projects(): FilmProject[] {
+    return this.all('select * from film_project order by created_at').map((r) => ({
+      id: String(r.id),
+      title: String(r.title),
+      params: JSON.parse(String(r.params)),
+      createdAt: String(r.created_at),
+    }))
+  }
+
+  /** Removes a film and every take kept for its reels. */
+  deleteProject(id: string): void {
+    this.transaction(() => {
+      this.run('delete from film_take where reel like ?', `${id}:%`)
+      this.run('delete from film_project where id = ?', id)
+    })
   }
 
   // ---------------------------------------------------------------- Practice presets
@@ -752,6 +786,7 @@ export class ProgressStore {
     'codex_unlock',
     'piece',
     'film_take',
+    'film_project',
   ]
 
   /**
@@ -759,7 +794,7 @@ export class ProgressStore {
    * than progress. How well each piece has been played is progress, so that is cleared.
    */
   private static PROGRESS_TABLES = ProgressStore.TABLES.filter(
-    (t) => t !== 'practice_preset' && t !== 'piece',
+    (t) => t !== 'practice_preset' && t !== 'piece' && t !== 'film_project',
   )
 
   /** Everything, as plain JSON, for a backup file. */

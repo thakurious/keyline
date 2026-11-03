@@ -242,3 +242,17 @@ export interface FilmTake extends FilmTakeInput {
   kind: 'first' | 'best'
   at: string
 }
+
+/** A film the player made with the composer: only its choices are kept, because the same choices give the same film. */
+export interface FilmProject {
+  id: string
+  title: string
+  /** The composer's choices (genre, mood, key, reels, seed). */
+  params: Record<string, unknown>
+  createdAt: string
+}
+
+export interface FilmProjectInput {
+  title: string
+  params: Record<string, unknown>
+}

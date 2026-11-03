@@ -31,6 +31,9 @@ const bridge: KeylineBridge = {
   film: {
     takes: () => ipcRenderer.invoke('film:takes'),
     save: (take) => ipcRenderer.invoke('film:save', take),
+    projects: () => ipcRenderer.invoke('film:projects'),
+    createProject: (input) => ipcRenderer.invoke('film:createProject', input),
+    deleteProject: (id) => ipcRenderer.invoke('film:deleteProject', id),
   },
   files: {
     saveMidi: (bytes, name) => ipcRenderer.invoke('files:saveMidi', bytes, name),

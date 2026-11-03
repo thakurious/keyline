@@ -340,3 +340,36 @@ describe('the film', () => {
     expect(s.takes()).toHaveLength(2)
   })
 })
+
+describe('generated films', () => {
+  it('keeps a film’s choices and removes the film with its takes', () => {
+    store = new ProgressStore(':memory:')
+    const s = store
+    const film = s.createProject({ title: ' The Silver Road ', params: { genre: 'fantasy', seed: 7 } })
+    expect(film.title).toBe('The Silver Road')
+    s.saveTake({
+      reel: `${film.id}:1`,
+      slot: 'lane:theme',
+      tempo: 80,
+      score: 1,
+      notes: [{ midi: 60, start: 0, dur: 1, velocity: 80 }],
+    })
+    s.saveTake({
+      reel: '1',
+      slot: 'opening',
+      tempo: 72,
+      score: 1,
+      notes: [{ midi: 64, start: 0, dur: 1, velocity: 80 }],
+    })
+    expect(s.projects().map((p) => p.params)).toEqual([{ genre: 'fantasy', seed: 7 }])
+    s.deleteProject(film.id)
+    expect(s.projects()).toHaveLength(0)
+    expect(s.takes().every((t) => t.reel === '1')).toBe(true)
+  })
+  it('keeps films through a reset, since they are the player’s own', () => {
+    store = new ProgressStore(':memory:')
+    store.createProject({ title: 'Mine', params: {} })
+    store.reset()
+    expect(store.projects()).toHaveLength(1)
+  })
+})

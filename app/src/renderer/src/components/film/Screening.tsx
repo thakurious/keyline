@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { audio, type FilmSound } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
-import type { Reel } from '@/content/film'
-import { FILM_TITLE } from '@/content/film'
 
 export interface ScreeningReel {
-  reel: Reel
+  reel: { title: string; scene: string; mood: string }
   sounds: FilmSound[]
 }
 
@@ -22,10 +20,12 @@ const sleep = (ms: number, cancelled: () => boolean) =>
  */
 export function Screening({
   reels,
+  title,
   name,
   onClose,
 }: {
   reels: ScreeningReel[]
+  title: string
   name?: string
   onClose: () => void
 }) {
@@ -81,7 +81,7 @@ export function Screening({
       {card === 'credits' ? (
         <div key="credits" className="kl-rise pointer-events-none relative flex max-w-[640px] flex-col gap-5">
           <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">The end</span>
-          <span className="font-display text-[52px]/[58px] font-medium text-ink italic">{FILM_TITLE}</span>
+          <span className="font-display text-[52px]/[58px] font-medium text-ink italic">{title}</span>
           <p className="m-0 text-[17px]/[28px] text-ink-muted">
             Music performed by {name || 'you'}
             <br />

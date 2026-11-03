@@ -3,6 +3,7 @@ import { RANGES } from '@/audio/ranges'
 import { missionById } from '@/content'
 import type { Reel } from '@/content/film'
 import { writeSmf } from '@/midi/smf'
+import type { ComposedReel } from './compose/compose'
 import type { Exercise } from './exercise'
 import { parseStep } from './generators/progression'
 import { type Take, takeNotes } from './take'
@@ -78,7 +79,13 @@ export function fitToInstrument(notes: FilmNote[], instrument: string): FilmNote
   const mid = (low + high) / 2
   const sorted = notes.map((n) => n.midi).sort((a, b) => a - b)
   const centre = sorted[Math.floor(sorted.length / 2)] as number
-  const shift = Math.round((mid - centre) / 12) * 12
+  let shift = Math.round((mid - centre) / 12) * 12
+  // If centring still leaves a note outside what the instrument can play, move by an octave if that helps.
+  const [floor, ceiling] = card.full
+  const lowest = (sorted[0] as number) + shift
+  const highest = (sorted.at(-1) as number) + shift
+  if (lowest < floor && highest + 12 <= ceiling) shift += 12
+  else if (highest > ceiling && lowest - 12 >= floor) shift -= 12
   return shift ? notes.map((n) => ({ ...n, midi: n.midi + shift })) : notes
 }
 
@@ -174,7 +181,7 @@ export function playedBeats(takes: FilmTake[], reel: string): number {
 export interface ReelLane {
   id: string
   label: string
-  kind: 'opening' | 'pass' | 'layer'
+  kind: 'opening' | 'pass' | 'layer' | 'part'
   /** `played` is the player's own take, `generated` is written by the engine, `empty` has nothing yet, `locked` waits. */
   state: 'played' | 'generated' | 'empty' | 'locked'
   /** The instrument it is heard on now: the one it is written for if earned, else the piano. */
@@ -185,6 +192,8 @@ export interface ReelLane {
   tempo: number
   /** For a locked lane: how to earn the instrument. */
   how?: string
+  /** The player can play this lane themselves, replacing the composed one. */
+  playable?: boolean
 }
 
 interface LaneContext {
@@ -277,7 +286,7 @@ export function soundsLength(sounds: ReturnType<typeof laneSounds>): number {
 const PPQ = 480
 
 /** A reel as a MIDI file with one track for each lane, to drag into a DAW. */
-export function reelToMidi(reel: Reel, lanes: ReelLane[]): Uint8Array | undefined {
+export function reelToMidi(reel: { tempo: number }, lanes: ReelLane[]): Uint8Array | undefined {
   const tracks = lanes
     .filter((l) => l.notes.length)
     .map((l) => ({
@@ -320,4 +329,31 @@ export function cueTakes(reel: Reel, played: (PlayedForFilm | undefined)[]): Fil
     })
   })
   return out
+}
+
+/** The slot a played-over lane of a generated film is kept in. */
+export const laneSlot = (laneId: string) => `lane:${laneId}`
+
+/** The key a generated film's reel is kept under, so its takes stay apart from every other film's. */
+export const reelKey = (filmId: string, reelId: string) => `${filmId}:${reelId}`
+
+/**
+ * The lanes of a composed reel. Generated films are heard with the whole orchestra, as a showcase of what the
+ * instruments sound like; a lane the player has played themselves replaces the composed one.
+ */
+export function composedLanes(reel: ComposedReel, filmId: string, takes: FilmTake[]): ReelLane[] {
+  return reel.lanes.map((lane) => {
+    const take = lane.playable ? takeFor(takes, reelKey(filmId, reel.id), laneSlot(lane.id)) : undefined
+    return {
+      id: lane.id,
+      label: lane.label,
+      kind: 'part',
+      state: take ? 'played' : 'generated',
+      instrument: lane.instrument,
+      wanted: lane.instrument,
+      notes: take ? fitToInstrument(take.notes, lane.instrument) : lane.notes,
+      tempo: take?.tempo ?? reel.tempo,
+      playable: lane.playable,
+    }
+  })
 }

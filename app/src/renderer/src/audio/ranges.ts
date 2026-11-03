@@ -56,6 +56,16 @@ const BASS = r(
 )
 const HARP = r(['C♭1', 'G♭7'], undefined, 'Seven pitch classes at a time, set by the pedals.')
 const STRINGS = r(['E1', 'A7'], ['C2', 'E6'], 'Basses to violins: the widest section in the orchestra.')
+const CELESTA = r(
+  ['C4', 'C8'],
+  ['C5', 'E7'],
+  'Sounds an octave above its written pitch: a bright, glassy top line.',
+)
+const GLOCKENSPIEL = r(
+  ['G5', 'C8'],
+  ['C6', 'G7'],
+  'Sounds two octaves above written; it rings, so keep the notes sparse.',
+)
 const CHOIR = r(['E2', 'C6'], ['G2', 'A5'], 'Bass to soprano, four voices.')
 
 /** Range cards by instrument id. Pianos, organs, percussion and world instruments have none. */
@@ -96,4 +106,6 @@ export const RANGES: Record<string, RangeCard> = {
   'strings-trem': STRINGS,
   'strings-spic': STRINGS,
   choir: CHOIR,
+  celesta: CELESTA,
+  glockenspiel: GLOCKENSPIEL,
 }

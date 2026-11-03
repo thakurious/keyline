@@ -1,5 +1,7 @@
 import type {
   DailyTask,
+  FilmProject,
+  FilmProjectInput,
   FilmTake,
   FilmTakeInput,
   Outcome,
@@ -44,6 +46,10 @@ export interface FilmBridge {
   takes(): Promise<FilmTake[]>
   /** Keeps a take and returns all of them. */
   save(take: FilmTakeInput): Promise<FilmTake[]>
+  projects(): Promise<FilmProject[]>
+  createProject(input: FilmProjectInput): Promise<{ project: FilmProject; projects: FilmProject[] }>
+  /** Removes a film and its takes; returns what is left. */
+  deleteProject(id: string): Promise<{ projects: FilmProject[]; takes: FilmTake[] }>
 }
 
 /** Files the player saves, through the system's dialogs in the main process. */

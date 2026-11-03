@@ -1,7 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import type { DailyTask, FilmTakeInput, PieceInput, SessionRecord } from '../../shared/progress'
+import type {
+  DailyTask,
+  FilmProjectInput,
+  FilmTakeInput,
+  PieceInput,
+  SessionRecord,
+} from '../../shared/progress'
 import { ProgressStore } from './store'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -31,10 +37,25 @@ export function registerProgress(): ProgressStore {
 
   ipcMain.handle('film:takes', () => store.takes())
 
+  ipcMain.handle('film:projects', () => store.projects())
+
+  ipcMain.handle('film:createProject', (_e, input: FilmProjectInput) => {
+    if (!input || typeof input.title !== 'string' || typeof input.params !== 'object' || !input.params)
+      throw new Error('Not a film')
+    const project = store.createProject(input)
+    return { project, projects: store.projects() }
+  })
+
+  ipcMain.handle('film:deleteProject', (_e, id: unknown) => {
+    if (typeof id !== 'string' || !/^f[\w]{1,30}$/.test(id)) throw new Error('Expected a film id')
+    store.deleteProject(id)
+    return { projects: store.projects(), takes: store.takes() }
+  })
+
   ipcMain.handle('film:save', (_e, take: FilmTakeInput) => {
     if (
       !take ||
-      !/^[\w-]{1,8}$/.test(String(take.reel)) ||
+      !/^[\w:-]{1,32}$/.test(String(take.reel)) ||
       !/^[\w:-]{1,40}$/.test(String(take.slot)) ||
       !Array.isArray(take.notes) ||
       take.notes.length > 5000 ||

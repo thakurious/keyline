@@ -614,6 +614,50 @@ Playwright run.
 
 ---
 
+## 7d. H: Generated films (2026-11-03)
+
+**Goal.** More than one film, including films made on the spot in a genre the player picks, that sound composed and not
+random. The rule that makes this possible: **the generator never invents music freely**. It recombines human-written
+ingredients under rules, and a quality gate rejects what breaks them.
+
+**Built for Fantasy.**
+- *Films as data.* A film is a title and a set of choices (genre, mood, key, number of reels, seed), stored in
+  `film_project`; its reels are composed from them each time, so the same choices always give the same film. Takes for a
+  generated film are kept under `<filmId>:<reel>`, apart from every other film's. Films survive a progress reset (they are
+  the player's own), and deleting one deletes its takes.
+- *The style card* (`engine/compose/fantasy.ts`), written by hand: three moods (Wonder, Adventure, Dark), the shape of the
+  film (an arc of Intro, Journey, Wonder, Peril and Triumph reels for three, four or five reels), the scale of each kind of
+  reel (major, Lydian, Dorian, minor), four-bar chord loops with modal colour (bVII, II) and the cadences that end a
+  section, bar rhythms, theme outlines, an instrument palette for each kind of reel, and banks of titles and scenes.
+- *One theme for the whole film.* A `Motif` (outline, rhythm, answer and where it starts) is fixed by the film's seed, and
+  every reel writes the tune from it over its own chords and scale, so the audience hears the same tune in the wonder reel
+  and, darker, in the peril reel.
+- *How the tune is written* (`engine/compose/melody.ts`): a shaped outline over two bars, answered, then a long note to land
+  on; strong beats are moved to the nearest chord tone; no wide leaps; no note four times in a row; a development section
+  carries the motif up the scale; a return restates it. Each new section starts within a sixth of where the last ended.
+- *The arrangement* (`engine/compose/compose.ts`): voice-led string or choir pad, a root-and-fifth or pulsing bass, harp
+  arpeggios, celesta sparkle, horns, driving spiccato strings, brass and timpani, added as the reel gets fuller, through
+  the earned-or-not orchestra of the Orchestra page. Where the tune and bass would run in parallel fifths the bass goes to
+  first inversion.
+- *The quality gate.* A reel is checked (at least 85% chord tones on strong beats, no leap over an octave inside a key, the
+  tune inside its instrument's range and ending on the home chord, no parallel fifths with the bass) and, if it fails,
+  composed again from the next sub-seed, up to 24 times. Tests compose 120 films of five reels (3 moods × 40 seeds) and
+  require every reel to pass, and that on average fewer than 2.5 reseeds are needed (it is about one).
+- *The page.* A film switcher, a **New film** panel (genre, mood, key, reels, a title or one made for you, "Surprise me"),
+  **Another film like this**, **Delete this film**, the same reel and lane display, MIDI and WAV export and the
+  Screening. **Play the theme** runs the composed tune as a wait-mode session with the harmony under it, and the take
+  replaces the composed theme. Generated films are heard with the whole orchestra, including instruments not yet earned.
+- *Also added:* range cards for the celesta and glockenspiel; `fitToInstrument` now also keeps a part inside the
+  instrument's full range.
+
+**Not done, and not checked.** Nobody has *listened* to these films: the rules make them structurally sound (harmony,
+voice-leading, form, a returning theme), not necessarily beautiful, and the style card's taste needs a player's ear.
+Only 4/4 and only Fantasy so far. While you play the theme yourself the backing sounds on your own instrument at a
+fixed level, not the film's instruments. There is no way yet to play lanes other than the theme, to edit the chords,
+or to ask Claude to choose structure. More genres need more style cards.
+
+---
+
 ## 8. Supporting items (smaller, build alongside)
 
 - **Welcome-back session.** After a gap, offer a 3-minute review instead of the full due list.
@@ -634,6 +678,7 @@ Playwright run.
 | M2b | F-C | Every unlock type animates (instruments, codex, achievements, Key Map) |
 | M4b | F-D, F-E | Home, learning and polish animations in; video review passes |
 | M3b | G1–G4 | The intervals and scales callouts are playable with a MIDI keyboard; coverage count reported |
+| M6 | H | Generated Fantasy films pass the gate, and the player has listened to them |
 | M5 | Welcome-back, mutation drills | Retention review (see §10) |
 
 Each milestone ends with the usual checks (`pnpm lint`, `typecheck`, `test`, `build`) and a Playwright run of the new

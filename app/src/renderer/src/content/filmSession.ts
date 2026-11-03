@@ -1,5 +1,15 @@
 import type { FilmTake } from '@shared/progress'
-import { generateLayer, LAYERS, type LayerDef, playedBeats, reelPasses, takeFor } from '@/engine/film'
+import type { ComposedReel } from '@/engine/compose/compose'
+import {
+  generateLayer,
+  LAYERS,
+  type LayerDef,
+  laneSlot,
+  playedBeats,
+  reelKey,
+  reelPasses,
+  takeFor,
+} from '@/engine/film'
 import type { PassageNote } from '@/engine/generators/spec'
 import type { SessionConfig } from '@/stores/session'
 import type { Reel } from './film'
@@ -44,6 +54,36 @@ export function layerSession(reel: Reel, layer: LayerDef['id'], takes: FilmTake[
           tempo: reel.tempo,
         },
         instruction: `${def.adds} Play each part as it reaches the line; what you have already played in this reel sounds underneath.`,
+        accompany: true,
+      },
+    ],
+  }
+}
+
+/**
+ * "Play the theme yourself" in a generated film: the composed tune is the part to play, with the rest of the reel
+ * sounding underneath, and the take replaces the composed theme.
+ */
+export function themeSession(filmId: string, reel: ComposedReel): SessionConfig {
+  const theme = reel.lanes.find((l) => l.id === 'theme')
+  const notes: PassageNote[] = (theme?.notes ?? []).map((n) => ({ midi: n.midi, start: n.start, dur: n.dur }))
+  const ghosts: PassageNote[] = reel.lanes
+    .filter((l) => l.id !== 'theme' && l.id !== 'double' && l.id !== 'harp' && l.id !== 'ostinato')
+    .flatMap((l) => l.notes.map((n) => ({ midi: n.midi, start: n.start, dur: n.dur })))
+  return {
+    title: `The theme: ${reel.title}`,
+    subtitle: 'Your film',
+    mode: 'wait',
+    allowTempo: false,
+    kind: 'practice',
+    returnTo: '/film',
+    film: { reel: reelKey(filmId, reel.id), slot: laneSlot('theme') },
+    hints: 'all',
+    items: [
+      {
+        spec: { kind: 'passage', title: 'The theme', notes, ghosts, beatsPerBar: 4, tempo: reel.tempo },
+        instruction:
+          'Play the theme as it reaches the line. The harmony and the bass sound underneath as you go.',
         accompany: true,
       },
     ],

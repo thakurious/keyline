@@ -1,18 +1,22 @@
 import { territoryCount } from '@shared/territory'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { isUnlocked, unlockStatus } from '@/audio/unlocks'
 import { LaneRoll } from '@/components/film/LaneRoll'
+import { NewFilm } from '@/components/film/NewFilm'
 import { Screening } from '@/components/film/Screening'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/Panel'
-import { FILM_TITLE, REELS, type Reel } from '@/content/film'
-import { layerSession } from '@/content/filmSession'
+import { FILM_TITLE, REELS } from '@/content/film'
+import { layerSession, themeSession } from '@/content/filmSession'
 import { hookSession } from '@/content/hook'
+import { type ComposedFilm, composeFilm, type FilmParams } from '@/engine/compose/compose'
+import { MODES, type ModeName } from '@/engine/compose/harmony'
 import {
+  composedLanes,
   LAYERS,
   laneSounds,
   playedBeats,
@@ -22,7 +26,6 @@ import {
   soundsLength,
   takeFor,
 } from '@/engine/film'
-import { localDate } from '@/lib/dates'
 import { useFilm } from '@/stores/film'
 import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
@@ -36,68 +39,156 @@ const STATE_LABEL: Record<ReelLane['state'], string> = {
   locked: 'Locked',
 }
 
+const CAMPAIGN = 'campaign'
+
+/** What the page shows of a reel, whichever film it belongs to. */
+interface ReelView {
+  id: string
+  title: string
+  scene: string
+  mood: string
+  tempo: number
+  lanes: ReelLane[]
+  hasMusic: boolean
+  locked?: boolean
+  /** The reel's key and chords, for a generated film. */
+  detail?: string
+  cue?: string
+}
+
+const MODE_LABEL: Record<ModeName, string> = {
+  major: 'major',
+  lydian: 'Lydian',
+  dorian: 'Dorian',
+  aeolian: 'minor',
+}
+
 export function Film() {
   const navigate = useNavigate()
   const takes = useFilm((s) => s.takes)
+  const projects = useFilm((s) => s.projects)
   const snapshot = useProgress((s) => s.snapshot)
   const name = useSettings((s) => s.playerName)
   const calibration = useSettings((s) => s.calibration)
-  const [selected, setSelected] = useState('1')
+  const filmId = useFilm((s) => s.filmId)
+  const selected = useFilm((s) => s.reelId)
+  const show = useFilm((s) => s.show)
   const [playing, setPlaying] = useState<string>()
   const [screening, setScreening] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [note, setNote] = useState<string>()
   const stop = useRef<() => void>(() => {})
   useEffect(() => () => audio.stopSounds(), [])
 
+  const project = projects.find((p) => p.id === filmId)
+  const composed: ComposedFilm | undefined = useMemo(
+    () => (project ? composeFilm(project.params as unknown as FilmParams, project.title) : undefined),
+    [project],
+  )
+
   const open = (id: string) => isUnlocked(id, snapshot)
   const how = (id: string) => unlockStatus(id, snapshot).how
   const claimedAll = territoryCount(snapshot.skills) >= 24
-  const reels = REELS.map((reel) => {
-    const lanes = reelLanes(reel, { takes, open, how })
-    const hasMusic = reel.cue ? lanes.some((l) => l.kind !== 'layer' && l.state === 'played') : claimedAll
-    return { reel, lanes, hasMusic, locked: reel.id === 'M' && !claimedAll }
-  })
-  const current = reels.find((r) => r.reel.id === selected) ?? (reels[0] as (typeof reels)[number])
-  const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
-  const played = reels.filter((r) => r.reel.id !== 'M' && r.hasMusic).length
-  const screenable = reels
-    .filter((r) => r.hasMusic)
-    .map((r) => ({ reel: r.reel, sounds: laneSounds(r.lanes) }))
+  const title = composed?.title ?? FILM_TITLE
 
-  const toggle = async (id: string, lanes: ReelLane[]) => {
+  const reels: ReelView[] = composed
+    ? composed.reels.map((r) => {
+        const lanes = composedLanes(r, filmId, takes)
+        return {
+          id: r.id,
+          title: r.title,
+          scene: r.scene,
+          mood: r.role,
+          tempo: r.tempo,
+          lanes,
+          hasMusic: true,
+          detail: `${MODE_LABEL[r.mode]} · ${r.tempo} BPM · ${r.chords.slice(0, 8).join(' ')}${r.chords.length > 8 ? ' …' : ''}`,
+        }
+      })
+    : REELS.map((reel) => {
+        const lanes = reelLanes(reel, { takes, open, how })
+        const hasMusic = reel.cue ? lanes.some((l) => l.kind !== 'layer' && l.state === 'played') : claimedAll
+        return {
+          id: reel.id,
+          title: reel.title,
+          scene: reel.scene,
+          mood: reel.mood,
+          tempo: reel.tempo,
+          lanes,
+          hasMusic,
+          locked: reel.id === 'M' && !claimedAll,
+          cue: reel.cue,
+        }
+      })
+  const current = reels.find((r) => r.id === selected) ?? (reels[0] as ReelView)
+  const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
+  const played = reels.filter((r) => r.id !== 'M' && r.hasMusic).length
+  const screenable = reels.filter((r) => r.hasMusic).map((r) => ({ reel: r, sounds: laneSounds(r.lanes) }))
+  const playKey = `${filmId}:${current.id}`
+
+  const switchFilm = (id: string) => {
     stop.current()
-    if (playing === id) return setPlaying(undefined)
-    const sounds = laneSounds(lanes)
-    setPlaying(id)
-    const run = await audio.playSounds(sounds)
-    stop.current = () => run.stop()
-    window.setTimeout(() => setPlaying((p) => (p === id ? undefined : p)), run.seconds * 1000)
+    audio.stopSounds()
+    setPlaying(undefined)
+    show(id)
+    setNote(undefined)
+    setCreating(false)
   }
 
-  const exportMidi = async (reel: Reel, lanes: ReelLane[]) => {
-    const bytes = reelToMidi(reel, lanes)
+  const toggle = async (key: string, lanes: ReelLane[]) => {
+    stop.current()
+    if (playing === key) return setPlaying(undefined)
+    setPlaying(key)
+    const run = await audio.playSounds(laneSounds(lanes))
+    stop.current = () => run.stop()
+    window.setTimeout(() => setPlaying((p) => (p === key ? undefined : p)), run.seconds * 1000)
+  }
+
+  const fileName = `${title} reel ${current.id} ${current.title}`
+  const exportMidi = async () => {
+    const bytes = reelToMidi(current, current.lanes)
     if (!bytes) return
-    const r = await window.keyline?.files.saveMidi(bytes, `${FILM_TITLE} reel ${reel.id} ${reel.title}`)
+    const r = await window.keyline?.files.saveMidi(bytes, fileName)
     if (r?.saved) setNote(`Saved ${r.path}`)
   }
-  const exportAudio = async (reel: Reel, lanes: ReelLane[]) => {
+  const exportAudio = async () => {
     setNote('Rendering the reel…')
     try {
-      const bytes = await audio.renderSounds(laneSounds(lanes))
-      const r = await window.keyline?.files.saveAudio(bytes, `${FILM_TITLE} reel ${reel.id} ${reel.title}`)
+      const bytes = await audio.renderSounds(laneSounds(current.lanes))
+      const r = await window.keyline?.files.saveAudio(bytes, fileName)
       setNote(r?.saved ? `Saved ${r.path}` : undefined)
     } catch {
       setNote('The reel could not be rendered.')
     }
   }
 
-  const addLayer = (reel: Reel, layer: (typeof LAYERS)[number]['id']) => {
-    useSession.getState().start(layerSession(reel, layer, takes), range)
+  const playSession = (config: Parameters<ReturnType<typeof useSession.getState>['start']>[0]) => {
+    useSession.getState().start(config, range)
     void navigate({ to: '/play' })
   }
-  const playOpeningAgain = () => {
-    useSession.getState().start({ ...hookSession(), returnTo: '/film' }, range)
-    void navigate({ to: '/play' })
+
+  const compose = async (c: { title: string; mood: string; tonic: number; reels: number; seed: number }) => {
+    const created = await useFilm.getState().createProject({
+      title: c.title,
+      params: { genre: 'fantasy', mood: c.mood, tonic: c.tonic, reels: c.reels, seed: c.seed },
+    })
+    if (created) switchFilm(created.id)
+  }
+  const another = async () => {
+    if (!project) return
+    const p = project.params as unknown as FilmParams
+    await compose({
+      title: '',
+      mood: p.mood,
+      tonic: p.tonic,
+      reels: p.reels,
+      seed: Math.floor(Math.random() * 1_000_000) + 1,
+    })
+  }
+  const remove = async () => {
+    if (!project) return
+    switchFilm(CAMPAIGN)
+    await useFilm.getState().deleteProject(project.id)
   }
 
   const first = takeFor(takes, '1', 'opening', 'first')
@@ -118,17 +209,41 @@ export function Film() {
     ])
   }
   const pct = (score: number) => `${Math.round(score * 100)}%`
-
-  const length = playedBeats(takes, current.reel.id)
-  const sounds = laneSounds(current.lanes)
-  const seconds = soundsLength(sounds)
+  const length = playedBeats(takes, current.id)
+  const seconds = soundsLength(laneSounds(current.lanes))
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-12">
       <PageHeader
-        title={FILM_TITLE}
-        intro={`Your film, scored one reel at a time with your own playing. Each Cue you clear fills a reel; instruments you earn add layers. ${played} of 5 reels have music so far.`}
+        title={title}
+        intro={
+          composed
+            ? `A fantasy film in the ${composed.params.mood} mood, ${composed.reels.length} reels long, composed from a recipe: the same choices always give the same film. Play any theme yourself to put your own playing in it.`
+            : `Your film, scored one reel at a time with your own playing. Each Cue you clear fills a reel; instruments you earn add layers. ${played} of 5 reels have music so far.`
+        }
       />
+
+      <div className="flex flex-wrap items-center gap-2">
+        {[{ id: CAMPAIGN, label: FILM_TITLE }, ...projects.map((p) => ({ id: p.id, label: p.title }))].map(
+          (f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => switchFilm(f.id)}
+              aria-pressed={filmId === f.id}
+              className={`rounded-full border px-4 py-1.5 text-body-sm ${filmId === f.id ? 'border-brass/60 bg-brass/8 text-ink' : 'border-line text-ink-muted'}`}
+            >
+              {f.label}
+            </button>
+          ),
+        )}
+        <Button size="sm" onClick={() => setCreating(true)}>
+          New film
+        </Button>
+      </div>
+
+      {creating && <NewFilm onCancel={() => setCreating(false)} onCreate={(c) => void compose(c)} />}
+
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="primary"
@@ -141,32 +256,43 @@ export function Film() {
         <span className="text-body-sm text-ink-muted">
           Every reel in turn, with title cards and credits. Escape stops it.
         </span>
+        {composed && (
+          <>
+            <Button size="sm" onClick={() => void another()}>
+              Another film like this
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => void remove()}>
+              Delete this film
+            </Button>
+          </>
+        )}
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
-        {reels.map(({ reel, lanes, hasMusic, locked }) => (
+        {reels.map((r) => (
           <button
-            key={reel.id}
+            key={r.id}
             type="button"
-            onClick={() => setSelected(reel.id)}
-            aria-pressed={selected === reel.id}
-            className={`flex flex-col gap-1 rounded-md border p-4 text-left ${selected === reel.id ? 'border-brass/60 bg-brass/8' : 'border-line bg-stage-100'} ${locked ? 'opacity-70' : ''}`}
+            onClick={() => show(filmId, r.id)}
+            aria-pressed={selected === r.id}
+            className={`flex flex-col gap-1 rounded-md border p-4 text-left ${selected === r.id ? 'border-brass/60 bg-brass/8' : 'border-line bg-stage-100'} ${r.locked ? 'opacity-70' : ''}`}
           >
-            <span className="font-mono text-[12px] text-ink-muted">Reel {reel.id}</span>
-            <span className="font-display text-[20px]/6 font-medium">{reel.title}</span>
+            <span className="font-mono text-[12px] text-ink-muted">Reel {r.id}</span>
+            <span className="font-display text-[20px]/6 font-medium">{r.title}</span>
             <span className="text-body-sm text-ink-muted">
-              {locked
+              {r.locked
                 ? 'Claim all 24 keys to open'
-                : hasMusic
-                  ? `${lanes.filter((l) => l.state === 'played' || l.state === 'generated').length} of ${lanes.length} lanes`
+                : r.hasMusic
+                  ? `${r.lanes.filter((l) => l.state === 'played' || l.state === 'generated').length} of ${r.lanes.length} lanes`
                   : 'Waiting for the Cue'}
             </span>
           </button>
         ))}
       </div>
 
-      <Panel eyebrow={`Reel ${current.reel.id} · ${current.reel.mood}`} title={current.reel.title}>
-        <p className="m-0 font-display text-[19px] text-ink-muted italic">{current.reel.scene}</p>
+      <Panel eyebrow={`Reel ${current.id} · ${current.mood}`} title={current.title}>
+        <p className="m-0 font-display text-[19px] text-ink-muted italic">{current.scene}</p>
+        {current.detail && <p className="m-0 font-mono text-[13px] text-ink-muted">{current.detail}</p>}
         {current.locked ? (
           <p className="m-0 text-ink-muted">
             This reel opens when every key on the Key Map is claimed.{' '}
@@ -177,11 +303,11 @@ export function Film() {
         ) : !current.hasMusic ? (
           <p className="m-0 text-ink-muted">
             This reel is empty until you clear its Cue
-            {current.reel.cue && (
+            {current.cue && (
               <>
                 :{' '}
-                <Link to="/mission/$missionId" params={{ missionId: current.reel.cue }} className="text-sky">
-                  {current.reel.title}
+                <Link to="/mission/$missionId" params={{ missionId: current.cue }} className="text-sky">
+                  {current.title}
                 </Link>
               </>
             )}
@@ -192,15 +318,15 @@ export function Film() {
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 variant="primary"
-                icon={playing === current.reel.id ? 'pause' : 'play'}
-                onClick={() => void toggle(current.reel.id, current.lanes)}
+                icon={playing === playKey ? 'pause' : 'play'}
+                onClick={() => void toggle(playKey, current.lanes)}
               >
-                {playing === current.reel.id ? 'Stop' : 'Play the reel'}
+                {playing === playKey ? 'Stop' : 'Play the reel'}
               </Button>
-              <Button size="sm" icon="download" onClick={() => void exportMidi(current.reel, current.lanes)}>
+              <Button size="sm" icon="download" onClick={() => void exportMidi()}>
                 MIDI
               </Button>
-              <Button size="sm" icon="download" onClick={() => void exportAudio(current.reel, current.lanes)}>
+              <Button size="sm" icon="download" onClick={() => void exportAudio()}>
                 Audio (WAV)
               </Button>
               <span className="text-body-sm text-ink-muted">{Math.round(seconds)} seconds</span>
@@ -210,6 +336,7 @@ export function Film() {
               {current.lanes.map((lane) => {
                 const layer = LAYERS.find((l) => `layer:${l.id}` === lane.id)
                 const label = INSTRUMENTS.find((i) => i.id === lane.instrument)?.label ?? lane.instrument
+                const part = composed?.reels.find((r) => r.id === current.id)
                 return (
                   <li key={lane.id} className="grid grid-cols-[200px_1fr_auto] items-center gap-4">
                     <div className="flex flex-col gap-0.5">
@@ -220,14 +347,36 @@ export function Film() {
                     </div>
                     <LaneRoll
                       notes={lane.notes}
-                      beats={Math.max(length, 16)}
+                      beats={Math.max(
+                        length,
+                        current.tempo
+                          ? lane.notes.reduce((m, n) => Math.max(m, n.start + n.dur), 0) || 16
+                          : 16,
+                        16,
+                      )}
                       tone={lane.kind === 'layer' ? 'var(--color-brass)' : 'var(--color-sky)'}
                     />
                     <div className="flex gap-2">
                       {lane.state === 'locked' && <Badge>Locked</Badge>}
                       {layer && lane.state !== 'locked' && (
-                        <Button size="sm" onClick={() => addLayer(current.reel, layer.id)}>
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            playSession(
+                              layerSession(
+                                REELS.find((r) => r.id === current.id) as (typeof REELS)[number],
+                                layer.id,
+                                takes,
+                              ),
+                            )
+                          }
+                        >
                           {lane.state === 'played' ? 'Play it again' : 'Play it yourself'}
+                        </Button>
+                      )}
+                      {lane.playable && part && composed && project && (
+                        <Button size="sm" onClick={() => playSession(themeSession(project.id, part))}>
+                          {lane.state === 'played' ? 'Play it again' : 'Play the theme'}
                         </Button>
                       )}
                     </div>
@@ -239,7 +388,7 @@ export function Film() {
         )}
       </Panel>
 
-      {first && best && selected === '1' && (
+      {!composed && first && best && selected === '1' && (
         <Panel eyebrow="Then and now" title="Your opening, first and latest">
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex flex-col gap-2">
@@ -258,17 +407,20 @@ export function Film() {
                 Hear your best take
               </Button>
             </div>
-            <Button size="sm" onClick={playOpeningAgain}>
+            <Button size="sm" onClick={() => playSession({ ...hookSession(), returnTo: '/film' })}>
               Play the opening again
             </Button>
           </div>
         </Panel>
       )}
 
-      {screening && <Screening reels={screenable} name={name} onClose={() => setScreening(false)} />}
+      {screening && (
+        <Screening reels={screenable} title={title} name={name} onClose={() => setScreening(false)} />
+      )}
       <p className="m-0 text-body-sm text-ink-faint">
-        Instruments played here are the ones you have earned; a part waits on the piano until its instrument
-        is yours. {localDate()}
+        {composed
+          ? 'Generated films are heard with the whole orchestra, so you can hear what the instruments you have yet to earn will sound like.'
+          : 'Instruments played here are the ones you have earned; a part waits on the piano until its instrument is yours.'}
       </p>
     </div>
   )
