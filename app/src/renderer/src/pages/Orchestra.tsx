@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
+import credits from '@/audio/credits.json'
 import { INSTRUMENTS, type InstrumentDef } from '@/audio/instruments'
 import { hearInstrument } from '@/audio/preview'
+import { RANGES } from '@/audio/ranges'
 import { newInstruments, unlockStatus } from '@/audio/unlocks'
+import { RangeBar } from '@/components/game/RangeBar'
+import { StudioPanel } from '@/components/game/StudioPanel'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -87,6 +91,7 @@ export function Orchestra() {
         showValue
         valueText={`${owned} / ${INSTRUMENTS.length}`}
       />
+      <StudioPanel snapshot={snapshot} />
       {FAMILIES.map(({ family, title, blurb }) => {
         const list = INSTRUMENTS.filter((i) => i.family === family)
         if (!list.length) return null
@@ -135,6 +140,7 @@ export function Orchestra() {
                         <Icon name="lock" size={16} className="text-ink-faint" />
                       )}
                     </div>
+                    {RANGES[inst.id] && <RangeBar card={RANGES[inst.id] as (typeof RANGES)[string]} />}
                     {st.unlocked ? (
                       <div className="flex gap-2">
                         <Button size="sm" icon="volume" onClick={() => hear(inst.id)}>
@@ -167,6 +173,17 @@ export function Orchestra() {
           </section>
         )
       })}
+      <section className="flex flex-col gap-2">
+        <h2 className="m-0 text-heading font-semibold text-ink">Sound credits</h2>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0 text-body-sm text-ink-muted">
+          {credits.map((c) => (
+            <li key={c.id}>
+              <strong className="font-semibold text-ink">{c.name}</strong> by {c.author} ({c.licence}):{' '}
+              {c.covers}. {c.note}
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }

@@ -8,6 +8,7 @@ export function MidiAudioBridge() {
   const instrument = useSettings((s) => s.instrument)
   const volume = useSettings((s) => s.volume)
   const metronomeVolume = useSettings((s) => s.metronomeVolume)
+  const studio = useSettings((s) => s.studio)
 
   useEffect(() => {
     void startMidi()
@@ -16,6 +17,10 @@ export function MidiAudioBridge() {
   useEffect(() => {
     void audio.setInstrument(instrument)
   }, [instrument])
+
+  useEffect(() => {
+    audio.setStudio(studio.room, studio.mic)
+  }, [studio.room, studio.mic])
 
   useEffect(() => {
     audio.setVolume(volume, metronomeVolume)

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "salamander",
+    "name": "Salamander Grand Piano",
+    "author": "Alexander Holm",
+    "licence": "CC BY 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "covers": "Piano",
+    "note": "Hosted by the Tone.js project."
+  },
+  {
+    "id": "tonejs",
+    "name": "tonejs-instruments",
+    "author": "Nicholas Brosowsky",
+    "licence": "CC BY 3.0",
+    "url": "https://github.com/nbrosowsky/tonejs-instruments",
+    "covers": "Violin, cello, contrabass, flute, clarinet, French horn, trumpet and harp",
+    "note": "Assembled from public domain recordings and edited for consistency. Keyline plays the samples unchanged."
+  },
+  {
+    "id": "vsco2",
+    "name": "VSCO 2 Community Edition",
+    "author": "Versilian Studios",
+    "licence": "CC0 1.0",
+    "url": "https://github.com/sgossner/VSCO-2-CE",
+    "covers": "String sections, pizzicato, tremolo and spiccato strings, piccolo, flute, oboe, clarinet, bassoon, horn, trumpet with mutes, trombone, tuba, harp, timpani, glockenspiel, xylophone, marimba, tubular bells, pipe organ and upright pianos",
+    "note": "Keyline trims, levels and compresses these recordings to mono Opus (app/scripts/build-packs.mjs), so they are not the original files."
+  },
+  {
+    "id": "vcsl",
+    "name": "Versilian Community Sample Library (VCSL)",
+    "author": "Versilian Studios",
+    "licence": "CC0 1.0",
+    "url": "https://github.com/sgossner/VCSL",
+    "covers": "Steinway B and Kawai grands, Yamaha and Knight uprights, three harpsichords, church and Renaissance organs, concert and folk harps, dan tranh, psaltery, strumstick, kalimba, tenor saxophone, recorders, ocarina, harmonica, vibraphone, balafon, marimba, hand chimes, tubular glockenspiel and wine glasses",
+    "note": "Converted the same way as VSCO 2 CE."
+  },
+  {
+    "id": "stand-ins",
+    "name": "Celesta and Choir",
+    "author": "Keyline",
+    "licence": "Stand-ins",
+    "url": "",
+    "covers": "Celesta and Choir",
+    "note": "Blends of the sounds above. A real celesta and choir are still to be sourced."
+  }
+]

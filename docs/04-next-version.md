@@ -156,6 +156,18 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   skills. Ten are free from the start. The Orchestra page (sidebar, Library) lists them by family with a Hear button, a
   Use button, and how to earn what is locked. Settings only offers unlocked instruments. Still to do: a celebration when
   one unlocks, range cards, articulation unlocks tied to skills, and Studio upgrades (B5b, B6).
+- B5b, B6 and B7 (done 2026-11-03): **range cards, the Studio and sound credits.** Instruments of the strings, winds,
+  brass, harp and choir show a range bar on the Orchestra page (full range faint, comfortable range bright, one line of
+  advice), from the table in the Instrument Ranges chapter (`audio/ranges.ts`, tested against the instrument list).
+  The **Studio** panel sells four rooms (dry, studio, hall, cathedral) and three microphone positions (close, stage,
+  balcony) for **Studio credit**: two per star on a Cue, never bought, derived from progress so nothing extra is stored
+  (`audio/studio.ts`). The engine runs the instruments through a tone filter, then dry and through a generated-reverb
+  room (`setStudio` in `audio/engine.ts`). **Sound credits** are one file, `audio/credits.json`; the Orchestra page
+  reads it and `pnpm credits` writes `resources/CREDITS.md` from it. Checked in the running app (credit shown, a room
+  bought and chosen); the reverb has not been listened to. Still open from B: B3 (no celesta or choir exists in the
+  local sample sources, so the stand-ins stay and are labelled as such), B4 (an articulation picker; articulations are
+  separate instruments for now), skill-group and quest unlocks beyond what B5a has, expressive modes, and the pack
+  manager (B2, not needed while the packs are bundled).
 - B2: Pack manager in the main process (download, verify, cache, fall back) and a loader in `audio/instruments.ts`.
 - B3: Replace the celesta and choir stand-ins; add harp, oboe, bassoon, trombone, tuba, timpani, glockenspiel,
   organ and the string sections. Check each against its range card.

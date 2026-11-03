@@ -8,6 +8,7 @@ import {
   velocityGain,
   zoneFor,
 } from './instruments'
+import { micById, roomById } from './studio'
 
 interface AudioState {
   instrumentId?: string
@@ -30,6 +31,17 @@ interface LoadedSample extends SampleRef {
 
 const SAMPLE_URL = 'keyline-asset://'
 
+/** A room's reverb tail: stereo noise that dies away over `seconds`. */
+function impulse(ctx: BaseAudioContext, seconds: number, decay: number): AudioBuffer {
+  const length = Math.floor(ctx.sampleRate * seconds)
+  const buffer = ctx.createBuffer(2, length, ctx.sampleRate)
+  for (let channel = 0; channel < 2; channel++) {
+    const data = buffer.getChannelData(channel)
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** decay
+  }
+  return buffer
+}
+
 /**
  * Keyline's sampler. One AudioContext, one instrument at a time, low-latency settings.
  * Notes pick the nearest recorded sample and re-pitch it.
@@ -40,6 +52,12 @@ class AudioEngine {
   private instBus?: GainNode
   private clickBus?: GainNode
   private uiBus?: GainNode
+  // The studio: the instruments pass through a tone filter, then straight on (dry) and through a room (wet).
+  private tone?: BiquadFilterNode
+  private dry?: GainNode
+  private room?: ConvolverNode
+  private wet?: GainNode
+  private roomId = ''
   private def: InstrumentDef = instrumentById('piano')
   private loaded = new Map<string, LoadedSample[]>()
   private bufferCache = new Map<string, Promise<AudioBuffer>>()
@@ -61,7 +79,16 @@ class AudioEngine {
       this.clickBus = ctx.createGain()
       this.uiBus = ctx.createGain()
       this.uiBus.gain.value = 0.35
-      this.instBus.connect(this.master)
+      this.tone = ctx.createBiquadFilter()
+      this.tone.type = 'lowpass'
+      this.tone.frequency.value = 20000
+      this.dry = ctx.createGain()
+      this.room = ctx.createConvolver()
+      this.wet = ctx.createGain()
+      this.wet.gain.value = 0
+      this.instBus.connect(this.tone)
+      this.tone.connect(this.dry).connect(this.master)
+      this.tone.connect(this.room).connect(this.wet).connect(this.master)
       this.clickBus.connect(this.master)
       this.uiBus.connect(this.master)
       this.master.connect(limiter).connect(ctx.destination)
@@ -96,6 +123,21 @@ class AudioEngine {
     this.context()
     if (this.instBus) this.instBus.gain.value = volume
     if (this.clickBus) this.clickBus.gain.value = metronome
+  }
+
+  /** Sets the room and where the microphone stands in it. A dry room sends nothing to the reverb. */
+  setStudio(roomId: string, micId: string): void {
+    const ctx = this.context()
+    const room = roomById(roomId)
+    const mic = micById(micId)
+    if (!this.tone || !this.dry || !this.wet || !this.room) return
+    if (room.id !== this.roomId) {
+      this.roomId = room.id
+      this.room.buffer = room.seconds > 0 ? impulse(ctx, room.seconds, room.decay) : null
+    }
+    this.tone.frequency.value = mic.brightness
+    this.dry.gain.value = mic.dry
+    this.wet.gain.value = room.seconds > 0 ? room.wet * mic.wetScale : 0
   }
 
   /** A short sound for a reward or interface moment, on its own quiet bus: a few soft bell notes. */

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { DEFAULT_STUDIO, type StudioState } from '@/audio/studio'
 import type { Take } from '@/engine/take'
 import type { MiddleC } from '@/lib/music'
 
@@ -60,6 +61,8 @@ export interface Settings {
   onboarded?: boolean
   /** Where the welcome is up to, so measuring the keyboard on its own screen can come back to it. */
   welcomeStep?: number
+  /** The room and microphone, and the upgrades bought with Studio credit. */
+  studio: StudioState
   /** The first tune played in the welcome. */
   firstTake?: FirstTake
 }
@@ -78,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   leftHand: false,
   gradeVelocity: true,
   colourBlindNotes: false,
+  studio: DEFAULT_STUDIO,
 }
 
 interface SettingsStore extends Settings {
