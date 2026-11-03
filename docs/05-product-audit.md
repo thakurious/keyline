@@ -40,7 +40,11 @@ gaps. Nothing here has been fixed yet. Severity is from a product owner's view: 
     are loaded before the first note); the reel tag on a generated film reads "mood · role".
 16. Fixed with #4.
 
-P3 is not done yet.
+**P3 is done as well** (2026-11-03): percentages are whole numbers; a streak of zero reads "no streak yet · best 5"; switch rows
+and the lone small text links have a proper hit area (inline chord terms inside sentences are left as they are); the
+Theory intro no longer assumes a keyboard, and its live figures can be played by clicking the keys when none is
+connected; About says plainly that Keyline does not check for updates and that installing over it keeps your data; and
+the spelling and voice rules are written down in `docs/06-writing-style.md`.
 
 ## What is solid
 

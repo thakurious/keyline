@@ -264,7 +264,11 @@ export function PlayResults() {
         )}
 
         <section className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
-          <StatTile label="Accuracy" value={total ? ((hits / total) * 100).toFixed(1) : '0'} unit="%" />
+          <StatTile
+            label="Accuracy"
+            value={total ? String(Math.round((hits / total) * 100)) : '0'}
+            unit="%"
+          />
           <StatTile label="Clean steps" value={cleanSteps} unit={`/ ${steps}`} />
           {avgOffset !== undefined ? (
             <StatTile label="Average timing" value={`${avgOffset > 0 ? '+' : ''}${avgOffset}`} unit="ms" />

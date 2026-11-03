@@ -135,7 +135,8 @@ export function Streak({
             {days}
           </span>
           <span className="text-body-sm text-ink-muted">
-            {days === 1 ? 'day' : 'days'} in a row{best ? ` · best ${best}` : ''}
+            {days === 0 ? 'no streak yet' : days === 1 ? 'day in a row' : 'days in a row'}
+            {best ? ` · best ${best}` : ''}
           </span>
         </div>
         {week.length > 0 && (

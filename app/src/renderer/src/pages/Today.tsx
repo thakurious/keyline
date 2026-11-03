@@ -491,7 +491,7 @@ export function Today() {
         <Panel
           eyebrow="Achievements"
           actions={
-            <Link to="/achievements" className="text-body-sm text-sky">
+            <Link to="/achievements" className="inline-block py-1 text-body-sm text-sky">
               See all
             </Link>
           }

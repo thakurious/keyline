@@ -62,7 +62,7 @@ export function Theory() {
     <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-12">
       <PageHeader
         title="Theory"
-        intro="This is the reading side of Keyline. The playing lessons will ask you for things like “the ii chord in F” or “Dm7 in first inversion”, and the chapters here are where you learn what those words mean. Every diagram can be played, so keep your keyboard switched on while you read."
+        intro="This is the reading side of Keyline. The playing lessons will ask you for things like “the ii chord in F” or “Dm7 in first inversion”, and the chapters here are where you learn what those words mean. Every diagram can be played: with your MIDI keyboard, or by clicking its keys."
         aside={
           <form
             className="flex items-center gap-2"

@@ -70,7 +70,7 @@ export function Progress() {
       <section className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
         <StatTile
           label="Accuracy · 7 days"
-          value={notes ? ((100 * hits) / notes).toFixed(1) : '–'}
+          value={notes ? String(Math.round((100 * hits) / notes)) : '–'}
           unit={notes ? '%' : undefined}
           trend={accuracyTrend.some((v) => v > 0) ? accuracyTrend : undefined}
         />

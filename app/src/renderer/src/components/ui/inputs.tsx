@@ -90,7 +90,7 @@ export function Switch({ checked, defaultChecked = false, onChange, label, id }:
       role="switch"
       aria-checked={on}
       onClick={() => set(!on)}
-      className="group inline-flex items-center gap-3 text-left text-body text-ink focus-visible:outline-none"
+      className="group inline-flex min-h-8 items-center gap-3 text-left text-body text-ink focus-visible:outline-none"
     >
       <span
         className={cn(

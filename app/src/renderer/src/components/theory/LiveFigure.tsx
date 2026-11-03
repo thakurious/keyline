@@ -8,6 +8,7 @@ import type { FigureSpec } from '@/content/theory/types'
 import { CIRCLE, keyName, parseKey } from '@/engine/theory/key'
 import { mod12 } from '@/engine/theory/note'
 import { cn } from '@/lib/cn'
+import { pressVirtual } from '@/midi/service'
 import { useDevice } from '@/stores/device'
 import { Prose } from './Term'
 
@@ -97,6 +98,7 @@ export function LiveFigure({
   }, [figure])
   const [index, setIndex] = useState(0)
   const held = useDevice((s) => s.held)
+  const connected = useDevice((s) => s.connected)
   const step = view?.steps[index]
   const together = step?.together ?? false
 
@@ -234,7 +236,14 @@ export function LiveFigure({
           ))}
         </div>
       )}
-      <Keyboard low={view.low} high={view.high} keys={keys} labels="active" height={104} />
+      <Keyboard
+        low={view.low}
+        high={view.high}
+        keys={keys}
+        labels="active"
+        height={104}
+        onKey={connected ? undefined : pressVirtual}
+      />
       {caption && (
         <figcaption className="border-t border-line-soft px-4 pt-2.5 pb-3 font-display text-[15px]/[22px] text-ink-muted italic">
           <Prose text={caption} />

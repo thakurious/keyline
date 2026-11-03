@@ -30,6 +30,11 @@ export function About() {
         </dd>
         <dt className="text-ink-muted">Your data</dt>
         <dd className="m-0 break-all font-mono text-[12px]">{info?.dataPath ?? ''}</dd>
+        <dt className="text-ink-muted">Updates</dt>
+        <dd className="m-0">
+          Keyline does not check for updates. To update, install the new version over this one; your progress
+          and settings stay where they are.
+        </dd>
         <dt className="text-ink-muted">Log</dt>
         <dd className="m-0 break-all font-mono text-[12px]">{info?.logPath ?? ''}</dd>
       </dl>
