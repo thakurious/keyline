@@ -162,6 +162,11 @@ export const useProgress = create<ProgressState>((set) => ({
     if (!api) return { restored: false }
     const result = await api.restore(localDate())
     set({ snapshot: result.snapshot })
+    // The backup carries the settings that go with the progress (name, keyboard, Studio purchases): apply them.
+    if (result.restored && result.settings) {
+      localStorage.setItem('keyline.settings', result.settings)
+      await useSettings.persist.rehydrate()
+    }
     return { restored: result.restored, error: result.error }
   },
 

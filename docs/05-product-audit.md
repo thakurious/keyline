@@ -6,6 +6,25 @@ Method: every route driven in the real app (Electron, fresh profile and a well-p
 gaps. Nothing here has been fixed yet. Severity is from a product owner's view: **P1** will hurt a real user or a release,
 **P2** is friction or inconsistency, **P3** is polish.
 
+## Status (2026-11-03)
+
+**All five P1s are fixed and checked in the running app.**
+
+1. *Error boundary:* a route-level error screen and a root boundary (`components/shell/ErrorScreen.tsx`): what went wrong in
+   plain words, "Back to Today" (through the router), "Try again" and "Copy details" (version, screen, time, stack). A
+   film whose saved choices are damaged is now shown as such, with a delete button, instead of crashing the page.
+2. *Audio failures:* the engine keeps the previous instrument or falls back to the piano, and an alert in the play view and
+   the app shell names the instrument that failed with a "Try again" (`AudioNotice`).
+3. *Leaving a session:* Leave and Escape ask "Leave this session?" once anything has been played; Escape closes an open
+   dialog first and skips the timing check instead of leaving.
+4. *Data split:* the settings are mirrored into the database (`meta`), included in backups, applied on restore, and used to
+   recover a lost browser profile. Reset settings keeps what was bought for the Studio.
+5. *About:* Settings → About shows the version, the data folder and log file with buttons to open them, the licence files
+   (now shipped with the app) and the sound credits with their licences. The main process writes errors (its own and the
+   interface's) to `keyline.log` in the data folder.
+
+P2 and P3 are not done yet.
+
 ## What is solid
 
 - **No console errors or warnings on any of the 23 routes**, on either profile.

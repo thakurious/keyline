@@ -9,6 +9,7 @@ import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
 import { TimingCheck } from '@/components/setup/TimingCheck'
 import { ArticulationPicker } from '@/components/shell/ArticulationPicker'
+import { AudioNotice } from '@/components/shell/AudioNotice'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { InstrumentPicker } from '@/components/shell/InstrumentPicker'
 import { SoundOctave } from '@/components/shell/SoundOctave'
@@ -111,6 +112,12 @@ export function PlayView() {
   }, [metronome])
   const [laneRef, laneHeight] = useHeight<HTMLDivElement>()
 
+  // Leaving a session that has begun loses it, so it asks first.
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const started = index > 0 || player.current > 0 || player.wrongNotes > 0 || done !== undefined
+  const leaveNow = useCallback(() => void navigate({ to: config?.returnTo ?? '/' }), [navigate, config])
+  const leave = useCallback(() => (started ? setConfirmLeave(true) : leaveNow()), [started, leaveNow])
+
   const isLast = index >= exercises.length - 1
   const next = useCallback(() => {
     setDone(undefined)
@@ -162,15 +169,19 @@ export function PlayView() {
     if (exercise?.hidden && run >= 0) hearRef.current()
   }, [exercise, run])
 
-  // Enter moves on from the summary card; Escape leaves.
+  // Enter moves on from the summary card. Escape closes whatever is open first, and only then leaves.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && done) next()
-      if (e.key === 'Escape') void navigate({ to: config?.returnTo ?? '/' })
+      if (e.key === 'Enter' && done && !confirmLeave) next()
+      if (e.key !== 'Escape') return
+      if (confirmLeave) setConfirmLeave(false)
+      else if (needsTiming) setTimingSkipped(true)
+      else if (needsKeyboard) leaveNow()
+      else leave()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [done, next, navigate, config])
+  }, [done, next, confirmLeave, needsTiming, needsKeyboard, leave, leaveNow])
 
   if (!config || !exercise) {
     return (
@@ -274,6 +285,28 @@ export function PlayView() {
       data-create-tonic={create ? create.tonic : undefined}
       data-create-last={create ? String(player.current === exercise.targets.length - 1) : undefined}
     >
+      {confirmLeave && (
+        <div
+          role="dialog"
+          aria-label="Leave this session?"
+          className="fixed inset-0 z-40 grid place-items-center bg-stage-0/90 p-8"
+        >
+          <div className="flex max-w-[440px] flex-col gap-4 rounded-md border border-line bg-stage-100 p-6">
+            <h2 className="m-0 font-display text-[28px]/[34px] font-medium">Leave this session?</h2>
+            <p className="m-0 text-[15px]/[24px] text-ink-muted">
+              What you have played in it will not be saved, and it will not count towards your progress.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="primary" onClick={() => setConfirmLeave(false)}>
+                Keep playing
+              </Button>
+              <Button variant="ghost" onClick={leaveNow}>
+                Leave
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       {needsKeyboard && (
         <div
           role="dialog"
@@ -290,7 +323,7 @@ export function PlayView() {
               <Button variant="primary" onClick={() => setOnScreenOk(true)}>
                 Use the on-screen keys
               </Button>
-              <Button variant="ghost" onClick={() => void navigate({ to: config.returnTo })}>
+              <Button variant="ghost" onClick={leaveNow}>
                 Leave
               </Button>
             </div>
@@ -319,9 +352,9 @@ export function PlayView() {
         </div>
       )}
       <header className="app-drag flex shrink-0 flex-wrap items-center gap-4 pt-1 pr-36">
-        <Link to={config.returnTo} className={cn(buttonClass('ghost', 'sm'), 'app-no-drag')}>
+        <Button size="sm" variant="ghost" className="app-no-drag" onClick={leave}>
           <Icon name="chevronLeft" size={14} /> Leave
-        </Link>
+        </Button>
         <div className="flex min-w-0 flex-[1_1_260px] flex-col">
           {config.subtitle && <span className="font-mono text-[12px] text-ink-muted">{config.subtitle}</span>}
           <span className="truncate font-display text-[22px]/[26px] font-medium">{config.title}</span>
@@ -398,6 +431,7 @@ export function PlayView() {
         </div>
       </header>
 
+      <AudioNotice />
       <div className="flex min-h-0 flex-1 gap-4">
         {config.cue && (
           <aside className="flex w-[340px] shrink-0 flex-col overflow-y-auto">

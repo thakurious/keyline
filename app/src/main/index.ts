@@ -2,6 +2,7 @@ import { join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, net, protocol, session, shell } from 'electron'
 import { registerFiles } from './files'
+import { log, watchErrors } from './log'
 import { registerProgress } from './progress/ipc'
 
 const isMac = process.platform === 'darwin'
@@ -59,6 +60,18 @@ function createWindow(): BrowserWindow {
   })
 
   win.once('ready-to-show', () => win.show())
+  // Errors the interface reports go to the log file, with where they came from.
+  win.webContents.on('console-message', (event) => {
+    const { level, message, sourceId, lineNumber } = event as unknown as {
+      level: string | number
+      message: string
+      sourceId?: string
+      lineNumber?: number
+    }
+    if (level === 'error' || level === 3)
+      log('renderer-error', `${message} (${sourceId ?? ''}:${lineNumber ?? ''})`)
+  })
+  win.webContents.on('render-process-gone', (_e, details) => log('renderer-gone', details.reason))
 
   // External links open in the user's browser; the app window never navigates away from Keyline.
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -86,6 +99,7 @@ if (!app.requestSingleInstanceLock()) {
     win.focus()
   })
 
+  watchErrors()
   void app.whenReady().then(() => {
     registerAssetProtocol()
     registerProgress()

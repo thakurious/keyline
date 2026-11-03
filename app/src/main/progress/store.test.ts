@@ -373,3 +373,33 @@ describe('generated films', () => {
     expect(store.projects()).toHaveLength(1)
   })
 })
+
+describe('settings in the database', () => {
+  it('keeps the settings, includes them in a backup and brings them back on restore', () => {
+    store = new ProgressStore(':memory:')
+    const s = store
+    expect(s.settingsJson()).toBeNull()
+    s.saveSettings(
+      '{"state":{"playerName":"Sam","studio":{"room":"hall","mic":"stage","owned":["room:hall"]}}}',
+    )
+    const backup = s.exportAll()
+    expect(backup.settings).toContain('"playerName":"Sam"')
+    s.saveSettings('{"state":{}}')
+    s.importAll(backup)
+    expect(s.settingsJson()).toContain('room:hall')
+  })
+  it('restores an older backup with no settings without touching the current ones', () => {
+    store = new ProgressStore(':memory:')
+    const s = store
+    s.saveSettings('{"state":{"playerName":"Kept"}}')
+    const old = s.exportAll()
+    old.settings = undefined
+    s.importAll(old)
+    expect(s.settingsJson()).toContain('Kept')
+  })
+  it('refuses settings that are not JSON', () => {
+    store = new ProgressStore(':memory:')
+    const bad = { ...store.exportAll(), settings: 'not json' }
+    expect(() => store?.importAll(bad)).toThrow()
+  })
+})

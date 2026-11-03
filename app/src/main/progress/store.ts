@@ -797,20 +797,52 @@ export class ProgressStore {
     (t) => t !== 'practice_preset' && t !== 'piece' && t !== 'film_project',
   )
 
-  /** Everything, as plain JSON, for a backup file. */
-  exportAll(): { app: 'keyline'; version: 1; exportedAt: string; tables: Record<string, Row[]> } {
+  /** The player's settings (name, keyboard measurement, instrument, Studio purchases...) as the interface keeps them. */
+  settingsJson(): string | null {
+    const row = this.all("select value from meta where key = 'settings'")[0]
+    return row ? String(row.value) : null
+  }
+
+  saveSettings(json: string): void {
+    this.run("insert or replace into meta (key, value) values ('settings', ?)", json)
+  }
+
+  /** Everything, as plain JSON, for a backup file: progress, films and the settings that go with them. */
+  exportAll(): {
+    app: 'keyline'
+    version: 1
+    exportedAt: string
+    tables: Record<string, Row[]>
+    settings?: string
+  } {
     const tables: Record<string, Row[]> = {}
     for (const t of ProgressStore.TABLES) tables[t] = this.all(`select * from ${t}`)
-    return { app: 'keyline', version: 1, exportedAt: new Date().toISOString(), tables }
+    const settings = this.settingsJson()
+    return {
+      app: 'keyline',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      tables,
+      ...(settings ? { settings } : {}),
+    }
   }
 
   /** Replaces all progress with a backup. Throws, changing nothing, if the file isn't a Keyline backup. */
   importAll(data: unknown): void {
-    const backup = data as { app?: string; version?: number; tables?: Record<string, Row[]> }
+    const backup = data as {
+      app?: string
+      version?: number
+      tables?: Record<string, Row[]>
+      settings?: unknown
+    }
     if (backup?.app !== 'keyline' || backup.version !== 1 || typeof backup.tables !== 'object') {
       throw new Error('This file isn’t a Keyline progress backup.')
     }
+    const settings =
+      typeof backup.settings === 'string' && backup.settings.length < 200_000 ? backup.settings : undefined
+    if (settings) JSON.parse(settings)
     this.transaction(() => {
+      if (settings) this.saveSettings(settings)
       // Children before parents, so foreign keys hold.
       for (const t of [...ProgressStore.TABLES].reverse()) this.run(`delete from ${t}`)
       for (const t of ProgressStore.TABLES) {

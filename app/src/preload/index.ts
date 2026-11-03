@@ -28,6 +28,14 @@ const bridge: KeylineBridge = {
     restore: (today) => ipcRenderer.invoke('progress:restore', today),
     reset: (today) => ipcRenderer.invoke('progress:reset', today),
   },
+  app: {
+    info: () => ipcRenderer.invoke('app:info'),
+    show: (what) => ipcRenderer.invoke('app:show', what),
+  },
+  settings: {
+    load: () => ipcRenderer.invoke('settings:load'),
+    save: (json) => ipcRenderer.invoke('settings:save', json),
+  },
   film: {
     takes: () => ipcRenderer.invoke('film:takes'),
     save: (take) => ipcRenderer.invoke('film:save', take),

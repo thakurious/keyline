@@ -499,3 +499,20 @@ export function diagnose(params: FilmParams, role: Role, index: number, attempts
     return issues(built, built.reel.mode)
   })
 }
+
+/** Whether stored choices can make a film: a damaged or hand-edited film must not take the page down. */
+export function isFilmParams(p: unknown): p is FilmParams {
+  const q = p as Partial<FilmParams> | null
+  return (
+    !!q &&
+    q.genre === 'fantasy' &&
+    typeof q.mood === 'string' &&
+    q.mood in ARCS &&
+    Number.isInteger(q.tonic) &&
+    (q.tonic as number) >= 0 &&
+    (q.tonic as number) < 12 &&
+    (q.reels === 3 || q.reels === 4 || q.reels === 5) &&
+    typeof q.seed === 'number' &&
+    Number.isFinite(q.seed)
+  )
+}

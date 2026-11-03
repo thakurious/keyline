@@ -35,6 +35,15 @@ export function registerProgress(): ProgressStore {
     return store.recordSession(record)
   })
 
+  // The interface keeps its settings in the browser's storage; a copy lives here so a backup carries it and a lost
+  // profile can be recovered.
+  ipcMain.handle('settings:load', () => store.settingsJson())
+  ipcMain.handle('settings:save', (_e, json: unknown) => {
+    if (typeof json !== 'string' || json.length > 200_000) throw new Error('Not settings')
+    JSON.parse(json)
+    store.saveSettings(json)
+  })
+
   ipcMain.handle('film:takes', () => store.takes())
 
   ipcMain.handle('film:projects', () => store.projects())
@@ -195,7 +204,11 @@ export function registerProgress(): ProgressStore {
     if (result.canceled || !file) return { restored: false, snapshot: store.snapshot(date(today)) }
     try {
       store.importAll(JSON.parse(await readFile(file, 'utf8')))
-      return { restored: true, snapshot: store.snapshot(date(today)) }
+      return {
+        restored: true,
+        snapshot: store.snapshot(date(today)),
+        settings: store.settingsJson() ?? undefined,
+      }
     } catch (err) {
       return {
         restored: false,

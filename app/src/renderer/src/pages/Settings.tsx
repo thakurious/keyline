@@ -5,6 +5,7 @@ import { INSTRUMENTS } from '@/audio/instruments'
 import { playUiSound } from '@/audio/ui-sounds'
 import { isUnlocked } from '@/audio/unlocks'
 import { LiveKeyboard } from '@/components/music/LiveKeyboard'
+import { About } from '@/components/settings/About'
 import { TimingCheck } from '@/components/setup/TimingCheck'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { Badge } from '@/components/ui/Badge'
@@ -58,6 +59,7 @@ const SECTIONS = [
   ['time', 'Daily time'],
   ['grading', 'Lessons and grading'],
   ['data', 'Profile and data'],
+  ['about', 'About'],
 ] as const
 
 export function Settings() {
@@ -423,7 +425,8 @@ export function Settings() {
               ) : confirm === 'settings' ? (
                 <>
                   <span className="text-body">
-                    Reset every setting, including your keyboard measurement? Your progress is not affected.
+                    Reset every setting, including your keyboard measurement? Your progress and what you
+                    bought for the Studio are not affected.
                   </span>
                   <Button
                     variant="danger"
@@ -449,6 +452,10 @@ export function Settings() {
                 </>
               )}
             </div>
+          </Section>
+
+          <Section id="about" title="About Keyline">
+            <About />
           </Section>
         </div>
       </div>

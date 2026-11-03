@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
+
+const { version } = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')) as {
+  version: string
+}
 
 export default defineConfig({
   main: {
@@ -21,6 +26,7 @@ export default defineConfig({
         '@': resolve(import.meta.dirname, 'src/renderer/src'),
       },
     },
+    define: { __APP_VERSION__: JSON.stringify(version) },
     plugins: [react(), tailwindcss()],
   },
 })

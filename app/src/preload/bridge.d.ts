@@ -37,8 +37,23 @@ export interface ProgressBridge {
   deletePiece(id: string, today: string): Promise<Snapshot>
   importLegacy(legacy: unknown, today: string): Promise<Snapshot>
   backup(): Promise<{ saved: boolean; path?: string }>
-  restore(today: string): Promise<{ restored: boolean; error?: string; snapshot: Snapshot }>
+  /** `settings` is the interface's settings from the backup, for the renderer to apply. */
+  restore(
+    today: string,
+  ): Promise<{ restored: boolean; error?: string; snapshot: Snapshot; settings?: string }>
   reset(today: string): Promise<Snapshot>
+}
+
+/** About the installed app, and showing its folders. */
+export interface AppBridge {
+  info(): Promise<{ version: string; dataPath: string; logPath: string }>
+  show(what: 'data' | 'log' | 'licences'): Promise<void>
+}
+
+/** The interface's settings, kept in the database too. */
+export interface SettingsBridge {
+  load(): Promise<string | null>
+  save(json: string): Promise<void>
 }
 
 /** The player's film: the takes kept for each reel. */
@@ -65,6 +80,8 @@ export interface KeylineBridge {
   progress: ProgressBridge
   files: FilesBridge
   film: FilmBridge
+  settings: SettingsBridge
+  app: AppBridge
 }
 
 declare global {

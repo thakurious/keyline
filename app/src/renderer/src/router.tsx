@@ -11,6 +11,8 @@ import { AppShell } from './app/AppShell'
 import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { MotionBridge } from './app/MotionBridge'
 import { ProgressBridge } from './app/ProgressBridge'
+import { SettingsBridge } from './app/SettingsBridge'
+import { ErrorScreen } from './components/shell/ErrorScreen'
 import { Achievements } from './pages/Achievements'
 import { Calibrate } from './pages/Calibrate'
 import { Codex } from './pages/Codex'
@@ -40,6 +42,7 @@ const rootRoute = createRootRoute({
       <MidiAudioBridge />
       <MotionBridge />
       <ProgressBridge />
+      <SettingsBridge />
       <Outlet />
     </>
   ),
@@ -109,7 +112,14 @@ const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/play/results', component: PlayResults }),
 ])
 
-export const router = createRouter({ routeTree, history: createHashHistory(), defaultPreload: 'intent' })
+export const router = createRouter({
+  routeTree,
+  history: createHashHistory(),
+  defaultPreload: 'intent',
+  defaultErrorComponent: ({ error, reset }) => (
+    <ErrorScreen error={error} reset={reset} onHome={() => router.navigate({ to: '/' })} />
+  ),
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

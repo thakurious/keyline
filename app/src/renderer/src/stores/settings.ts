@@ -89,13 +89,15 @@ export const useSettings = create<SettingsStore>()(
     (set) => ({
       ...DEFAULT_SETTINGS,
       update: (patch) => set(patch),
+      // What the player bought with Studio credit was earned by playing, so it is kept.
       reset: () =>
-        set({
+        set((s) => ({
           ...DEFAULT_SETTINGS,
+          studio: s.studio,
           calibration: undefined,
           inputName: undefined,
           thruOutputName: undefined,
-        }),
+        })),
     }),
     { name: 'keyline.settings', version: 1 },
   ),

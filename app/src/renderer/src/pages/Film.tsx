@@ -13,7 +13,7 @@ import { Panel } from '@/components/ui/Panel'
 import { FILM_TITLE, REELS } from '@/content/film'
 import { layerSession, themeSession } from '@/content/filmSession'
 import { hookSession } from '@/content/hook'
-import { type ComposedFilm, composeFilm, type FilmParams } from '@/engine/compose/compose'
+import { type ComposedFilm, composeFilm, type FilmParams, isFilmParams } from '@/engine/compose/compose'
 import { MODES, type ModeName } from '@/engine/compose/harmony'
 import {
   composedLanes,
@@ -82,10 +82,12 @@ export function Film() {
 
   const project = projects.find((p) => p.id === filmId)
   const composed: ComposedFilm | undefined = useMemo(
-    () => (project ? composeFilm(project.params as unknown as FilmParams, project.title) : undefined),
+    () => (project && isFilmParams(project.params) ? composeFilm(project.params, project.title) : undefined),
     [project],
   )
 
+  // A film whose saved choices are damaged cannot be composed; it is shown as such and can be deleted.
+  const damaged = Boolean(project && !composed)
   const open = (id: string) => isUnlocked(id, snapshot)
   const how = (id: string) => unlockStatus(id, snapshot).how
   const claimedAll = territoryCount(snapshot.skills) >= 24
@@ -211,6 +213,24 @@ export function Film() {
   const pct = (score: number) => `${Math.round(score * 100)}%`
   const length = playedBeats(takes, current.id)
   const seconds = soundsLength(laneSounds(current.lanes))
+
+  if (damaged && project)
+    return (
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+        <PageHeader
+          title={project.title}
+          intro="This film's saved choices are damaged, so it cannot be composed. Nothing else is affected."
+        />
+        <div className="flex items-center gap-3">
+          <Button variant="primary" onClick={() => switchFilm(CAMPAIGN)}>
+            Back to my films
+          </Button>
+          <Button variant="ghost" onClick={() => void remove()}>
+            Delete this film
+          </Button>
+        </div>
+      </div>
+    )
 
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-12">

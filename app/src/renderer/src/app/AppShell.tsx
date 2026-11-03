@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { isUnlocked, newInstruments } from '@/audio/unlocks'
 import { CelebrationLayer } from '@/components/game/CelebrationLayer'
+import { AudioNotice } from '@/components/shell/AudioNotice'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { dueSkills } from '@/engine/review'
@@ -117,6 +118,9 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="app-drag h-9 shrink-0" />
         <main className="min-h-0 flex-1 overflow-y-auto">
+          <div className="px-10 pt-2 empty:hidden">
+            <AudioNotice />
+          </div>
           <Outlet />
         </main>
       </div>

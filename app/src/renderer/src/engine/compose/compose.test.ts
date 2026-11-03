@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { INSTRUMENTS } from '@/audio/instruments'
-import { attemptsNeeded, type ComposedReel, composeFilm, type FilmParams, filmTitle } from './compose'
+import {
+  attemptsNeeded,
+  type ComposedReel,
+  composeFilm,
+  type FilmParams,
+  filmTitle,
+  isFilmParams,
+} from './compose'
 import { ARCS, type Mood } from './fantasy'
 import { chordPcs, MODES, parseNumeral, pitchOf, voiceLead } from './harmony'
 
@@ -106,5 +113,16 @@ describe('composeFilm', () => {
       }
     // The rules should be met most of the time without reseeding: a gate that rejects most attempts is a bad recipe.
     expect(reseeds / reels).toBeLessThan(2.5)
+  })
+})
+
+describe('isFilmParams', () => {
+  it('accepts real choices and refuses damaged ones', () => {
+    expect(isFilmParams(params('wonder', 3))).toBe(true)
+    expect(isFilmParams({})).toBe(false)
+    expect(isFilmParams(null)).toBe(false)
+    expect(isFilmParams({ ...params('wonder', 3), mood: 'sad' })).toBe(false)
+    expect(isFilmParams({ ...params('wonder', 3), tonic: 14 })).toBe(false)
+    expect(isFilmParams({ ...params('wonder', 3), reels: 9 })).toBe(false)
   })
 })

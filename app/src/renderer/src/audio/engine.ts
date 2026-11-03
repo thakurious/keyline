@@ -15,6 +15,8 @@ interface AudioState {
   instrumentId?: string
   loading: boolean
   error?: string
+  /** The instrument that could not be loaded, until it loads or another is chosen. */
+  failed?: string
   /** Reported output latency of the sound card path, in ms. */
   outputLatencyMs?: number
 }
@@ -331,8 +333,11 @@ class AudioEngine {
     )
   }
 
-  /** Loads (once) and switches to an instrument. Notes keep playing on the old one until it is ready. */
-  async setInstrument(id: string): Promise<void> {
+  /**
+   * Loads (once) and switches to an instrument. Notes keep playing on the old one until it is ready. If the new one
+   * cannot be loaded, the old one stays; if there was none, the piano is loaded so the keyboard is never silent.
+   */
+  async setInstrument(id: string, fallback = false): Promise<void> {
     const def = instrumentById(id)
     const token = ++this.loadToken
     useAudio.setState({ loading: true, error: undefined })
@@ -340,13 +345,20 @@ class AudioEngine {
       await this.ensureLoaded(def)
       if (token !== this.loadToken) return
       this.def = def
-      useAudio.setState({ instrumentId: def.id, loading: false })
+      useAudio.setState(
+        fallback
+          ? { instrumentId: def.id, loading: false }
+          : { instrumentId: def.id, loading: false, failed: undefined },
+      )
     } catch (err) {
       if (token !== this.loadToken) return
       useAudio.setState({
         loading: false,
         error: err instanceof Error ? err.message : 'The instrument could not be loaded.',
+        ...(fallback ? {} : { failed: id }),
       })
+      const usable = this.def.zones.every((z) => this.loaded.has(z.folder))
+      if (!fallback && !usable && id !== 'piano') await this.setInstrument('piano', true)
     }
   }
 
