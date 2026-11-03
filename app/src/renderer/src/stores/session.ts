@@ -63,6 +63,8 @@ export interface SessionConfig {
   cue?: CueInfo
   /** A playing warm-up: each mission whose items all reach the two-star standard is completed (tested out). */
   testOut?: boolean
+  /** A layer of the player's film: the take is kept in this slot of the reel, with no results screen. */
+  film?: { reel: string; slot: string }
   /** The welcome's first tune: no results page and no progress, the take is kept and the welcome carries on. */
   hook?: boolean
   /** The Act exam (docs/03 §9.6): which Act the drill is from, and the Cue that is still to play. */

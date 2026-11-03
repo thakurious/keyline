@@ -1,5 +1,7 @@
 import type {
   DailyTask,
+  FilmTake,
+  FilmTakeInput,
   Outcome,
   PieceInput,
   SessionRecord,
@@ -37,9 +39,17 @@ export interface ProgressBridge {
   reset(today: string): Promise<Snapshot>
 }
 
+/** The player's film: the takes kept for each reel. */
+export interface FilmBridge {
+  takes(): Promise<FilmTake[]>
+  /** Keeps a take and returns all of them. */
+  save(take: FilmTakeInput): Promise<FilmTake[]>
+}
+
 /** Files the player saves, through the system's dialogs in the main process. */
 export interface FilesBridge {
   saveMidi(bytes: Uint8Array, name: string): Promise<{ saved: boolean; path?: string }>
+  saveAudio(bytes: Uint8Array, name: string): Promise<{ saved: boolean; path?: string }>
 }
 
 /** The API the preload script exposes to the renderer as `window.keyline`. */
@@ -48,6 +58,7 @@ export interface KeylineBridge {
   versions: { electron: string; chrome: string }
   progress: ProgressBridge
   files: FilesBridge
+  film: FilmBridge
 }
 
 declare global {

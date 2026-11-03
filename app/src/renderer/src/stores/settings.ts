@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEFAULT_STUDIO, type StudioState } from '@/audio/studio'
-import type { Take } from '@/engine/take'
 import type { MiddleC } from '@/lib/music'
 
 export interface Calibration {
@@ -17,14 +16,6 @@ export type TimingWindow = 'relaxed' | 'standard' | 'tight'
 export type KeyLabels = 'none' | 'c' | 'all'
 
 export type MotionSetting = 'full' | 'reduced' | 'minimal'
-
-/** The first tune the player played, kept as the opening line of their film (docs/04 §3, until the takes table). */
-export interface FirstTake {
-  take: Take
-  tempo: number
-  title: string
-  at: string
-}
 
 export interface Settings {
   /** Chosen MIDI input, by port name (port ids can change between sessions). */
@@ -63,8 +54,6 @@ export interface Settings {
   welcomeStep?: number
   /** The room and microphone, and the upgrades bought with Studio credit. */
   studio: StudioState
-  /** The first tune played in the welcome. */
-  firstTake?: FirstTake
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -101,7 +90,6 @@ export const useSettings = create<SettingsStore>()(
         set({
           ...DEFAULT_SETTINGS,
           calibration: undefined,
-          firstTake: undefined,
           inputName: undefined,
           thruOutputName: undefined,
         }),

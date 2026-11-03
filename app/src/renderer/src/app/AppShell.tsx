@@ -19,6 +19,7 @@ const NAV: NavItem[] = [
   { to: '/review', label: 'Review', icon: 'restart' },
   { to: '/codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
   { to: '/orchestra', label: 'Orchestra', icon: 'piano', group: 'Library' },
+  { to: '/film', label: 'Your Film', icon: 'note', group: 'Library' },
   { to: '/music', label: 'My music', icon: 'upload', group: 'Library' },
   { to: '/progress', label: 'Progress', icon: 'chart', group: 'You' },
   { to: '/achievements', label: 'Achievements', icon: 'trophy', group: 'You' },

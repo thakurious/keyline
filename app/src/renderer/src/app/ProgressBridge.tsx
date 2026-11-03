@@ -5,6 +5,7 @@ import { dailyTasks } from '@/engine/daily'
 import { ALL_KEYS, ringOf } from '@/engine/theory/key'
 import { localDate } from '@/lib/dates'
 import { useCelebrations } from '@/stores/celebrations'
+import { useFilm } from '@/stores/film'
 import { useProgress } from '@/stores/progress'
 import { useProgressView, useWeekly } from './useProgressView'
 
@@ -19,6 +20,7 @@ export function ProgressBridge() {
 
   useEffect(() => {
     void useProgress.getState().load()
+    void useFilm.getState().load()
   }, [])
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
-import type { DailyTask, PieceInput, SessionRecord } from '../../shared/progress'
+import type { DailyTask, FilmTakeInput, PieceInput, SessionRecord } from '../../shared/progress'
 import { ProgressStore } from './store'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -27,6 +27,24 @@ export function registerProgress(): ProgressStore {
     if (!record || !Array.isArray(record.exercises)) throw new Error('Not a session record')
     date(record.date)
     return store.recordSession(record)
+  })
+
+  ipcMain.handle('film:takes', () => store.takes())
+
+  ipcMain.handle('film:save', (_e, take: FilmTakeInput) => {
+    if (
+      !take ||
+      !/^[\w-]{1,8}$/.test(String(take.reel)) ||
+      !/^[\w:-]{1,40}$/.test(String(take.slot)) ||
+      !Array.isArray(take.notes) ||
+      take.notes.length > 5000 ||
+      !take.notes.every((n) => [n.midi, n.start, n.dur, n.velocity].every((v) => Number.isFinite(v))) ||
+      !Number.isFinite(take.tempo) ||
+      !Number.isFinite(take.score)
+    )
+      throw new Error('Not a film take')
+    store.saveTake(take)
+    return store.takes()
   })
 
   ipcMain.handle('progress:chapter', (_e, n: unknown, today: unknown) => {

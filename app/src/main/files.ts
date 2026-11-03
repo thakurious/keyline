@@ -31,4 +31,24 @@ export function registerFiles(): void {
     await writeFile(result.filePath, bytes)
     return { saved: true, path: result.filePath }
   })
+
+  ipcMain.handle('files:saveAudio', async (e, bytes: unknown, name: unknown) => {
+    if (
+      !(bytes instanceof Uint8Array) ||
+      bytes.length < 44 ||
+      new TextDecoder().decode(bytes.subarray(0, 4)) !== 'RIFF'
+    )
+      throw new Error('Expected a WAV file')
+    const base = safeName(typeof name === 'string' ? name : '') || 'Keyline reel'
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined
+    const options = {
+      title: 'Save your reel as an audio file',
+      defaultPath: join(app.getPath('documents'), `${base}.wav`),
+      filters: [{ name: 'WAV audio', extensions: ['wav'] }],
+    }
+    const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return { saved: false }
+    await writeFile(result.filePath, bytes)
+    return { saved: true, path: result.filePath }
+  })
 }

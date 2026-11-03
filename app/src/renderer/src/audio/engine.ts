@@ -9,6 +9,7 @@ import {
   zoneFor,
 } from './instruments'
 import { micById, roomById } from './studio'
+import { encodeWav } from './wav'
 
 interface AudioState {
   instrumentId?: string
@@ -30,6 +31,48 @@ interface LoadedSample extends SampleRef {
 }
 
 const SAMPLE_URL = 'keyline-asset://'
+
+/** A sound the film schedules: notes in seconds from the start. */
+export interface FilmSound {
+  instrument: string
+  notes: { midi: number; start: number; dur: number; velocity: number }[]
+}
+
+/** Starts one note of an instrument at `t` and lets it go after `dur`, on any context (live or offline). */
+function scheduleNote(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  def: InstrumentDef,
+  loaded: Map<string, LoadedSample[]>,
+  note: { midi: number; velocity: number },
+  t: number,
+  dur: number,
+): AudioBufferSourceNode | undefined {
+  const sample = nearestSample(loaded.get(zoneFor(def, note.midi).folder) ?? [], note.midi)
+  if (!sample) return undefined
+  const source = ctx.createBufferSource()
+  source.buffer = sample.buffer
+  source.playbackRate.value = 2 ** ((note.midi - sample.midi) / 12)
+  const gain = ctx.createGain()
+  const level = def.gain * velocityGain(note.velocity)
+  const held = Math.max(t + dur, t + def.attack)
+  gain.gain.setValueAtTime(0, t)
+  gain.gain.linearRampToValueAtTime(level, t + def.attack)
+  gain.gain.setValueAtTime(level, held)
+  gain.gain.setTargetAtTime(0, held, def.release / 3)
+  let node: AudioNode = source
+  if (def.velocityFilter) {
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = 1500 + (note.velocity / 127) ** 2 * 16000
+    source.connect(filter)
+    node = filter
+  }
+  node.connect(gain).connect(dest)
+  source.start(t)
+  source.stop(held + def.release * 2)
+  return source
+}
 
 /** A room's reverb tail: stereo noise that dies away over `seconds`. */
 function impulse(ctx: BaseAudioContext, seconds: number, decay: number): AudioBuffer {
@@ -161,6 +204,62 @@ class AudioEngine {
     this.wet.gain.value = room.seconds > 0 ? room.wet * mic.wetScale : 0
   }
 
+  private filmSources: AudioBufferSourceNode[] = []
+
+  /**
+   * Plays several instruments together, each with its own notes (the film's reels). The sounds go through the
+   * studio room like everything else. Returns the length in seconds and a function that stops it.
+   */
+  async playSounds(sounds: FilmSound[]): Promise<{ seconds: number; stop: () => void }> {
+    const ctx = this.context()
+    const dest = this.instBus
+    const defs = sounds.map((s) => instrumentById(s.instrument))
+    await Promise.all(defs.map((d) => this.ensureLoaded(d)))
+    this.stopSounds()
+    if (!dest) return { seconds: 0, stop: () => {} }
+    const t0 = ctx.currentTime + 0.15
+    let seconds = 0
+    sounds.forEach((s, i) => {
+      const def = defs[i] as InstrumentDef
+      for (const n of s.notes) {
+        const source = scheduleNote(ctx, dest, def, this.loaded, n, t0 + n.start, n.dur)
+        if (source) this.filmSources.push(source)
+        seconds = Math.max(seconds, n.start + n.dur + def.release)
+      }
+    })
+    return { seconds, stop: () => this.stopSounds() }
+  }
+
+  stopSounds(): void {
+    const t = this.ctx?.currentTime ?? 0
+    for (const source of this.filmSources) {
+      try {
+        source.stop(t + 0.05)
+      } catch {
+        // Already stopped.
+      }
+    }
+    this.filmSources = []
+  }
+
+  /** The sounds as a stereo WAV file, rendered faster than real time, without the room (the dry instruments). */
+  async renderSounds(sounds: FilmSound[], sampleRate = 44100): Promise<Uint8Array> {
+    const defs = sounds.map((s) => instrumentById(s.instrument))
+    await Promise.all(defs.map((d) => this.ensureLoaded(d)))
+    const tail = 2.5
+    const length = Math.max(0, ...sounds.flatMap((s) => s.notes.map((n) => n.start + n.dur))) + tail
+    const offline = new OfflineAudioContext(2, Math.ceil(length * sampleRate), sampleRate)
+    const bus = offline.createGain()
+    bus.gain.value = this.instBus?.gain.value ?? 0.8
+    bus.connect(offline.destination)
+    sounds.forEach((s, i) => {
+      for (const n of s.notes)
+        scheduleNote(offline, bus, defs[i] as InstrumentDef, this.loaded, n, n.start, n.dur)
+    })
+    const rendered = await offline.startRendering()
+    return encodeWav([rendered.getChannelData(0), rendered.getChannelData(1)], sampleRate)
+  }
+
   /** A short sound for a reward or interface moment, on its own quiet bus: a few soft bell notes. */
   playUi(notes: { midi: number; at: number; length?: number }[]): void {
     const ctx = this.context()
@@ -205,23 +304,28 @@ class AudioEngine {
     return pending
   }
 
+  /** Loads an instrument's samples (once) without switching to it. */
+  private async ensureLoaded(def: InstrumentDef): Promise<void> {
+    const folders = [...new Set(def.zones.map((z) => z.folder))]
+    await Promise.all(
+      folders.map(async (folder) => {
+        if (this.loaded.has(folder)) return
+        const refs = samplesFor(folder)
+        const samples = await Promise.all(
+          refs.map(async (r) => ({ ...r, buffer: await this.loadBuffer(r.path) })),
+        )
+        this.loaded.set(folder, samples)
+      }),
+    )
+  }
+
   /** Loads (once) and switches to an instrument. Notes keep playing on the old one until it is ready. */
   async setInstrument(id: string): Promise<void> {
     const def = instrumentById(id)
     const token = ++this.loadToken
     useAudio.setState({ loading: true, error: undefined })
     try {
-      const folders = [...new Set(def.zones.map((z) => z.folder))]
-      await Promise.all(
-        folders.map(async (folder) => {
-          if (this.loaded.has(folder)) return
-          const refs = samplesFor(folder)
-          const samples = await Promise.all(
-            refs.map(async (r) => ({ ...r, buffer: await this.loadBuffer(r.path) })),
-          )
-          this.loaded.set(folder, samples)
-        }),
-      )
+      await this.ensureLoaded(def)
       if (token !== this.loadToken) return
       this.def = def
       useAudio.setState({ instrumentId: def.id, loading: false })

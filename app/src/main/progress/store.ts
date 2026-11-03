@@ -5,6 +5,8 @@ import {
   type DailyTask,
   type DayStats,
   EMPTY_SNAPSHOT,
+  type FilmTake,
+  type FilmTakeInput,
   type MissionProgress,
   type Outcome,
   type PieceInput,
@@ -52,6 +54,8 @@ create table if not exists codex_unlock (id text primary key, at text not null, 
 create table if not exists piece (id text primary key, name text not null, source text not null, meta text not null,
   units integer not null, data text not null, best text not null default '{}', created_at text not null,
   played_at text);
+create table if not exists film_take (reel text not null, slot text not null, kind text not null, tempo real not null,
+  score real not null, notes text not null, raw text, at text not null, primary key (reel, slot, kind));
 `
 
 const RATING: Record<ReviewRating, Rating.Again | Rating.Hard | Rating.Good | Rating.Easy> = {
@@ -263,6 +267,50 @@ export class ProgressStore {
 
   deletePiece(id: string): void {
     this.run('delete from piece where id = ?', id)
+  }
+
+  // ---------------------------------------------------------------- The film
+
+  /** Keeps a take: the first in its slot is kept for good, and the best replaces the last best when it scores as well. */
+  saveTake(take: FilmTakeInput, now = new Date()): void {
+    const at = now.toISOString()
+    const put = (kind: 'first' | 'best') =>
+      this.run(
+        'insert or replace into film_take (reel, slot, kind, tempo, score, notes, raw, at) values (?, ?, ?, ?, ?, ?, ?, ?)',
+        take.reel,
+        take.slot,
+        kind,
+        take.tempo,
+        take.score,
+        JSON.stringify(take.notes),
+        take.raw === undefined ? null : JSON.stringify(take.raw),
+        at,
+      )
+    const have = (kind: string) =>
+      this.all(
+        'select score from film_take where reel = ? and slot = ? and kind = ?',
+        take.reel,
+        take.slot,
+        kind,
+      )[0]
+    this.transaction(() => {
+      if (!have('first')) put('first')
+      const best = have('best')
+      if (!best || take.score >= Number(best.score)) put('best')
+    })
+  }
+
+  takes(): FilmTake[] {
+    return this.all('select * from film_take order by reel, slot, kind').map((r) => ({
+      reel: String(r.reel),
+      slot: String(r.slot),
+      kind: r.kind === 'first' ? 'first' : 'best',
+      tempo: Number(r.tempo),
+      score: Number(r.score),
+      notes: JSON.parse(String(r.notes)),
+      raw: r.raw === null ? undefined : JSON.parse(String(r.raw)),
+      at: String(r.at),
+    }))
   }
 
   // ---------------------------------------------------------------- Practice presets
@@ -703,6 +751,7 @@ export class ProgressStore {
     'practice_preset',
     'codex_unlock',
     'piece',
+    'film_take',
   ]
 
   /**

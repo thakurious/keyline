@@ -214,3 +214,31 @@ export interface Outcome {
   achievements: string[]
   snapshot: Snapshot
 }
+
+/** A take kept for the player's film (docs/04 §5.2): the notes as played, in beats, so any instrument can play them. */
+export interface FilmNote {
+  midi: number
+  /** Start and length in beats at the take's tempo. */
+  start: number
+  dur: number
+  velocity: number
+}
+
+export interface FilmTakeInput {
+  /** The reel, `1` to `5` for the Acts, `M` for the Modulation reel. */
+  reel: string
+  /** What the take is within the reel: `opening`, `pass:0`, `layer:strings`. */
+  slot: string
+  tempo: number
+  /** Better takes replace worse ones in the same slot. */
+  score: number
+  notes: FilmNote[]
+  /** The raw take (see `renderer/engine/take.ts`), kept for MIDI export of the opening. */
+  raw?: unknown
+}
+
+export interface FilmTake extends FilmTakeInput {
+  /** `first` is the first take ever made in this slot and never changes; `best` is the best so far. */
+  kind: 'first' | 'best'
+  at: string
+}

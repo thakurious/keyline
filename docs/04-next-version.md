@@ -232,6 +232,32 @@ As skills and instruments unlock, the reel gains layers. The course finishes wit
 - C6: Audio export via offline rendering.
 - C7: Screening.
 
+**Built (2026-11-03), C1 to C7.** The film is called *The Long Way Home* (`content/film.ts`): one reel for each Act, built
+from the passes of that Act's Cue, and a sixth, the **Modulation** reel, that opens when all 24 keys are claimed.
+- *Storage (C1).* A `film_take` table keeps, for each reel and slot (`opening`, `pass:N`, `layer:strings`), the **first**
+  take for good and the **best** take so far, as notes in beats (not audio), with the raw take for the opening. It is in
+  backups, cleared by a reset, and reached through `window.keyline.film`. Clearing a Cue keeps each of its passes
+  (`cueTakes`); a wait-mode pass is put on the grid at its target steps with the player's own velocity, and a tempo-mode
+  pass keeps its beat. The welcome's first tune is reel 1's `opening`.
+- *Playback (C2).* The engine plays several instruments at once (`playSounds`), through the Studio room. A lane is
+  heard on the instrument it is written for once that is earned, and on the piano until then, and moves by whole octaves
+  into the instrument's comfortable range (the range cards from B).
+- *Lanes (C3).* The passes of the Cue, plus four layers the engine writes from the reel's chords and that open with an
+  instrument: String pad, Horn swells, Choir and Timpani. `reelLanes` gives each lane a state (played, written for
+  you, waiting, locked, with how to unlock it).
+- *Add this layer (C4).* "Play it yourself" runs the layer as a wait-mode session with the rest of the reel underneath;
+  the take replaces the generated one and the app returns to the film.
+- *Then and now (C5).* Reel 1 offers the first take and the best take of the opening, with their scores, and "Play the
+  opening again".
+- *Export (C6).* A reel as a `.mid` with a track for each lane, and as a `.wav` rendered faster than real time with an
+  `OfflineAudioContext` (dry: without the Studio room).
+- *Screening (C7).* Every reel with music in turn, each opening on a title card, ending on credits with the player's
+  name, the instruments used and the date. Click or Escape stops it.
+Checked in the running app: a seeded profile showed the reels and lanes; the WAV rendered (2.8 MB for a 16 s reel);
+playing the strings layer stored a take and returned to the film; the opening is stored from the welcome. **Not checked
+in the app:** clearing a real Cue to store its passes (a scripted player could not keep time in tempo mode; the mapping
+is covered by `engine/film.test.ts`), and listening to the Screening and the WAV.
+
 **Risk.** Audio export needs an offline render of the sampler. If that is costly, ship C1–C5 and Screening first and
 export later.
 

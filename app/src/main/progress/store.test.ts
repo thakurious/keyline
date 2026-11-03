@@ -307,3 +307,36 @@ describe('ProgressStore', () => {
     })
   })
 })
+
+describe('the film', () => {
+  const take = (score: number, midi = 60) => ({
+    reel: '1',
+    slot: 'pass:0',
+    tempo: 72,
+    score,
+    notes: [{ midi, start: 0, dur: 1, velocity: 80 }],
+  })
+  it('keeps the first take for good and the best take as it improves', () => {
+    store = new ProgressStore(':memory:')
+    const s = store
+    s.saveTake(take(0.6, 60))
+    s.saveTake(take(0.9, 62))
+    s.saveTake(take(0.7, 64))
+    const takes = s.takes()
+    expect(takes).toHaveLength(2)
+    expect(takes.find((t) => t.kind === 'first')?.notes[0]?.midi).toBe(60)
+    expect(takes.find((t) => t.kind === 'best')?.notes[0]?.midi).toBe(62)
+    s.saveTake(take(0.9, 65))
+    expect(s.takes().find((t) => t.kind === 'best')?.notes[0]?.midi).toBe(65)
+  })
+  it('is cleared by a reset and carried by a backup', () => {
+    store = new ProgressStore(':memory:')
+    const s = store
+    s.saveTake(take(0.8))
+    const backup = s.exportAll()
+    s.reset()
+    expect(s.takes()).toHaveLength(0)
+    s.importAll(backup)
+    expect(s.takes()).toHaveLength(2)
+  })
+})

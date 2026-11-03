@@ -11,7 +11,9 @@ import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { StatTile } from '@/components/ui/StatTile'
 import { missionById } from '@/content'
+import { REELS } from '@/content/film'
 import { sessionFeedback } from '@/engine/feedback'
+import { cueTakes } from '@/engine/film'
 import { type ExerciseScore, missionStars, reviewRating } from '@/engine/grader/score'
 import { skillLabel } from '@/engine/review'
 import type { Take } from '@/engine/take'
@@ -19,6 +21,7 @@ import { takesToMidi } from '@/engine/take'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
 import { useMotion, useSkip } from '@/lib/motion'
+import { useFilm } from '@/stores/film'
 import { useProgress } from '@/stores/progress'
 import { type SessionConfig, useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
@@ -103,7 +106,15 @@ export function PlayResults() {
         attempts: p.attempts,
       })),
     })
-  }, [recorded, config, list, markRecorded, startedAt, goalMinutes])
+    // A cleared Cue keeps each pass as a take of its reel, so the film is built from the player's own playing.
+    const reel = config.cue ? REELS.find((r) => r.cue === config.missionId) : undefined
+    if (reel && missionStars(scores) >= 1)
+      for (const take of cueTakes(
+        reel,
+        exercises.map((_, i) => played[i]),
+      ))
+        void useFilm.getState().save(take)
+  }, [recorded, config, list, markRecorded, startedAt, goalMinutes, exercises, played])
   const outcome = recorded ? lastOutcome : undefined
   const [saved, setSaved] = useState<{ path?: string; error?: string }>()
   const [cinema, setCinema] = useState(true)

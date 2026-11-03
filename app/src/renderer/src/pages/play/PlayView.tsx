@@ -16,6 +16,7 @@ import { Button, buttonClass } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
+import { notesFromTake, takeScore } from '@/engine/film'
 import { type ExerciseScore, missionStars } from '@/engine/grader/score'
 import type { TargetResult } from '@/engine/grader/types'
 import type { Take } from '@/engine/take'
@@ -24,6 +25,7 @@ import { mod12 } from '@/engine/theory/note'
 import { cn } from '@/lib/cn'
 import { pressVirtual } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
+import { useFilm } from '@/stores/film'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
 import { type PlayMode, usePlayer } from './usePlayer'
@@ -104,14 +106,21 @@ export function PlayView() {
   const isLast = index >= exercises.length - 1
   const next = useCallback(() => {
     setDone(undefined)
-    if (isLast && config?.hook) {
-      // The welcome's first tune: keep the take as the opening of the player's film and go back to the welcome.
-      const take = useSession.getState().played[index]?.take
-      if (take)
-        useSettings.getState().update({
-          firstTake: { take, tempo: tempo, title: config.title, at: new Date().toISOString() },
+    if (isLast && (config?.hook || config?.film)) {
+      // The welcome's first tune: kept as the opening of the player's film, then back where it started from.
+      const state = useSession.getState()
+      const take = state.played[index]?.take
+      const done = state.played[index]
+      if (take && done)
+        void useFilm.getState().save({
+          reel: config.film?.reel ?? '1',
+          slot: config.film?.slot ?? 'opening',
+          tempo,
+          score: takeScore(done.score.hits, done.score.wrongNotes, done.score.missed),
+          notes: notesFromTake(done.exercise, take, false),
+          raw: config.hook ? take : undefined,
         })
-      useSettings.getState().update({ welcomeStep: 2 })
+      if (config.returnTo === '/welcome') useSettings.getState().update({ welcomeStep: 2 })
       void navigate({ to: config.returnTo })
     } else if (isLast) void navigate({ to: '/play/results' })
     else setIndex(index + 1)

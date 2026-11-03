@@ -11,9 +11,10 @@ import { DeviceChip } from '@/components/shell/DeviceChip'
 import { Button } from '@/components/ui/Button'
 import { hookSession } from '@/content/hook'
 import { warmUpSession } from '@/content/session'
-import { takeNotes } from '@/engine/take'
+import { takeFor } from '@/engine/film'
 import { cn } from '@/lib/cn'
 import { keyCount, useDevice } from '@/stores/device'
+import { useFilm } from '@/stores/film'
 import { useSession } from '@/stores/session'
 import { type Settings, useSettings } from '@/stores/settings'
 
@@ -268,13 +269,16 @@ function FirstNotes({ onPlay, onSkip }: { onPlay: () => void; onSkip: () => void
 }
 
 function YourFilm({ onNext }: { onNext: () => void }) {
-  const { level, update, firstTake, playerName } = useSettings()
+  const { level, update, playerName } = useSettings()
+  const firstTake = useFilm((s) => takeFor(s.takes, '1', 'opening', 'first'))
   // The title card that opens the film, once, as the first take is shown.
   const [card, setCard] = useState(Boolean(firstTake))
   const hear = () => {
     if (!firstTake) return
-    const { notes } = takeNotes(firstTake.take)
-    audio.playPassage(notes.map((n) => ({ midi: n.midi, start: n.start / 1000, dur: n.dur / 1000 })))
+    const beat = 60 / firstTake.tempo
+    audio.playPassage(
+      firstTake.notes.map((n) => ({ midi: n.midi, start: n.start * beat, dur: n.dur * beat })),
+    )
   }
   return (
     <>
