@@ -100,7 +100,7 @@ export function Film() {
           id: r.id,
           title: r.title,
           scene: r.scene,
-          mood: r.role,
+          mood: `${composed.params.mood} · ${r.role}`,
           tempo: r.tempo,
           lanes,
           hasMusic: true,

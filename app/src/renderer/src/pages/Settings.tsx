@@ -13,6 +13,7 @@ import { Button, buttonClass } from '@/components/ui/Button'
 import { SegmentedControl, Select, Slider, Switch, TextField } from '@/components/ui/inputs'
 import { cn } from '@/lib/cn'
 import { type MiddleC, noteName } from '@/lib/music'
+import { isLoopbackPort } from '@/midi/devices'
 import { resetOctaveShift, selectInput } from '@/midi/service'
 import { keyCount, useDevice } from '@/stores/device'
 import { usePractice } from '@/stores/practice'
@@ -120,9 +121,11 @@ export function Settings() {
               <Select
                 label="MIDI input"
                 options={
-                  device.inputs.length
-                    ? device.inputs.map((p) => ({ value: p.id, label: p.name }))
-                    : [{ value: '', label: 'No inputs found' }]
+                  device.inputs.filter((p) => !isLoopbackPort(p.name) || p.id === device.activeInputId).length
+                    ? device.inputs
+                        .filter((p) => !isLoopbackPort(p.name) || p.id === device.activeInputId)
+                        .map((p) => ({ value: p.id, label: p.name }))
+                    : [{ value: '', label: 'No keyboard found' }]
                 }
                 value={device.activeInputId ?? ''}
                 onChange={(id) => id && selectInput(id)}

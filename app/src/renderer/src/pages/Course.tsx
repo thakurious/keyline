@@ -1,6 +1,6 @@
 import { coreSkills } from '@shared/achievements'
 import { keyTerritory, territoryCount } from '@shared/territory'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useCampaign } from '@/app/useProgressView'
 import { KeyMap, type KeyRegion } from '@/components/course/KeyMap'
@@ -33,7 +33,8 @@ export function Course() {
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const calibration = useSettings((s) => s.calibration)
   const skills = useProgress((s) => s.snapshot.skills)
-  const [tab, setTab] = useState<'missions' | 'keys'>('missions')
+  const search = useSearch({ strict: false }) as { tab?: 'keys' }
+  const [tab, setTab] = useState<'missions' | 'keys'>(search.tab === 'keys' ? 'keys' : 'missions')
 
   const current = status.find((s) => s.state === 'current') ?? status.find((s) => s.needsChapter)
   const [actId, setActId] = useState<number>(current?.mission.act ?? 1)
@@ -240,8 +241,12 @@ export function Course() {
                     {done} of {total} complete
                   </span>
                   {examOpen && (
-                    <Button size="sm" onClick={startExam}>
-                      Take the Act {act?.id} exam
+                    <Button
+                      size="sm"
+                      onClick={startExam}
+                      title="A mixed drill from this Act. Anything you play well is marked done, so you can skip ahead."
+                    >
+                      Test out of Act {act?.id}
                     </Button>
                   )}
                 </span>

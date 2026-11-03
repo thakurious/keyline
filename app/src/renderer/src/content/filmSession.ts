@@ -67,9 +67,18 @@ export function layerSession(reel: Reel, layer: LayerDef['id'], takes: FilmTake[
 export function themeSession(filmId: string, reel: ComposedReel): SessionConfig {
   const theme = reel.lanes.find((l) => l.id === 'theme')
   const notes: PassageNote[] = (theme?.notes ?? []).map((n) => ({ midi: n.midi, start: n.start, dur: n.dur }))
+  // The rest of the reel sounds on its own instruments, at the levels it was composed at.
   const ghosts: PassageNote[] = reel.lanes
-    .filter((l) => l.id !== 'theme' && l.id !== 'double' && l.id !== 'harp' && l.id !== 'ostinato')
-    .flatMap((l) => l.notes.map((n) => ({ midi: n.midi, start: n.start, dur: n.dur })))
+    .filter((l) => l.id !== 'theme' && l.id !== 'double')
+    .flatMap((l) =>
+      l.notes.map((n) => ({
+        midi: n.midi,
+        start: n.start,
+        dur: n.dur,
+        velocity: n.velocity,
+        instrument: l.instrument,
+      })),
+    )
   return {
     title: `The theme: ${reel.title}`,
     subtitle: 'Your film',

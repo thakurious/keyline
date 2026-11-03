@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useMemo, useState } from 'react'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
+import { useNaming } from '@/components/music/useNaming'
 import { Term } from '@/components/theory/Term'
 import { Button } from '@/components/ui/Button'
 import {
@@ -115,6 +116,7 @@ function toggle<T>(list: T[], item: T): T[] {
 
 /** Practice: build a drill from anything the course teaches, or start a saved one. */
 export function Practice() {
+  const keyboardNaming = useNaming()
   const navigate = useNavigate()
   const draft = usePractice((s) => s.draft)
   const update = usePractice((s) => s.update)
@@ -524,6 +526,7 @@ export function Practice() {
                     high={range[1]}
                     keys={firstKeys}
                     labels="active"
+                    {...keyboardNaming}
                     height={96}
                     className="overflow-hidden rounded-[6px]"
                   />

@@ -9,6 +9,9 @@ export interface PortInfo {
 // Ports that carry DAW control, plugin or software traffic rather than the keys themselves.
 const NON_KEY_PORT = /\b(daw|plugin|software|control|through|midi through|editor)\b/i
 
+/** Linux's virtual loop-back port: something to test with, never a keyboard, so it is not offered as an input. */
+export const isLoopbackPort = (name: string) => /midi through/i.test(name)
+
 /**
  * The input a player most likely means: the first port that isn't a control or loop-back port,
  * preferring one that says "MIDI Port" or "Keyboard". Loop-back ports such as Linux's "Midi Through" are not keyboards, so

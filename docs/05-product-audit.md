@@ -23,7 +23,24 @@ gaps. Nothing here has been fixed yet. Severity is from a product owner's view: 
    (now shipped with the app) and the sound credits with their licences. The main process writes errors (its own and the
    interface's) to `keyline.log` in the data folder.
 
-P2 and P3 are not done yet.
+**All P2 items (6 to 16) are fixed too** (2026-11-03):
+6. The loop-back MIDI port is no longer offered as an input; with nothing plugged in the menu reads "No keyboard found".
+7. The empty play screen no longer mentions a developer tool, and the `/dev/*` pages exist only in a development build.
+8. When a chapter blocks the mission, "Read chapter N" is the primary button and "Open mission" steps back.
+9. A Cue that needs several missions says "Needs the other N missions in this section first. Next: …"; the Act exam button
+   is now "Test out of Act N" with a tooltip saying what it does.
+10. The first welcome screen has "Skip set-up", which goes straight to Today.
+11. Note names follow the existing Key labels setting (default now "All notes"; profiles still on the old default are moved
+    on) on the play view, Today and Practice previews, Settings "Try it" and the measuring screen.
+12. Layout: Review and the mission page are left-aligned like the rest; the My music cards no longer overflow and the drop
+    zone fills its cell; Today's four cards sit in one row. (The Settings column is left at its reading width.)
+13. "Open the map" on Today opens the Key map tab.
+14. The metronome button is always shown (disabled outside Tempo mode, with a tooltip) and its on/off choice is remembered.
+15. The backing under "Play the theme" now sounds on the film's own instruments at the levels it was composed at (instruments
+    are loaded before the first note); the reel tag on a generated film reads "mood · role".
+16. Fixed with #4.
+
+P3 is not done yet.
 
 ## What is solid
 

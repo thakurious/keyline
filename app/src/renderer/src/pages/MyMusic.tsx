@@ -153,7 +153,7 @@ function DropZone({ onFile, error }: { onFile: (file: File | undefined) => void;
     onFile(e.dataTransfer.files[0])
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <label
         htmlFor="midi-file"
         onDragOver={(e) => {
@@ -162,7 +162,7 @@ function DropZone({ onFile, error }: { onFile: (file: File | undefined) => void;
         }}
         onDragLeave={() => setOver(false)}
         onDrop={drop}
-        className={`flex min-h-[150px] cursor-pointer flex-col items-center justify-center gap-2.5 rounded-md border-[1.5px] border-dashed p-6 text-center transition-colors ${over ? 'border-brass bg-brass/8' : 'border-line-control bg-stage-100 hover:border-ink-muted'}`}
+        className={`flex min-h-[150px] flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-md border-[1.5px] border-dashed p-6 text-center transition-colors ${over ? 'border-brass bg-brass/8' : 'border-line-control bg-stage-100 hover:border-ink-muted'}`}
       >
         <Icon name="upload" size={26} className="text-brass" />
         <span className="font-semibold">Drop a MIDI file here, or choose one</span>
@@ -211,7 +211,7 @@ function ProgressionInput({
     : undefined
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-md border border-line bg-stage-100 p-5">
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-md border border-line bg-stage-100 p-5">
       <FieldLabel htmlFor="progression">Or type a progression</FieldLabel>
       <input
         id="progression"

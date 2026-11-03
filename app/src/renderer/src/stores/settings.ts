@@ -38,6 +38,8 @@ export interface Settings {
   /** 0 to 1. */
   volume: number
   metronomeVolume: number
+  /** The metronome clicks in Tempo mode. Turned off, it stays off. */
+  metronomeOn: boolean
   dailyBudgetMin: number
   timingWindow: TimingWindow
   keyLabels: KeyLabels
@@ -66,9 +68,10 @@ export const DEFAULT_SETTINGS: Settings = {
   soundOctave: 0,
   volume: 0.8,
   metronomeVolume: 0.45,
+  metronomeOn: true,
   dailyBudgetMin: 30,
   timingWindow: 'standard',
-  keyLabels: 'c',
+  keyLabels: 'all',
   showFingers: true,
   leftHand: false,
   gradeVelocity: true,
@@ -99,7 +102,16 @@ export const useSettings = create<SettingsStore>()(
           thruOutputName: undefined,
         })),
     }),
-    { name: 'keyline.settings', version: 1 },
+    {
+      name: 'keyline.settings',
+      version: 2,
+      // Version 2 prints every note name by default; a profile still on the old default ("C only") gets it too.
+      migrate: (persisted, version) => {
+        const state = persisted as Partial<Settings>
+        if (version < 2 && state.keyLabels === 'c') state.keyLabels = 'all'
+        return state as SettingsStore
+      },
+    },
   ),
 )
 

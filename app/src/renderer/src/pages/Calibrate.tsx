@@ -1,6 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Keyboard } from '@/components/music/Keyboard'
+import { useNaming } from '@/components/music/useNaming'
 import { Mark, Wordmark } from '@/components/shell/Brand'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { Badge } from '@/components/ui/Badge'
@@ -29,6 +30,7 @@ export function Calibrate() {
   const router = useRouter()
   const device = useDevice()
   const { middleC, update } = useSettings()
+  const naming = useNaming()
   const [step, setStep] = useState<Step>('low')
   const [low, setLow] = useState<number>()
   const [high, setHigh] = useState<number>()
@@ -149,6 +151,7 @@ export function Calibrate() {
             high={drawHigh}
             keys={marks}
             middleC={middleC}
+            names={naming.names}
             height={150}
             className="overflow-hidden rounded-sm"
           />

@@ -108,7 +108,7 @@ export function Welcome() {
           ))}
         </ol>
         <div className="flex max-w-[640px] flex-col gap-5" data-welcome-step={step}>
-          {step === 0 && <Greeting onNext={() => go(1)} />}
+          {step === 0 && <Greeting onNext={() => go(1)} onSkip={() => finish('/')} />}
           {step === 1 && (
             <FirstNotes
               onSkip={() => go(2)}
@@ -182,7 +182,7 @@ function Nav({ onBack, next, note }: { onBack?: () => void; next: React.ReactNod
   )
 }
 
-function Greeting({ onNext }: { onNext: () => void }) {
+function Greeting({ onNext, onSkip }: { onNext: () => void; onSkip: () => void }) {
   const { playerName, update } = useSettings()
   const [name, setName] = useState(playerName ?? '')
   return (
@@ -216,11 +216,16 @@ function Greeting({ onNext }: { onNext: () => void }) {
         </div>
         <Nav
           next={
-            <Button type="submit" variant="primary" size="lg">
-              Continue
-            </Button>
+            <>
+              <Button type="submit" variant="primary" size="lg">
+                Continue
+              </Button>
+              <Button type="button" variant="ghost" size="lg" onClick={onSkip}>
+                Skip set-up
+              </Button>
+            </>
           }
-          note="You can change your name later in Settings."
+          note="You can change your name later in Settings. Skipping goes straight to Today."
         />
       </form>
     </>

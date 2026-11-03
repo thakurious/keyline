@@ -8,6 +8,7 @@ import { INSTRUMENTS } from '@/audio/instruments'
 import { newInstruments } from '@/audio/unlocks'
 import { AchievementCard, LevelBar, MasteryBadge, Streak } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
+import { useNaming } from '@/components/music/useNaming'
 import { SetupNotice } from '@/components/setup/SetupNotice'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -36,6 +37,7 @@ function greeting(): string {
 }
 
 export function Today() {
+  const naming = useNaming()
   const navigate = useNavigate()
   const calibration = useSettings((s) => s.calibration)
   const budget = useSettings((s) => s.dailyBudgetMin)
@@ -188,6 +190,7 @@ export function Today() {
                   high={range[1]}
                   keys={previewKeys}
                   labels="active"
+                  {...naming}
                   height={112}
                   className="overflow-hidden rounded-sm"
                 />
@@ -218,7 +221,7 @@ export function Today() {
                     <Link
                       to="/theory/$chapterId"
                       params={{ chapterId: `cc.${next.needsChapter}` }}
-                      className={cn(buttonClass('secondary'), 'no-underline')}
+                      className={cn(buttonClass('primary', 'lg'), 'no-underline')}
                     >
                       Read chapter {next.needsChapter}
                     </Link>
@@ -231,7 +234,7 @@ export function Today() {
                     onClick={() =>
                       void navigate({ to: '/mission/$missionId', params: { missionId: mission.id } })
                     }
-                    className={buttonClass('primary', 'lg')}
+                    className={buttonClass(next?.needsChapter ? 'secondary' : 'primary', 'lg')}
                   >
                     {mission.kind === 'setup' ? 'Set up' : 'Open mission'}
                   </button>
@@ -304,7 +307,11 @@ export function Today() {
                   : 'It is still in the fog. '}
                 {claimedKeys} of 24 keys claimed.
               </span>
-              <Link to="/course" className={cn(buttonClass('secondary', 'sm'), 'no-underline')}>
+              <Link
+                to="/course"
+                search={{ tab: 'keys' }}
+                className={cn(buttonClass('secondary', 'sm'), 'no-underline')}
+              >
                 Open the map
               </Link>
             </div>
@@ -339,7 +346,7 @@ export function Today() {
       )}
 
       <section
-        className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6"
+        className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6"
         style={{ animationDelay: '80ms' }}
       >
         <Panel eyebrow="Streak">

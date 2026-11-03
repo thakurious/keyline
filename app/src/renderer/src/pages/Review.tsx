@@ -46,7 +46,7 @@ export function Review() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="flex max-w-[1000px] flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
         title="Review"
         intro="Every skill you play comes back here a little before you would start to forget it. A clean, quick review pushes it further away; a stumble brings it back sooner. Nothing is lost by getting one wrong: that is how the schedule learns what you need."

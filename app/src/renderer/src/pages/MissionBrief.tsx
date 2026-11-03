@@ -47,7 +47,7 @@ export function MissionBrief() {
 
   if (!mission || !state) {
     return (
-      <div className="mx-auto flex max-w-[900px] flex-col gap-4 px-10 pt-4">
+      <div className="flex max-w-[900px] flex-col gap-4 px-10 pt-4">
         <p className="m-0 text-ink-muted">That mission doesn’t exist.</p>
         <Link to="/course" className={buttonClass('secondary')}>
           Back to the course
@@ -67,7 +67,7 @@ export function MissionBrief() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1000px] flex-col gap-7 px-10 pt-2 pb-14">
+    <div className="flex max-w-[1000px] flex-col gap-7 px-10 pt-2 pb-14">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-body-sm text-ink-muted">
         <Link to="/course" className="text-ink-muted no-underline hover:text-ink">
           Course

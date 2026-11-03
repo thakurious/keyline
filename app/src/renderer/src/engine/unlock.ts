@@ -62,6 +62,14 @@ export function evaluate(rule: Rule, view: ProgressView): boolean {
 export function whatIsMissing(rule: Rule, view: ProgressView): string | undefined {
   if (evaluate(rule, view)) return undefined
   if ('all' in rule) {
+    const unmet = rule.all.filter((r) => !evaluate(r, view))
+    const missions = unmet.filter((r): r is { mission: string; stars?: 1 | 2 | 3 } => 'mission' in r)
+    // Several missions still to do (a Cue wants the rest of its Act): say how many, not just the next one.
+    if (missions.length > 1 && missions.length === unmet.length) {
+      const next = missions[0] as { mission: string }
+      const title = view.missionTitle?.(next.mission)
+      return `Needs the other ${missions.length} missions in this section first. Next: ${next.mission}${title ? `, ${title}` : ''}`
+    }
     for (const r of rule.all) {
       const missing = whatIsMissing(r, view)
       if (missing) return missing

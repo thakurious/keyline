@@ -54,7 +54,13 @@ const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', c
 const routeTree = rootRoute.addChildren([
   shellRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/', component: Today }),
-    createRoute({ getParentRoute: () => shellRoute, path: '/course', component: Course }),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/course',
+      validateSearch: (search: Record<string, unknown>): { tab?: 'keys' } =>
+        search.tab === 'keys' ? { tab: 'keys' } : {},
+      component: Course,
+    }),
     createRoute({ getParentRoute: () => shellRoute, path: '/mission/$missionId', component: MissionBrief }),
     createRoute({ getParentRoute: () => shellRoute, path: '/practice', component: Practice }),
     createRoute({ getParentRoute: () => shellRoute, path: '/theory', component: Theory }),
@@ -102,8 +108,17 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/orchestra', component: Orchestra }),
     createRoute({ getParentRoute: () => shellRoute, path: '/film', component: Film }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
-    createRoute({ getParentRoute: () => shellRoute, path: '/dev/components', component: ComponentGallery }),
-    createRoute({ getParentRoute: () => shellRoute, path: '/dev/engine', component: EngineLab }),
+    // The developer pages exist only in a development build.
+    ...(import.meta.env.DEV
+      ? [
+          createRoute({
+            getParentRoute: () => shellRoute,
+            path: '/dev/components',
+            component: ComponentGallery,
+          }),
+          createRoute({ getParentRoute: () => shellRoute, path: '/dev/engine', component: EngineLab }),
+        ]
+      : []),
   ]),
   // Full-window screens.
   createRoute({ getParentRoute: () => rootRoute, path: '/welcome', component: Welcome }),

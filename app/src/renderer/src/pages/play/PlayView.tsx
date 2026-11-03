@@ -62,6 +62,7 @@ export function PlayView() {
   const { config, exercises, record, played } = useSession()
   const calibration = useSettings((s) => s.calibration)
   const showFingers = useSettings((s) => s.showFingers)
+  const keyLabels = useSettings((s) => s.keyLabels)
   const middleC = useSettings((s) => s.middleC)
   const device = useDevice()
   const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
@@ -69,7 +70,8 @@ export function PlayView() {
   const [index, setIndex] = useState(0)
   const [mode, setMode] = useState<PlayMode>(config?.mode ?? 'wait')
   const [tempoOverride, setTempoOverride] = useState<number>()
-  const [metronome, setMetronome] = useState(true)
+  const metronome = useSettings((s) => s.metronomeOn)
+  const setMetronome = (on: boolean) => useSettings.getState().update({ metronomeOn: on })
   const [run, setRun] = useState(0)
   const [done, setDone] = useState<ExerciseScore>()
 
@@ -189,7 +191,7 @@ export function PlayView() {
         <div className="app-drag fixed inset-x-0 top-0 h-9" />
         <h1 className="m-0 font-display text-display-md font-medium">Nothing to play yet</h1>
         <p className="m-0 max-w-[52ch] text-ink-muted">
-          Start a lesson from Today, or open an exercise from the Engine lab.
+          Start a lesson from Today or the Course, and it will open here.
         </p>
         <Link to="/" className={buttonClass('secondary')}>
           Back to Today
@@ -402,15 +404,22 @@ export function PlayView() {
                 icon="chevronRight"
                 onClick={() => setTempoOverride(Math.min(160, tempo + 4))}
               />
-              <Button
-                size="sm"
-                variant={metronome ? 'secondary' : 'ghost'}
-                icon="metronome"
-                label={metronome ? 'Metronome on' : 'Metronome off'}
-                onClick={() => setMetronome(!metronome)}
-              />
             </div>
           )}
+          <Button
+            size="sm"
+            variant={metronome ? 'secondary' : 'ghost'}
+            icon="metronome"
+            label={
+              mode === 'tempo'
+                ? metronome
+                  ? 'Metronome on'
+                  : 'Metronome off'
+                : 'The metronome is used in Tempo mode'
+            }
+            disabled={mode !== 'tempo'}
+            onClick={() => setMetronome(!metronome)}
+          />
           <InstrumentPicker />
           <ArticulationPicker />
           <SoundOctave />
@@ -508,7 +517,7 @@ export function PlayView() {
               }
               middleC={middleC}
               labels="active"
-              names
+              names={keyLabels === 'all'}
               height={150}
               onKey={device.connected ? undefined : pressVirtual}
             />

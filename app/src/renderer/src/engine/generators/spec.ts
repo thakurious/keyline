@@ -156,6 +156,8 @@ export interface PassageNote {
   start: number
   dur: number
   velocity?: number
+  /** The instrument that plays it as accompaniment; the player's own when absent. */
+  instrument?: string
 }
 
 export type IntervalName = 'm2' | 'M2' | 'm3' | 'M3' | 'P4' | 'TT' | 'P5' | 'm6' | 'M6' | 'm7' | 'M7' | 'P8'

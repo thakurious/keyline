@@ -224,14 +224,17 @@ class AudioEngine {
    * Plays several instruments together, each with its own notes (the film's reels). The sounds go through the
    * studio room like everything else. Returns the length in seconds and a function that stops it.
    */
-  async playSounds(sounds: FilmSound[]): Promise<{ seconds: number; stop: () => void }> {
+  async playSounds(
+    sounds: FilmSound[],
+    opts: { keep?: boolean; at?: number } = {},
+  ): Promise<{ seconds: number; stop: () => void }> {
     const ctx = this.context()
     const dest = this.instBus
     const defs = sounds.map((s) => instrumentById(s.instrument))
     await Promise.all(defs.map((d) => this.ensureLoaded(d)))
-    this.stopSounds()
+    if (!opts.keep) this.stopSounds()
     if (!dest) return { seconds: 0, stop: () => {} }
-    const t0 = ctx.currentTime + 0.15
+    const t0 = opts.at ?? ctx.currentTime + 0.15
     let seconds = 0
     sounds.forEach((s, i) => {
       const def = defs[i] as InstrumentDef
@@ -242,6 +245,11 @@ class AudioEngine {
       }
     })
     return { seconds, stop: () => this.stopSounds() }
+  }
+
+  /** Loads instruments ahead of time, so the first note of a part is not late. */
+  preload(ids: string[]): void {
+    for (const id of ids) void this.ensureLoaded(instrumentById(id)).catch(() => {})
   }
 
   stopSounds(): void {

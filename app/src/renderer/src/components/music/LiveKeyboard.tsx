@@ -23,7 +23,8 @@ export function LiveKeyboard(props: Omit<KeyboardProps, 'keys' | 'low' | 'high' 
       high={high}
       keys={keys}
       middleC={middleC}
-      labels={keyLabels === 'all' ? 'all' : keyLabels === 'none' ? 'none' : 'c'}
+      labels={keyLabels === 'none' ? 'none' : 'c'}
+      names={keyLabels === 'all'}
       {...props}
     />
   )

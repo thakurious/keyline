@@ -53,6 +53,31 @@ export interface PlayerState {
   results: TargetResult[]
 }
 
+interface BackingNote {
+  midi: number
+  /** Seconds from now. */
+  start: number
+  dur: number
+  velocity: number
+  instrument?: string
+}
+
+/** Sounds backing notes: on the player's own instrument, or, where a note names one, on that instrument. */
+function playBacking(notes: BackingNote[]): void {
+  const own = notes.filter((n) => !n.instrument)
+  if (own.length) audio.playPassage(own)
+  const by = new Map<string, BackingNote[]>()
+  for (const n of notes) if (n.instrument) by.set(n.instrument, [...(by.get(n.instrument) ?? []), n])
+  if (by.size)
+    void audio.playSounds(
+      [...by].map(([instrument, list]) => ({
+        instrument,
+        notes: list.map((n) => ({ midi: n.midi, start: n.start, dur: n.dur, velocity: n.velocity })),
+      })),
+      { keep: true, at: audio.currentTime + 0.02 },
+    )
+}
+
 interface Options {
   exercise?: Exercise
   mode: PlayMode
@@ -111,16 +136,19 @@ export function usePlayer({ exercise, mode, tempo, run, accompany, onFinish }: O
       const to = ex.targets[k + 1]?.start ?? Number.POSITIVE_INFINITY
       const notes = backing.filter((b) => b.start >= from - 1e-6 && b.start < to - 1e-6)
       if (notes.length)
-        audio.playPassage(
+        playBacking(
           notes.map((b) => ({
             midi: b.midi,
             start: (b.start - from) * beatSec,
             dur: b.dur * beatSec * 0.95,
-            velocity: 58,
+            velocity: b.velocity ?? 58,
+            instrument: b.instrument,
           })),
         )
     }
 
+    // Parts written for other instruments (a generated film's backing) are loaded before the first note.
+    audio.preload([...new Set(backing.map((b) => b.instrument).filter((i): i is string => Boolean(i)))])
     finishedRef.current = false
     setCurrent(0)
     setLast(undefined)
@@ -171,12 +199,13 @@ export function usePlayer({ exercise, mode, tempo, run, accompany, onFinish }: O
       // The backing is scheduled on the same clock as the clicks.
       if (backing.length) {
         const lead = ctxStart + countBeats * beatSec - (audio.currentTime + 0.05)
-        audio.playPassage(
+        playBacking(
           backing.map((b) => ({
             midi: b.midi,
             start: lead + b.start * beatSec,
             dur: b.dur * beatSec * 0.95,
-            velocity: 58,
+            velocity: b.velocity ?? 58,
+            instrument: b.instrument,
           })),
         )
       }
@@ -242,7 +271,10 @@ export function usePlayer({ exercise, mode, tempo, run, accompany, onFinish }: O
       stop()
       for (const c of cancels) c()
       // Backing notes already scheduled would otherwise carry on into the next exercise.
-      if (backing.length) audio.allNotesOff()
+      if (backing.length) {
+        audio.allNotesOff()
+        audio.stopSounds()
+      }
     }
   }, [exercise, mode, tempo, run, accompany])
 
