@@ -293,6 +293,97 @@
 .kl-pop {
   animation: kl-pop 380ms var(--ease-out) both;
 }
+@keyframes kl-glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brass) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 22px 2px color-mix(in oklab, var(--color-brass) 38%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes kl-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes kl-flicker {
+  0% {
+    transform: scale(1) rotate(-1.5deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.05, 1.1) rotate(1deg);
+    filter: brightness(1.18);
+  }
+  100% {
+    transform: scale(0.98, 1.03) rotate(-0.5deg);
+    filter: brightness(1.05);
+  }
+}
+@keyframes kl-bob {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes kl-claim {
+  0% {
+    filter: brightness(1);
+  }
+  40% {
+    filter: brightness(1.8) drop-shadow(0 0 10px var(--color-brass));
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+.kl-glow {
+  animation: kl-glow 1.4s var(--ease-out) 2 both;
+}
+.kl-shine,
+.kl-loading {
+  position: relative;
+  overflow: hidden;
+}
+.kl-shine::after,
+.kl-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.4) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: kl-sweep 700ms var(--ease-out) both;
+  pointer-events: none;
+}
+.kl-loading {
+  opacity: 0.85;
+}
+.kl-loading::after {
+  animation-duration: 1.1s;
+  animation-iteration-count: infinite;
+}
+.kl-flicker {
+  transform-origin: 50% 90%;
+  animation: kl-flicker 1.6s ease-in-out infinite alternate;
+}
+.kl-bob {
+  transform-origin: 50% 100%;
+  animation: kl-bob 1.1s ease-in-out infinite alternate;
+}
+.kl-claim {
+  animation: kl-claim 1.2s var(--ease-out) both;
+}
+:root[data-motion="reduced"] :is(.kl-flicker, .kl-bob, .kl-glow, .kl-claim, .kl-loading::after) {
+  animation: none;
+}
 :root[data-motion="reduced"] :is(.kl-rise, .kl-hit, .kl-miss, .kl-pop) {
   animation: kl-fade 120ms linear both;
 }

@@ -1,7 +1,7 @@
 import { useDevice } from '@/stores/device'
 import { useSettings } from '@/stores/settings'
 import { deviceDisplayName, type PortInfo, pickPreferredInput } from './devices'
-import { CC_SUSTAIN, parseMidiMessage } from './messages'
+import { CC_MODWHEEL, CC_SUSTAIN, parseMidiMessage } from './messages'
 import { inferOctaveShift } from './octave'
 
 export interface NoteEvent {
@@ -13,7 +13,11 @@ export interface NoteEvent {
   time: number
 }
 
-export type MidiEvent = NoteEvent | { type: 'sustain'; on: boolean; time: number }
+export type MidiEvent =
+  | NoteEvent
+  | { type: 'sustain'; on: boolean; time: number }
+  /** The mod wheel, 0 to 1: how much vibrato an instrument with an expressive mode adds. */
+  | { type: 'modwheel'; value: number; time: number }
 
 type Listener = (event: MidiEvent) => void
 
@@ -79,6 +83,8 @@ function handleMessage(event: MIDIMessageEvent) {
   } else if (msg.type === 'noteoff') {
     useDevice.setState({ held: device.held.filter((n) => n !== msg.note) })
     emit({ type: 'noteoff', note: msg.note, velocity: msg.velocity, time })
+  } else if (msg.type === 'cc' && msg.controller === CC_MODWHEEL) {
+    emit({ type: 'modwheel', value: msg.value / 127, time })
   } else if (msg.type === 'cc' && msg.controller === CC_SUSTAIN) {
     const on = msg.value >= 64
     if (on !== device.sustain) {

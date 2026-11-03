@@ -114,8 +114,47 @@ function missionTitle(id: string): string | undefined {
   return undefined
 }
 
+const S = (prefix: string, label: string, tier: Tier, count = 1): Unlock => ({
+  kind: 'skills',
+  prefix,
+  label,
+  tier,
+  count,
+})
+
+/**
+ * A second way in (docs/04 §4.3): the ways of playing are also earned by the skill that matches them, so a player who
+ * has the touch can have the sound before the course reaches it. The first rule above still stands; either opens it.
+ */
+export const ALTERNATES: Record<string, Unlock> = {
+  basses: S('triad', 'triad', 'gold', 3),
+  'strings-pizz': S('rhythm', 'rhythm', 'silver'),
+  'strings-spic': S('rhythm', 'rhythm', 'gold'),
+  'flute-stac': S('rhythm', 'rhythm', 'gold'),
+  'oboe-stac': S('rhythm', 'rhythm', 'gold'),
+  'clarinet-stac': S('rhythm', 'rhythm', 'gold'),
+  'tenor-sax-stac': S('rhythm', 'rhythm', 'gold'),
+  'strings-trem': S('touch.legato', 'joined-up playing', 'silver'),
+  'horn-muted': S('touch.velocity', 'dynamics', 'silver'),
+  'trumpet-muted': S('touch.velocity', 'dynamics', 'silver'),
+  'trumpet-harmon': S('touch.velocity', 'dynamics', 'gold'),
+  'vibraphone-bowed': S('touch.legato', 'joined-up playing', 'gold'),
+}
+
 export function unlockStatus(id: string, snapshot: Snapshot): UnlockStatus {
-  const rule = UNLOCKS[id]
+  const main = ruleStatus(UNLOCKS[id], snapshot)
+  const alternate = ALTERNATES[id]
+  if (main.unlocked || !alternate) return main
+  const other = ruleStatus(alternate, snapshot)
+  return other.unlocked
+    ? other
+    : {
+        ...main,
+        how: `${main.how.replace(/\.$/, '')}, or ${other.how.charAt(0).toLowerCase()}${other.how.slice(1)}`,
+      }
+}
+
+function ruleStatus(rule: Unlock | undefined, snapshot: Snapshot): UnlockStatus {
   if (!rule) return { unlocked: true, how: 'Free from the start.' }
   switch (rule.kind) {
     case 'mission': {

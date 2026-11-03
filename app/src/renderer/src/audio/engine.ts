@@ -58,6 +58,9 @@ class AudioEngine {
   private room?: ConvolverNode
   private wet?: GainNode
   private roomId = ''
+  // Vibrato: one slow oscillator, shared by every voice of an instrument with an expressive mode.
+  private vibrato?: GainNode
+  private expressive = false
   private def: InstrumentDef = instrumentById('piano')
   private loaded = new Map<string, LoadedSample[]>()
   private bufferCache = new Map<string, Promise<AudioBuffer>>()
@@ -92,6 +95,12 @@ class AudioEngine {
       this.clickBus.connect(this.master)
       this.uiBus.connect(this.master)
       this.master.connect(limiter).connect(ctx.destination)
+      const lfo = ctx.createOscillator()
+      lfo.frequency.value = 5.4
+      this.vibrato = ctx.createGain()
+      this.vibrato.gain.value = 0
+      lfo.connect(this.vibrato)
+      lfo.start()
       this.ctx = ctx
       useAudio.setState({ outputLatencyMs: ((ctx.baseLatency ?? 0) + (ctx.outputLatency ?? 0)) * 1000 })
     }
@@ -123,6 +132,18 @@ class AudioEngine {
     this.context()
     if (this.instBus) this.instBus.gain.value = volume
     if (this.clickBus) this.clickBus.gain.value = metronome
+  }
+
+  /** Turns an instrument's expressive mode on or off: notes struck while it is on follow the vibrato. */
+  setExpressive(on: boolean): void {
+    this.expressive = on
+    if (!on) this.setVibrato(0)
+  }
+
+  /** The vibrato depth, 0 to 1, up to a third of a semitone either side. Only voices started in expressive mode move. */
+  setVibrato(depth: number): void {
+    this.context()
+    if (this.vibrato) this.vibrato.gain.value = this.expressive ? Math.min(Math.max(depth, 0), 1) * 35 : 0
   }
 
   /** Sets the room and where the microphone stands in it. A dry room sends nothing to the reverb. */
@@ -228,6 +249,7 @@ class AudioEngine {
     const source = ctx.createBufferSource()
     source.buffer = sample.buffer
     source.playbackRate.value = 2 ** ((midi - sample.midi) / 12)
+    if (this.expressive && this.vibrato) this.vibrato.connect(source.detune)
 
     const gain = ctx.createGain()
     const level = this.def.gain * velocityGain(velocity)

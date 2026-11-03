@@ -8,6 +8,7 @@ import { Judgement } from '@/components/music/Judgement'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
 import { TimingCheck } from '@/components/setup/TimingCheck'
+import { ArticulationPicker } from '@/components/shell/ArticulationPicker'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { InstrumentPicker } from '@/components/shell/InstrumentPicker'
 import { Badge } from '@/components/ui/Badge'
@@ -338,6 +339,7 @@ export function PlayView() {
             </div>
           )}
           <InstrumentPicker />
+          <ArticulationPicker />
           <Button size="sm" variant="ghost" icon="volume" label="Hear it" onClick={hear} />
           <Button
             size="sm"

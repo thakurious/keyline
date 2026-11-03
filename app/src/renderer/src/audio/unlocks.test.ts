@@ -2,7 +2,7 @@ import { EMPTY_SNAPSHOT, type Snapshot } from '@shared/progress'
 import { describe, expect, it } from 'vitest'
 import { COURSE } from '@/content'
 import { INSTRUMENTS } from './instruments'
-import { isUnlocked, UNLOCKS, unlockStatus } from './unlocks'
+import { ALTERNATES, isUnlocked, UNLOCKS, unlockStatus } from './unlocks'
 
 const missionIds = new Set(COURSE.flatMap((a) => a.missions.map((m) => m.id)))
 const passed = (...ids: string[]): Snapshot => ({
@@ -82,5 +82,23 @@ describe('instrument unlocks', () => {
     const starts = Object.values(chains).map((ids) => at(ids[0] as string))
     expect(starts).toEqual([...starts].sort((a, b) => a - b))
     expect(at('choir')).toBeGreaterThanOrEqual(at('tubular-bells'))
+  })
+})
+
+describe('second ways to unlock', () => {
+  it('only name instruments that have a first rule', () => {
+    for (const id of Object.keys(ALTERNATES)) expect(UNLOCKS[id], id).toBeDefined()
+  })
+  it('open the instrument by skill and say both ways when shut', () => {
+    expect(isUnlocked('strings-pizz', EMPTY_SNAPSHOT)).toBe(false)
+    expect(unlockStatus('strings-pizz', EMPTY_SNAPSHOT).how).toBe(
+      'Pass 2.10, Home, away and back, or reach silver in 1 rhythm skills.',
+    )
+    const skilled: Snapshot = {
+      ...EMPTY_SNAPSHOT,
+      skills: { 'rhythm.pulse@C': { tier: 'silver' } as Snapshot['skills'][string] },
+    }
+    expect(isUnlocked('strings-pizz', skilled)).toBe(true)
+    expect(isUnlocked('strings-spic', skilled)).toBe(false)
   })
 })

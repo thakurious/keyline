@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import credits from '@/audio/credits.json'
+import { expressiveGroup, isExpressive } from '@/audio/expressive'
 import { INSTRUMENTS, type InstrumentDef } from '@/audio/instruments'
 import { hearInstrument } from '@/audio/preview'
 import { RANGES } from '@/audio/ranges'
@@ -141,6 +142,14 @@ export function Orchestra() {
                       )}
                     </div>
                     {RANGES[inst.id] && <RangeBar card={RANGES[inst.id] as (typeof RANGES)[string]} />}
+                    {expressiveGroup(inst.id) && (
+                      <p className="m-0 text-body-sm text-ink-muted">
+                        <strong className="font-semibold text-ink">Expressive mode:</strong>{' '}
+                        {isExpressive(inst.id, snapshot)
+                          ? 'on. Move the mod wheel to add vibrato.'
+                          : `mod-wheel vibrato. Earn it with ${expressiveGroup(inst.id)?.label.toLowerCase()} quest ${expressiveGroup(inst.id)?.mission}: ${expressiveGroup(inst.id)?.task.toLowerCase()}.`}
+                      </p>
+                    )}
                     {st.unlocked ? (
                       <div className="flex gap-2">
                         <Button size="sm" icon="volume" onClick={() => hear(inst.id)}>

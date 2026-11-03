@@ -1,6 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { audio } from '@/audio/engine'
+import { CueCinematic } from '@/components/game/CueCinematic'
 import { Keyboard } from '@/components/music/Keyboard'
 import { LiveKeyboard } from '@/components/music/LiveKeyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
@@ -267,6 +269,8 @@ function FirstNotes({ onPlay, onSkip }: { onPlay: () => void; onSkip: () => void
 
 function YourFilm({ onNext }: { onNext: () => void }) {
   const { level, update, firstTake, playerName } = useSettings()
+  // The title card that opens the film, once, as the first take is shown.
+  const [card, setCard] = useState(Boolean(firstTake))
   const hear = () => {
     if (!firstTake) return
     const { notes } = takeNotes(firstTake.take)
@@ -274,6 +278,9 @@ function YourFilm({ onNext }: { onNext: () => void }) {
   }
   return (
     <>
+      <AnimatePresence>
+        {card && <CueCinematic title="Your film begins" label="Reel one" onDone={() => setCard(false)} />}
+      </AnimatePresence>
       <h1 className="m-0 font-display text-[44px]/[50px] font-medium">
         {firstTake ? 'That is the opening of your film.' : 'Tell us about yourself'}
       </h1>

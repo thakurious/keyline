@@ -81,7 +81,7 @@ export function EngineLab() {
     () =>
       onMidi((e) => {
         const g = grader.current
-        if (!g || e.type === 'sustain') return
+        if (!g || e.type === 'sustain' || e.type === 'modwheel') return
         const played = { note: e.note, velocity: e.velocity, time: e.time }
         const fb = e.type === 'noteon' ? g.noteOn(played) : g.noteOff(played)
         const j = judge(fb)

@@ -58,8 +58,8 @@ clicked, in any play session. Point 4: "Read first" gates already apply only to 
 panel (`engine/reads.ts`) offering the unread chapters the next few missions build on, with no gate. Checked in the
 running app with a fresh profile and notes sent through "Midi Through": the tune plays through, the take is stored, the
 welcome carries on, and choosing Tempo before timing is measured opens the timing check. Clicking the on-screen keys is
-untested in the app (this machine always has a MIDI port). The film's title card after the take is left for a later
-polish pass.
+untested in the app (this machine always has a MIDI port). The film's title card ("Reel one: Your film begins", the Cue cinematic reused) now plays as the first take is shown. The on-screen keys have
+tests (`Keyboard.test.tsx`).
 
 **Done when.** A new user with a MIDI keyboard reaches a played, stored first take in under two minutes, with no
 settings page visited. Verified by the Playwright run with a fresh `--user-data-dir`.
@@ -168,6 +168,19 @@ an app. A licensed commercial library could be a later, separately negotiated "f
   local sample sources, so the stand-ins stay and are labelled as such), B4 (an articulation picker; articulations are
   separate instruments for now), skill-group and quest unlocks beyond what B5a has, expressive modes, and the pack
   manager (B2, not needed while the packs are bundled).
+- B4, B5c (done 2026-11-03): **ways of playing and expressive modes.** `audio/articulations.ts` groups the articulation
+  instruments (strings, flute, oboe, clarinet, horn, trumpet, tenor sax, vibraphone), and the play view has an
+  **Articulation** picker beside the instrument. `ALTERNATES` in `audio/unlocks.ts` gives the ways of playing a second
+  way in by skill (for example pizzicato by Silver in rhythm, muted brass by Silver in dynamics, the bass by Gold in
+  three triad skills); either rule opens it and the Orchestra page says both. **Expressive modes** (`audio/expressive.ts`):
+  passing a Create mission (3.5 for strings, 3.8 for woodwinds, 5.9 for brass) turns the mod wheel into vibrato on that
+  group (a shared 5.4 Hz oscillator on the voices' detune, up to 35 cents), shown on the Orchestra cards. Not listened to.
+  **B3 stays open:** a web search found no celesta or choir under CC0 (Dave Choir's licence is unstated, other choirs are
+  non-commercial or SoundFont-only), so nothing was bundled; it needs a source and a licence decision from the product
+  owner. B2 (the pack manager) is not needed while the packs are bundled.
+- Fixed on the way (2026-11-03): six motion classes from phase F (`kl-glow`, `kl-shine`, `kl-loading`, `kl-flicker`,
+  `kl-bob`, `kl-claim`) were used in components but had no CSS, so those effects did nothing; they are now defined, and
+  Reduced motion turns the looping ones off.
 - B2: Pack manager in the main process (download, verify, cache, fall back) and a loader in `audio/instruments.ts`.
 - B3: Replace the celesta and choir stand-ins; add harp, oboe, bassoon, trombone, tuba, timpani, glockenspiel,
   organ and the string sections. Check each against its range card.
@@ -248,7 +261,7 @@ The Key Map now draws the five states (fog dims a key, a started key is outlined
 a fortified key glows, a crowned key gets a flag), the Course page shows "N of 24 keys claimed" and a state badge for
 the selected key, Today suggests "Claim <key>" (a key already started first, else the next open key in the fog), and
 four achievements were added (Claimed Territory, Cartographer, The Whole Map, Crowned). Checked in the running app with
-seeded practice. Left for later: the *Modulation* Film reel (needs C) and the fog-dissolve and flag-raise animation (F).
+seeded practice. The fog now fades away, a crowned key's flag pops in, and claiming a key sends a light round the circle. Left for C: the *Modulation* Film reel.
 
 **Tasks.** D1 rule and tests; D2 map UI; D3 Today suggestion; D4 achievements.
 

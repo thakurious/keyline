@@ -8,6 +8,7 @@ export type MidiMessage =
   | { type: 'other' }
 
 export const CC_MOD_WHEEL = 1
+export const CC_MODWHEEL = 1
 export const CC_SUSTAIN = 64
 
 export function parseMidiMessage(data: Uint8Array | number[]): MidiMessage {

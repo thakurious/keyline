@@ -224,7 +224,7 @@ export function usePlayer({
     // Keyboard input goes straight to this exercise's grader.
     const stop = onMidi((e) => {
       const g = grader.current
-      if (!g || finishedRef.current) return
+      if (!g || finishedRef.current || e.type === 'modwheel') return
       events.push(e.type === 'sustain' ? { type: 'sustain', on: e.on, time: e.time } : { ...e })
       if (e.type === 'sustain') return
       const played = { note: e.note, velocity: e.velocity, time: e.time }

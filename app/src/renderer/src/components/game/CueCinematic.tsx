@@ -9,7 +9,15 @@ export const CUE_LEAD = 2.4
  * A cleared Cue plays like the end of a scene: black bars close in from the top and bottom of the window, the Cue's
  * title holds in the middle, and the bars open on the results. Click or press Escape to skip it.
  */
-export function CueCinematic({ title, onDone }: { title: string; onDone: () => void }) {
+export function CueCinematic({
+  title,
+  label = 'Cue complete',
+  onDone,
+}: {
+  title: string
+  label?: string
+  onDone: () => void
+}) {
   const level = useMotion()
   useEffect(() => {
     const timer = window.setTimeout(onDone, (level === 'full' ? CUE_LEAD : 1.2) * 1000)
@@ -54,7 +62,7 @@ export function CueCinematic({ title, onDone }: { title: string; onDone: () => v
         transition={{ delay: level === 'full' ? 0.5 : 0, duration: 0.5, ease: MOTION.easeOut }}
       >
         <div className="flex flex-col items-center gap-3">
-          <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">Cue complete</span>
+          <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">{label}</span>
           <span className="font-display text-[56px]/[62px] font-medium text-ink italic">{title}</span>
         </div>
       </motion.div>

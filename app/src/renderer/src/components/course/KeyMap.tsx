@@ -1,4 +1,4 @@
-import type { Territory } from '@shared/territory'
+import { TERRITORIES, type Territory } from '@shared/territory'
 import { useEffect, useRef, useState } from 'react'
 import { CIRCLE, type KeyId, keyName, parseKey } from '@/engine/theory/key'
 import { noteText } from '@/engine/theory/note'
@@ -59,6 +59,21 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
   // A key whose mastery went up since the last look lights up for a moment (claiming it).
   const last = useRef<Record<string, number>>({})
   const [claimed, setClaimed] = useState<string[]>([])
+  // Claiming a key sends a light once round the circle.
+  const lastState = useRef<Record<string, Territory | undefined>>({})
+  const [sweep, setSweep] = useState(false)
+  useEffect(() => {
+    const rank = (t?: Territory) => TERRITORIES.indexOf(t ?? 'fogged')
+    const min = TERRITORIES.indexOf('claimed')
+    const rose = Object.entries(regions).some(
+      ([id, r]) => id in lastState.current && rank(r.territory) >= min && rank(lastState.current[id]) < min,
+    )
+    lastState.current = Object.fromEntries(Object.entries(regions).map(([id, r]) => [id, r.territory]))
+    if (!rose) return
+    setSweep(true)
+    const t = window.setTimeout(() => setSweep(false), 2600)
+    return () => window.clearTimeout(t)
+  }, [regions])
   useEffect(() => {
     const gained = Object.entries(regions)
       .filter(([id, r]) => id in last.current && r.mastery > (last.current[id] ?? 0))
@@ -77,20 +92,25 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox="0 0 520 520" aria-hidden className="absolute inset-0">
         {cells.map((c, i) => (
-          <path
+          <g
             key={c.id}
-            d={wedge(c.ring[0], c.ring[1], c.deg)}
-            style={{ fill: fill(regions[c.id]), animationDelay: `${i * 22}ms` }}
-            className={cn(
-              'kl-rise stroke-stage-50 [stroke-width:3] transition-[fill] duration-300',
-              claimed.includes(c.id) && 'kl-claim',
-              regions[c.id]?.open && regions[c.id]?.territory === 'fogged' && 'opacity-50',
-              regions[c.id]?.territory === 'seen' && 'stroke-brass/60',
-              regions[c.id]?.territory === 'fortified' && '[filter:drop-shadow(0_0_7px_var(--color-brass))]',
-              regions[c.id]?.territory === 'crowned' && '[filter:drop-shadow(0_0_10px_var(--color-brass))]',
-              c.id === selected && 'stroke-sky [stroke-width:2.5]',
-            )}
-          />
+            className={cn((sweep || claimed.includes(c.id)) && 'kl-claim')}
+            style={sweep ? { animationDelay: `${i * 45}ms` } : undefined}
+          >
+            <path
+              d={wedge(c.ring[0], c.ring[1], c.deg)}
+              style={{ fill: fill(regions[c.id]), animationDelay: `${i * 22}ms` }}
+              className={cn(
+                'kl-rise stroke-stage-50 [stroke-width:3] transition-[fill,opacity] duration-500',
+                regions[c.id]?.open && regions[c.id]?.territory === 'fogged' && 'opacity-50',
+                regions[c.id]?.territory === 'seen' && 'stroke-brass/60',
+                regions[c.id]?.territory === 'fortified' &&
+                  '[filter:drop-shadow(0_0_7px_var(--color-brass))]',
+                regions[c.id]?.territory === 'crowned' && '[filter:drop-shadow(0_0_10px_var(--color-brass))]',
+                c.id === selected && 'stroke-sky [stroke-width:2.5]',
+              )}
+            />
+          </g>
         ))}
         <circle cx={C} cy={C} r={90} className="fill-stage-0 stroke-line" />
       </svg>
@@ -114,7 +134,7 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
             style={{ left: x * scale, top: y * scale }}
           >
             {region?.territory === 'crowned' && (
-              <span aria-hidden className="absolute -top-1 text-[13px]/none">
+              <span aria-hidden className="kl-pop absolute -top-1 text-[13px]/none">
                 ⚑
               </span>
             )}
