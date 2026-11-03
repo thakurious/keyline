@@ -356,7 +356,7 @@ export function Film() {
                       )}
                       tone={lane.kind === 'layer' ? 'var(--color-brass)' : 'var(--color-sky)'}
                     />
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
                       {lane.state === 'locked' && <Badge>Locked</Badge>}
                       {layer && lane.state !== 'locked' && (
                         <Button

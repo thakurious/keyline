@@ -306,7 +306,7 @@ export function Course() {
               <h2 className="m-0 font-display text-display-md font-medium">
                 {keyName(parseKey(selectedKey))}
               </h2>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 {regions[selectedKey]?.open && <Badge tone="brass">{regions[selectedKey]?.territory}</Badge>}
                 <Badge tone={regions[selectedKey]?.open ? 'sky' : 'neutral'}>
                   Ring {ringOf(selectedKey)}

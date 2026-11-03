@@ -32,7 +32,7 @@ export function Panel({ eyebrow, title, actions, tone = 'default', className, ch
             {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
             {title && <h3 className="m-0 text-heading font-semibold text-ink">{title}</h3>}
           </div>
-          {actions && <div className="flex gap-2">{actions}</div>}
+          {actions && <div className="flex items-center gap-2">{actions}</div>}
         </header>
       )}
       {children}

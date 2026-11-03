@@ -97,7 +97,7 @@ export function TimingCheck() {
           {phase === 'failed' &&
             `We only caught a few presses on the beat. Press a key on each click once the count-in is over. We need at least ${MIN_TAPS} to measure your timing.`}
         </span>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           {phase === 'done' && result && (
             <Button
               variant="primary"

@@ -47,6 +47,12 @@ describe('pickPreferredInput', () => {
     ).toBe('9')
   })
 
+  it('does not mistake the loop-back port for a keyboard, unless asked to', () => {
+    const only = [{ id: '4', name: 'Midi Through Port-0' }]
+    expect(pickPreferredInput(only)).toBeUndefined()
+    expect(pickPreferredInput(only, true)?.id).toBe('4')
+  })
+
   it('returns undefined when there are no ports', () => {
     expect(pickPreferredInput([])).toBeUndefined()
   })

@@ -11,11 +11,13 @@ const NON_KEY_PORT = /\b(daw|plugin|software|control|through|midi through|editor
 
 /**
  * The input a player most likely means: the first port that isn't a control or loop-back port,
- * preferring one that says "MIDI Port" or "Keyboard". Falls back to the first input.
+ * preferring one that says "MIDI Port" or "Keyboard". Loop-back ports such as Linux's "Midi Through" are not keyboards, so
+ * with nothing else plugged in there is no input; `allowVirtual` (for testing with a virtual port) lets them through.
  */
-export function pickPreferredInput(ports: PortInfo[]): PortInfo | undefined {
+export function pickPreferredInput(ports: PortInfo[], allowVirtual = false): PortInfo | undefined {
   const candidates = ports.filter((p) => !NON_KEY_PORT.test(p.name))
-  return candidates.find((p) => /midi port|keyboard|keys/i.test(p.name)) ?? candidates[0] ?? ports[0]
+  const found = candidates.find((p) => /midi port|keyboard|keys/i.test(p.name)) ?? candidates[0]
+  return found ?? (allowVirtual ? ports[0] : undefined)
 }
 
 // Key counts of keyboards whose name tells us their size. Calibration still confirms the range.

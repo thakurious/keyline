@@ -496,7 +496,7 @@ export function PlayView() {
                     {done.missed ? ` · ${done.missed} missed` : ''}
                     {done.legatoBreaks ? ` · ${done.legatoBreaks} detached` : ''}
                   </div>
-                  <div className="flex gap-3">
+                  <div className="flex items-center gap-3">
                     <Button onClick={again} icon="restart">
                       Again
                     </Button>

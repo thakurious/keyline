@@ -116,7 +116,11 @@ function refreshPorts() {
   const wanted = useSettings.getState().inputName
   const chosen =
     inputs.find((p) => p.name === wanted) ??
-    inputs.find((p) => p.id === pickPreferredInput(inputs.map(toInfo))?.id)
+    inputs.find(
+      (p) =>
+        p.id ===
+        pickPreferredInput(inputs.map(toInfo), localStorage.getItem('keyline.allowVirtualMidi') === '1')?.id,
+    )
   if (chosen !== activeInput) attach(chosen)
 }
 

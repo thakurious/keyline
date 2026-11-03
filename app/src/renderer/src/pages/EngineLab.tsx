@@ -150,7 +150,7 @@ export function EngineLab() {
           value={activeKey}
           onChange={setKey}
         />
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <Button icon="restart" onClick={() => setSeed(seed + 1)}>
             New exercise
           </Button>

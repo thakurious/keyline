@@ -182,7 +182,7 @@ export function Calibrate() {
               Pick whatever your DAW uses, so the note names here match the ones in your piano roll.
             </span>
           </div>
-          <div className="flex gap-3">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" onClick={() => router.history.back()}>
               Cancel
             </Button>
