@@ -1,4 +1,5 @@
 import { coreSkills } from '@shared/achievements'
+import { keyTerritory, territoryCount } from '@shared/territory'
 import { useNavigate } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 import { useCampaign } from '@/app/useProgressView'
@@ -31,6 +32,7 @@ export function Course() {
   const { status, view } = useCampaign()
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
   const calibration = useSettings((s) => s.calibration)
+  const skills = useProgress((s) => s.snapshot.skills)
   const [tab, setTab] = useState<'missions' | 'keys'>('missions')
 
   const current = status.find((s) => s.state === 'current') ?? status.find((s) => s.needsChapter)
@@ -49,10 +51,15 @@ export function Course() {
         const tier = view.skillTier(`${c.concept}@${key}`)
         return sum + (tier ? TIER_SCORE[tier] : 0)
       }, 0)
-      out[key] = { mastery: score / core.length, open: view.ringOpen(ringOf(key)) }
+      out[key] = {
+        mastery: score / core.length,
+        open: view.ringOpen(ringOf(key)),
+        territory: keyTerritory(key, skills),
+      }
     }
     return out
-  }, [view])
+  }, [view, skills])
+  const claimed = territoryCount(skills)
   const [selectedKey, setSelectedKey] = useState<KeyId>('C')
 
   const drill = (concept: string, key: KeyId) => {
@@ -287,13 +294,24 @@ export function Course() {
         </div>
       ) : (
         <div className="flex flex-wrap items-start gap-10">
-          <KeyMap regions={regions} selected={selectedKey} onSelect={setSelectedKey} />
+          <div className="flex flex-col gap-3">
+            <KeyMap regions={regions} selected={selectedKey} onSelect={setSelectedKey} />
+            <p className="m-0 text-center text-body-sm text-ink-muted">
+              <strong className="text-ink">{claimed} of 24</strong> keys claimed. Silver on a key's scale,
+              chords and loop claims it; Gold fortifies it; Platinum plants a flag.
+            </p>
+          </div>
           <section className="flex min-w-[300px] flex-1 flex-col gap-4 rounded-lg border border-line bg-stage-100 p-6">
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="m-0 font-display text-display-md font-medium">
                 {keyName(parseKey(selectedKey))}
               </h2>
-              <Badge tone={regions[selectedKey]?.open ? 'sky' : 'neutral'}>Ring {ringOf(selectedKey)}</Badge>
+              <div className="flex gap-2">
+                {regions[selectedKey]?.open && <Badge tone="brass">{regions[selectedKey]?.territory}</Badge>}
+                <Badge tone={regions[selectedKey]?.open ? 'sky' : 'neutral'}>
+                  Ring {ringOf(selectedKey)}
+                </Badge>
+              </div>
             </div>
             {regions[selectedKey]?.open ? (
               <>

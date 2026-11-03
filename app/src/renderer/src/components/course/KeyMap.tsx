@@ -1,3 +1,4 @@
+import type { Territory } from '@shared/territory'
 import { useEffect, useRef, useState } from 'react'
 import { CIRCLE, type KeyId, keyName, parseKey } from '@/engine/theory/key'
 import { noteText } from '@/engine/theory/note'
@@ -7,6 +8,8 @@ export interface KeyRegion {
   /** 0 to 1: how much of the key's core set the player has. */
   mastery: number
   open: boolean
+  /** Fogged, seen, claimed, fortified or crowned (docs/04 §6). */
+  territory?: Territory
 }
 
 interface KeyMapProps {
@@ -36,6 +39,7 @@ function wedge(outer: number, inner: number, deg: number): string {
 
 function fill(region: KeyRegion | undefined): string {
   if (!region?.open) return 'var(--color-stage-100)'
+  if (region.territory === 'fogged') return 'var(--color-stage-100)'
   if (region.mastery <= 0) return 'var(--color-stage-200)'
   const mix = Math.round(18 + region.mastery * 72)
   return `color-mix(in oklab, var(--color-brass) ${mix}%, var(--color-stage-200))`
@@ -80,6 +84,10 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
             className={cn(
               'kl-rise stroke-stage-50 [stroke-width:3] transition-[fill] duration-300',
               claimed.includes(c.id) && 'kl-claim',
+              regions[c.id]?.open && regions[c.id]?.territory === 'fogged' && 'opacity-50',
+              regions[c.id]?.territory === 'seen' && 'stroke-brass/60',
+              regions[c.id]?.territory === 'fortified' && '[filter:drop-shadow(0_0_7px_var(--color-brass))]',
+              regions[c.id]?.territory === 'crowned' && '[filter:drop-shadow(0_0_10px_var(--color-brass))]',
               c.id === selected && 'stroke-sky [stroke-width:2.5]',
             )}
           />
@@ -97,7 +105,7 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
             type="button"
             onClick={() => onSelect(c.id)}
             aria-pressed={c.id === selected}
-            aria-label={`${keyName(parseKey(c.id))}${region?.open ? `, ${Math.round((region?.mastery ?? 0) * 100)}% of the core set` : ', locked'}`}
+            aria-label={`${keyName(parseKey(c.id))}${region?.open ? `, ${region.territory ?? 'fogged'}, ${Math.round((region?.mastery ?? 0) * 100)}% of the core set` : ', locked'}`}
             className={cn(
               'absolute grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-display font-medium',
               c.ring === RINGS.major ? 'text-[20px]' : 'text-[15px]',
@@ -105,6 +113,11 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
             )}
             style={{ left: x * scale, top: y * scale }}
           >
+            {region?.territory === 'crowned' && (
+              <span aria-hidden className="absolute -top-1 text-[13px]/none">
+                ⚑
+              </span>
+            )}
             {shortName(c.id)}
           </button>
         )

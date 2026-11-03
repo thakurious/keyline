@@ -20,21 +20,9 @@ import {
   trialStage,
 } from './quests'
 import { computeStreak, tierRank } from './rules'
+import { coreSkills, territoryCount } from './territory'
 
-/** The core set of a key: what the key map measures and what "Ring One" asks for (docs/03 §3). */
-export function coreSkills(key: string): { concept: string; label: string }[] {
-  return key.endsWith('m')
-    ? [
-        { concept: 'scale.naturalMinor', label: 'The natural minor scale' },
-        { concept: 'diatonic.triads', label: 'The chords of the key' },
-        { concept: 'progression.i-♭VI-♭III-♭VII', label: 'The epic minor loop' },
-      ]
-    : [
-        { concept: 'scale.major', label: 'The major scale' },
-        { concept: 'diatonic.triads', label: 'The chords of the key' },
-        { concept: 'progression.I-V-vi-IV', label: 'I–V–vi–IV' },
-      ]
-}
+export { coreSkills } from './territory'
 
 export const RING_ONE = ['C', 'G', 'F', 'Am', 'Em', 'Dm']
 
@@ -239,6 +227,38 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     tier: 'silver',
     icon: 'book',
     progress: (c) => [Object.keys(c.snapshot.theory).filter((id) => id.startsWith('dt.')).length, 25],
+  },
+  {
+    id: 'first-claim',
+    title: 'Claimed Territory',
+    description: 'Claim a key on the Key Map: Silver on its scale, its chords and its loop.',
+    tier: 'bronze',
+    icon: 'map',
+    progress: (c) => [territoryCount(c.snapshot.skills), 1],
+  },
+  {
+    id: 'cartographer',
+    title: 'Cartographer',
+    description: 'Claim twelve of the 24 keys.',
+    tier: 'silver',
+    icon: 'map',
+    progress: (c) => [territoryCount(c.snapshot.skills), 12],
+  },
+  {
+    id: 'the-whole-map',
+    title: 'The Whole Map',
+    description: 'Claim all 24 keys, major and minor.',
+    tier: 'gold',
+    icon: 'map',
+    progress: (c) => [territoryCount(c.snapshot.skills), 24],
+  },
+  {
+    id: 'the-crown',
+    title: 'Crowned',
+    description: 'Take a key to Platinum on all of its core skills and plant a flag there.',
+    tier: 'platinum',
+    icon: 'trophy',
+    progress: (c) => [territoryCount(c.snapshot.skills, 'crowned'), 1],
   },
   {
     id: 'circle-walker',

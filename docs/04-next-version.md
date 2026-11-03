@@ -242,6 +242,14 @@ The data already exists: skills are stored as `concept@key`. Add a `keyTerritory
 **Hooks.** Today suggests "Claim A♭ major", and a fogged key the player has not touched is a visible goal. Claiming
 all 24 is an achievement and a Film layer (the *Modulation* reel).
 
+**Built (2026-11-03).** `keyTerritory`, `territoryCount` and `nextKeyToClaim` are in `shared/territory.ts` (not
+`rules.ts`, to avoid an import cycle with the achievements; `coreSkills` moved there too and is re-exported) with tests.
+The Key Map now draws the five states (fog dims a key, a started key is outlined, a claimed key is filled by mastery,
+a fortified key glows, a crowned key gets a flag), the Course page shows "N of 24 keys claimed" and a state badge for
+the selected key, Today suggests "Claim <key>" (a key already started first, else the next open key in the fog), and
+four achievements were added (Claimed Territory, Cartographer, The Whole Map, Crowned). Checked in the running app with
+seeded practice. Left for later: the *Modulation* Film reel (needs C) and the fog-dissolve and flag-raise animation (F).
+
 **Tasks.** D1 rule and tests; D2 map UI; D3 Today suggestion; D4 achievements.
 
 ---

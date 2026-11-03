@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS } from '@shared/achievements'
 import type { DailyTask } from '@shared/progress'
 import { computeStreak, levelFor, rankFor } from '@shared/rules'
+import { keyTerritory, nextKeyToClaim, territoryCount } from '@shared/territory'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCampaign, useWeekly } from '@/app/useProgressView'
 import { INSTRUMENTS } from '@/audio/instruments'
@@ -20,7 +21,7 @@ import { conceptById, skillId } from '@/engine/concepts'
 import { generate } from '@/engine/generators'
 import { optionalReads } from '@/engine/reads'
 import { dueSkills, skillLabel } from '@/engine/review'
-import { keyName, parseKey } from '@/engine/theory/key'
+import { keyName, parseKey, ringOf } from '@/engine/theory/key'
 import { WEEKLY_XP } from '@/engine/weekly'
 import { cn } from '@/lib/cn'
 import { localDate } from '@/lib/dates'
@@ -42,7 +43,7 @@ export function Today() {
   const seenInstruments = useSettings((s) => s.seenInstruments)
   const snapshot = useProgress((s) => s.snapshot)
   const markChapterKnown = useProgress((s) => s.markChapterKnown)
-  const { status } = useCampaign()
+  const { status, view } = useCampaign()
   const weekly = useWeekly()
   const today = localDate()
   const newSounds = INSTRUMENTS.filter((i) => newInstruments(snapshot, seenInstruments, [i.id]).length)
@@ -66,6 +67,10 @@ export function Today() {
   const missionKeys = mission
     ? [mission.home, ...(mission.apply ?? [])].filter((k): k is string => Boolean(k))
     : []
+
+  // A key to claim on the Key Map: one already started, else the next in the fog.
+  const claimKey = nextKeyToClaim(snapshot.skills, (k) => view.ringOpen(ringOf(k)))
+  const claimedKeys = territoryCount(snapshot.skills)
 
   // Short reads the next missions build on, offered without any gate.
   const reads = optionalReads(status, snapshot.chapters)
@@ -287,6 +292,25 @@ export function Today() {
           )}
         </div>
       </section>
+
+      {claimKey && (
+        <section className="kl-rise">
+          <Panel eyebrow="Key Map">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="font-semibold">Claim {keyName(parseKey(claimKey))}</span>
+              <span className="text-body-sm text-ink-muted">
+                {keyTerritory(claimKey, snapshot.skills) === 'seen'
+                  ? 'You have started it. '
+                  : 'It is still in the fog. '}
+                {claimedKeys} of 24 keys claimed.
+              </span>
+              <Link to="/course" className={cn(buttonClass('secondary', 'sm'), 'no-underline')}>
+                Open the map
+              </Link>
+            </div>
+          </Panel>
+        </section>
+      )}
 
       {reads.length > 0 && (
         <section className="kl-rise">
