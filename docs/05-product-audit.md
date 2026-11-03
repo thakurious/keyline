@@ -1,0 +1,68 @@
+# Keyline: Product Audit
+
+Date: 2026-11-03. Build: `e85416d` plus the play-view changes (installed AppImage 0.1.0).
+Method: every route driven in the real app (Electron, fresh profile and a well-progressed one, 1440×900, 1440×2300 and
+1100×720), screenshots read, console errors and accessibility/layout checks run on each screen, and the code read for logic
+gaps. Nothing here has been fixed yet. Severity is from a product owner's view: **P1** will hurt a real user or a release,
+**P2** is friction or inconsistency, **P3** is polish.
+
+## What is solid
+
+- **No console errors or warnings on any of the 23 routes**, on either profile.
+- **No unnamed buttons and no unlabelled inputs** anywhere; no horizontal scrolling at 1100 px wide.
+- The empty states (no session, no results, nothing due, no library) all say what to do next.
+- Destructive actions (reset progress, reset settings, restore) ask first.
+- The first-run flow now reaches a played tune before any set-up, and works without a keyboard.
+
+## P1: fix before this goes to other people
+
+| # | Finding | Evidence | Suggested fix |
+|---|---|---|---|
+| 1 | **No error boundary.** One exception in any screen (a bad saved film, a corrupt piece, a sample that fails to decode) blanks the whole window with no message and no way back. | `grep` finds no `errorComponent`, `ErrorBoundary` or `onCatch` in the router or shell. | A route-level error screen with "Back to Today" and "Copy details", plus a root fallback. Half a day. |
+| 2 | **Audio failures are silent in the play view.** If an instrument fails to load, the player just hears nothing while the lane runs. The error is only shown in Settings → Sound. | `useAudio.error` is read only in `pages/Settings.tsx`. | Show a banner in the play view (and fall back to the piano) when `useAudio.error` is set. |
+| 3 | **One keypress abandons a session.** Escape leaves the play view at once, and a half-played Cue or exercise is lost with no confirmation. It also leaves from the "Connect your keyboard" and timing overlays. | `PlayView.tsx` global `keydown` → `navigate(returnTo)`. | Confirm when any exercise has been started ("Leave this session? Your progress in it won't be saved"), and let Escape close an overlay first. |
+| 4 | **Player data is split across two stores and only one is backed up.** Progress is in SQLite and is backed up; but name, level, keyboard measurement, instrument, Middle-C naming, timing offset and **Studio purchases** are in `localStorage` and are not. After a restore or reinstall the credit earned comes back but what was bought does not (the balance shows as unspent, so rooms can be bought twice), and Reset settings refunds every purchase. | `exportAll()` covers only the DB tables; `studio.owned` is in `stores/settings.ts`. | Move purchases (and ideally all settings) into the database and include them in the backup; or derive `owned` from a table. |
+| 5 | **Licence attribution is hard to find.** The choir is CC BY 4.0, which requires credit in a reasonable place. Credits exist only at the bottom of the Orchestra page; there is no About screen, no version number anywhere, and no link to the licence texts. | No "About" or "version" in any page; credits only in `Orchestra.tsx`. | Settings → About: version, credits, licence copies (already in `resources/licences/`), data folder, "Show log". |
+
+## P2: friction and inconsistency
+
+| # | Finding | Evidence | Suggested fix |
+|---|---|---|---|
+| 6 | **Settings contradicts itself with no keyboard:** "No keyboard found" above a MIDI input menu showing "Midi Through Port-0". The loop-back port is filtered from auto-selection but still listed. | Settings screenshot; `device.inputs.map` is unfiltered. | Hide loop-back ports from the list (keep them behind the developer flag). |
+| 7 | **The empty play screen names a developer tool:** "…or open an exercise from the Engine lab." Users have no Engine lab. The dev routes also exist at their URLs in production builds. | `PlayView.tsx:181`; `/dev/*` routes are always registered. | Reword; register the dev routes only in development. |
+| 8 | **Today's "Up next" card has four competing actions** ("I already know chapter 9", "Read chapter 9", "See the course", "Open mission") and the primary button is "Open mission" even when the chapter is what blocks it. | Today screenshot. | When a chapter blocks the mission, make "Read chapter N" primary and demote the rest into one menu. |
+| 9 | **The Cue's lock reason is misleading.** "The Long Road Home: Unlocks after 2.4" suggests one mission, but a Cue needs every other mission in the Act. "Take the Act 2 exam" is offered at 3 of 11 complete. | `whatIsMissing` returns the first missing mission; Course screenshot. | "Needs the other 10 missions in this Act (7 left)"; show the exam only when the Act is nearly done, or explain that it is a test-out. |
+| 10 | **A new user cannot leave the welcome.** Every route redirects to it until it is finished, and there is no "Skip set-up" on the first step. | Fresh-profile run: all 19 routes land on `#/welcome`. | A visible "Skip for now" that marks the welcome done. |
+| 11 | **Keyboard diagrams are inconsistent.** The play view now prints every note name; the preview keyboards on Today, Practice, Settings ("Try it") and the measuring screen still show only C or the chord degree. | Screenshots. | Use the same `names` option in the diagrams, at least in Settings and the measuring screen. |
+| 12 | **Layout holes and misalignments.** Today: "Daily tasks" sits alone and leaves a gap beside it. My music: the right panel extends about 10 px past the content width and a large gap sits under the upload card. Review and the mission page are offset and centred differently from the other pages (title at x = 376 vs 272). Settings: the content column is narrower than its header. | Screenshots; the automated check flags 5 small targets on My music and 2 on Practice. | One shared page container width and alignment; fix the My music grid. |
+| 13 | **"Open the map" on Today lands on Missions, not the Key map tab.** | `Link to="/course"` with no tab. | Pass the tab in the route. |
+| 14 | **The metronome toggle only exists in Tempo mode**, so in Wait mode a player looking for it finds nothing, and its state is not remembered between sessions. | `PlayView.tsx` header. | Show it (disabled with a tooltip) in Wait mode, or remember the choice. |
+| 15 | **Generated films:** the backing under "Play the theme" sounds on the player's own instrument at a fixed level, not the film's instruments; the reel tag reads "REEL 1 · WONDER" on the campaign film (a mood) but "REEL 1 · INTRO" on a generated one (a role). | Film page; `themeSession`. | Render the backing with the lane instruments; use one wording. |
+| 16 | **The Studio can be re-bought** (see #4) and its credit is shown as "6 credit to spend" before any purchase is saved, so the number can change after a restore. | `studio.ts` derives credit from progress. | Fixed by #4. |
+
+## P3: polish
+
+- Accuracy shows "100.0%" (one decimal on a percentage that is almost always whole); "0 days in a row · best 5" reads oddly right after a good week.
+- Icon-only buttons below 24 px on Practice and My music; no tooltips on several.
+- The Theory intro tells readers to "keep your keyboard switched on" with no keyboard connected and no way to use the on-screen keys for the live figures.
+- "Practise" (verb) and "Practice" (noun) are used consistently in British style; say so in the style guide so it stays that way.
+- The 208 MB AppImage has no update path, and nothing tells a user where their data lives.
+
+## Not verified (needs a person)
+
+- **Everything that must be heard:** the generated Fantasy films, the real celesta and choir, the Studio reverb, the vibrato, the octave auto-shift and the UI sounds.
+- Windows and macOS builds (only Linux was run).
+- Behaviour with a real MIDI keyboard on another machine (this machine only had the virtual port).
+- Long sessions: memory use of the sampler with many instruments loaded, and recovery after the computer sleeps.
+
+## Process gaps
+
+- **No automated UI or end-to-end tests in the repo.** The Playwright scripts used to check each feature live in a scratch folder. Move them into `app/e2e/` and run them in CI; they would have caught the Midi Through regression.
+- **No crash or log file** the player can send (see #5).
+- The plan documents describe v0.2 as built but there is no release checklist (version bump, licence check, installer smoke test).
+
+## Suggested order
+
+1. #1, #2, #3 (robustness and data loss), then #4 and #5 (data and licence).
+2. #6 to #10 (the first-run and navigation friction a new user hits).
+3. #11 to #16, then the P3 list, then an ear-testing pass on everything under "Not verified".
