@@ -8,6 +8,7 @@ import { SegmentedControl } from '@/components/ui/inputs'
 import { ProgressBar } from '@/components/ui/Progress'
 import { SkinStagePreview, SkinThumb } from '@/components/wardrobe/SkinPreview'
 import { SKINS } from '@/content/skins'
+import { crownCounts } from '@/engine/crowns'
 import { isOwned, type Skin, type SkinSlot, SLOTS, skinStatus } from '@/engine/skins'
 import { cn } from '@/lib/cn'
 import { useProgress } from '@/stores/progress'
@@ -43,6 +44,7 @@ export function Wardrobe() {
   const titleSkin = worn.find((w) => w.slot === 'title')
   const wornTitle = titleSkin && titleSkin.unlock.kind !== 'default' ? titleSkin.title : undefined
   const { level } = levelFor(snapshot.xp)
+  const crowns = crownCounts(snapshot)
   const owned = SKINS.filter((s) => isOwned(s, snapshot)).length
 
   const wear = (skin: Skin) => update({ equipped: { ...equipped, [skin.slot]: skin.id } })
@@ -58,7 +60,9 @@ export function Wardrobe() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-line bg-stage-100 px-5 py-3">
         <span className="font-display text-[22px] font-medium">{name || 'You'}</span>
         <span className="text-body-sm text-ink-muted">
-          {rankFor(snapshot.xp).rank} · level {level}
+          {rankFor(snapshot.xp).rank} · level {level} · {crowns.nodes}{' '}
+          {crowns.nodes === 1 ? 'crown' : 'crowns'}
+          {crowns.branches ? `, ${crowns.branches} for a whole branch` : ''}
           {wornTitle && wornTitle !== rankFor(snapshot.xp).rank ? ` · ${wornTitle}` : ''}
         </span>
       </div>

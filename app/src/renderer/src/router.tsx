@@ -30,6 +30,7 @@ import { PlayResults } from './pages/play/PlayResults'
 import { PlayView } from './pages/play/PlayView'
 import { Review } from './pages/Review'
 import { Settings } from './pages/Settings'
+import { SkillTree } from './pages/SkillTree'
 import { Today } from './pages/Today'
 import { ChapterPage } from './pages/theory/ChapterPage'
 import { Glossary } from './pages/theory/Glossary'
@@ -111,6 +112,7 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/orchestra', component: Orchestra }),
     createRoute({ getParentRoute: () => shellRoute, path: '/film', component: Film }),
     createRoute({ getParentRoute: () => shellRoute, path: '/wardrobe', component: Wardrobe }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/skills', component: SkillTree }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     // The developer pages exist only in a development build.
     ...(import.meta.env.DEV

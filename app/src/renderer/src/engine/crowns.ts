@@ -1,6 +1,7 @@
 import type { Snapshot } from '@shared/progress'
+import { crownTotals } from './skilltree'
 
-/** How many crowns the player has earned (section C of docs/08). Filled in with the Skill Tree. */
-export function crownCounts(_snapshot: Snapshot): { nodes: number; branches: number } {
-  return { nodes: 0, branches: 0 }
+/** How many crowns the player has earned on the Skill Tree: one for each concept finished in every key, and one for each finished family. */
+export function crownCounts(snapshot: Snapshot): { nodes: number; branches: number } {
+  return crownTotals(snapshot)
 }

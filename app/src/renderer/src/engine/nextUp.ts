@@ -8,6 +8,7 @@ import { UNLOCKS, unlockStatus } from '@/audio/unlocks'
 import { actOf } from '@/content'
 import { SKINS } from '@/content/skins'
 import type { MissionStatus } from './campaign'
+import { NODE_BY_ID, treeState } from './skilltree'
 import { skinStatus } from './skins'
 import { keyName, parseKey } from './theory/key'
 
@@ -51,6 +52,24 @@ export function skinGoals(snapshot: Snapshot, limit = 3): Goal[] {
       how: status.how,
       progress: status.progress,
       to: { to: '/wardrobe' },
+    })
+  }
+  return out.sort((a, b) => ratio(b) - ratio(a)).slice(0, limit)
+}
+
+/** Skills closest to a crown: most of their keys already at silver. */
+export function crownGoals(snapshot: Snapshot, limit = 2): Goal[] {
+  const out: Goal[] = []
+  for (const [id, s] of treeState(snapshot)) {
+    const node = NODE_BY_ID.get(id)
+    if (!node || s.crown || s.keys < 2 || s.counts.silver / s.keys < 0.5) continue
+    out.push({
+      id: `crown:${id}`,
+      kind: 'crown',
+      title: `Crown the ${node.label.toLowerCase()}`,
+      how: 'Take every key to silver. A crown opens new looks in the Wardrobe.',
+      progress: [s.counts.silver, s.keys],
+      to: { to: '/skills' },
     })
   }
   return out.sort((a, b) => ratio(b) - ratio(a)).slice(0, limit)

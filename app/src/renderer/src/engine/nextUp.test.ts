@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_STUDIO } from '@/audio/studio'
 import { MISSIONS } from '@/content'
 import type { MissionStatus } from './campaign'
-import { type Goal, nextUp, ratio } from './nextUp'
+import { crownGoals, type Goal, nextUp, ratio, skinGoals } from './nextUp'
 
 const statusFor = (current: string, doneIds: string[] = []): MissionStatus[] =>
   MISSIONS.map(
@@ -66,5 +66,26 @@ describe('nextUp', () => {
     )
     const goals = nextUp(base({ campaign }))
     expect(goals[0]?.to).toEqual({ to: '/theory/$chapterId', params: { chapterId: 'cc.3' } })
+  })
+})
+
+describe('goals from looks and crowns', () => {
+  it('offers a look that is partly earned, and says how far', () => {
+    const snap: Snapshot = { ...structuredClone(EMPTY_SNAPSHOT), xp: 400 }
+    const goals = skinGoals(snap)
+    expect(goals.length).toBeGreaterThan(0)
+    expect(goals.every((g) => g.kind === 'skin' && g.progress[0] > 0 && g.progress[0] < g.progress[1])).toBe(
+      true,
+    )
+    expect(skinGoals(EMPTY_SNAPSHOT).every((g) => ratio(g) > 0)).toBe(true)
+  })
+
+  it('offers a crown for a skill with most of its keys at silver', () => {
+    const snap: Snapshot = structuredClone(EMPTY_SNAPSHOT)
+    for (const k of ['C', 'G', 'D', 'A', 'E', 'B', 'F#'])
+      snap.skills[`scale.major@${k}`] = { tier: 'silver' } as Snapshot['skills'][string]
+    const goals = crownGoals(snap)
+    expect(goals[0]?.id).toBe('crown:scale.major')
+    expect(goals[0]?.progress).toEqual([7, 12])
   })
 })

@@ -9,6 +9,7 @@ import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
 import { SKINS } from '@/content/skins'
 import { dueSkills } from '@/engine/review'
+import { branchStates, FAMILY_LABEL, NODE_BY_ID, treeState } from '@/engine/skilltree'
 import { isOwned, newSkins } from '@/engine/skins'
 import { useCelebrations } from '@/stores/celebrations'
 import { keyCount, useDevice } from '@/stores/device'
@@ -26,6 +27,7 @@ const NAV: NavItem[] = [
   { to: '/film', label: 'Your Film', icon: 'note', group: 'Library' },
   { to: '/music', label: 'My music', icon: 'upload', group: 'Library' },
   { to: '/progress', label: 'Progress', icon: 'chart', group: 'You' },
+  { to: '/skills', label: 'Skill Tree', icon: 'layers', group: 'You' },
   { to: '/achievements', label: 'Achievements', icon: 'trophy', group: 'You' },
   { to: '/wardrobe', label: 'Wardrobe', icon: 'sparkle', group: 'You' },
   { to: '/settings', label: 'Settings', icon: 'sliders', group: 'You' },
@@ -118,6 +120,36 @@ export function AppShell() {
       )
     }
     knownSkins.current = owned
+  }, [loaded, snapshot])
+
+  // A crown earned while the app is open is announced: one for a skill finished in every key, one for a finished family.
+  const knownCrowns = useRef<Set<string> | undefined>(undefined)
+  useEffect(() => {
+    if (!loaded) return
+    const states = treeState(snapshot)
+    const earned = new Map<string, string>()
+    for (const [id, s] of states)
+      if (s.crown)
+        earned.set(
+          `${id}:${s.crown}`,
+          `${NODE_BY_ID.get(id)?.label} ${s.crown === 'gold' ? 'gold crown' : 'crown'}`,
+        )
+    for (const b of branchStates(states))
+      if (b.crowned)
+        earned.set(`branch:${b.family}`, `${FAMILY_LABEL[b.family]}: a crown for the whole branch`)
+    if (knownCrowns.current) {
+      const fresh = [...earned].filter(([k]) => !knownCrowns.current?.has(k))
+      useCelebrations.getState().push(
+        ...fresh.map(([key, title]) => ({
+          kind: 'crown' as const,
+          key,
+          icon: 'star' as const,
+          title: `Crowned: ${title}`,
+          detail: 'See it on the Skill Tree. Crowns open new looks.',
+        })),
+      )
+    }
+    knownCrowns.current = new Set(earned.keys())
   }, [loaded, snapshot])
 
   const due = dueSkills(snapshot).length

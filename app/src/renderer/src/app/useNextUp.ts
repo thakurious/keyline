@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { type Goal, nextUp, skinGoals } from '@/engine/nextUp'
+import { crownGoals, type Goal, nextUp, skinGoals } from '@/engine/nextUp'
 import { ringOf } from '@/engine/theory/key'
 import { localDate } from '@/lib/dates'
 import { useProgress } from '@/stores/progress'
@@ -21,7 +21,7 @@ export function useNextUp(): Goal[] {
         today: localDate(),
         studio,
         keyOpen: (k) => view.ringOpen(ringOf(k)),
-        extra: skinGoals(snapshot),
+        extra: [...skinGoals(snapshot), ...crownGoals(snapshot)],
       }),
     [snapshot, status, goalMinutes, studio, view],
   )

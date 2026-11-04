@@ -10,6 +10,7 @@ export type CelebrationKind =
   | 'codex'
   | 'instrument'
   | 'cosmetic'
+  | 'crown'
   | 'streak'
   | 'weekly'
   | 'film-layer'
@@ -24,6 +25,7 @@ export const CELEBRATION_ORDER: CelebrationKind[] = [
   'codex',
   'instrument',
   'cosmetic',
+  'crown',
   'streak',
   'weekly',
   'film-layer',

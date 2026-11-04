@@ -230,6 +230,15 @@ export const SKINS: Skin[] = [
     effect: 'aurora',
   },
   {
+    id: 'stage-observatory',
+    slot: 'stage',
+    name: 'Observatory',
+    blurb: 'A clear dark sky with a few bright stars, for a whole branch finished.',
+    unlock: { kind: 'crowns', branches: 1 },
+    tokens: { '--stage-bg': 'radial-gradient(ellipse at 50% 100%, #0b2230 0%, #05080f 70%)' },
+    effect: 'stars',
+  },
+  {
     id: 'accent-brass',
     slot: 'accent',
     name: 'Brass',
@@ -452,6 +461,15 @@ export const SKINS: Skin[] = [
     unlock: { kind: 'achievement', id: 'cartographer' },
     tokens: {},
     title: 'Cartographer',
+  },
+  {
+    id: 'title-master',
+    slot: 'title',
+    name: 'Branch Master',
+    blurb: 'For finishing every main skill in a whole branch.',
+    unlock: { kind: 'crowns', branches: 1 },
+    tokens: {},
+    title: 'Branch Master',
   },
   {
     id: 'title-crowned',

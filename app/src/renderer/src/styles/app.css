@@ -405,9 +405,26 @@
 .kl-claim {
   animation: kl-claim 1.2s var(--ease-out) both;
 }
-:root[data-motion="reduced"] :is(.kl-flicker, .kl-bob, .kl-glow, .kl-claim, .kl-loading::after) {
+:root[data-motion="reduced"] :is(.kl-flicker, .kl-bob, .kl-glow, .kl-claim, .kl-ping, .kl-loading::after) {
   animation: none;
 }
+/* A slow pulse on the skill the tree suggests next. */
+@keyframes kl-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.kl-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kl-ping 1.8s var(--ease-out) infinite;
+}
+
 /* A falling note takes its shape from the lane tokens: radius, how solid the fill is, an outline and a glow. */
 .kl-note {
   border-radius: var(--lane-note-radius);
