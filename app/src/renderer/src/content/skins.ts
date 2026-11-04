@@ -159,10 +159,10 @@ export const SKINS: Skin[] = [
     blurb: 'Black keys with a cyan edge, for late sessions.',
     unlock: { kind: 'crowns', nodes: 3 },
     tokens: {
-      '--color-key-ivory': '#28395a',
-      '--color-key-ivory-shade': '#0e1522',
+      '--color-key-ivory': '#1c4552',
+      '--color-key-ivory-shade': '#123642',
       '--color-key-ebony': '#04050a',
-      '--color-key-gap': '#164a55',
+      '--color-key-gap': '#1b6b7d',
       '--color-key-label': '#7df4ff',
       '--key-radius': '3px',
     },
@@ -181,7 +181,10 @@ export const SKINS: Skin[] = [
     name: 'Title Card',
     blurb: 'Black velvet and a single light, with dust hanging in it.',
     unlock: { kind: 'mission', mission: '1.C' },
-    tokens: { '--stage-bg': 'radial-gradient(ellipse at 50% 0%, #1b1d2a 0%, #07080c 70%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'radial-gradient(ellipse at 50% 0%, #1b1d2a 0%, #07080c 70%)',
+    },
     effect: 'dust',
   },
   {
@@ -190,7 +193,10 @@ export const SKINS: Skin[] = [
     name: 'The Long Road',
     blurb: 'Dusk over the hills and dust in the air.',
     unlock: { kind: 'mission', mission: '2.C' },
-    tokens: { '--stage-bg': 'linear-gradient(to bottom, #1c1426 0%, #2a1a1f 55%, #0b0a0d 100%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'linear-gradient(to bottom, #1c1426 0%, #2a1a1f 55%, #0b0a0d 100%)',
+    },
     effect: 'dust',
   },
   {
@@ -199,7 +205,10 @@ export const SKINS: Skin[] = [
     name: 'The Letter',
     blurb: 'A lamp, a table and motes of light drifting past it.',
     unlock: { kind: 'mission', mission: '3.C' },
-    tokens: { '--stage-bg': 'radial-gradient(ellipse at 20% 0%, #2b2013 0%, #0d0a07 70%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'radial-gradient(ellipse at 20% 0%, #2b2013 0%, #0d0a07 70%)',
+    },
     effect: 'motes',
   },
   {
@@ -208,7 +217,10 @@ export const SKINS: Skin[] = [
     name: 'Dawn over the Ridge',
     blurb: 'Gold light on the mountains and a cold valley below.',
     unlock: { kind: 'mission', mission: '4.C' },
-    tokens: { '--stage-bg': 'linear-gradient(to bottom, #0b1722 0%, #1c2b33 60%, #2b2a1c 100%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'linear-gradient(to bottom, #0b1722 0%, #1c2b33 60%, #2b2a1c 100%)',
+    },
     effect: 'dawn',
   },
   {
@@ -217,7 +229,10 @@ export const SKINS: Skin[] = [
     name: 'Main Titles',
     blurb: 'A deep blue night with a field of stars.',
     unlock: { kind: 'mission', mission: '5.C' },
-    tokens: { '--stage-bg': 'radial-gradient(ellipse at 50% 0%, #10183a 0%, #05060f 75%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'radial-gradient(ellipse at 50% 0%, #10183a 0%, #05060f 75%)',
+    },
     effect: 'stars',
   },
   {
@@ -226,7 +241,10 @@ export const SKINS: Skin[] = [
     name: 'Modulation',
     blurb: 'Every key at once: slow bands of colour.',
     unlock: { kind: 'achievement', id: 'the-whole-map' },
-    tokens: { '--stage-bg': 'linear-gradient(120deg, #0b1020 0%, #10242a 40%, #1d1530 100%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'linear-gradient(120deg, #0b1020 0%, #10242a 40%, #1d1530 100%)',
+    },
     effect: 'aurora',
   },
   {
@@ -235,7 +253,10 @@ export const SKINS: Skin[] = [
     name: 'Observatory',
     blurb: 'A clear dark sky with a few bright stars, for a whole branch finished.',
     unlock: { kind: 'crowns', branches: 1 },
-    tokens: { '--stage-bg': 'radial-gradient(ellipse at 50% 100%, #0b2230 0%, #05080f 70%)' },
+    tokens: {
+      '--lane-bg': 'color-mix(in oklab, #07080c 45%, transparent)',
+      '--stage-bg': 'radial-gradient(ellipse at 50% 100%, #0b2230 0%, #05080f 70%)',
+    },
     effect: 'stars',
   },
   {

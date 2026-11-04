@@ -39,6 +39,15 @@ export interface NextUpInput {
   extra?: Goal[]
 }
 
+const SLOT_WORD = {
+  lane: 'lane',
+  keys: 'keys',
+  stage: 'stage',
+  accent: 'accent',
+  effects: 'effect',
+  title: 'title',
+} as const
+
 /** Looks that are close: the ones with some progress, nearest first. */
 export function skinGoals(snapshot: Snapshot, limit = 3): Goal[] {
   const out: Goal[] = []
@@ -48,7 +57,7 @@ export function skinGoals(snapshot: Snapshot, limit = 3): Goal[] {
     out.push({
       id: `skin:${skin.id}`,
       kind: 'skin',
-      title: `${skin.name} (${skin.slot})`,
+      title: `${skin.name} ${SLOT_WORD[skin.slot]}`,
       how: status.how,
       progress: status.progress,
       to: { to: '/wardrobe' },

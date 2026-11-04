@@ -138,6 +138,8 @@ const routes = [
   '/achievements',
   '/orchestra',
   '/film',
+  '/skills',
+  '/wardrobe',
   '/settings',
   '/setup/calibrate',
   '/welcome',

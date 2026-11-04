@@ -142,6 +142,12 @@ export function rootStyle(
 ): { vars: Record<string, string>; fx: string | undefined } {
   const vars: Record<string, string> = {}
   for (const s of worn) Object.assign(vars, s.tokens)
+  // The accent also colours root notes and the hit line, unless a lane skin chose its own.
+  const brass = vars['--color-brass']
+  if (brass) {
+    vars['--color-note-root'] ??= brass
+    vars['--lane-hit-line'] ??= brass
+  }
   if (options.colourBlindNotes) Object.assign(vars, COLOUR_BLIND_NOTES)
   return { vars, fx: worn.find((s) => s.slot === 'effects')?.effect }
 }

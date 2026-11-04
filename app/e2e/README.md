@@ -5,6 +5,8 @@ Scripts that drive the built app (`pnpm build` first) with Playwright's Electron
 - `node e2e/sweep.mjs layout` checks every screen at 1100, 1440 and 1920 px wide for console errors, horizontal scrolling,
   clipped text, text spilling out of its card, overlapping controls and low contrast, and writes `layout.json`.
 - `node e2e/sweep.mjs monkey` clicks every safe control on every screen and records any error or crash screen.
+- `node e2e/skins.mjs` opens the Wardrobe, tries every look on the preview and saves a screenshot of each, to be looked at by eye
+  (the automatic contrast checks live in `src/renderer/src/content/skins.test.ts`).
 - `node e2e/focus.mjs` tabs through screens and reports controls with no visible focus ring.
 
 Set `KEYLINE_PLAYWRIGHT` to the folder holding `node_modules/playwright` (Playwright is not a project dependency) and

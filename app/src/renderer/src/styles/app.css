@@ -493,7 +493,6 @@
     kl-ember 560ms var(--ease-out) both;
 }
 [data-fx="sparkle"] .kl-hit {
-  position: relative;
   animation:
     kl-hit 260ms var(--ease-out) both,
     kl-ring 380ms var(--ease-out) both;

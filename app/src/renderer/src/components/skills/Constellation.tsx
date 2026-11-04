@@ -224,7 +224,7 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
             // biome-ignore lint/a11y/useSemanticElements: an SVG group cannot be a button element
             <g
               key={n.id}
-              transform={`translate(${p.x} ${p.y}) scale(${Math.max(1, u * 0.85)})`}
+              transform={`translate(${p.x} ${p.y}) scale(${Math.min(1.25, Math.max(1, u * 0.85))})`}
               role="button"
               tabIndex={0}
               aria-label={`${n.label}${lit ? `, ${s.counts.bronze} of ${s.keys} started` : ', not started'}${s.crown ? ', crowned' : ''}`}

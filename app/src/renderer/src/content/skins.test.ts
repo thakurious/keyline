@@ -73,7 +73,7 @@ describe('the skin catalogue', () => {
     const prefix: Record<SkinSlot, RegExp> = {
       lane: /^--(lane-|color-note-)/,
       keys: /^--(key-|color-key-)/,
-      stage: /^--(stage-)/,
+      stage: /^--(stage-|lane-bg)/,
       accent: /^--(color-brass|color-on-brass|shadow-glow-brass)/,
       effects: /^$/,
       title: /^$/,

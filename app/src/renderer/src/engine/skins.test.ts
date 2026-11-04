@@ -47,6 +47,14 @@ describe('wearing skins', () => {
     expect(safe.vars['--lane-note-glow']).toBe('10px')
   })
 
+  it('lets the accent colour root notes and the hit line, but not over a lane skin that chose its own', () => {
+    const accent = rootStyle([byId('accent-sky')], { colourBlindNotes: false }).vars
+    expect(accent['--color-note-root']).toBe('#7aa8ff')
+    expect(accent['--lane-hit-line']).toBe('#7aa8ff')
+    const both = rootStyle([byId('accent-sky'), byId('lane-neon')], { colourBlindNotes: false }).vars
+    expect(both['--color-note-root']).toBe('#ffd166')
+  })
+
   it('points out only what is new since the player last looked', () => {
     const snap = at({ xp: 800 })
     expect(newSkins(SKINS, snap, undefined)).toEqual([])
