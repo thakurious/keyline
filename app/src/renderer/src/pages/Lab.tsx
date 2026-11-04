@@ -142,6 +142,23 @@ export function Lab() {
     window.setTimeout(() => setPlaying((p) => (p === key ? undefined : p)), run.seconds * 1000)
   }
   const rate = (key: string, patch: Rating) => setRatings((r) => ({ ...r, [key]: { ...r[key], ...patch } }))
+  // Copying can be refused; then the marks are shown to select and copy by hand.
+  const [shown, setShown] = useState<string>()
+  const copy = async () => {
+    const text = JSON.stringify(ratings, null, 2)
+    try {
+      await navigator.clipboard.writeText(text)
+      setShown(undefined)
+    } catch {
+      const box = document.createElement('textarea')
+      box.value = text
+      document.body.append(box)
+      box.select()
+      const ok = document.execCommand('copy')
+      box.remove()
+      setShown(ok ? undefined : text)
+    }
+  }
   const marked = Object.values(ratings).filter((r) => r.verdict || r.prefer || r.note).length
 
   return (
@@ -151,14 +168,21 @@ export function Lab() {
         title="Engine lab"
         intro="Music from the new engine in five styles. In the cinematic fantasy style the first composer’s film plays beside it for the same choices. Listen, mark what is good or forgettable, and say what is wrong with anything that sounds wrong. Your marks stay on this computer; copy them out when you are done."
         aside={
-          <Button
-            variant="secondary"
-            onClick={() => void navigator.clipboard.writeText(JSON.stringify(ratings, null, 2))}
-          >
+          <Button variant="secondary" onClick={() => void copy()}>
             Copy my {marked} marks
           </Button>
         }
       />
+      {shown && (
+        <textarea
+          readOnly
+          aria-label="Your marks, to copy"
+          value={shown}
+          onFocus={(e) => e.currentTarget.select()}
+          rows={8}
+          className="rounded-sm border border-line-control bg-stage-200 p-2 font-mono text-body-sm text-ink"
+        />
+      )}
       <div className="flex flex-wrap items-end gap-4">
         <Select
           label="Style"

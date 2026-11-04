@@ -1,4 +1,5 @@
 import type { Mood, PartTemplate, Scene, SectionPlan, StylePack } from '@/content/styles/types'
+import { arrange } from './arrange'
 import type { ScaleName } from './theory'
 
 /** What the engine is asked for: one stretch of music in a style, from a seed. */
@@ -38,6 +39,8 @@ export function plan(brief: Brief): PiecePlan {
     ),
   )
   const sections = pack.forms[scene] ?? []
-  const parts = sections.map((s) => (pack.parts[scene] ?? []).filter((p) => s.energy >= (p.minEnergy ?? 0)))
+  // The band is the style's own, or the player's choice of instruments, each part given to the one that suits it.
+  const band = arrange(pack.parts[scene] ?? [], brief.ensemble)
+  const parts = sections.map((s) => band.filter((p) => s.energy >= (p.minEnergy ?? 0)))
   return { scale, tempo, sections, parts }
 }

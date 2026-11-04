@@ -18,6 +18,8 @@ export interface FilmParams {
   tonic: number
   reels: 3 | 4 | 5
   seed: number
+  /** The instruments to write for, if the player chose; otherwise the style's own band. */
+  ensemble?: string[]
 }
 
 export interface ComposedLane {
@@ -27,6 +29,8 @@ export interface ComposedLane {
   notes: FilmNote[]
   /** The player can play this lane themselves. */
   playable?: boolean
+  /** How much it asks of a player at a keyboard. */
+  effort?: 'easy' | 'medium' | 'hard'
   /** What the lane is for, and any extra loudness in dB, so the film can be mixed. */
   role?: PlayRole
   level?: number
@@ -97,6 +101,7 @@ function toReel(piece: Piece, role: string, index: number, params: FilmParams): 
       instrument: p.instrument,
       notes: p.notes,
       playable: p.playable,
+      effort: p.effort,
       role: p.role,
       level: p.level,
     }))
@@ -134,6 +139,7 @@ const brief = (params: FilmParams, role: string, index: number, attempt = 0) => 
   seed: params.seed,
   index,
   attempt,
+  ensemble: params.ensemble,
 })
 
 const motifFor = (params: FilmParams) => makeMotif(rng(params.seed ^ 0x9e3779b9), packOf(params).hookRhythms)
@@ -188,6 +194,8 @@ export function isFilmParams(p: unknown): p is FilmParams {
     (q.tonic as number) < 12 &&
     (q.reels === 3 || q.reels === 4 || q.reels === 5) &&
     typeof q.seed === 'number' &&
-    Number.isFinite(q.seed)
+    Number.isFinite(q.seed) &&
+    (q.ensemble === undefined ||
+      (Array.isArray(q.ensemble) && q.ensemble.every((i) => typeof i === 'string')))
   )
 }

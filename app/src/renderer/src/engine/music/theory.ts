@@ -42,6 +42,19 @@ export function stepOf(
   return { step: best, exact: bestDist === 0 }
 }
 
+/** How a scale is named for a player: the key of D minor, D Dorian. */
+export const SCALE_LABEL: Record<ScaleName, string> = {
+  major: 'major',
+  lydian: 'Lydian',
+  mixolydian: 'Mixolydian',
+  dorian: 'Dorian',
+  aeolian: 'minor',
+  phrygian: 'Phrygian',
+  locrian: 'Locrian',
+  harmonicMinor: 'harmonic minor',
+  melodicMinor: 'melodic minor',
+}
+
 export type Triad = 'maj' | 'min' | 'dim' | 'aug' | 'sus2' | 'sus4'
 export type Seventh = 'maj7' | '7' | 'm7' | 'dim7' | 'm7b5' | 'mMaj7'
 

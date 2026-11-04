@@ -1,6 +1,7 @@
 import type { FilmTake } from '@shared/progress'
 import type { ComposedReel } from '@/engine/compose/compose'
 import {
+  composedLanes,
   generateLayer,
   LAYERS,
   type LayerDef,
@@ -60,16 +61,32 @@ export function layerSession(reel: Reel, layer: LayerDef['id'], takes: FilmTake[
   }
 }
 
+const HINT: Record<string, string> = {
+  melody: 'Play the tune as it reaches the line.',
+  counter: 'Play the second line as it reaches the line.',
+  pad: 'Play each chord as it arrives, all its notes together.',
+  bass: 'Play the bass notes as they arrive: low and steady.',
+  ostinato: 'Play the pattern as it reaches the line.',
+  colour: 'Play these notes as they arrive.',
+  hit: 'Play each hit as it arrives.',
+}
+
 /**
- * "Play the theme yourself" in a generated film: the composed tune is the part to play, with the rest of the reel
- * sounding underneath, and the take replaces the composed theme.
+ * "Play this part yourself" in a generated film: the part is played one note or chord at a time as it reaches the line, with
+ * every other part sounding underneath on its own instrument (including parts the player has already recorded), and the take
+ * replaces the part the engine wrote. Playing the parts one after another builds the film up in layers, as in a recording studio.
  */
-export function themeSession(filmId: string, reel: ComposedReel): SessionConfig {
-  const theme = reel.lanes.find((l) => l.id === 'theme')
-  const notes: PassageNote[] = (theme?.notes ?? []).map((n) => ({ midi: n.midi, start: n.start, dur: n.dur }))
-  // The rest of the reel sounds on its own instruments, at the levels it was composed at.
-  const ghosts: PassageNote[] = reel.lanes
-    .filter((l) => l.id !== 'theme' && l.id !== 'double')
+export function partSession(
+  filmId: string,
+  reel: ComposedReel,
+  laneId: string,
+  takes: FilmTake[],
+): SessionConfig {
+  const lane = reel.lanes.find((l) => l.id === laneId)
+  const notes: PassageNote[] = (lane?.notes ?? []).map((n) => ({ midi: n.midi, start: n.start, dur: n.dur }))
+  // What sounds underneath is what the film sounds like now: the engine's parts, with the player's own takes in their place.
+  const ghosts: PassageNote[] = composedLanes(reel, filmId, takes)
+    .filter((l) => l.id !== laneId && !(laneId === 'theme' && l.id === 'double'))
     .flatMap((l) =>
       l.notes.map((n) => ({
         midi: n.midi,
@@ -80,19 +97,25 @@ export function themeSession(filmId: string, reel: ComposedReel): SessionConfig 
       })),
     )
   return {
-    title: `The theme: ${reel.title}`,
+    title: `${lane?.label ?? 'Part'}: ${reel.title}`,
     subtitle: 'Your film',
     mode: 'wait',
     allowTempo: false,
     kind: 'practice',
     returnTo: '/film',
-    film: { reel: reelKey(filmId, reel.id), slot: laneSlot('theme') },
+    film: { reel: reelKey(filmId, reel.id), slot: laneSlot(laneId) },
     hints: 'all',
     items: [
       {
-        spec: { kind: 'passage', title: 'The theme', notes, ghosts, beatsPerBar: 4, tempo: reel.tempo },
-        instruction:
-          'Play the theme as it reaches the line. The harmony and the bass sound underneath as you go.',
+        spec: {
+          kind: 'passage',
+          title: lane?.label ?? 'Part',
+          notes,
+          ghosts,
+          beatsPerBar: 4,
+          tempo: reel.tempo,
+        },
+        instruction: `${HINT[lane?.role ?? 'melody']} The rest of the reel sounds underneath as you go.`,
         accompany: true,
       },
     ],

@@ -2,6 +2,7 @@ import type { FilmNote } from '@shared/progress'
 import { fitToInstrument } from '../film'
 import { rng } from '../random'
 import { issues, repairParallels } from './critic'
+import { effortOf } from './effort'
 import { FIGURES } from './figures'
 import { sectionHarmony } from './harmony'
 import { writeTune } from './melody'
@@ -128,7 +129,9 @@ export function composePiece(brief: Brief, motif: Motif): Generated {
     const playable = repair(fitted, part.instrument, piece.tempo)
     repairs.push(...playable.changes.map((c) => `${part.id}: ${c}`))
     part.notes = playable.notes
-    if (part.id === 'theme') part.playable = true
+    // Every part but a copy of the tune can be played by the player, one part at a time.
+    part.playable = part.id !== 'double' && playable.notes.length > 0
+    part.effort = effortOf(playable.notes, piece.tempo).level
   }
   return { piece, repairs }
 }

@@ -1,5 +1,6 @@
 import type { FilmNote } from '@shared/progress'
 import type { PlayRole } from '@/content/instruments/capabilities'
+import type { Effort } from './effort'
 import type { Chord, ScaleName } from './theory'
 
 /** One instrument's line through a piece. */
@@ -11,6 +12,8 @@ export interface Part {
   notes: FilmNote[]
   /** The player can play this part themselves. */
   playable?: boolean
+  /** How much it asks of a player at a keyboard. */
+  effort?: Effort
   /** Extra loudness in the mix in dB, from the style. */
   level?: number
 }

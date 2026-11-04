@@ -200,6 +200,8 @@ export interface ReelLane {
   how?: string
   /** The player can play this lane themselves, replacing the composed one. */
   playable?: boolean
+  /** How much a part asks of a player at a keyboard. */
+  effort?: 'easy' | 'medium' | 'hard'
   /** What a composed lane is for, and any extra loudness in dB: the film is mixed from these. */
   role?: PlayRole
   level?: number
@@ -371,6 +373,7 @@ export function composedLanes(reel: ComposedReel, filmId: string, takes: FilmTak
       notes: take ? fitToInstrument(take.notes, lane.instrument) : lane.notes,
       tempo: take?.tempo ?? reel.tempo,
       playable: lane.playable,
+      effort: lane.effort,
       role: lane.role,
       level: lane.level,
     }

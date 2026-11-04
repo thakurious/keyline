@@ -5,15 +5,17 @@ import { audio } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { isUnlocked, unlockStatus } from '@/audio/unlocks'
 import { LaneRoll } from '@/components/film/LaneRoll'
-import { NewFilm } from '@/components/film/NewFilm'
+import { type NewFilmChoice, NewFilmDialog } from '@/components/film/NewFilmDialog'
 import { Screening } from '@/components/film/Screening'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/Panel'
 import { FILM_TITLE, REELS } from '@/content/film'
-import { layerSession, themeSession } from '@/content/filmSession'
+import { layerSession, partSession } from '@/content/filmSession'
 import { hookSession } from '@/content/hook'
+import { PACKS } from '@/content/styles'
 import { type ComposedFilm, composeFilm, type FilmParams, isFilmParams } from '@/engine/compose/compose'
+import { fitToRange } from '@/engine/exercise'
 import {
   composedLanes,
   LAYERS,
@@ -25,7 +27,7 @@ import {
   soundsLength,
   takeFor,
 } from '@/engine/film'
-import type { ScaleName } from '@/engine/music/theory'
+import { SCALE_LABEL } from '@/engine/music/theory'
 import { useFilm } from '@/stores/film'
 import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
@@ -41,6 +43,9 @@ const STATE_LABEL: Record<ReelLane['state'], string> = {
 
 const CAMPAIGN = 'campaign'
 
+/** "A jazz lounge", "An epic trailer". */
+const article = (label: string) => `${/^[aeiou]/i.test(label) ? 'An' : 'A'} ${label.toLowerCase()}`
+
 /** What the page shows of a reel, whichever film it belongs to. */
 interface ReelView {
   id: string
@@ -54,18 +59,6 @@ interface ReelView {
   /** The reel's key and chords, for a generated film. */
   detail?: string
   cue?: string
-}
-
-const MODE_LABEL: Record<ScaleName, string> = {
-  major: 'major',
-  lydian: 'Lydian',
-  mixolydian: 'Mixolydian',
-  dorian: 'Dorian',
-  aeolian: 'minor',
-  phrygian: 'Phrygian',
-  locrian: 'Locrian',
-  harmonicMinor: 'harmonic minor',
-  melodicMinor: 'melodic minor',
 }
 
 export function Film() {
@@ -105,11 +98,11 @@ export function Film() {
           id: r.id,
           title: r.title,
           scene: r.scene,
-          mood: `${composed.params.mood} · ${r.role}`,
+          mood: `${composed.params.mood} · ${r.title}`,
           tempo: r.tempo,
           lanes,
           hasMusic: true,
-          detail: `${MODE_LABEL[r.mode]} · ${r.tempo} BPM · ${r.chords.slice(0, 8).join(' ')}${r.chords.length > 8 ? ' …' : ''}`,
+          detail: `${SCALE_LABEL[r.mode]} · ${r.tempo} BPM · ${r.chords.slice(0, 8).join(' ')}${r.chords.length > 8 ? ' …' : ''}`,
         }
       })
     : REELS.map((reel) => {
@@ -174,11 +167,19 @@ export function Film() {
     void navigate({ to: '/play' })
   }
 
-  const compose = async (c: { title: string; mood: string; tonic: number; reels: number; seed: number }) => {
+  const compose = async (c: NewFilmChoice) => {
     const created = await useFilm.getState().createProject({
       title: c.title,
-      params: { genre: 'fantasy', mood: c.mood, tonic: c.tonic, reels: c.reels, seed: c.seed },
+      params: {
+        genre: c.genre,
+        mood: c.mood,
+        tonic: c.tonic,
+        reels: c.reels,
+        seed: c.seed,
+        ...(c.ensemble ? { ensemble: c.ensemble } : {}),
+      },
     })
+    setCreating(false)
     if (created) switchFilm(created.id)
   }
   const another = async () => {
@@ -186,10 +187,12 @@ export function Film() {
     const p = project.params as unknown as FilmParams
     await compose({
       title: '',
+      genre: p.genre,
       mood: p.mood,
       tonic: p.tonic,
       reels: p.reels,
       seed: Math.floor(Math.random() * 1_000_000) + 1,
+      ensemble: p.ensemble,
     })
   }
   const remove = async () => {
@@ -243,7 +246,7 @@ export function Film() {
         title={title}
         intro={
           composed
-            ? `A fantasy film in the ${composed.params.mood} mood, ${composed.reels.length} reels long, composed from a recipe: the same choices always give the same film. Play any theme yourself to put your own playing in it.`
+            ? `${article(PACKS[composed.params.genre]?.label ?? 'generated')} film in the ${composed.params.mood} mood, ${composed.reels.length} reels long${composed.params.ensemble?.length ? `, written for ${composed.params.ensemble.length} instruments you chose` : ''}. The same choices always give the same film. Play any part yourself, one at a time, to put your own playing in it.`
             : `Your film, scored one reel at a time with your own playing. Each Cue you clear fills a reel; instruments you earn add layers. ${played} of 5 reels have music so far.`
         }
       />
@@ -267,7 +270,7 @@ export function Film() {
         </Button>
       </div>
 
-      {creating && <NewFilm onCancel={() => setCreating(false)} onCreate={(c) => void compose(c)} />}
+      {creating && <NewFilmDialog onClose={() => setCreating(false)} onCreate={(c) => void compose(c)} />}
 
       <div className="flex flex-wrap items-center gap-3">
         <Button
@@ -400,9 +403,41 @@ export function Film() {
                         </Button>
                       )}
                       {lane.playable && part && composed && project && (
-                        <Button size="sm" onClick={() => playSession(themeSession(project.id, part))}>
-                          {lane.state === 'played' ? 'Play it again' : 'Play the theme'}
-                        </Button>
+                        <>
+                          {lane.effort && lane.state !== 'played' && (
+                            <Badge
+                              tone={
+                                lane.effort === 'easy'
+                                  ? 'success'
+                                  : lane.effort === 'medium'
+                                    ? 'neutral'
+                                    : 'warning'
+                              }
+                            >
+                              {lane.effort}
+                            </Badge>
+                          )}
+                          <Button
+                            size="sm"
+                            disabled={
+                              !fitToRange(
+                                lane.notes.map((n) => n.midi),
+                                range,
+                              ).fits
+                            }
+                            title={
+                              fitToRange(
+                                lane.notes.map((n) => n.midi),
+                                range,
+                              ).fits
+                                ? undefined
+                                : 'This part is wider than your keyboard'
+                            }
+                            onClick={() => playSession(partSession(project.id, part, lane.id, takes))}
+                          >
+                            {lane.state === 'played' ? 'Play it again' : 'Play this part'}
+                          </Button>
+                        </>
                       )}
                     </div>
                   </li>
@@ -444,7 +479,9 @@ export function Film() {
       )}
       <p className="m-0 text-body-sm text-ink-faint">
         {composed
-          ? 'Generated films are heard with the whole orchestra, so you can hear what the instruments you have yet to earn will sound like.'
+          ? composed.params.ensemble?.length
+            ? 'This film is written for the instruments you chose, and heard on them.'
+            : 'Generated films are heard with the whole orchestra, so you can hear what the instruments you have yet to earn will sound like.'
           : 'Instruments played here are the ones you have earned; a part waits on the piano until its instrument is yours.'}
       </p>
     </div>

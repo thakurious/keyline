@@ -411,3 +411,22 @@ Limits: still 4/4 only (no waltz or 6/8 yet), orchestral and chamber instruments
 film pages still make only fantasy films (a genre choice in the New film panel is the next product step), and the same
 accompaniment and mix rules apply to all styles, so some will sit better than others until they are heard.
 
+**New film flow and playing in layers (2026-11-04).** The New film panel is now a dialog (`components/film/NewFilmDialog.tsx`, on a
+new `components/ui/Dialog.tsx`): style, mood, key (named for the mode: D Phrygian), length (with the scenes shown), instruments (the
+style's own band, presets such as string quartet, piano and strings, jazz quartet, or any instruments chosen one by one), a title
+and a "Surprise me" seed, and a **Hear a sketch** button that plays a reel before the film is made. The choices are stored with the
+film (`genre`, `mood`, `tonic`, `reels`, `seed`, optional `ensemble`) and the film is recomposed from them.
+Writing for the instruments chosen is a first arranger (`engine/music/arrange.ts`): each part of the style goes to the chosen
+instrument that suits it best (same instrument, same kind, the right register, a bass that reaches down, one not already
+overused), the tune is always kept, a part no chosen instrument can play is left out, and a double on the tune's own instrument is
+dropped. Tests write films for every style and every preset and check that only the chosen instruments are used and every
+line is playable. It is a rule-based first version: it does not yet re-voice a part for the new instrument beyond the playability
+repair, so a quartet's film keeps the style's figures.
+**Playing a layered film on one MIDI keyboard** is overdubbing, one part per pass, as in a recording studio. Every part except a
+copy of the tune can be played (`Part.playable`), each with an effort label (`engine/music/effort.ts`: easy, medium, hard, from the
+most notes at once and the most moments a second). A pass plays one part in wait mode (each note or chord is waited for at the
+line, so there is no timing to keep), moved by whole octaves onto the player's keyboard, with the rest of the reel sounding
+underneath, including parts already recorded; the take replaces the engine's part, and the next pass hears it. A part wider than
+the keyboard is disabled with a reason. Not done: a "sparse" version of a hard part, listening to a take against the original,
+and recording more than one part at a time.
+
