@@ -102,7 +102,7 @@ export function Keyboard({
               onPointerCancel={onKey ? () => onKey(k.midi, false) : undefined}
               className={cn(
                 onKey && 'cursor-pointer touch-none',
-                'absolute top-0 box-border rounded-b-xs transition-[background-color,box-shadow,transform] duration-75',
+                'absolute top-0 box-border rounded-b-(--key-radius) transition-[background-color,box-shadow,transform] duration-75',
                 filled && (k.black ? 'translate-y-px' : 'translate-y-[2px]'),
                 state.status === 'correct' && 'kl-hit',
                 state.status === 'wrong' && 'kl-miss',

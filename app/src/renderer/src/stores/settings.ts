@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEFAULT_STUDIO, type StudioState } from '@/audio/studio'
+import type { SkinSlot } from '@/engine/skins'
 import type { MiddleC } from '@/lib/music'
 
 export interface Calibration {
@@ -58,6 +59,10 @@ export interface Settings {
   welcomeStep?: number
   /** The room and microphone, and the upgrades bought with Studio credit. */
   studio: StudioState
+  /** The looks worn, by slot (docs/08 §5). A slot with nothing chosen, or a look no longer owned, wears its default. */
+  equipped: Partial<Record<SkinSlot, string>>
+  /** Looks the player has been shown as earned, so new ones can be pointed out. Unset until first load. */
+  seenSkins?: string[]
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -77,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   gradeVelocity: true,
   colourBlindNotes: false,
   studio: DEFAULT_STUDIO,
+  equipped: {},
 }
 
 interface SettingsStore extends Settings {

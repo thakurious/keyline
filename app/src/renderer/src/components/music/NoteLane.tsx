@@ -30,8 +30,8 @@ export interface NoteLaneProps {
 }
 
 const NOTE_STATE: Record<LaneNoteState, string> = {
-  upcoming: 'bg-(--role) shadow-[inset_0_1px_0_rgba(255,255,255,.35),inset_0_-2px_0_rgba(0,0,0,.18)]',
-  active: 'z-[2] bg-(--role) shadow-[0_0_0_2px_var(--color-ink),0_0_20px_var(--role)]',
+  upcoming: 'kl-note shadow-[inset_0_1px_0_rgba(255,255,255,.35),inset_0_-2px_0_rgba(0,0,0,.18)]',
+  active: 'kl-note z-[2] shadow-[0_0_0_2px_var(--color-ink),0_0_20px_var(--role)]',
   hit: 'kl-hit bg-success shadow-glow-success',
   missed:
     'kl-miss bg-[color-mix(in_oklab,var(--color-danger)_28%,var(--color-stage-200))] shadow-[inset_0_0_0_1px_var(--color-danger)]',
@@ -57,14 +57,17 @@ export function NoteLane({
   for (let b = Math.ceil(at); b <= at + visibleBeats; b++) beats.push(b)
 
   return (
-    <div className={cn('relative overflow-hidden bg-stage-0', className)} style={{ height }}>
+    <div
+      className={cn('relative overflow-hidden', className)}
+      style={{ height, background: 'var(--lane-bg)' }}
+    >
       {layout.map((k) => (
         <div
           key={`col-${k.midi}`}
           className={cn(
             'absolute inset-y-0',
-            k.black && 'bg-[color-mix(in_oklab,var(--color-stage-100)_70%,var(--color-stage-0))]',
-            !k.black && pitchClass(k.midi) === 0 && 'border-l border-line',
+            k.black && 'bg-(--lane-col-black)',
+            !k.black && pitchClass(k.midi) === 0 && 'border-l border-(--lane-line-bar)',
           )}
           style={{ left: `${k.left}%`, width: `${k.width}%` }}
         />
@@ -75,7 +78,10 @@ export function NoteLane({
         return (
           <div
             key={`beat-${b}`}
-            className={cn('absolute inset-x-0 h-px', isBar ? 'bg-line' : 'bg-line-soft')}
+            className={cn(
+              'absolute inset-x-0 h-px',
+              isBar ? 'bg-(--lane-line-bar)' : 'bg-(--lane-line-beat)',
+            )}
             style={{ bottom: (b - at) * pxPerBeat }}
           >
             {isBar && showBars && (
@@ -120,7 +126,7 @@ export function NoteLane({
                       ? 'text-(--role)'
                       : state === 'missed'
                         ? 'text-danger'
-                        : 'text-on-brass',
+                        : 'text-(--lane-note-label)',
                   )}
                 >
                   {n.label}
@@ -131,7 +137,13 @@ export function NoteLane({
         })}
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-[3] h-[3px] bg-brass shadow-glow-brass" />
+      <div
+        className="absolute inset-x-0 bottom-0 z-[3] h-[3px]"
+        style={{
+          background: 'var(--lane-hit-line)',
+          boxShadow: '0 0 22px color-mix(in oklab, var(--lane-hit-line) 45%, transparent)',
+        }}
+      />
     </div>
   )
 }

@@ -6,7 +6,9 @@ import { INSTRUMENTS } from '@/audio/instruments'
 import { creditBalance, isOwned, MICS, ROOMS, type StudioState } from '@/audio/studio'
 import { UNLOCKS, unlockStatus } from '@/audio/unlocks'
 import { actOf } from '@/content'
+import { SKINS } from '@/content/skins'
 import type { MissionStatus } from './campaign'
+import { skinStatus } from './skins'
 import { keyName, parseKey } from './theory/key'
 
 /** Something worth working towards, and how close it is. */
@@ -34,6 +36,24 @@ export interface NextUpInput {
   keyOpen?: (key: string) => boolean
   /** Goals from sources added later (skins, crowns), already built by their own modules. */
   extra?: Goal[]
+}
+
+/** Looks that are close: the ones with some progress, nearest first. */
+export function skinGoals(snapshot: Snapshot, limit = 3): Goal[] {
+  const out: Goal[] = []
+  for (const skin of SKINS) {
+    const status = skinStatus(skin, snapshot)
+    if (status.owned || !status.progress || status.progress[0] <= 0) continue
+    out.push({
+      id: `skin:${skin.id}`,
+      kind: 'skin',
+      title: `${skin.name} (${skin.slot})`,
+      how: status.how,
+      progress: status.progress,
+      to: { to: '/wardrobe' },
+    })
+  }
+  return out.sort((a, b) => ratio(b) - ratio(a)).slice(0, limit)
 }
 
 export const ratio = (g: Goal) => (g.progress[1] > 0 ? Math.min(1, g.progress[0] / g.progress[1]) : 0)

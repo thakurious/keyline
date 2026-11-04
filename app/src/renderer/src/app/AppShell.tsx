@@ -7,7 +7,9 @@ import { NextUpRing } from '@/components/game/NextUp'
 import { AudioNotice } from '@/components/shell/AudioNotice'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
+import { SKINS } from '@/content/skins'
 import { dueSkills } from '@/engine/review'
+import { isOwned, newSkins } from '@/engine/skins'
 import { useCelebrations } from '@/stores/celebrations'
 import { keyCount, useDevice } from '@/stores/device'
 import { useProgress } from '@/stores/progress'
@@ -25,6 +27,7 @@ const NAV: NavItem[] = [
   { to: '/music', label: 'My music', icon: 'upload', group: 'Library' },
   { to: '/progress', label: 'Progress', icon: 'chart', group: 'You' },
   { to: '/achievements', label: 'Achievements', icon: 'trophy', group: 'You' },
+  { to: '/wardrobe', label: 'Wardrobe', icon: 'sparkle', group: 'You' },
   { to: '/settings', label: 'Settings', icon: 'sliders', group: 'You' },
   ...(import.meta.env.DEV
     ? [
@@ -91,6 +94,32 @@ export function AppShell() {
     known.current = open
   }, [loaded, snapshot])
 
+  // The same for looks: the first time, what is already earned counts as seen; after that a new one is announced.
+  const seenSkins = useSettings((s) => s.seenSkins)
+  useEffect(() => {
+    if (!loaded || seenSkins) return
+    useSettings.getState().update({ seenSkins: SKINS.filter((s) => isOwned(s, snapshot)).map((s) => s.id) })
+  }, [loaded, seenSkins, snapshot])
+  const newLooks = newSkins(SKINS, snapshot, seenSkins).length
+  const knownSkins = useRef<Set<string> | undefined>(undefined)
+  useEffect(() => {
+    if (!loaded) return
+    const owned = new Set(SKINS.filter((s) => isOwned(s, snapshot)).map((s) => s.id))
+    if (knownSkins.current) {
+      const fresh = SKINS.filter((s) => owned.has(s.id) && !knownSkins.current?.has(s.id))
+      useCelebrations.getState().push(
+        ...fresh.map((s) => ({
+          kind: 'cosmetic' as const,
+          key: s.id,
+          icon: 'sparkle' as const,
+          title: `New look: ${s.name}`,
+          detail: 'Wear it in the Wardrobe.',
+        })),
+      )
+    }
+    knownSkins.current = owned
+  }, [loaded, snapshot])
+
   const due = dueSkills(snapshot).length
   const newEntries = Object.values(snapshot.codex).filter((c) => !c.seen).length
   const nav = NAV.map((item) =>
@@ -100,7 +129,9 @@ export function AppShell() {
         ? { ...item, count: newEntries }
         : item.to === '/orchestra' && newSounds
           ? { ...item, count: newSounds }
-          : item,
+          : item.to === '/wardrobe' && newLooks
+            ? { ...item, count: newLooks }
+            : item,
   )
   return (
     <div className="flex h-full bg-stage-50">
@@ -117,7 +148,7 @@ export function AppShell() {
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="app-drag flex h-9 shrink-0 items-center justify-end gap-3 pr-40">
+        <div className="app-drag flex h-11 shrink-0 items-center justify-end gap-3 pr-40">
           <NextUpRing />
         </div>
         <main className="min-h-0 flex-1 overflow-y-auto">

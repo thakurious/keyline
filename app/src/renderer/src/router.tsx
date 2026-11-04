@@ -12,6 +12,7 @@ import { MidiAudioBridge } from './app/MidiAudioBridge'
 import { MotionBridge } from './app/MotionBridge'
 import { ProgressBridge } from './app/ProgressBridge'
 import { SettingsBridge } from './app/SettingsBridge'
+import { SkinBridge } from './app/SkinBridge'
 import { ErrorScreen } from './components/shell/ErrorScreen'
 import { Achievements } from './pages/Achievements'
 import { Calibrate } from './pages/Calibrate'
@@ -34,6 +35,7 @@ import { ChapterPage } from './pages/theory/ChapterPage'
 import { Glossary } from './pages/theory/Glossary'
 import { Placement } from './pages/theory/Placement'
 import { DeepPart, Theory } from './pages/theory/Theory'
+import { Wardrobe } from './pages/Wardrobe'
 import { Welcome } from './pages/Welcome'
 
 const rootRoute = createRootRoute({
@@ -43,6 +45,7 @@ const rootRoute = createRootRoute({
       <MotionBridge />
       <ProgressBridge />
       <SettingsBridge />
+      <SkinBridge />
       <Outlet />
     </>
   ),
@@ -107,6 +110,7 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/achievements', component: Achievements }),
     createRoute({ getParentRoute: () => shellRoute, path: '/orchestra', component: Orchestra }),
     createRoute({ getParentRoute: () => shellRoute, path: '/film', component: Film }),
+    createRoute({ getParentRoute: () => shellRoute, path: '/wardrobe', component: Wardrobe }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     // The developer pages exist only in a development build.
     ...(import.meta.env.DEV

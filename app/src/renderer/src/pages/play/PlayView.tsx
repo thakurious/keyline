@@ -1,8 +1,10 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useWornSkins } from '@/app/useSkins'
 import { audio } from '@/audio/engine'
 import { CueCard } from '@/components/game/CueCard'
 import { StarRating } from '@/components/game/rewards'
+import { StageFx } from '@/components/game/StageFx'
 import { ChordReadout } from '@/components/music/ChordReadout'
 import { Judgement } from '@/components/music/Judgement'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
@@ -63,6 +65,7 @@ export function PlayView() {
   const calibration = useSettings((s) => s.calibration)
   const showFingers = useSettings((s) => s.showFingers)
   const keyLabels = useSettings((s) => s.keyLabels)
+  const stageEffect = useWornSkins().find((k) => k.slot === 'stage')?.effect
   const middleC = useSettings((s) => s.middleC)
   const device = useDevice()
   const range: [number, number] = calibration ? [calibration.low, calibration.high] : [48, 72]
@@ -275,7 +278,8 @@ export function PlayView() {
 
   return (
     <div
-      className="flex h-full flex-col gap-3 bg-stage-0 px-6 pt-2 pb-4"
+      className="relative isolate flex h-full flex-col gap-3 px-6 pt-2 pb-4"
+      style={{ background: 'var(--stage-bg)' }}
       data-target-notes={target && !player.finished ? target.notes.map((n) => n.midi).join(' ') : ''}
       data-target-start={target && !player.finished ? target.start : ''}
       data-target-velocity={target?.velocity && !player.finished ? target.velocity.join(' ') : ''}
@@ -287,6 +291,7 @@ export function PlayView() {
       data-create-tonic={create ? create.tonic : undefined}
       data-create-last={create ? String(player.current === exercise.targets.length - 1) : undefined}
     >
+      <StageFx effect={stageEffect} />
       {confirmLeave && (
         <div
           role="dialog"

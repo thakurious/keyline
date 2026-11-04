@@ -15,6 +15,7 @@ const SOUND: Record<CelebrationKind, UiSound> = {
   achievement: 'achievement',
   codex: 'unlock',
   instrument: 'unlock',
+  cosmetic: 'unlock',
   streak: 'tick',
   weekly: 'achievement',
   'film-layer': 'unlock',

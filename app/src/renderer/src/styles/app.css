@@ -59,6 +59,24 @@
   --color-tier-platinum: #9fe3ee;
   --color-focus: var(--color-sky);
 
+  /*
+   * Look tokens (docs/08 §5). Skins override these on the root; the values here are today's look, so with nothing worn
+   * nothing changes. The lane draws from the --lane-* tokens, the keyboard from --key-* and the --color-key-* ones, the
+   * play view from --stage-*.
+   */
+  --lane-bg: var(--color-stage-0);
+  --lane-col-black: color-mix(in oklab, var(--color-stage-100) 70%, var(--color-stage-0));
+  --lane-line-bar: var(--color-line);
+  --lane-line-beat: var(--color-line-soft);
+  --lane-note-radius: var(--radius-xs);
+  --lane-note-fill: 100%;
+  --lane-note-stroke: 0px;
+  --lane-note-glow: 0px;
+  --lane-note-label: var(--color-on-brass);
+  --lane-hit-line: var(--color-brass);
+  --key-radius: var(--radius-xs);
+  --stage-bg: var(--color-stage-0);
+
   --font-display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
   --font-sans: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -389,6 +407,94 @@
 }
 :root[data-motion="reduced"] :is(.kl-flicker, .kl-bob, .kl-glow, .kl-claim, .kl-loading::after) {
   animation: none;
+}
+/* A falling note takes its shape from the lane tokens: radius, how solid the fill is, an outline and a glow. */
+.kl-note {
+  border-radius: var(--lane-note-radius);
+  border: var(--lane-note-stroke) solid var(--lane-note-stroke-color, var(--role));
+  background: color-mix(in oklab, var(--role) var(--lane-note-fill), transparent);
+  filter: drop-shadow(0 0 var(--lane-note-glow) var(--role));
+}
+
+/*
+ * Hit effects (the Effects skin sets data-fx on the root). The default is the ripple defined above (.kl-hit); each of
+ * these swaps the second animation, so the note or key still pops the same way and only the flourish differs.
+ */
+@keyframes kl-pulse {
+  0% {
+    box-shadow:
+      0 0 0 0 color-mix(in oklab, var(--color-success) 80%, transparent),
+      0 0 0 0 color-mix(in oklab, var(--color-success) 50%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 9px transparent,
+      0 0 0 18px transparent;
+  }
+}
+@keyframes kl-bloom {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 70%, transparent);
+    filter: brightness(1.6);
+  }
+  100% {
+    box-shadow: 0 0 30px 12px transparent;
+    filter: brightness(1);
+  }
+}
+@keyframes kl-ember {
+  0% {
+    box-shadow: 0 -2px 0 0 #ff9a4d;
+  }
+  100% {
+    box-shadow: 0 -22px 22px 6px transparent;
+  }
+}
+@keyframes kl-glint {
+  0% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+[data-fx="pulse"] .kl-hit {
+  animation:
+    kl-hit 260ms var(--ease-out) both,
+    kl-pulse 520ms var(--ease-out) both;
+}
+[data-fx="bloom"] .kl-hit {
+  animation:
+    kl-hit 260ms var(--ease-out) both,
+    kl-bloom 520ms var(--ease-out) both;
+}
+[data-fx="ember"] .kl-hit {
+  animation:
+    kl-hit 260ms var(--ease-out) both,
+    kl-ember 560ms var(--ease-out) both;
+}
+[data-fx="sparkle"] .kl-hit {
+  position: relative;
+  animation:
+    kl-hit 260ms var(--ease-out) both,
+    kl-ring 380ms var(--ease-out) both;
+}
+[data-fx="sparkle"] .kl-hit::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, #fff 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 86% 24%, #fff 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 70% 88%, #fff 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 22% 80%, #fff 0 1.6px, transparent 2.4px);
+  animation: kl-glint 420ms var(--ease-out) both;
+}
+:root[data-motion="reduced"] :is([data-fx] .kl-hit, [data-fx] .kl-hit::after) {
+  animation: kl-fade 120ms linear both;
 }
 :root[data-motion="reduced"] :is(.kl-rise, .kl-hit, .kl-miss, .kl-pop) {
   animation: kl-fade 120ms linear both;
