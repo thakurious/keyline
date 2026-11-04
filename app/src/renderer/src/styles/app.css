@@ -109,6 +109,12 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /*
+     * Bodoni Moda's optical-size axis follows the font size by default, and at title sizes it picks the cut with the
+     * thinnest hairlines, which vanish on a dark background. Fixing the axis at its default keeps the same letters with
+     * hairlines that survive. (Hanken Grotesk and Plex Mono have no such axis, so this changes nothing for them.)
+     */
+    font-optical-sizing: none;
   }
   html,
   body,

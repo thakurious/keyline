@@ -70,6 +70,29 @@ export function ComponentGallery() {
         intro="Every Keyline component, rendered with the real code. Compare these against the design system artifact."
       />
 
+      <Section title="Type">
+        <div className="flex flex-col gap-3">
+          {[56, 40, 32, 26, 22, 18].map((px) => (
+            <div key={px} className="flex items-baseline gap-4">
+              <span className="w-12 font-mono text-[12px] text-ink-faint">{px}px</span>
+              <span className="font-display font-medium text-ink" style={{ fontSize: px, lineHeight: 1.15 }}>
+                Measure your keyboard
+              </span>
+              <span
+                className="font-display font-medium text-ink-muted italic"
+                style={{ fontSize: px, lineHeight: 1.15 }}
+              >
+                The Dorian lift
+              </span>
+            </div>
+          ))}
+          <p className="m-0 text-body-sm text-ink-muted">
+            Display text is Bodoni Moda with its optical size fixed (see the root rule in app.css). It is not
+            used under 20 px; smaller display text uses Hanken Grotesk.
+          </p>
+        </div>
+      </Section>
+
       <Section title="Actions and status">
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary" icon="play">
