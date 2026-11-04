@@ -38,8 +38,8 @@ describe('the hook', () => {
 describe('the harmony', () => {
   const sections = Array.from({ length: 200 }, (_, i) => {
     const scene = SCENES[i % 5] as Scene
-    const plan = CINEMATIC.forms[scene][0]
-    const scale = CINEMATIC.scaleFor[i % 2 ? 'dark' : 'bright'][scene]
+    const plan = CINEMATIC.forms[scene]?.[0]
+    const scale = CINEMATIC.scaleFor[i % 2 ? 'dark' : 'adventure']?.[scene] ?? 'major'
     return {
       events: sectionHarmony(rng(i + 1), CINEMATIC, scale, plan as never, i % 12),
       cadence: plan?.cadence,

@@ -1,18 +1,19 @@
 import type { FilmNote } from '@shared/progress'
 import type { PlayRole } from '@/content/instruments/capabilities'
-import { CINEMATIC } from '@/content/styles/cinematic'
+import { PACKS, packFor } from '@/content/styles'
+import type { StylePack } from '@/content/styles/types'
 import { issues } from '../music/critic'
 import { composeChecked, composePiece } from '../music/generate'
 import { makeMotif } from '../music/motif'
 import type { Piece } from '../music/score'
-import { chordName } from '../music/theory'
+import { chordName, type ScaleName } from '../music/theory'
 import { pick, rng } from '../random'
-import { ARCS, type Mood, REEL_TITLES, type Role, SCENES, WORDS } from './fantasy'
-import type { ModeName } from './harmony'
+import { REEL_TITLES, type Role, SCENES, WORDS } from './fantasy'
 
 export interface FilmParams {
-  genre: 'fantasy'
-  mood: Mood
+  /** The style: a key of `PACKS`. */
+  genre: string
+  mood: string
   /** The home key, 0 (C) to 11 (B). */
   tonic: number
   reels: 3 | 4 | 5
@@ -34,10 +35,10 @@ export interface ComposedLane {
 export interface ComposedReel {
   /** `1`, `2`...: the reel's place in the film. */
   id: string
-  role: Role
+  role: string
   title: string
   scene: string
-  mode: ModeName
+  mode: ScaleName
   tonic: number
   tempo: number
   bars: number
@@ -67,6 +68,9 @@ export function filmTitle(seed: number): string {
   )
 }
 
+/** Lanes not named here come after those that are. */
+const order = (id: string) => (LANE_ORDER.includes(id) ? LANE_ORDER.indexOf(id) : 99)
+
 /** The order lanes are shown in. */
 const LANE_ORDER = [
   'theme',
@@ -82,10 +86,11 @@ const LANE_ORDER = [
   'timpani',
 ]
 
-function toReel(piece: Piece, role: Role, index: number, params: FilmParams): ComposedReel {
+function toReel(piece: Piece, role: string, index: number, params: FilmParams): ComposedReel {
+  const pack = packOf(params)
   const rand = rng(params.seed * 31 + index * 977 + 4242)
   const lanes: ComposedLane[] = [...piece.parts]
-    .sort((a, b) => LANE_ORDER.indexOf(a.id) - LANE_ORDER.indexOf(b.id))
+    .sort((a, b) => order(a.id) - order(b.id))
     .map((p) => ({
       id: p.id,
       label: p.label,
@@ -98,9 +103,11 @@ function toReel(piece: Piece, role: Role, index: number, params: FilmParams): Co
   return {
     id: String(index + 1),
     role,
-    title: pick(rand, REEL_TITLES[role]),
-    scene: pick(rand, SCENES[role]),
-    mode: piece.scale as ModeName,
+    // The fantasy film has its own titles and scene cards; other styles name each part for what it is.
+    title:
+      params.genre === 'fantasy' ? pick(rand, REEL_TITLES[role as Role]) : (pack.sceneLabel[role] ?? role),
+    scene: params.genre === 'fantasy' ? pick(rand, SCENES[role as Role]) : pack.blurb,
+    mode: piece.scale,
     tonic: params.tonic,
     tempo: piece.tempo,
     bars: piece.bars,
@@ -117,8 +124,10 @@ function toReel(piece: Piece, role: Role, index: number, params: FilmParams): Co
   }
 }
 
-const brief = (params: FilmParams, role: Role, index: number, attempt = 0) => ({
-  pack: CINEMATIC,
+const packOf = (params: FilmParams): StylePack => PACKS[params.genre] ?? (PACKS.fantasy as StylePack)
+
+const brief = (params: FilmParams, role: string, index: number, attempt = 0) => ({
+  pack: packOf(params),
   mood: params.mood,
   scene: role,
   tonic: params.tonic,
@@ -127,7 +136,9 @@ const brief = (params: FilmParams, role: Role, index: number, attempt = 0) => ({
   attempt,
 })
 
-const motifFor = (params: FilmParams) => makeMotif(rng(params.seed ^ 0x9e3779b9))
+const motifFor = (params: FilmParams) => makeMotif(rng(params.seed ^ 0x9e3779b9), packOf(params).hookRhythms)
+
+const arcOf = (params: FilmParams): string[] => packOf(params).arcs[params.mood]?.[params.reels] ?? []
 
 /**
  * A whole film from a few choices and a seed. The same choices give the same film. Each reel is written, checked and, if
@@ -135,14 +146,14 @@ const motifFor = (params: FilmParams) => makeMotif(rng(params.seed ^ 0x9e3779b9)
  */
 export function composeFilm(params: FilmParams, title = filmTitle(params.seed)): ComposedFilm {
   const motif = motifFor(params)
-  const reels = ARCS[params.mood][params.reels].map((role, index) =>
+  const reels = arcOf(params).map((role, index) =>
     toReel(composeChecked(brief(params, role, index), motif).piece, role, index, params),
   )
   return { title, params, reels }
 }
 
 /** How many tries a reel needed before the critic was satisfied (24 means it never was). */
-export function attemptsNeeded(params: FilmParams, role: Role, index: number): number {
+export function attemptsNeeded(params: FilmParams, role: string, index: number): number {
   const motif = motifFor(params)
   for (let attempt = 0; attempt < 24; attempt++)
     if (!issues(composePiece(brief(params, role, index, attempt), motif).piece).length) return attempt + 1
@@ -152,13 +163,11 @@ export function attemptsNeeded(params: FilmParams, role: Role, index: number): n
 /** What the playability pass changed in each reel of a film, for finding writers that lean on it. */
 export function repairsFor(params: FilmParams): string[] {
   const motif = motifFor(params)
-  return ARCS[params.mood][params.reels].flatMap(
-    (role, index) => composeChecked(brief(params, role, index), motif).repairs,
-  )
+  return arcOf(params).flatMap((role, index) => composeChecked(brief(params, role, index), motif).repairs)
 }
 
 /** For tuning the style: what the critic found in each attempt at one reel. */
-export function diagnose(params: FilmParams, role: Role, index: number, attempts = 24): string[][] {
+export function diagnose(params: FilmParams, role: string, index: number, attempts = 24): string[][] {
   const motif = motifFor(params)
   return Array.from({ length: attempts }, (_, a) =>
     issues(composePiece(brief(params, role, index, a), motif).piece),
@@ -170,9 +179,10 @@ export function isFilmParams(p: unknown): p is FilmParams {
   const q = p as Partial<FilmParams> | null
   return (
     !!q &&
-    q.genre === 'fantasy' &&
+    typeof q.genre === 'string' &&
+    !!packFor(q.genre) &&
     typeof q.mood === 'string' &&
-    q.mood in ARCS &&
+    q.mood in (packFor(q.genre)?.arcs ?? {}) &&
     Number.isInteger(q.tonic) &&
     (q.tonic as number) >= 0 &&
     (q.tonic as number) < 12 &&

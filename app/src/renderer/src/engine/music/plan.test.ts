@@ -12,8 +12,8 @@ describe('the cinematic style pack', () => {
   it('has a form and a band for every scene, built from instruments the app can sound and knows the limits of', () => {
     const sounds = new Set(INSTRUMENTS.map((i) => i.id))
     for (const scene of SCENES) {
-      expect(CINEMATIC.forms[scene].length, scene).toBeGreaterThan(0)
-      const parts = CINEMATIC.parts[scene]
+      expect((CINEMATIC.forms[scene] ?? []).length, scene).toBeGreaterThan(0)
+      const parts = CINEMATIC.parts[scene] ?? []
       expect(
         parts.some((p) => p.id === 'theme'),
         scene,
@@ -27,7 +27,7 @@ describe('the cinematic style pack', () => {
   })
   it('lists each part once per scene', () => {
     for (const scene of SCENES) {
-      const ids = CINEMATIC.parts[scene].map((p) => p.id)
+      const ids = (CINEMATIC.parts[scene] ?? []).map((p) => p.id)
       expect(new Set(ids).size, scene).toBe(ids.length)
     }
   })

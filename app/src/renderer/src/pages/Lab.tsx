@@ -4,8 +4,8 @@ import { audio, type FilmSound } from '@/audio/engine'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl, Select } from '@/components/ui/inputs'
 import { CAPABILITIES } from '@/content/instruments/capabilities'
+import { PACKS } from '@/content/styles'
 import { type ComposedFilm, composeFilm } from '@/engine/compose/compose'
-import { MOODS, type Mood } from '@/engine/compose/fantasy'
 import { composeFilmV1, withMix } from '@/engine/compose/v1'
 import { laneSounds } from '@/engine/film'
 import { pitchName } from '@/engine/music/theory'
@@ -101,7 +101,12 @@ function reelSounds(film: ComposedFilm, index: number): FilmSound[] {
  * play, compare and mark. Notes are kept on this computer and can be copied out to send back.
  */
 export function Lab() {
-  const [mood, setMood] = useState<Mood>('adventure')
+  const [genre, setGenre] = useState('fantasy')
+  const pack = PACKS[genre] ?? (PACKS.fantasy as (typeof PACKS)[string])
+  const [moodChoice, setMoodChoice] = useState('adventure')
+  // Each style has its own moods; one from another style falls back to this style's first.
+  const mood = pack.moods.some((m) => m.id === moodChoice) ? moodChoice : (pack.moods[0]?.id as string)
+  const fantasy = genre === 'fantasy'
   const [tonic, setTonic] = useState('2')
   const [first, setFirst] = useState(100)
   const [ratings, setRatings] = useState<Record<string, Rating>>(load)
@@ -118,10 +123,14 @@ export function Lab() {
       [0, 1, 2, 3, 4, 5]
         .map((i) => first + i)
         .map((seed) => {
-          const params = { genre: 'fantasy' as const, mood, tonic: Number(tonic), reels: 5 as const, seed }
-          return { seed, new: composeFilm(params), first: withMix(composeFilmV1(params)) }
+          const params = { genre, mood, tonic: Number(tonic), reels: 5 as const, seed }
+          return {
+            seed,
+            new: composeFilm(params),
+            first: genre === 'fantasy' ? withMix(composeFilmV1(params)) : undefined,
+          }
         }),
-    [first, mood, tonic],
+    [first, genre, mood, tonic],
   )
 
   const play = async (key: string, sounds: FilmSound[]) => {
@@ -140,7 +149,7 @@ export function Lab() {
       <PageHeader
         eyebrow="Developer"
         title="Engine lab"
-        intro="Films from the new music engine beside the first composer's, for the same choices. Listen to each, mark which you prefer and why, and say what is wrong with anything that sounds wrong. Your marks stay on this computer; copy them out when you are done."
+        intro="Music from the new engine in five styles. In the cinematic fantasy style the first composer’s film plays beside it for the same choices. Listen, mark what is good or forgettable, and say what is wrong with anything that sounds wrong. Your marks stay on this computer; copy them out when you are done."
         aside={
           <Button
             variant="secondary"
@@ -151,11 +160,17 @@ export function Lab() {
         }
       />
       <div className="flex flex-wrap items-end gap-4">
-        <SegmentedControl<Mood>
+        <Select
+          label="Style"
+          options={Object.entries(PACKS).map(([id, p]) => ({ value: id, label: p.label }))}
+          value={genre}
+          onChange={setGenre}
+        />
+        <SegmentedControl<string>
           label="Mood"
-          options={MOODS.map((m) => ({ value: m.id, label: m.label }))}
+          options={pack.moods.map((m) => ({ value: m.id, label: m.label }))}
           value={mood}
-          onChange={setMood}
+          onChange={setMoodChoice}
         />
         <Select
           label="Key"
@@ -174,32 +189,37 @@ export function Lab() {
       </div>
 
       {films.map(({ seed, ...pair }) => {
-        const pref = ratings[`${mood}:${tonic}:${seed}:pair`]
+        const base = fantasy ? `${mood}:${tonic}:${seed}` : `${genre}:${mood}:${tonic}:${seed}`
+        const pref = ratings[`${base}:pair`]
         return (
           <section key={seed} className="flex flex-col gap-4 rounded-md border border-line bg-stage-100 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="m-0 font-display text-[22px] font-medium">Film {seed}</h2>
-              <SegmentedControl<Prefer>
-                label="Which do you prefer?"
-                options={[
-                  { value: 'new', label: 'New engine' },
-                  { value: 'first', label: 'First composer' },
-                  { value: 'neither', label: 'Neither' },
-                ]}
-                value={pref?.prefer ?? ('' as Prefer)}
-                onChange={(v) => rate(`${mood}:${tonic}:${seed}:pair`, { prefer: v })}
-              />
+              <h2 className="m-0 font-display text-[22px] font-medium">
+                {fantasy ? 'Film' : pack.label} {seed}
+              </h2>
+              {fantasy && (
+                <SegmentedControl<Prefer>
+                  label="Which do you prefer?"
+                  options={[
+                    { value: 'new', label: 'New engine' },
+                    { value: 'first', label: 'First composer' },
+                    { value: 'neither', label: 'Neither' },
+                  ]}
+                  value={pref?.prefer ?? ('' as Prefer)}
+                  onChange={(v) => rate(`${base}:pair`, { prefer: v })}
+                />
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-5">
-              {(['new', 'first'] as Engine[]).map((engine) => {
-                const film = pair[engine]
-                const key = `${mood}:${tonic}:${seed}:${engine}`
+            <div className={fantasy ? 'grid grid-cols-2 gap-5' : 'grid grid-cols-1 gap-5'}>
+              {(fantasy ? (['new', 'first'] as Engine[]) : (['new'] as Engine[])).map((engine) => {
+                const film = (pair[engine] ?? pair.new) as ComposedFilm
+                const key = `${base}:${engine}`
                 const r = ratings[key]
                 return (
                   <div key={engine} className="flex min-w-0 flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-label font-semibold text-ink-muted uppercase">
-                        {engine === 'new' ? 'New engine' : 'First composer'}
+                        {fantasy ? (engine === 'new' ? 'New engine' : 'First composer') : pack.blurb}
                       </span>
                       <Button
                         variant="primary"
@@ -217,12 +237,14 @@ export function Lab() {
                           variant={playing === `${key}:${i}` ? 'primary' : 'secondary'}
                           onClick={() => void play(`${key}:${i}`, reelSounds(film, i))}
                         >
-                          {reel.id} · {reel.role} · {reel.tempo}
+                          {reel.id} · {fantasy ? reel.role : reel.title} · {Math.round(reel.tempo)}
                         </Button>
                       ))}
                     </div>
                     <p className="m-0 text-body-sm text-ink-muted">
-                      {film.reels.map((r) => `${r.role}: ${r.chords.slice(0, 4).join(' ')}`).join(' · ')}
+                      {film.reels
+                        .map((r) => `${fantasy ? r.role : r.title}: ${r.chords.slice(0, 4).join(' ')}`)
+                        .join(' · ')}
                     </p>
                     <SegmentedControl<Verdict>
                       label="How does it sound?"

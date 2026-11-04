@@ -1,4 +1,13 @@
-import { CADENCES, FAMILY, MODE_FOR, PROGRESSIONS, ROLE_TEMPO, TEMPO } from '@/engine/compose/fantasy'
+import {
+  ARCS,
+  CADENCES,
+  FAMILY,
+  MODE_FOR,
+  MOODS,
+  PROGRESSIONS,
+  ROLE_TEMPO,
+  TEMPO,
+} from '@/engine/compose/fantasy'
 import type { PartTemplate, Scene, SectionPlan, StylePack } from './types'
 
 const STRINGS_PAD: PartTemplate = {
@@ -83,10 +92,13 @@ const form = (...sections: Omit<SectionPlan, 'bars'>[]): SectionPlan[] =>
 
 /** The fantasy and cinematic film style: strings, winds, harp, horns and choir, in modal colours. */
 export const CINEMATIC: StylePack = {
-  id: 'cinematic',
-  label: 'Cinematic',
-  moods: ['wonder', 'adventure', 'dark'],
-  scaleFor: MODE_FOR,
+  id: 'fantasy',
+  label: 'Cinematic fantasy',
+  blurb: 'Strings, winds, harp, horns and choir in modal colours: a score for a journey.',
+  moods: MOODS,
+  arcs: ARCS,
+  sceneLabel: { intro: 'Intro', journey: 'Journey', wonder: 'Wonder', peril: 'Peril', triumph: 'Triumph' },
+  scaleFor: { wonder: MODE_FOR.bright, adventure: MODE_FOR.bright, dark: MODE_FOR.dark },
   family: FAMILY,
   tempo: TEMPO,
   sceneTempo: ROLE_TEMPO,

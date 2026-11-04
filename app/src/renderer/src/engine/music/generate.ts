@@ -9,6 +9,7 @@ import type { Motif } from './motif'
 import { type Brief, plan } from './plan'
 import { repair } from './playability'
 import type { ChordEvent, Part, Piece, Section } from './score'
+import { snap } from './time'
 
 const BEATS = 4
 const clampV = (v: number) => Math.max(30, Math.min(120, Math.round(v)))
@@ -110,6 +111,15 @@ export function composePiece(brief: Brief, motif: Motif): Generated {
     chords,
     parts: [...parts.values()],
   }
+  // A swung style pushes every off-beat eighth late. The note keeps its end, so it is shorter and never runs into the next.
+  const swing = brief.pack.swing
+  if (swing)
+    for (const part of piece.parts)
+      part.notes = part.notes.map((n) =>
+        Math.abs(n.start - Math.floor(n.start) - 0.5) < 1e-6
+          ? { ...n, start: snap(n.start + swing), dur: Math.max(0.1, n.dur - swing) }
+          : n,
+      )
   repairParallels(piece)
   const repairs: string[] = []
   for (const part of piece.parts) {

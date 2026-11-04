@@ -395,3 +395,19 @@ Why the two sound close: both use the same instruments, chord loops, accompanime
 E2 changed. A bigger difference needs the arrangement (E3) and a performance (humanising, E7).
 Not fixable in code: the quality of the samples themselves.
 
+**More styles (2026-11-04).** After the mix pass the new melody was liked and more genres were asked for, to judge the engine
+better. Four style packs were added to the cinematic one (`content/styles/`): **Epic trailer** (a slow timpani pulse and tremolo
+strings, then a build with a rising riser, sixteenth-note spiccato strings and low brass "braam" chords, then trumpet over a full
+orchestra and choir), **Pop ballad** (verse, chorus and bridge for piano and strings, with a broken-chord piano), **Jazz lounge**
+(swung eighths, a walking bass on pizzicato strings, comping piano and a vibraphone or saxophone lead over seventh-chord loops) and
+**Ambient** (long chords, a slow harp, an organ drone, a few notes of tune with room round them).
+What it took in the engine: scenes, moods and arcs now belong to the pack (not to the fantasy film); sections of four or eight
+bars; a hook rhythm list per style; swing as a pack setting (the pushed note keeps its end so it never overlaps the next); ten
+new figures; and a walking bass that carries its line from bar to bar. Packs share tests that check every instrument has a
+capability record and a loudness, every lane of 5 styles x 3 moods x many seeds passes the playability check, runs are
+deterministic, and swing really moves the off-beats. The generators now write playable parts without leaning on repair (the only
+repairs left are a breath at the end of a long wind or brass phrase).
+Limits: still 4/4 only (no waltz or 6/8 yet), orchestral and chamber instruments only (no drum kit or guitar, so no rock), the
+film pages still make only fantasy films (a genre choice in the New film panel is the next product step), and the same
+accompaniment and mix rules apply to all styles, so some will sit better than others until they are heard.
+

@@ -7,9 +7,10 @@ import type { ScaleName } from '@/engine/music/theory'
  * from, and varies, what a pack holds. To add a genre, write another pack (docs/09 section 4.4).
  */
 
-/** What a stretch of music is doing in the story: the function it serves, whatever the genre. */
-export type Scene = 'intro' | 'journey' | 'wonder' | 'peril' | 'triumph'
-export type Mood = 'wonder' | 'adventure' | 'dark'
+/** What a stretch of music is doing: the function it serves (an intro, a build, a chorus), named by the style. */
+export type Scene = string
+/** The feeling asked for, named by the style. */
+export type Mood = string
 
 /** The family of progressions a scale uses. */
 export type HarmonyFamily = 'major' | 'lydian' | 'dorian' | 'minor'
@@ -57,9 +58,18 @@ export interface MelodyProfile {
 export interface StylePack {
   id: string
   label: string
-  moods: Mood[]
-  /** The scale each kind of scene is written in, for a bright mood and a dark one. */
-  scaleFor: Record<'bright' | 'dark', Record<Scene, ScaleName>>
+  blurb: string
+  moods: { id: Mood; label: string; blurb: string }[]
+  /** The scenes of a set, in order, for each mood and length: a film's reels, a song's sections. */
+  arcs: Record<Mood, Record<3 | 4 | 5, Scene[]>>
+  /** The names shown for each scene. */
+  sceneLabel: Record<Scene, string>
+  /** The scale each scene is written in, for each mood. */
+  scaleFor: Record<Mood, Record<Scene, ScaleName>>
+  /** Off-beat eighths are pushed late by this many beats (about 0.17 is a full swing). */
+  swing?: number
+  /** The rhythms a hook can have, if the style wants its own. */
+  hookRhythms?: readonly (readonly number[])[]
   family: Record<string, HarmonyFamily>
   /** Tempo in BPM for each mood, and how each scene moves it. */
   tempo: Record<Mood, [number, number]>

@@ -75,11 +75,11 @@ export function hookScore(m: Motif): number {
 }
 
 /** A hook for a film, chosen from many for its outline and rhythm. The same generator always gives the same hook. */
-export function makeMotif(rand: () => number): Motif {
+export function makeMotif(rand: () => number, rhythms: readonly (readonly number[])[] = HOOK_RHYTHMS): Motif {
   let best: Motif | undefined
   let bestScore = Number.NEGATIVE_INFINITY
   for (let i = 0; i < 40; i++) {
-    const durs = pick(rand, HOOK_RHYTHMS)
+    const durs = pick(rand, rhythms)
     const { steps, leap } = intervalsFor(rand, durs.length)
     let at = 0
     const hook = durs.map((dur, k) => {

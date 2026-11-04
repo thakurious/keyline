@@ -192,7 +192,23 @@ function build(c: TuneInput, rand: () => number): N[] {
   const midLand = toneNear(c, s0 + pick(rand, [0, 1, 2]), 3 * BEATS + 2)
   let bars: N[][]
 
-  if (c.kind === 'development') {
+  if (c.bars === 4) {
+    const peak = s0 + pick(rand, [1, 2])
+    bars =
+      c.kind === 'development'
+        ? [
+            hookAt(m, 0, s0),
+            fragmentBar(m, 1, s0 + 1, Math.min(3, m.hook.length), 1),
+            fragmentBar(m, 2, s0 + 2, Math.min(2, m.hook.length), 1),
+            cadenceBar(rand, lastBar, land, c.cadence, true),
+          ]
+        : [
+            hookAt(m, 0, s0),
+            hookVariant(rand, m, 1, s0 + pick(rand, [-1, 1, 2])),
+            hookAt(m, 2, peak),
+            cadenceBar(rand, lastBar, land, c.cadence, true),
+          ]
+  } else if (c.kind === 'development') {
     const peak = s0 + pick(rand, [2, 3])
     bars = [
       hookAt(m, 0, s0),
@@ -255,7 +271,7 @@ export function writeTune(c: TuneInput): Tune {
     const built = build(c, rng(seed))
     const notes = toFilm(c, built)
     const metrics = measure(notes, c.chords, c.bars, c.motif.rhythm)
-    let score = tuneScore(metrics, c.profile)
+    let score = tuneScore(metrics, c.profile, c.bars)
     // A tune that leaps more than an octave, or does not end on the harmony, is not a candidate at all.
     const tune = [...notes].sort((a, b) => a.start - b.start)
     if (tune.some((n, i) => i > 0 && Math.abs(n.midi - (tune[i - 1] as FilmNote).midi) > 12)) score -= 50

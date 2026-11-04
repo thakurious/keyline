@@ -100,13 +100,13 @@ const band = (x: number, [lo, hi]: [number, number], slack: number) =>
  * hook coming back, a climax placed late and sounded once, nothing left hanging. A rank for choosing among candidates; only
  * ears can say whether a tune is memorable.
  */
-export function tuneScore(m: TuneMetrics, profile: MelodyProfile): number {
+export function tuneScore(m: TuneMetrics, profile: MelodyProfile, bars = 8): number {
   return (
     2.5 * band(m.chordTone, [0.9, 1], 0.2) +
     2.5 * band(m.stepShare, profile.stepShare, 0.25) +
     3 * band(m.range, profile.range, 5) +
     1 * band(m.entropy, [2.1, 3.0], 0.7) +
-    3 * band(m.hookBars, [3, 5], 2) +
+    3 * band(m.hookBars, [(3 * bars) / 8, (5 * bars) / 8], (2 * bars) / 8) +
     1.5 * band(m.density, [2.5, 5.5], 1.5) +
     1 * band(m.durKinds, [3, 5], 1.5) +
     3 * band(m.climaxAt, [0.5, 0.9], 0.3) +

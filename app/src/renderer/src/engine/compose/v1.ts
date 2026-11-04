@@ -142,7 +142,7 @@ function composeReel(params: FilmParams, motif: Motif, role: Role, index: number
   const rand = rng(params.seed * 31 + index * 977 + attempt * 7919 + 13)
   const modes = MODE_FOR[params.mood === 'dark' ? 'dark' : 'bright']
   const mode = modes[role]
-  const [lo, hi] = TEMPO[params.mood]
+  const [lo, hi] = TEMPO[params.mood as Mood]
   const tempo = Math.max(
     52,
     Math.min(132, Math.round(lo + (hi - lo) * (((params.seed >>> 3) % 100) / 100) + ROLE_TEMPO[role])),
@@ -436,7 +436,7 @@ export function issues(built: Built): string[] {
  */
 export function composeFilmV1(params: FilmParams, title = filmTitle(params.seed)): ComposedFilm {
   const motif = makeMotif(rng(params.seed ^ 0x9e3779b9))
-  const roles = ARCS[params.mood][params.reels]
+  const roles = ARCS[params.mood as Mood][params.reels]
   const reels = roles.map((role, index) => {
     let built = composeReel(params, motif, role, index, 0)
     for (let attempt = 1; attempt < 24 && issues(built).length; attempt++)
@@ -458,7 +458,7 @@ export function attemptsNeeded(params: FilmParams, role: Role, index: number): n
 /** What the playability pass changed in each reel of a film, for finding writers that lean on it. */
 export function repairsFor(params: FilmParams): string[] {
   const motif = makeMotif(rng(params.seed ^ 0x9e3779b9))
-  return ARCS[params.mood][params.reels].flatMap((role, index) => {
+  return ARCS[params.mood as Mood][params.reels].flatMap((role, index) => {
     let built = composeReel(params, motif, role, index, 0)
     for (let attempt = 1; attempt < 24 && issues(built).length; attempt++)
       built = composeReel(params, motif, role, index, attempt)
@@ -485,7 +485,7 @@ export function withMix(film: ComposedFilm): ComposedFilm {
     reels: film.reels.map((reel) => ({
       ...reel,
       lanes: reel.lanes.map((lane) => {
-        const template = CINEMATIC.parts[reel.role].find((p) => p.id === lane.id)
+        const template = CINEMATIC.parts[reel.role]?.find((p) => p.id === lane.id)
         return template ? { ...lane, role: template.role, level: template.level } : lane
       }),
     })),

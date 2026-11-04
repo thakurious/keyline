@@ -2,7 +2,7 @@ import type { FilmNote, FilmTake, FilmTakeInput } from '@shared/progress'
 import { RANGES } from '@/audio/ranges'
 import { missionById } from '@/content'
 import type { Reel } from '@/content/film'
-import type { PlayRole } from '@/content/instruments/capabilities'
+import { capabilityOf, type PlayRole } from '@/content/instruments/capabilities'
 import { BRIGHTNESS, dbToGain, mixDb, PAN } from '@/content/instruments/mix'
 import { writeSmf } from '@/midi/smf'
 import type { ComposedReel } from './compose/compose'
@@ -75,7 +75,11 @@ export function takeScore(hits: number, wrongNotes: number, missed: number): num
 
 /** Moves notes by whole octaves so they sit in the instrument's comfortable range, if it has one. */
 export function fitToInstrument(notes: FilmNote[], instrument: string): FilmNote[] {
-  const card = RANGES[instrument]
+  // The range cards cover the orchestra; the capability records cover every instrument the engine writes for.
+  const cap = capabilityOf(instrument)
+  // Keyboards span the whole range and the player picks the octave, so only narrower instruments are fitted from the records.
+  const narrow = cap && cap.range[1] - cap.range[0] < 60
+  const card = RANGES[instrument] ?? (narrow ? { full: cap.range, comfortable: cap.comfortable } : undefined)
   if (!card || !notes.length) return notes
   const [low, high] = card.comfortable ?? card.full
   const mid = (low + high) / 2

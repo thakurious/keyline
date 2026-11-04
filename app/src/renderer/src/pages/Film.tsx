@@ -14,7 +14,6 @@ import { FILM_TITLE, REELS } from '@/content/film'
 import { layerSession, themeSession } from '@/content/filmSession'
 import { hookSession } from '@/content/hook'
 import { type ComposedFilm, composeFilm, type FilmParams, isFilmParams } from '@/engine/compose/compose'
-import type { ModeName } from '@/engine/compose/harmony'
 import {
   composedLanes,
   LAYERS,
@@ -26,6 +25,7 @@ import {
   soundsLength,
   takeFor,
 } from '@/engine/film'
+import type { ScaleName } from '@/engine/music/theory'
 import { useFilm } from '@/stores/film'
 import { useProgress } from '@/stores/progress'
 import { useSession } from '@/stores/session'
@@ -56,11 +56,16 @@ interface ReelView {
   cue?: string
 }
 
-const MODE_LABEL: Record<ModeName, string> = {
+const MODE_LABEL: Record<ScaleName, string> = {
   major: 'major',
   lydian: 'Lydian',
+  mixolydian: 'Mixolydian',
   dorian: 'Dorian',
   aeolian: 'minor',
+  phrygian: 'Phrygian',
+  locrian: 'Locrian',
+  harmonicMinor: 'harmonic minor',
+  melodicMinor: 'melodic minor',
 }
 
 export function Film() {

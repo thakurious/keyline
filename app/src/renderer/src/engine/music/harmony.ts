@@ -25,6 +25,14 @@ function numerals(rand: () => number, pack: StylePack, family: HarmonyFamily, s:
   const first = pick(rand, s.kind === 'development' ? pool.contrast : pool.statement)
   let second = pick(rand, s.kind === 'development' ? pool.contrast : pool.statement)
   for (let tries = 0; second === first && tries < 6; tries++) second = pick(rand, pool.statement)
+  // A four-bar section is one loop with the cadence in its last two bars.
+  if (s.bars === 4) {
+    const short: string[] = [...first]
+    const close = pick(rand, pack.cadences[family][s.cadence])
+    short[2] = close[0] as string
+    short[3] = close[1] as string
+    return short
+  }
   const out: string[] = [...first, ...second]
   const home = family === 'minor' || family === 'dorian' ? 'i' : 'I'
   // The answer begins at home, so the second phrase restates the tune from a settled place.

@@ -28,13 +28,16 @@ export interface PiecePlan {
 
 export function plan(brief: Brief): PiecePlan {
   const { pack, mood, scene } = brief
-  const scale = pack.scaleFor[mood === 'dark' ? 'dark' : 'bright'][scene]
-  const [lo, hi] = pack.tempo[mood]
+  const scale = pack.scaleFor[mood]?.[scene] ?? 'major'
+  const [lo, hi] = pack.tempo[mood] ?? [80, 100]
   const tempo = Math.max(
     52,
-    Math.min(132, Math.round(lo + (hi - lo) * (((brief.seed >>> 3) % 100) / 100) + pack.sceneTempo[scene])),
+    Math.min(
+      132,
+      Math.round(lo + (hi - lo) * (((brief.seed >>> 3) % 100) / 100) + (pack.sceneTempo[scene] ?? 0)),
+    ),
   )
-  const sections = pack.forms[scene]
-  const parts = sections.map((s) => pack.parts[scene].filter((p) => s.energy >= (p.minEnergy ?? 0)))
+  const sections = pack.forms[scene] ?? []
+  const parts = sections.map((s) => (pack.parts[scene] ?? []).filter((p) => s.energy >= (p.minEnergy ?? 0)))
   return { scale, tempo, sections, parts }
 }
