@@ -6,6 +6,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useCampaign, useWeekly } from '@/app/useProgressView'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { newInstruments } from '@/audio/unlocks'
+import { NextUpCard } from '@/components/game/NextUp'
 import { AchievementCard, LevelBar, MasteryBadge, Streak } from '@/components/game/rewards'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { useNaming } from '@/components/music/useNaming'
@@ -151,6 +152,7 @@ export function Today() {
       />
 
       <SetupNotice />
+      <NextUpCard />
 
       {newSounds.length > 0 && (
         <Link

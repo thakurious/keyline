@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { isUnlocked, newInstruments } from '@/audio/unlocks'
 import { CelebrationLayer } from '@/components/game/CelebrationLayer'
+import { NextUpRing } from '@/components/game/NextUp'
 import { AudioNotice } from '@/components/shell/AudioNotice'
 import { DeviceChip } from '@/components/shell/DeviceChip'
 import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
@@ -116,7 +117,9 @@ export function AppShell() {
         }
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="app-drag h-9 shrink-0" />
+        <div className="app-drag flex h-9 shrink-0 items-center justify-end gap-3 pr-40">
+          <NextUpRing />
+        </div>
         <main className="min-h-0 flex-1 overflow-y-auto">
           <div className="px-10 pt-2 empty:hidden">
             <AudioNotice />
