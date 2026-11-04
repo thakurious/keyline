@@ -329,3 +329,24 @@ instruments), it is needed by everything after it, and it can be verified withou
 ## 11. Still open
 
 - A small learned model later (0.5): decide when the rules plateau, using the listening ratings as evidence.
+
+## 12. Progress
+
+**E0, first slice: done (2026-11-04).**
+- `content/instruments/capabilities.ts`: a record for each of the 63 orchestral and keyboard instruments the app can sound: range
+  (from the Instrument Ranges chapter where it has one; standard figures marked `reference` otherwise, to be confirmed by a
+  player), how many players the sound stands for (the most notes at once), widest chord span, note speed, breath for winds and
+  brass, and the roles it suits.
+- `engine/music/playability.ts`: `check(notes, instrument, tempo)` lists every violation (range, too many at once, too wide,
+  too fast, no breath, unknown instrument); `repair` changes as little as it can (octave moves, thinning a chord from the
+  middle, dropping the quietest notes of a run that is too fast, a breath at the end of a phrase) and says what it changed.
+- **Audit of the existing composer** (480 films, 16,000 lanes): the trombone was asked for notes below its range 858 times, and
+  the flute theme and the oboe, horn and trumpet doubles ran 10 seconds or more with no chance to breathe. The trombone is fixed
+  at its source; the composer now ends with a playability pass, and a test checks every lane of 480 films comes out playable.
+  What the pass still changes is only breaths, which a player takes at phrase ends.
+- **Known limits of the model, to settle before the arranger depends on it:** the harp's pedals are not modelled; the piano is a
+  single span; per-register speed and dynamics are not yet in the records; the capability figures marked `reference` and every
+  `voices` number (how many players a sound stands for) are my figures and want review by someone who plays the instruments.
+
+Next: the rest of E0 (the score model, rational time, extended chords and more modes), then E1.
+

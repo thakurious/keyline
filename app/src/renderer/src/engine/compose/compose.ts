@@ -1,6 +1,8 @@
 import type { FilmNote } from '@shared/progress'
 import { RANGES } from '@/audio/ranges'
+import { capabilityOf } from '@/content/instruments/capabilities'
 import { fitToInstrument } from '../film'
+import { repair } from '../music/playability'
 import { pick, rng } from '../random'
 import {
   ARCS,
@@ -123,6 +125,8 @@ interface Built {
   themeInstrument: string
   bass: FilmNote[]
   barChords: { chord: Chord; tonic: number }[]
+  /** What the playability pass had to change; a writer that needs much repair should be fixed at its source. */
+  repairs: string[]
 }
 
 /**
@@ -332,7 +336,7 @@ function composeReel(params: FilmParams, motif: Motif, role: Role, index: number
       const notes: FilmNote[] = []
       for (const [bar, c] of chords.entries()) {
         if (bar % 2) continue
-        const r = rootAbove(c, tonic, 38)
+        const r = rootAbove(c, tonic, capabilityOf('trombone')?.range[0] ?? 40)
         notes.push(
           { midi: r, start: bar * BEATS, dur: 1.5, velocity: 88 },
           { midi: r + 7, start: bar * BEATS, dur: 1.5, velocity: 80 },
@@ -352,14 +356,22 @@ function composeReel(params: FilmParams, motif: Motif, role: Role, index: number
     }
   }
 
+  const repairs: string[] = []
   const theme = (lanes.get('theme') as ComposedLane).notes
   const bass = lanes.get('bass')?.notes ?? []
   repairParallels(theme, bass, barChords)
-  const all = [...lanes.values()].map((l) => ({
-    ...l,
-    notes: l.id === 'theme' || l.id === 'double' ? fitToInstrument(l.notes, l.instrument) : l.notes,
-    playable: l.id === 'theme' ? true : undefined,
-  }))
+  const all = [...lanes.values()]
+    .map((l) => {
+      const fitted = l.id === 'theme' || l.id === 'double' ? fitToInstrument(l.notes, l.instrument) : l.notes
+      // The last safeguard: whatever the writing above did, nothing leaves here that its instrument cannot play.
+      const playable = repair(fitted, l.instrument, tempo)
+      repairs.push(...playable.changes.map((c) => `${l.id}: ${c}`))
+      return { ...l, notes: playable.notes }
+    })
+    .map((l) => ({
+      ...l,
+      playable: l.id === 'theme' ? true : undefined,
+    }))
   const order = [
     'theme',
     'double',
@@ -392,6 +404,7 @@ function composeReel(params: FilmParams, motif: Motif, role: Role, index: number
     themeInstrument: palette.theme,
     bass,
     barChords,
+    repairs,
   }
 }
 
@@ -486,6 +499,17 @@ export function attemptsNeeded(params: FilmParams, role: Role, index: number): n
     if (!issues(composeReel(params, motif, role, index, attempt)).length) return attempt + 1
   }
   return 24
+}
+
+/** What the playability pass changed in each reel of a film, for finding writers that lean on it. */
+export function repairsFor(params: FilmParams): string[] {
+  const motif = makeMotif(rng(params.seed ^ 0x9e3779b9))
+  return ARCS[params.mood][params.reels].flatMap((role, index) => {
+    let built = composeReel(params, motif, role, index, 0)
+    for (let attempt = 1; attempt < 24 && issues(built).length; attempt++)
+      built = composeReel(params, motif, role, index, attempt)
+    return built.repairs
+  })
 }
 
 /** For tuning the style card: what the rules found in each attempt at one reel. */
