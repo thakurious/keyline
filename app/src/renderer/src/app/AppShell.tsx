@@ -25,6 +25,7 @@ const NAV: NavItem[] = [
   { to: '/codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
   { to: '/orchestra', label: 'Orchestra', icon: 'piano', group: 'Library' },
   { to: '/film', label: 'Your Film', icon: 'note', group: 'Library' },
+  { to: '/lab', label: 'Engine lab', icon: 'ear', group: 'Library' },
   { to: '/music', label: 'My music', icon: 'upload', group: 'Library' },
   { to: '/progress', label: 'Progress', icon: 'chart', group: 'You' },
   { to: '/skills', label: 'Skill Tree', icon: 'layers', group: 'You' },
