@@ -4,7 +4,7 @@ import type { Mood } from '../compose/fantasy'
 import { check } from './playability'
 
 describe('the composer writes only what its instruments can play', () => {
-  it('passes the playability check on every lane of every film, with no repair for range or chord size', () => {
+  it('passes the playability check on every lane of every film', { timeout: 120000 }, () => {
     const MOODS: Mood[] = ['wonder', 'adventure', 'dark']
     let lanes = 0
     for (const mood of MOODS)

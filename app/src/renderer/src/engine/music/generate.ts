@@ -1,53 +1,17 @@
 import type { FilmNote } from '@shared/progress'
-import type { HarmonyFamily, SectionPlan } from '@/content/styles/types'
-import { type Motif, composeSection as v1Section } from '../compose/melody'
 import { fitToInstrument } from '../film'
-import { pick, rng } from '../random'
+import { rng } from '../random'
 import { issues, repairParallels } from './critic'
 import { FIGURES } from './figures'
+import { sectionHarmony } from './harmony'
+import { writeTune } from './melody'
+import type { Motif } from './motif'
 import { type Brief, plan } from './plan'
 import { repair } from './playability'
 import type { ChordEvent, Part, Piece, Section } from './score'
-import { type Chord, parse, type ScaleName } from './theory'
 
 const BEATS = 4
 const clampV = (v: number) => Math.max(30, Math.min(120, Math.round(v)))
-
-const FAMILY_OF: Record<ScaleName, HarmonyFamily> = {
-  major: 'major',
-  lydian: 'lydian',
-  dorian: 'dorian',
-  aeolian: 'minor',
-  mixolydian: 'major',
-  phrygian: 'minor',
-  locrian: 'minor',
-  harmonicMinor: 'minor',
-  melodicMinor: 'minor',
-}
-
-/** Eight bars of chords: two loops from the style, the second leading into the cadence the section asks for. */
-function sectionChords(rand: () => number, brief: Brief, scale: ScaleName, s: SectionPlan): Chord[] {
-  const family = FAMILY_OF[scale]
-  const pool = brief.pack.progressions[family]
-  const first = pick(rand, s.kind === 'development' ? pool.contrast : pool.statement)
-  let second = pick(rand, s.kind === 'development' ? pool.contrast : pool.statement)
-  for (let tries = 0; second === first && tries < 6; tries++) second = pick(rand, pool.statement)
-  const numerals: string[] = [...first, ...second]
-  const home = family === 'minor' || family === 'dorian' ? 'i' : 'I'
-  // The answer begins at home, so the second phrase restates the tune from a settled place.
-  if (s.kind !== 'development') numerals[4] = home
-  const ending = pick(rand, brief.pack.cadences[family][s.cadence])
-  numerals[6] = ending[0] as string
-  numerals[7] = ending[1] as string
-  return numerals.map(parse)
-}
-
-/** What the melody writer from the first composer understands: triads, with the old field names. */
-const asTriad = (c: Chord) => ({
-  root: c.root,
-  quality: (c.triad === 'min' ? 'min' : c.triad === 'dim' ? 'dim' : 'maj') as 'min' | 'dim' | 'maj',
-  numeral: c.numeral,
-})
 
 export interface Generated {
   piece: Piece
@@ -62,17 +26,11 @@ export function composePiece(brief: Brief, motif: Motif): Generated {
   const parts = new Map<string, Part>()
   const chords: ChordEvent[] = []
   const sections: Section[] = []
-  let lastNote: number | undefined
+  let lastStep: number | undefined
   let at = 0
   for (const [s, section] of p.sections.entries()) {
     const tonic = (brief.tonic + (section.lift ?? 0)) % 12
-    const barChords = sectionChords(rand, brief, p.scale, section)
-    const events: ChordEvent[] = barChords.map((chord, bar) => ({
-      chord,
-      tonic,
-      start: bar * BEATS,
-      dur: BEATS,
-    }))
+    const events = sectionHarmony(rand, brief.pack, p.scale, section, tonic)
     for (const e of events) chords.push({ ...e, start: e.start + at })
     sections.push({
       kind: section.kind,
@@ -83,21 +41,20 @@ export function composePiece(brief: Brief, motif: Motif): Generated {
       energy: section.energy,
     })
 
-    let tune = v1Section(
+    const written = writeTune({
       motif,
-      barChords.map(asTriad),
+      chords: events,
       tonic,
-      p.scale as never,
-      section.kind as never,
-      section.cadence,
-    )
-    // Meet the last note of the section before: a new section starts within a sixth of where the old one ended.
-    const first = tune[0]
-    if (lastNote !== undefined && first && Math.abs(first.midi - lastNote) > 9) {
-      const octave = Math.round((lastNote - first.midi) / 12) * 12
-      tune = tune.map((n) => ({ ...n, midi: n.midi + octave }))
-    }
-    lastNote = tune.at(-1)?.midi
+      scale: p.scale,
+      kind: section.kind,
+      cadence: section.cadence,
+      rand,
+      profile: brief.pack.melody,
+      bars: section.bars,
+      from: lastStep,
+    })
+    const tune = written.notes
+    lastStep = written.last
 
     for (const template of p.parts[s] ?? []) {
       let notes: FilmNote[]

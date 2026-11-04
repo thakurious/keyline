@@ -128,16 +128,38 @@ export function isChordTone(midi: number, chord: Chord, tonic: number): boolean 
 
 const SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 const FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B']
-const FLAT_TONICS = new Set([5, 10, 3, 8, 1, 6])
+/** Major keys with flats in their signature: F, B♭, E♭, A♭, D♭, G♭. */
+const FLAT_KEYS = new Set([5, 10, 3, 8, 1, 6])
+/** How far above its parent major scale's tonic each scale's tonic is, in semitones. */
+const PARENT_OFFSET: Record<ScaleName, number> = {
+  major: 0,
+  dorian: 2,
+  phrygian: 4,
+  lydian: 5,
+  mixolydian: 7,
+  aeolian: 9,
+  locrian: 11,
+  harmonicMinor: 9,
+  melodicMinor: 9,
+}
+
+/** Whether notes in this key are spelled with flats: D minor and F major are, D major and A minor are not. */
+export function usesFlats(tonic: number, scale: ScaleName = 'major'): boolean {
+  return FLAT_KEYS.has((((tonic - PARENT_OFFSET[scale]) % 12) + 12) % 12)
+}
 
 /** The name of a note, spelled with flats in the flat keys. */
-export function pitchName(pc: number, tonic: number): string {
-  return (FLAT_TONICS.has(tonic) ? FLAT : SHARP)[((pc % 12) + 12) % 12] as string
+export function pitchName(pc: number, tonic: number, scale: ScaleName = 'major'): string {
+  return (usesFlats(tonic, scale) ? FLAT : SHARP)[((pc % 12) + 12) % 12] as string
 }
 
 /** "Dm7", "G7", "Cmaj7", "Csus4", "F/A": the chord in the key of `tonic`. */
-export function chordName(chord: Chord, tonic: number): string {
-  const root = pitchName(tonic + chord.root, tonic)
+export function chordName(chord: Chord, tonic: number, scale: ScaleName = 'major'): string {
+  // A numeral with a flat in front (bVI) is spelled with a flat whatever the key; one with a sharp, with a sharp.
+  const spelled = chord.numeral.startsWith('b') ? FLAT : chord.numeral.startsWith('#') ? SHARP : undefined
+  const root = spelled
+    ? (spelled[(((tonic + chord.root) % 12) + 12) % 12] as string)
+    : pitchName(tonic + chord.root, tonic, scale)
   let suffix = ''
   if (chord.triad === 'min') suffix = 'm'
   else if (chord.triad === 'dim') suffix = chord.seventh === 'm7b5' ? 'ø' : '°'
@@ -148,7 +170,7 @@ export function chordName(chord: Chord, tonic: number): string {
   else if (chord.seventh === 'dim7') suffix = '°7'
   else if (chord.seventh === 'mMaj7') suffix = 'm(maj7)'
   if (chord.add9) suffix += 'add9'
-  const bass = chord.inversion ? `/${pitchName(tonic + bassPc(chord), tonic)}` : ''
+  const bass = chord.inversion ? `/${pitchName(tonic + bassPc(chord), tonic, scale)}` : ''
   return `${root}${suffix}${bass}`
 }
 

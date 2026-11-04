@@ -179,8 +179,17 @@ export function repair(notes: FilmNote[], instrument: string, tempo: number): Re
       const cutAt =
         [...(late.length ? late : fits)].sort((a, b) => suit(b) - suit(a) || b.start - a.start)[0] ?? run[0]
       if (!cutAt) break
-      cutAt.dur = Math.max(0.1, cutAt.dur - (rest * tempo) / 60 - EPS)
-      changes.push(`shortened the note at beat ${cutAt.start} for a breath`)
+      const restBeats = (rest * tempo) / 60
+      cutAt.dur = Math.max(0.1, cutAt.dur - restBeats - EPS)
+      // In a run of short notes the note cannot give up enough: the player simply does not play what falls in the rest.
+      const gapFrom = cutAt.start + cutAt.dur
+      const before = out.length
+      out = out.filter(
+        (n) => n === cutAt || n.start < gapFrom - 1e-9 || n.start >= gapFrom + restBeats - 1e-9,
+      )
+      changes.push(
+        `took a breath after beat ${cutAt.start}${before > out.length ? `, leaving out ${before - out.length} notes` : ''}`,
+      )
     }
   }
   return { notes: out, changes }

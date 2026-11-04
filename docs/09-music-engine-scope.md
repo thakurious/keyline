@@ -348,5 +348,36 @@ instruments), it is needed by everything after it, and it can be verified withou
   single span; per-register speed and dynamics are not yet in the records; the capability figures marked `reference` and every
   `voices` number (how many players a sound stands for) are my figures and want review by someone who plays the instruments.
 
-Next: the rest of E0 (the score model, rational time, extended chords and more modes), then E1.
+**E0, rest: done.** `engine/music/time.ts` (a 48-step grid per beat, so triplets and swing are exact), `score.ts` (Part, Piece,
+Section, ChordEvent), `theory.ts` (nine scales; chords with sevenths, suspensions, added ninths and inversions; spelling that
+follows the mode, so B♭ in D minor is not "A♯"; voice leading for any number of notes).
+
+**E1: done.** A style pack is data (`content/styles/`): `cinematic.ts` holds the scales, tempos, chord loops, colour chords,
+cadences, the form of each scene with its energy, and the band for each scene (which instrument plays which figure, from what
+energy, from which bar). The planner (`plan.ts`) turns a brief into scale, tempo, sections and the parts playing in each.
+Figures (`figures.ts`) are small functions for the accompaniment. The critic (`critic.ts`) is the old gate ported. The film
+composer now runs on all this; the first composer is kept as `compose/v1.ts` for comparison.
+
+**E2: done.**
+- **Harmony** (`harmony.ts`): colour chords by the pack's chances (V7, IVmaj7, vi7, Imaj7, bVIImaj7...), a suspension before a
+  dominant cadence (Asus4 then A7, shown as "Asus4→A7"), bass smoothing with inversions; the chord that closes a section stays plain.
+- **The hook** (`motif.ts`): one bar chosen from many for a leap answered by a step, a mixed rhythm and an outline that is not a
+  scale run. Every reel of a film is built from it.
+- **The tune** (`melody.ts`): an eight-bar form (hook, echo, a varied hook, a half close, the hook again, the peak, a run down,
+  the cadence; a development section quickens and climbs instead), each strong or long note moved to the chord, 48 candidates
+  built from different choices and ranked by `metrics.ts`; the best is kept.
+- **Measures** (`metrics.ts`): chord tones on strong beats, step share, range, pitch-class entropy, bars carrying the hook,
+  density, note-length variety, where the high point falls and how often it is sounded, unanswered leaps, repeated notes.
+- **Gates** (`engine.test.ts`, 366 tests in the engine folder): over 432 sections, chord tones on strong beats are about 100%, the
+  hook returns in about four bars of eight, the range averages about 13 semitones, step share about 0.52, unanswered leaps about
+  0.56 a section, no note repeated four times, the first bar of every reel has exactly the hook's rhythm.
+- **Engine lab** (`/lab`, in the app): films from the new engine beside the first composer's for the same choices, to play and
+  mark.
+
+**Known weaknesses at the end of E2** (found by reading the output, not by ear):
+- Step share (about 0.52) is below the 0.6 to 0.7 of much folk melody, because every bar of the hook carries a leap.
+- Many section endings are a single long note on the tonic or third; it reads as a full stop and may feel the same everywhere.
+- Accompaniment is still the first composer's patterns (E3). The new tunes sit over them, and over richer chords than before.
+- Memorability is unproven: the metrics say a tune is well formed, not that it is good. That is what the lab is for.
+
 

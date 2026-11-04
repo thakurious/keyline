@@ -2,12 +2,12 @@ import type { FilmNote } from '@shared/progress'
 import { CINEMATIC } from '@/content/styles/cinematic'
 import { issues } from '../music/critic'
 import { composeChecked, composePiece } from '../music/generate'
+import { makeMotif } from '../music/motif'
 import type { Piece } from '../music/score'
 import { chordName } from '../music/theory'
 import { pick, rng } from '../random'
 import { ARCS, type Mood, REEL_TITLES, type Role, SCENES, WORDS } from './fantasy'
 import type { ModeName } from './harmony'
-import { makeMotif } from './melody'
 
 export interface FilmParams {
   genre: 'fantasy'
@@ -98,7 +98,15 @@ function toReel(piece: Piece, role: Role, index: number, params: FilmParams): Co
     tonic: params.tonic,
     tempo: piece.tempo,
     bars: piece.bars,
-    chords: piece.chords.map((e) => chordName(e.chord, e.tonic)),
+    // One name for each bar; a bar that changes chord shows both, as "Dsus4→D".
+    chords: Array.from({ length: piece.bars }, (_, bar) =>
+      piece.chords
+        .filter(
+          (e) => e.start >= bar * piece.beatsPerBar - 1e-9 && e.start < (bar + 1) * piece.beatsPerBar - 1e-9,
+        )
+        .map((e) => chordName(e.chord, e.tonic, piece.scale))
+        .join('→'),
+    ),
     lanes,
   }
 }

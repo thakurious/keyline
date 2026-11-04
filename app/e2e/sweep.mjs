@@ -139,6 +139,7 @@ const routes = [
   '/orchestra',
   '/film',
   '/skills',
+  '/lab',
   '/theory/graph',
   '/wardrobe',
   '/settings',

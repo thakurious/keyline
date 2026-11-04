@@ -37,6 +37,19 @@ const rootAbove = (chord: Chord, tonic: number, floor: number) =>
 const floorFor = (instrument: string, wish: number) =>
   Math.max(wish, capabilityOf(instrument)?.range[0] ?? wish)
 
+/** One bass note for each chord, held for its length. */
+function bassEvents(c: FigureCtx, velocity: number): FilmNote[] {
+  const from = (c.template.fromBar ?? 0) * c.beatsPerBar
+  return c.chords
+    .filter((e) => e.start + e.dur > from)
+    .map((e) => ({
+      midi: bassAbove(e.chord, e.tonic, 36),
+      start: Math.max(e.start, from),
+      dur: (e.start + e.dur - Math.max(e.start, from)) * 0.99,
+      velocity: dyn(velocity, c.energy),
+    }))
+}
+
 /** Runs `write` once for each bar from the bar the part enters. */
 function eachBar(c: FigureCtx, write: (bar: number, t: number, ev: ChordEvent) => FilmNote[]): FilmNote[] {
   const out: FilmNote[] = []
@@ -48,78 +61,69 @@ function eachBar(c: FigureCtx, write: (bar: number, t: number, ev: ChordEvent) =
 }
 
 export const FIGURES: Record<string, Figure> = {
-  /** Held chords, voice-led so each moves as little as it can. */
+  /** Held chords, voice-led so each moves as little as it can; a fuller section voices them with four notes. */
   pad: (c) => {
     const [low, high] = c.template.register ?? [52, 72]
-    const per = Array.from({ length: c.bars }, (_, bar) => chordAt(c.chords, bar * c.beatsPerBar))
     const voiced = voiceLead(
-      per.map((e) => e.chord),
-      per[0]?.tonic ?? 0,
+      c.chords.map((e) => e.chord),
+      c.chords[0]?.tonic ?? 0,
       low,
       high,
-      { voices: 3 },
+      { voices: c.energy >= 0.7 ? 4 : 3 },
     )
-    // Each chord is voiced against its own tonic, so a section lifted by a key change keeps the same shape.
-    return voiced.flatMap((notes, bar) =>
-      notes.map((midi) => ({
+    return voiced.flatMap((notes, i) => {
+      const e = c.chords[i] as ChordEvent
+      return notes.map((midi) => ({
         midi,
-        start: bar * c.beatsPerBar,
-        dur: c.beatsPerBar * 0.99,
+        start: e.start,
+        dur: e.dur * 0.99,
         velocity: dyn(c.template.velocity ?? 44, c.energy),
-      })),
-    )
+      }))
+    })
   },
-  'bass-pedal': (c) =>
-    eachBar(c, (_b, t, e) => [
-      {
-        midi: bassAbove(e.chord, e.tonic, 36),
-        start: t,
-        dur: c.beatsPerBar * 0.99,
-        velocity: dyn(62, c.energy),
-      },
-    ]),
-  'bass-root': (c) =>
-    eachBar(c, (_b, t, e) => [
-      {
-        midi: bassAbove(e.chord, e.tonic, 36),
-        start: t,
-        dur: c.beatsPerBar * 0.99,
-        velocity: dyn(62, c.energy),
-      },
-    ]),
+  'bass-pedal': (c) => bassEvents(c, 62),
+  'bass-root': (c) => bassEvents(c, 62),
   'bass-root-fifth': (c) =>
     eachBar(c, (_b, t, e) => {
       const r = bassAbove(e.chord, e.tonic, 36)
+      const next = chordAt(c.chords, t + 2)
+      // A chord that changes mid-bar gets its own root on the third beat; otherwise the fifth.
+      const second = next === e ? r + 7 : bassAbove(next.chord, next.tonic, 36)
       return [
         { midi: r, start: t, dur: 2, velocity: dyn(70, c.energy) },
-        { midi: r + 7, start: t + 2, dur: 1.9, velocity: dyn(58, c.energy) },
+        { midi: second, start: t + 2, dur: 1.9, velocity: dyn(58, c.energy) },
       ]
     }),
   'bass-pulse': (c) =>
-    eachBar(c, (_b, t, e) => {
-      const r = bassAbove(e.chord, e.tonic, 36)
-      return [0, 1, 2, 3].map((b) => ({
-        midi: r,
-        start: t + b,
-        dur: 0.9,
-        velocity: dyn(b % 2 ? 56 : 72, c.energy),
-      }))
-    }),
+    eachBar(c, (_b, t, _e) =>
+      [0, 1, 2, 3].map((b) => {
+        const e = chordAt(c.chords, t + b)
+        return {
+          midi: bassAbove(e.chord, e.tonic, 36),
+          start: t + b,
+          dur: 0.9,
+          velocity: dyn(b % 2 ? 56 : 72, c.energy),
+        }
+      }),
+    ),
   /** Eight eighth notes up and back down the chord, two octaves of it. */
   'harp-arpeggio': (c) =>
-    eachBar(c, (_b, t, e) => {
-      const r = rootAbove(e.chord, e.tonic, 48)
-      const pcs = chordPcs(e.chord)
-      const third = r + (((((pcs[1] as number) - e.chord.root) % 12) + 12) % 12)
-      const fifth = r + (((((pcs[2] as number) - e.chord.root) % 12) + 12) % 12)
-      const tones = [r, third, fifth, r + 12, third + 12, fifth + 12]
-      return [0, 1, 2, 3, 4, 3, 2, 1].map((i, k) => ({
-        midi: tones[i] as number,
-        start: t + k * 0.5,
-        dur: 1.4,
-        velocity: dyn(k === 0 ? 62 : 50, c.energy),
-      }))
-    }),
+    eachBar(c, (_b, t) =>
+      [0, 1, 2, 3, 4, 3, 2, 1].map((i, k) => {
+        const e = chordAt(c.chords, t + k * 0.5)
+        const r = rootAbove(e.chord, e.tonic, 48)
+        const pcs = chordPcs(e.chord)
+        const third = r + (((((pcs[1] as number) - e.chord.root) % 12) + 12) % 12)
+        const fifth = r + (((((pcs[2] as number) - e.chord.root) % 12) + 12) % 12)
+        const tones = [r, third, fifth, r + 12, third + 12, fifth + 12]
+        return {
+          midi: tones[i] as number,
+          start: t + k * 0.5,
+          dur: 1.4,
+          velocity: dyn(k === 0 ? 62 : 50, c.energy),
+        }
+      }),
+    ),
   /** High glassy notes on the off bars. */
   sparkle: (c) =>
     eachBar(c, (bar, t, e) => {
@@ -142,15 +146,18 @@ export const FIGURES: Record<string, Figure> = {
     }),
   /** Root and fifth, root and fifth: a driving eight to the bar. */
   'ostinato-eighths': (c) =>
-    eachBar(c, (_b, t, e) => {
-      const r = rootAbove(e.chord, e.tonic, 48)
-      return Array.from({ length: 8 }, (_, k) => ({
-        midi: k % 2 ? r + 7 : r,
-        start: t + k * 0.5,
-        dur: 0.4,
-        velocity: dyn(k % 4 === 0 ? 76 : 62, c.energy),
-      }))
-    }),
+    eachBar(c, (_b, t) =>
+      Array.from({ length: 8 }, (_, k) => {
+        const e = chordAt(c.chords, t + k * 0.5)
+        const r = rootAbove(e.chord, e.tonic, 48)
+        return {
+          midi: k % 2 ? r + 7 : r,
+          start: t + k * 0.5,
+          dur: 0.4,
+          velocity: dyn(k % 4 === 0 ? 76 : 62, c.energy),
+        }
+      }),
+    ),
   /** Root and fifth struck on the first beat of every other bar. */
   'brass-stabs': (c) =>
     eachBar(c, (bar, t, e) => {

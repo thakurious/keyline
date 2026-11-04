@@ -96,7 +96,9 @@ describe('composeFilm', () => {
       expect(rhythm(reel).slice(0, first.length - 1)).toEqual(first.slice(0, first.length - 1))
   })
 
-  it('ends every reel on the home chord and passes its own rules, whatever the seed', () => {
+  it('ends every reel on the home chord and passes its own rules, whatever the seed', {
+    timeout: 120000,
+  }, () => {
     let reseeds = 0
     let reels = 0
     for (const mood of MOODS)

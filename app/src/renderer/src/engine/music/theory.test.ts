@@ -47,6 +47,9 @@ describe('chords', () => {
     expect(chordName(parse('bVII'), 5)).toBe('E♭')
     expect(chordName(parse('I/3'), 0)).toBe('C/E')
     expect(chordName(parse('Vsus4'), 7)).toBe('Dsus4')
+    // D minor is a flat key (its relative major is F), D major is not.
+    expect(chordName(parse('bVI'), 2, 'aeolian')).toBe('B♭')
+    expect(chordName(parse('bVI'), 2, 'major')).toBe('B♭')
   })
   it('finds chord tones', () => {
     expect(isChordTone(67, parse('I'), 0)).toBe(true)

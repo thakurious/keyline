@@ -64,6 +64,8 @@ export interface StylePack {
   sceneTempo: Record<Scene, number>
   progressions: Record<HarmonyFamily, { statement: Loops; contrast: Loops }>
   cadences: Record<HarmonyFamily, { open: Loops; close: Loops }>
+  /** Richer versions of a plain chord, each with the chance of being used: a V that becomes V7, a IV that becomes IVmaj7. */
+  colour: Record<HarmonyFamily, Record<string, readonly (readonly [string, number])[]>>
   forms: Record<Scene, SectionPlan[]>
   parts: Record<Scene, PartTemplate[]>
   melody: MelodyProfile

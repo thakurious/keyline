@@ -89,6 +89,41 @@ export const CINEMATIC: StylePack = {
   sceneTempo: ROLE_TEMPO,
   progressions: PROGRESSIONS,
   cadences: CADENCES,
+  colour: {
+    major: {
+      V: [['V7', 0.45]],
+      IV: [
+        ['IVmaj7', 0.25],
+        ['IVadd9', 0.2],
+      ],
+      vi: [['vi7', 0.3]],
+      I: [['Iadd9', 0.15]],
+      iii: [['iii7', 0.3]],
+    },
+    lydian: {
+      I: [['Imaj7', 0.4]],
+      II: [['II7', 0.3]],
+      V: [['V7', 0.3]],
+      vi: [['vi7', 0.3]],
+      IV: [['IVmaj7', 0.25]],
+    },
+    minor: {
+      i: [['i7', 0.3]],
+      iv: [['iv7', 0.4]],
+      bVI: [['bVImaj7', 0.3]],
+      bVII: [
+        ['bVII7', 0.2],
+        ['bVIIadd9', 0.2],
+      ],
+      bIII: [['bIIImaj7', 0.25]],
+    },
+    dorian: {
+      i: [['i7', 0.4]],
+      IV: [['IV7', 0.3]],
+      bVII: [['bVIImaj7', 0.2]],
+      bIII: [['bIIImaj7', 0.2]],
+    },
+  },
   forms: {
     intro: form({ kind: 'statement', cadence: 'close', energy: 0.35 }),
     journey: form(
@@ -168,5 +203,5 @@ export const CINEMATIC: StylePack = {
       TIMPANI,
     ],
   },
-  melody: { range: [9, 14], stepShare: [0.55, 0.85] },
+  melody: { range: [9, 15], stepShare: [0.5, 0.8] },
 }

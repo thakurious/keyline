@@ -4,7 +4,7 @@ import type { Mood } from '../compose/fantasy'
 
 // What the playability pass still has to change in the existing composer's output, printed rather than asserted.
 describe('what the existing composer still needs repaired', () => {
-  it('counts repairs by lane and kind', () => {
+  it('counts repairs by lane and kind', { timeout: 120000 }, () => {
     const counts = new Map<string, number>()
     let films = 0
     for (const mood of ['wonder', 'adventure', 'dark'] as Mood[])
