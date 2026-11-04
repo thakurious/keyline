@@ -7,6 +7,21 @@ The brief, in your words: one core engine that writes music a player will play; 
 several genres; writes full arrangements with every instrument's limits in mind; and when you start a film or a cue you
 choose the instruments and the music is written for exactly those.
 
+## 0. Decisions (2026-11-04)
+
+1. **Styles:** the list in 4.4 is right, cinematic first. See the consequence in 2.
+2. **Instruments:** orchestral only for now (strings, winds, brass, harp, keys, tuned percussion, timpani, choir). No drum kit, guitar or bass guitar.
+3. **Reach:** films and cues only. Not the Jam Room or daily content yet.
+4. **Notation:** MIDI is enough. No MusicXML, no score view.
+5. **A small learned model later:** open, to be discussed when the rules plateau.
+6. **Saved films:** the app is not live, so there is nothing to keep. No version freezing, no "write it again" feature.
+7. **Listening:** you will rate generated batches at the end of each phase that changes how music sounds.
+
+Consequence of 2: pop, rock and jazz as normally played need drums and guitar. With orchestral instruments only, the five styles
+become **the style written for an orchestral or chamber band**: a pop ballad for piano and strings, a jazz trio feel for piano,
+upright bass (pizzicato) and vibraphone or saxophone, folk for strings and plucked instruments, ambient for pads and tuned
+percussion. Rock waits until there are drum and guitar sounds. This is in 4.4 and in phase E5 below.
+
 ## 1. What exists today (read from the code)
 
 `app/src/renderer/src/engine/compose/` (about 1,200 lines) plus `audio/ranges.ts` and `engine/film.ts`.
@@ -169,8 +184,8 @@ Packs are the main authoring cost and the main risk to authenticity (section 8).
 different from each other as possible so the abstractions are really tested:
 
 1. Cinematic orchestral (the existing fantasy, widened: adventure, tension, wonder, sorrow, triumph).
-2. Pop and rock (four-chord loops, verse and chorus, drums, bass, guitars, keys).
-3. Jazz and lo-fi (extended chords, ii-V-I grammar, swing, walking bass, comping).
+2. Pop ballad (four-chord loops, verse and chorus; piano and strings; rock waits for drum and guitar sounds).
+3. Jazz and lo-fi (extended chords, ii-V-I grammar, swing, walking bass on pizzicato basses, piano comping, vibraphone or saxophone lead).
 4. Folk and acoustic (modal, waltz and 6/8, plucked and bowed strings).
 5. Ambient and electronic (long pads, slow harmonic rhythm, pulses, texture over melody).
 
@@ -290,11 +305,7 @@ the only honest way to learn what "memorable" means for you. Without it the engi
 
 ## 9. Versioning and saved films
 
-A film is stored as choices and a seed, so a new algorithm changes old films. Decision needed. Options: **(a)** store an
-`engineVersion` with each film and keep old versions' code (heavy); **(b)** store the composed score with the film (simple,
-larger, and the film no longer depends on the engine); **(c)** both: store the score and the brief, and offer "write it again
-with the new engine". Recommended: **(c)**, with the old `fantasy v1` composer frozen as one engine version so existing films
-play identically until the player chooses to rewrite them.
+Decided (0.6): the app is not live, so no saved film has to survive. Films and cues still store a brief and a seed; when the engine changes, they are simply written again. If that changes once there are real users, store the composed score with the film.
 
 ## 10. Phasing
 
@@ -307,21 +318,14 @@ Sizes are relative effort (S, M, L, XL), not time. Each phase ships on its own a
 | **E2 Harmony and melody** | Chord grammar and loop generators; voice leading; motif and development toolbox; phrase forms; climax placement; metrics | L | Melody metrics land in the pack's bands; you rate a batch as clearly better than v1 |
 | **E3 Parts and arranger** | Bass, comping, ostinato, counter-melody, fills; role assignment over any chosen ensemble; graceful degradation | L | Fuzzing over ensembles passes; a solo piano, a string quartet and a full orchestra all sound intentional |
 | **E4 Critic and repair loop** | Hard checks, soft scores, repair-first strategy; regeneration of one section | M | Compose time and variety both better than whole-reel reseeding |
-| **E5 Genre packs 2 to 5** | Pop and rock, jazz and lo-fi, folk, ambient; groove templates; drums and bass roles; **sample or synth stand-ins for missing instruments** | XL | Each pack passes tests and your listening review |
-| **E6 Product integration** | Instrument picker in Film and Cue; brief UI; difficulty reducer for the player's lane; versioning and "write again"; dev listening tool | L | You pick instruments and get music for them, playable at your level |
-| **E7 Realiser and extras** | Humanising, articulation to sample mapping, MusicXML export, leitmotif reuse across cues | M | Output sounds performed, not quantised |
+| **E5 Genre packs 2 to 5** | Pop ballad, jazz and lo-fi, folk, ambient, all for orchestral and chamber instruments; groove templates; bass and comping roles (no drums or guitars until they have sounds) | XL | Each pack passes tests and your listening review |
+| **E6 Product integration** | Instrument picker in Film and Cue; brief UI; difficulty reducer for the player's lane; dev listening tool | L | You pick instruments and get music for them, playable at your level |
+| **E7 Realiser and extras** | Humanising, articulation to sample mapping, leitmotif reuse across cues | M | Output sounds performed, not quantised |
 | **E8 Optional** | Neural proposer behind the critic (experiment); more packs; Jam Room backing from the same engine | open | Only if the rule engine's ceiling is the limit |
 
 Suggested order of attack: **E0 first.** It is the highest-value fix (it finds bugs in what exists, such as lanes outside their
 instruments), it is needed by everything after it, and it can be verified without listening.
 
-## 11. What I need from you
+## 11. Still open
 
-1. **Genres:** is the list in 4.4 right, in what priority? Which one would you want to hear first after cinematic?
-2. **Instruments:** which instruments must the user be able to pick? Do you want drums, bass guitar and guitar (needs samples or
-   stand-ins), or orchestral and keys only at first?
-3. **Reach:** is the same engine also for the Jam Room (backing tracks) and the Daily and Weekly content, or films and cues only?
-4. **Notation:** is MIDI enough, or should the player be able to read the part as a score (MusicXML, a notation view)?
-5. **Neural:** are you open to a small learned model later if the rules plateau, or should this stay fully rule-based?
-6. **Saved films:** is recommendation (c) in section 9 acceptable?
-7. **Listening:** can you commit to rating batches of generated pieces per phase? Phases E2 and E5 depend on it.
+- A small learned model later (0.5): decide when the rules plateau, using the listening ratings as evidence.
