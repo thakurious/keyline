@@ -20,10 +20,13 @@ interface Props {
   blocked?: string
   onSelect: (id: string) => void
   onDrill: (id: string) => void
+  /** In the full-screen canvas: no frame, more about the theory behind it, and a way back along the path taken. */
+  full?: boolean
+  onBack?: () => void
 }
 
 /** What a skill is, how far along it is, where it comes from and goes, and how to work on it. */
-export function NodePanel({ id, state, blocked, onSelect, onDrill }: Props) {
+export function NodePanel({ id, state, blocked, onSelect, onDrill, full, onBack }: Props) {
   const node = NODE_BY_ID.get(id)
   if (!node) return null
   const children = NODES.filter((n) => n.parents.includes(id))
@@ -32,10 +35,19 @@ export function NodePanel({ id, state, blocked, onSelect, onDrill }: Props) {
   const unit = node.keys === 1 ? 'skill' : 'keys'
   return (
     <aside
-      className="flex min-w-0 flex-col gap-4 rounded-md border border-line bg-stage-100 p-5"
+      className={
+        full
+          ? 'flex min-w-0 flex-col gap-5 p-6'
+          : 'flex min-w-0 flex-col gap-4 rounded-md border border-line bg-stage-100 p-5'
+      }
       aria-label={node.label}
     >
       <div className="flex flex-col gap-1">
+        {onBack && (
+          <button type="button" onClick={onBack} className="self-start text-body-sm text-sky hover:underline">
+            ← Back to the last skill
+          </button>
+        )}
         <span className="text-label font-semibold text-ink-muted uppercase">{FAMILY_LABEL[node.family]}</span>
         <h2 className="m-0 font-display text-[26px]/[32px] font-medium">{node.label}</h2>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -115,8 +127,16 @@ export function NodePanel({ id, state, blocked, onSelect, onDrill }: Props) {
           {chaptersFor(id)
             .slice(0, 4)
             .map((c) => (
-              <Link key={c.id} to="/theory/graph" search={{ focus: c.id }} className="text-body-sm text-sky">
-                {c.label} · {c.title}
+              <Link
+                key={c.id}
+                to="/theory/graph"
+                search={{ focus: c.id }}
+                className="flex flex-col text-body-sm text-sky"
+              >
+                <span>
+                  {c.label} · {c.title}
+                </span>
+                {full && c.summary && <span className="line-clamp-2 text-ink-muted">{c.summary}</span>}
               </Link>
             ))}
         </div>

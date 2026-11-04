@@ -2,9 +2,11 @@ import { tierRank } from '@shared/rules'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCampaign } from '@/app/useProgressView'
+import { FullScreen } from '@/components/canvas/FullScreen'
 import { Constellation } from '@/components/skills/Constellation'
 import { NodePanel } from '@/components/skills/NodePanel'
 import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
 import { conceptById } from '@/engine/concepts'
 import { dueSkills } from '@/engine/review'
@@ -33,6 +35,19 @@ export function SkillTree() {
   )
   const [filter, setFilter] = useState<Filter>('all')
   const [mode, setMode] = useState<View>('map')
+  const [full, setFull] = useState(false)
+  // The skills you have come from, so the full canvas can step back along the path taken.
+  const [trail, setTrail] = useState<string[]>([])
+  const choose = (id: string) => {
+    if (selected && selected !== id) setTrail((t) => [...t.slice(-30), selected])
+    setSelected(id)
+  }
+  const back = () => {
+    const last = trail.at(-1)
+    if (!last) return
+    setTrail(trail.slice(0, -1))
+    setSelected(last)
+  }
 
   // A skill that lights while the page is open flashes once.
   const lastLit = useRef<Set<string> | undefined>(undefined)
@@ -100,6 +115,11 @@ export function SkillTree() {
       <PageHeader
         title="Skill Tree"
         intro={`${lit} of ${NODES.length} skills begun, ${crowns} crowned. Every skill grows from ones before it; a ring has a segment for each key and fills as you play. Click a skill to see where it comes from and drill it.`}
+        aside={
+          <Button variant="primary" icon="map" onClick={() => setFull(true)}>
+            Open the full canvas
+          </Button>
+        }
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -140,7 +160,7 @@ export function SkillTree() {
             states={states}
             branches={branches}
             selected={selected}
-            onSelect={setSelected}
+            onSelect={choose}
             fresh={fresh}
             dim={dim}
           />
@@ -152,11 +172,57 @@ export function SkillTree() {
             id={selected}
             state={selectedState}
             blocked={blocked}
-            onSelect={setSelected}
+            onSelect={choose}
             onDrill={drill}
           />
         )}
       </div>
+      {full && (
+        <FullScreen
+          title="Skill Tree"
+          onClose={() => setFull(false)}
+          toolbar={
+            <SegmentedControl<Filter>
+              label="Show"
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'progress', label: 'In progress' },
+                { value: 'due', label: 'Due for review' },
+              ]}
+              value={filter}
+              onChange={setFilter}
+            />
+          }
+          sidebar={
+            selected && selectedState ? (
+              <NodePanel
+                full
+                id={selected}
+                state={selectedState}
+                blocked={blocked}
+                onSelect={choose}
+                onDrill={drill}
+                onBack={trail.length ? back : undefined}
+              />
+            ) : (
+              <p className="m-0 p-6 text-body text-ink-muted">
+                Choose a skill to see what it needs, where it leads and the theory behind it. Follow its links
+                to the next one: the canvas glides there.
+              </p>
+            )
+          }
+        >
+          <Constellation
+            full
+            states={states}
+            branches={branches}
+            selected={selected}
+            onSelect={choose}
+            fresh={fresh}
+            dim={dim}
+          />
+        </FullScreen>
+      )}
     </div>
   )
 }

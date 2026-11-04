@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   type BranchState,
   FAMILY_LABEL,
@@ -70,17 +70,30 @@ interface Props {
   fresh: Set<string>
   /** Nodes to dim: everything outside the filter. */
   dim?: (id: string) => boolean
+  /** The big canvas: fills its parent, spreads the skills apart and glides to the one chosen. */
+  full?: boolean
 }
+
+const SPREAD = 2.3
 
 /**
  * The skills as a constellation: the keyboard at the centre, each family in its own sector, distance from the centre
  * showing how advanced a skill is. Drag to move, scroll or use the buttons to zoom. A node's ring has a segment for each
  * key, filled by tier; a skill not yet reached is a faint outline, and one further off is not drawn at all.
  */
-export function Constellation({ states, branches, selected, onSelect, fresh, dim }: Props) {
-  const { place, sectors } = useMemo(() => layout(), [])
+export function Constellation({ states, branches, selected, onSelect, fresh, dim, full }: Props) {
+  const spread = full ? SPREAD : 1
+  const { place, sectors } = useMemo(() => {
+    const l = layout()
+    if (spread === 1) return l
+    return {
+      ...l,
+      place: new Map(
+        [...l.place].map(([id, p]) => [id, { ...p, x: p.x * spread, y: p.y * spread, r: p.r * spread }]),
+      ),
+    }
+  }, [spread])
   const motion = useMotion()
-  const [view, setView] = useState({ x: 0, y: 0, k: 1 })
   // Fit the view to what has appeared, so a new player sees a few lit points up close and a veteran the whole sky.
   const fit = useMemo(() => {
     let minX = 0
@@ -111,18 +124,39 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
     return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, size, reach }
   }, [states, place, sectors])
   const [hover, setHover] = useState<string>()
-  const pz = usePanZoom(fit.size, { x: fit.cx, y: fit.cy }, { min: 0.6, max: 3.2 })
-  const size = pz.size
-  const u = Math.min(2.2, Math.max(0.8, size / 640))
+  const pz = usePanZoom(
+    full ? Math.min(fit.size, 1500) : fit.size,
+    { x: fit.cx, y: fit.cy },
+    full ? { min: 0.3, max: 5 } : { min: 0.6, max: 3.2 },
+    full ? 'full' : 'embedded',
+    motion !== 'minimal',
+  )
+  const cam = useRef(pz)
+  cam.current = pz
+  // Glide to the skill chosen; with nothing chosen, start at the keyboard in the middle.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: place is fixed for a given spread
+  useEffect(() => {
+    if (!full) return
+    const p = selected ? place.get(selected) : { x: 0, y: 0 }
+    if (p) cam.current.flyTo(p.x, p.y, selected ? Math.max(cam.current.k, 1.4) : 1)
+  }, [full, selected])
+  // One screen pixel in drawing units, so text and glyphs keep a steady size however far it is zoomed.
+  const u = Math.max(0.55, pz.upp * 1.0)
   const crowned = new Set(branches.filter((b) => b.crowned).map((b) => b.family))
   const labelFor = hover ?? selected
 
   return (
-    <div className="relative overflow-hidden rounded-md border border-line bg-stage-0">
+    <div
+      className={
+        full
+          ? 'relative h-full w-full overflow-hidden bg-stage-0'
+          : 'relative overflow-hidden rounded-md border border-line bg-stage-0'
+      }
+    >
       <svg
         ref={pz.svg}
         viewBox={pz.viewBox}
-        className="block h-[640px] w-full cursor-grab touch-none select-none active:cursor-grabbing"
+        className={`block w-full cursor-grab touch-none select-none active:cursor-grabbing ${full ? 'h-full' : 'h-[640px]'}`}
         role="img"
         aria-label="Skill Tree constellation"
         {...pz.handlers}
@@ -131,7 +165,7 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
           <circle
             key={i + 1}
-            r={FIRST_RING + i * RING}
+            r={(FIRST_RING + i * RING) * spread}
             fill="none"
             stroke="var(--color-line-soft)"
             strokeDasharray="2 6"

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ChapterState } from '@/components/theory/reading'
 import {
   EDGES,
@@ -9,6 +9,7 @@ import {
   type Placed,
   partColour,
 } from '@/engine/theorygraph'
+import { useMotion } from '@/lib/motion'
 import { usePanZoom } from '@/lib/panzoom'
 
 interface Props {
@@ -21,6 +22,8 @@ interface Props {
   stateOf: (id: string) => ChapterState
   /** Showing the chapters near one: every dot is named. */
   local?: boolean
+  /** The big canvas: fills its parent, names chapters as you zoom in, and glides to the one chosen. */
+  full?: boolean
 }
 
 const radius = (n: GraphNode) => 4.5 + Math.min(6, Math.sqrt(n.degree) * 1.15)
@@ -30,7 +33,7 @@ const radius = (n: GraphNode) => 4.5 + Math.min(6, Math.sqrt(n.degree) * 1.15)
  * coloured by part. A chapter you have read is solid; one you have not is an outline. Pointing at or choosing a chapter
  * lights it and the ones it connects to and fades the rest.
  */
-export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }: Props) {
+export function TheoryMap({ place, visible, selected, onSelect, stateOf, local, full }: Props) {
   const [hover, setHover] = useState<string>()
   const parts = useMemo(() => {
     const sums = new Map<string, { x: number; y: number; n: number }>()
@@ -69,12 +72,27 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0, 220) + 110 }
   }, [visible, place, parts, local])
+  const motion = useMotion()
+  // The big canvas starts close enough to read and lets you zoom out to see all of it.
   const pz = usePanZoom(
-    fit.size,
+    full ? Math.min(fit.size, 1500) : fit.size,
     { x: fit.cx, y: fit.cy },
-    { min: 0.6, max: 5 },
+    full ? { min: 0.3, max: 6 } : { min: 0.6, max: 5 },
     `${visible.size}:${fit.cx.toFixed(0)}:${fit.cy.toFixed(0)}`,
+    motion !== 'minimal',
   )
+  const cam = useRef(pz)
+  cam.current = pz
+  // Opening the big canvas with nothing chosen starts at the Crash Course, where reading starts.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when it opens
+  useEffect(() => {
+    const start = full ? place.get('cc.1') : undefined
+    if (start && !selected) cam.current.flyTo(start.x, start.y, 1)
+  }, [full])
+  useEffect(() => {
+    const p = full && selected ? place.get(selected) : undefined
+    if (p) cam.current.flyTo(p.x, p.y, Math.max(cam.current.k, 1.5))
+  }, [full, selected, place])
   const focus = hover ?? selected
   const lit = useMemo(() => {
     if (!focus) return undefined
@@ -82,17 +100,21 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }
     return new Set([focus, ...(n?.from ?? []), ...(n?.to ?? [])])
   }, [focus])
   // One unit of the drawing is this many screen pixels' worth of size, so text and strokes keep a steady size on screen.
-  const u = pz.size / 720
+  const u = pz.upp
   const wholeMap = !local
 
   return (
-    <div className="relative overflow-hidden rounded-md border border-line bg-stage-0">
+    <div
+      className={
+        full
+          ? 'relative h-full w-full overflow-hidden bg-stage-0'
+          : 'relative overflow-hidden rounded-md border border-line bg-stage-0'
+      }
+    >
       <svg
-        // Remount when what is shown changes, so the view fits the new set.
-        key={`${visible.size}:${fit.cx.toFixed(0)}:${fit.cy.toFixed(0)}`}
         ref={pz.svg}
         viewBox={pz.viewBox}
-        className="block h-[680px] w-full cursor-grab touch-none select-none active:cursor-grabbing"
+        className={`block w-full cursor-grab touch-none select-none active:cursor-grabbing ${full ? 'h-full' : 'h-[680px]'}`}
         role="img"
         aria-label="Map of Deep Theory chapters and how they build on each other"
         {...pz.handlers}
@@ -116,6 +138,7 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }
           )
         })}
         {wholeMap &&
+          (!full || pz.k < 1.6) &&
           parts.map(({ part, x, y }) => (
             <text
               key={part}
@@ -123,7 +146,7 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }
               y={y}
               textAnchor="middle"
               className="pointer-events-none font-semibold tracking-wider uppercase"
-              style={{ fontSize: 15 * u, fill: partColour(part), opacity: 0.8 }}
+              style={{ fontSize: (full ? 20 : 15) * u, fill: partColour(part), opacity: 0.8 }}
               stroke="var(--color-stage-0)"
               strokeWidth={4 * u}
               paintOrder="stroke"
@@ -140,8 +163,13 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }
           const read = stateOf(n.id) !== 'unread'
           const faded = lit && !local ? !lit.has(n.id) : false
           const isSel = selected === n.id
-          const named =
-            isSel || n.id === hover || (lit?.has(n.id) && !faded && !wholeMap) || local || pz.k >= 2.6
+          const named = full
+            ? isSel ||
+              n.id === hover ||
+              (lit?.has(n.id) && !faded) ||
+              pz.k >= 1.4 ||
+              (n.degree >= 14 && pz.k >= 0.8)
+            : isSel || n.id === hover || (lit?.has(n.id) && !faded && !wholeMap) || local || pz.k >= 2.6
           return (
             // biome-ignore lint/a11y/useSemanticElements: an SVG group cannot be a button element
             <g
@@ -187,6 +215,19 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }
                   paintOrder="stroke"
                 >
                   {n.title}
+                </text>
+              )}
+              {named && full && pz.k >= 2.2 && (
+                <text
+                  y={r + 26 * u}
+                  textAnchor="middle"
+                  className="pointer-events-none fill-ink-muted"
+                  style={{ fontSize: 10.5 * u }}
+                  stroke="var(--color-stage-0)"
+                  strokeWidth={3 * u}
+                  paintOrder="stroke"
+                >
+                  {n.label} · {n.minutes} min
                 </text>
               )}
             </g>
