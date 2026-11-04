@@ -47,8 +47,10 @@ export interface Chapter {
   /** What the reader shows: "Chapter 9", "III.2". */
   label: string
   title: string
-  /** One sentence for the table of contents. */
+  /** A line or two for the table of contents and the graph. */
   summary?: string
+  /** Deep Theory: where the chapter says the idea turns up in real music, from the chapter itself. */
+  uses?: { label: string; text: string }
   minutes: number
   /** Chapters this one builds on, by id. */
   buildsOn: string[]

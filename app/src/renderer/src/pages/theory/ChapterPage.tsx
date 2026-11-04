@@ -227,6 +227,17 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
           </h1>
         </div>
         <BuildsOn ids={chapter.buildsOn} />
+        {chapter.course === 'deep' && (
+          <div>
+            <Link
+              to="/theory/graph"
+              search={{ focus: chapter.id }}
+              className="text-body-sm text-sky hover:underline"
+            >
+              Show this chapter on the map of ideas
+            </Link>
+          </div>
+        )}
 
         <ChapterBody blocks={chapter.blocks} />
 

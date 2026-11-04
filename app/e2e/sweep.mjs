@@ -139,6 +139,7 @@ const routes = [
   '/orchestra',
   '/film',
   '/skills',
+  '/theory/graph',
   '/wardrobe',
   '/settings',
   '/setup/calibrate',

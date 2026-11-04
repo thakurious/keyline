@@ -36,6 +36,7 @@ import { ChapterPage } from './pages/theory/ChapterPage'
 import { Glossary } from './pages/theory/Glossary'
 import { Placement } from './pages/theory/Placement'
 import { DeepPart, Theory } from './pages/theory/Theory'
+import { TheoryGraph } from './pages/theory/TheoryGraph'
 import { Wardrobe } from './pages/Wardrobe'
 import { Welcome } from './pages/Welcome'
 
@@ -79,6 +80,13 @@ const routeTree = rootRoute.addChildren([
       },
     }),
     createRoute({ getParentRoute: () => shellRoute, path: '/theory/placement', component: Placement }),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/theory/graph',
+      validateSearch: (search: Record<string, unknown>): { focus?: string } =>
+        typeof search.focus === 'string' && search.focus ? { focus: search.focus } : {},
+      component: TheoryGraph,
+    }),
     createRoute({
       getParentRoute: () => shellRoute,
       path: '/theory/deep/$part',

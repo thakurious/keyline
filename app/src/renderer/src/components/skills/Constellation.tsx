@@ -1,4 +1,4 @@
-import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   type BranchState,
   FAMILY_LABEL,
@@ -10,6 +10,7 @@ import {
   RING,
 } from '@/engine/skilltree'
 import { useMotion } from '@/lib/motion'
+import { usePanZoom } from '@/lib/panzoom'
 
 const TIER_COLOUR = [
   'var(--color-stage-300)',
@@ -110,39 +111,8 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
     return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, size, reach }
   }, [states, place, sectors])
   const [hover, setHover] = useState<string>()
-  const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null)
-  const box = useRef<SVGSVGElement>(null)
-
-  const zoom = useCallback(
-    (factor: number) => setView((v) => ({ ...v, k: Math.min(3.2, Math.max(0.6, v.k * factor)) })),
-    [],
-  )
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault()
-      zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12)
-    }
-    el.addEventListener('wheel', wheel, { passive: false })
-    return () => el.removeEventListener('wheel', wheel)
-  }, [zoom])
-
-  const down = (e: PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }
-    ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
-  }
-  const move = (e: PointerEvent) => {
-    const d = drag.current
-    if (!d) return
-    const scale = fit.size / (box.current?.clientWidth || 1) / view.k
-    setView((v) => ({ ...v, x: d.vx - (e.clientX - d.x) * scale, y: d.vy - (e.clientY - d.y) * scale }))
-  }
-  const up = () => {
-    drag.current = null
-  }
-
-  const size = fit.size / view.k
+  const pz = usePanZoom(fit.size, { x: fit.cx, y: fit.cy }, { min: 0.6, max: 3.2 })
+  const size = pz.size
   const u = Math.min(2.2, Math.max(0.8, size / 640))
   const crowned = new Set(branches.filter((b) => b.crowned).map((b) => b.family))
   const labelFor = hover ?? selected
@@ -150,15 +120,12 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
   return (
     <div className="relative overflow-hidden rounded-md border border-line bg-stage-0">
       <svg
-        ref={box}
-        viewBox={`${fit.cx + view.x - size / 2} ${fit.cy + view.y - size / 2} ${size} ${size}`}
+        ref={pz.svg}
+        viewBox={pz.viewBox}
         className="block h-[640px] w-full cursor-grab touch-none select-none active:cursor-grabbing"
         role="img"
         aria-label="Skill Tree constellation"
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        {...pz.handlers}
       >
         {/* The rings: how far along a skill is. */}
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
@@ -291,9 +258,9 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
       </svg>
       <div className="absolute right-3 bottom-3 flex flex-col gap-1">
         {[
-          ['+', 'Zoom in', () => zoom(1.25)],
-          ['−', 'Zoom out', () => zoom(1 / 1.25)],
-          ['⟲', 'Reset the view', () => setView({ x: 0, y: 0, k: 1 })],
+          ['+', 'Zoom in', () => pz.zoom(1.25)],
+          ['−', 'Zoom out', () => pz.zoom(1 / 1.25)],
+          ['⟲', 'Reset the view', pz.reset],
         ].map(([glyph, label, act]) => (
           <button
             key={label as string}

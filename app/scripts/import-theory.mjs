@@ -71,6 +71,49 @@ function minutes(words) {
   return Math.max(2, Math.round(words / 180))
 }
 
+/** Plain text from the inline Markdown a block holds: no emphasis marks, no link syntax. */
+function plain(text) {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** At most `max` characters, cut at the end of a sentence if one fits, otherwise at a word. */
+function clip(text, max) {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max)
+  const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '))
+  if (stop > max * 0.5) return cut.slice(0, stop + 1)
+  return `${cut.slice(0, cut.lastIndexOf(' '))}…`
+}
+
+const firstText = (block) =>
+  block?.type === 'p' ? block.text : block?.type === 'list' ? block.items[0] : undefined
+
+const REAL_WORLD =
+  /^(where (you|it|they)|songs that live here|in the orchestra|uses|how to use it|where it is used|why this matters in practice)/i
+
+/** The chapter's own account of where the idea turns up in real music: a section that says so, or an example callout. */
+function usesOf(blocks) {
+  for (const [i, b] of blocks.entries()) {
+    if (b.type !== 'h2' || !REAL_WORLD.test(b.text)) continue
+    const text = firstText(blocks.slice(i + 1).find((n) => firstText(n)))
+    if (text) return { label: b.text, text: clip(plain(text), 220) }
+  }
+  for (const b of blocks) {
+    if (b.type !== 'callout' || (b.kind !== 'example' && b.kind !== 'orchestra')) continue
+    const text = firstText(b.blocks.find((n) => firstText(n)))
+    if (text)
+      return {
+        label: b.title ?? (b.kind === 'orchestra' ? 'In the orchestra' : 'Example'),
+        text: clip(plain(text), 220),
+      }
+  }
+  return undefined
+}
+
 function head(chapter) {
   const { blocks, questions, ...rest } = chapter
   return { ...rest, questionCount: questions.length }
@@ -108,6 +151,8 @@ for (const part of PARTS) {
       course: 'deep',
       label: `${part.n}.${chapters.length + 1}`,
       title: parsed.title ?? meta.title ?? basename(file, '.md'),
+      summary: clip(plain(firstText(parsed.blocks.find((b) => b.type === 'p')) ?? ''), 200) || undefined,
+      uses: usesOf(parsed.blocks),
       minutes: minutes(parsed.words),
       buildsOn: [...new Set(list(meta.buildsOn))],
       later: [...new Set(list(meta.later))],

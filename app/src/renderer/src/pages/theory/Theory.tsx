@@ -142,6 +142,9 @@ export function Theory() {
             <h2 className="m-0 font-display text-display-sm font-medium">Deep Theory</h2>
           </div>
           <Badge>Optional</Badge>
+          <Button variant="secondary" icon="layers" onClick={() => void navigate({ to: '/theory/graph' })}>
+            Map of ideas
+          </Button>
         </div>
         <p className="m-0 max-w-[80ch] text-ink-muted">
           The full course, for when you want to understand how music works rather than just enough to play.
