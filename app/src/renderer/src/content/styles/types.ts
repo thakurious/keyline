@@ -43,6 +43,8 @@ export interface PartTemplate {
   /** Register for a figure that voices chords: lowest and highest note. */
   register?: [number, number]
   velocity?: number
+  /** Extra loudness in the mix, in dB, on top of what the part's job calls for: a double sits a little behind the tune. */
+  level?: number
 }
 
 export interface MelodyProfile {

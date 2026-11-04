@@ -380,4 +380,18 @@ composer now runs on all this; the first composer is kept as `compose/v1.ts` for
 - Accompaniment is still the first composer's patterns (E3). The new tunes sit over them, and over richer chords than before.
 - Memorability is unproven: the metrics say a tune is well formed, not that it is good. That is what the lab is for.
 
+**First listening review (2026-11-04) and the mix pass.** Heard: the new engine and the first composer sound very close, the new
+one with a small edge; chimes and clicks stand out; the sound quality is poor, probably the free sources.
+Measured (in the app, with the real samples; `audio/analysis.ts`, `e2e/loudness.mjs`):
+- Instruments differ by about 20 dB at the same velocity (flute -29 dB, celesta -31, timpani -49, basses -48, A-weighted). In
+  the Wonder reel the celesta theme measured -27.5 dB against -41 for the strings pad and -46 to -49 for the bass.
+- The glockenspiel and celesta sparkle were the most sharply attacked and brightest parts (centre of sound 4.5 kHz).
+- The default studio is a dry booth with a close microphone and no room: everything dry and in the centre.
+Changes: every composed part is balanced by what it is for (`content/instruments/mix.ts`: tune leads, others sit 6 to 10 dB
+behind; the table is re-made by `e2e/loudness.mjs`), placed where the instrument sits on a stage, bells and bars are rolled off
+at 5 to 7 kHz with a slower attack, film playback has its own concert-hall reverb when the studio has no room, and notes end
+on a fully faded tail. The first composer is given the same mix in the lab so the comparison is of the writing alone.
+Why the two sound close: both use the same instruments, chord loops, accompaniment figures and mix; the tune is the only thing
+E2 changed. A bigger difference needs the arrangement (E3) and a performance (humanising, E7).
+Not fixable in code: the quality of the samples themselves.
 

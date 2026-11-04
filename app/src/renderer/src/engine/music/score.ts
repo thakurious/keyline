@@ -11,6 +11,8 @@ export interface Part {
   notes: FilmNote[]
   /** The player can play this part themselves. */
   playable?: boolean
+  /** Extra loudness in the mix in dB, from the style. */
+  level?: number
 }
 
 /** The harmony of one stretch of the piece: a chord held from `start` for `dur` beats. */

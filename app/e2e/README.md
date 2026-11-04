@@ -9,6 +9,9 @@ Scripts that drive the built app (`pnpm build` first) with Playwright's Electron
   (the automatic contrast checks live in `src/renderer/src/content/skins.test.ts`).
 - `node e2e/canvas.mjs` opens the Map of ideas full canvas, pinches, scrolls, searches and follows a link, saving screenshots and
   printing the view box after each gesture.
+- `node e2e/loudness.mjs` plays every instrument the engine writes for through the app's own sampler, measures how loud each
+  seems (A-weighted) and prints the table for `content/instruments/mix.ts`; run it after changing any instrument's gain or
+  samples. It also writes the per-lane numbers for one film to `$KEYLINE_E2E_OUT/filmlanes.json`.
 - `node e2e/focus.mjs` tabs through screens and reports controls with no visible focus ring.
 
 Set `KEYLINE_PLAYWRIGHT` to the folder holding `node_modules/playwright` (Playwright is not a project dependency) and

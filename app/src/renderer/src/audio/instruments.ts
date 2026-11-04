@@ -50,6 +50,8 @@ function ensemble(
 const SOFT = { attack: 0.06, release: 0.45 }
 const SHORT = { attack: 0.004, release: 0.18 }
 const RING = { attack: 0.003, release: 0.9 }
+/** Struck bells and bars have a very sharp start; a few milliseconds of rise keeps them from clicking. */
+const BELL = { attack: 0.008, release: 0.9 }
 
 const ORCHESTRA: InstrumentDef[] = [
   ensemble(
@@ -119,11 +121,11 @@ const ORCHESTRA: InstrumentDef[] = [
   ensemble('trombone', 'Trombone', 'Brass', [['trombone']], { attack: 0.05 }),
   ensemble('tuba', 'Tuba', 'Brass', [['tuba']], { attack: 0.06 }),
   ensemble('harp-vsco', 'Harp (orchestral)', 'Plucked', [['harp-vsco']], { attack: 0.002, release: 0.8 }),
-  ensemble('timpani', 'Timpani', 'Percussion', [['timpani']], { attack: 0.002, release: 0.6 }),
-  ensemble('glockenspiel', 'Glockenspiel', 'Percussion', [['glockenspiel']], RING),
-  ensemble('xylophone', 'Xylophone', 'Percussion', [['xylophone-vsco']], { attack: 0.002, release: 0.25 }),
+  ensemble('timpani', 'Timpani', 'Percussion', [['timpani']], { attack: 0.005, release: 0.6 }),
+  ensemble('glockenspiel', 'Glockenspiel', 'Percussion', [['glockenspiel']], BELL),
+  ensemble('xylophone', 'Xylophone', 'Percussion', [['xylophone-vsco']], { attack: 0.005, release: 0.25 }),
   ensemble('marimba', 'Marimba', 'Percussion', [['marimba']], { attack: 0.002, release: 0.4 }),
-  ensemble('tubular-bells', 'Tubular bells', 'Percussion', [['tubular-bells']], RING),
+  ensemble('tubular-bells', 'Tubular bells', 'Percussion', [['tubular-bells']], BELL),
   ensemble('organ', 'Organ (loud)', 'Keys', [['organ']], { attack: 0.02, release: 0.25 }),
   ensemble('organ-soft', 'Organ (soft)', 'Keys', [['organ-soft']], { attack: 0.03, release: 0.3 }),
   ensemble('upright-piano', 'Upright piano', 'Keys', [['upright-piano']], { attack: 0.003, release: 0.35 }),
@@ -179,7 +181,7 @@ const ORCHESTRA: InstrumentDef[] = [
   ensemble('recorder-bass', 'Bass recorder', 'Woodwinds', [['recorder-bass']], { attack: 0.04 }),
   ensemble('ocarina', 'Ocarina', 'Woodwinds', [['ocarina']], { attack: 0.04 }),
   ensemble('harmonica', 'Harmonica', 'Woodwinds', [['harmonica']], { attack: 0.04 }),
-  ensemble('vibraphone', 'Vibraphone', 'Percussion', [['vibraphone']], RING),
+  ensemble('vibraphone', 'Vibraphone', 'Percussion', [['vibraphone']], BELL),
   ensemble('vibraphone-hard', 'Vibraphone, hard mallets', 'Percussion', [['vibraphone-hard']], RING),
   ensemble('vibraphone-bowed', 'Vibraphone, bowed', 'Percussion', [['vibraphone-bowed']], {
     attack: 0.15,
@@ -301,7 +303,7 @@ export const INSTRUMENTS: InstrumentDef[] = [
   ...ORCHESTRA,
   // Rewards (docs/03 §9.9): the celesta is a real Mustel celesta (CC0, A Sampled Celesta by Neil Bickford) and the choir a
   // real SATB choir (CC BY 4.0, epic-choir built from VocalSet). Both are built by scripts/build-packs.mjs --extra.
-  ensemble('celesta', 'Celesta', 'Reward', [['celesta']], RING),
+  ensemble('celesta', 'Celesta', 'Reward', [['celesta']], BELL),
   ensemble('choir', 'Choir', 'Reward', [['choir']], { attack: 0.25, release: 0.9 }),
 ]
 

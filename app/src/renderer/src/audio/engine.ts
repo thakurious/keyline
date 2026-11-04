@@ -38,6 +38,11 @@ const SAMPLE_URL = 'keyline-asset://'
 export interface FilmSound {
   instrument: string
   notes: { midi: number; start: number; dur: number; velocity: number }[]
+  /** The part's level in the mix (1 is unchanged) and where it sits from -1 (left) to 1 (right). */
+  gain?: number
+  pan?: number
+  /** The top of the sound in Hz, above which it is rolled off. */
+  lowpass?: number
 }
 
 /** Starts one note of an instrument at `t` and lets it go after `dur`, on any context (live or offline). */
@@ -72,7 +77,8 @@ function scheduleNote(
   }
   node.connect(gain).connect(dest)
   source.start(t)
-  source.stop(held + def.release * 2)
+  // Stop only once the tail has died to nothing, so the note never ends on a step.
+  source.stop(held + def.release * 3)
   return source
 }
 
@@ -83,6 +89,60 @@ function impulse(ctx: BaseAudioContext, seconds: number, decay: number): AudioBu
   for (let channel = 0; channel < 2; channel++) {
     const data = buffer.getChannelData(channel)
     for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** decay
+  }
+  return buffer
+}
+
+/** One part's place in the mix: its level, its position on the stage, and how much of it goes to the room. */
+function mixStrip(ctx: BaseAudioContext, dest: AudioNode, sound: FilmSound, send?: AudioNode): AudioNode {
+  const level = ctx.createGain()
+  level.gain.value = sound.gain ?? 1
+  const pan = ctx.createStereoPanner()
+  pan.pan.value = sound.pan ?? 0
+  let head: AudioNode = level
+  if (sound.lowpass) {
+    const soften = ctx.createBiquadFilter()
+    soften.type = 'lowpass'
+    soften.frequency.value = sound.lowpass
+    soften.Q.value = 0.5
+    level.connect(soften)
+    head = soften
+  }
+  head.connect(pan)
+  pan.connect(dest)
+  if (send) pan.connect(send)
+  return level
+}
+
+/**
+ * A concert hall's tail for the film mix: a short run of early reflections, then a diffuse tail that dies away over about
+ * `seconds` and goes darker as it goes, as a real room does (high notes fade before low ones).
+ */
+function hallImpulse(ctx: BaseAudioContext, seconds: number): AudioBuffer {
+  const length = Math.floor(ctx.sampleRate * seconds)
+  const buffer = ctx.createBuffer(2, length, ctx.sampleRate)
+  const predelay = Math.floor(ctx.sampleRate * 0.018)
+  for (let channel = 0; channel < 2; channel++) {
+    const data = buffer.getChannelData(channel)
+    let low = 0
+    for (let i = predelay; i < length; i++) {
+      const t = (i - predelay) / (length - predelay)
+      // Brighter at first, darker later: a one-pole low-pass that closes over the tail.
+      const open = 0.55 * (1 - t) ** 2 + 0.05
+      low += open * (Math.random() * 2 - 1 - low)
+      data[i] = low * 6 * Math.exp(-6.2 * t)
+    }
+    // Early reflections from the walls, a little different in each ear.
+    for (const [ms, g] of [
+      [23, 0.5],
+      [31, 0.4],
+      [44, 0.35],
+      [57, 0.3],
+      [71, 0.25],
+    ] as const) {
+      const at = Math.floor(((ms + channel * 3) * ctx.sampleRate) / 1000)
+      if (at < length) data[at] = (data[at] as number) + g * (channel ? -1 : 1)
+    }
   }
   return buffer
 }
@@ -103,6 +163,8 @@ class AudioEngine {
   private room?: ConvolverNode
   private wet?: GainNode
   private roomId = ''
+  // The film mix's own hall, used when the studio has no room, so an ensemble is never heard dry.
+  private filmSend?: GainNode
   // Vibrato: one slow oscillator, shared by every voice of an instrument with an expressive mode.
   private vibrato?: GainNode
   private expressive = false
@@ -236,15 +298,34 @@ class AudioEngine {
     if (!dest) return { seconds: 0, stop: () => {} }
     const t0 = opts.at ?? ctx.currentTime + 0.15
     let seconds = 0
+    const send = roomById(this.roomId).seconds === 0 ? this.hall(ctx) : undefined
     sounds.forEach((s, i) => {
       const def = defs[i] as InstrumentDef
+      const strip = mixStrip(ctx, dest, s, send)
       for (const n of s.notes) {
-        const source = scheduleNote(ctx, dest, def, this.loaded, n, t0 + n.start, n.dur)
+        const source = scheduleNote(ctx, strip, def, this.loaded, n, t0 + n.start, n.dur)
         if (source) this.filmSources.push(source)
         seconds = Math.max(seconds, n.start + n.dur + def.release)
       }
     })
     return { seconds, stop: () => this.stopSounds() }
+  }
+
+  /** The film mix's hall: a send that any sound can feed, built the first time it is wanted. */
+  private hall(ctx: AudioContext): GainNode {
+    if (!this.filmSend) {
+      const send = ctx.createGain()
+      const verb = ctx.createConvolver()
+      verb.buffer = hallImpulse(ctx, 2.6)
+      const wet = ctx.createGain()
+      wet.gain.value = 0.22
+      send
+        .connect(verb)
+        .connect(wet)
+        .connect(this.master as AudioNode)
+      this.filmSend = send
+    }
+    return this.filmSend
   }
 
   /** Loads instruments ahead of time, so the first note of a part is not late. */
@@ -275,8 +356,9 @@ class AudioEngine {
     bus.gain.value = this.instBus?.gain.value ?? 0.8
     bus.connect(offline.destination)
     sounds.forEach((s, i) => {
+      const strip = mixStrip(offline, bus, s)
       for (const n of s.notes)
-        scheduleNote(offline, bus, defs[i] as InstrumentDef, this.loaded, n, n.start, n.dur)
+        scheduleNote(offline, strip, defs[i] as InstrumentDef, this.loaded, n, n.start, n.dur)
     })
     const rendered = await offline.startRendering()
     return encodeWav([rendered.getChannelData(0), rendered.getChannelData(1)], sampleRate)

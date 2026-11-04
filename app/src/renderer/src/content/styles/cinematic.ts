@@ -34,6 +34,7 @@ const HARP: PartTemplate = {
   instrument: 'harp-vsco',
   role: 'ostinato',
   figure: 'harp-arpeggio',
+  level: 3,
 }
 const TIMPANI: PartTemplate = {
   id: 'timpani',
@@ -48,6 +49,7 @@ const HORNS: PartTemplate = {
   instrument: 'horn-vsco',
   role: 'pad',
   figure: 'fifths-held',
+  level: 4,
 }
 
 const theme = (instrument: string): PartTemplate => ({
@@ -65,6 +67,7 @@ const double = (instrument: string, minEnergy: number, transpose = 0): PartTempl
   figure: 'melody-double',
   minEnergy,
   transpose,
+  level: -4,
 })
 const bass = (instrument: string, figure: string, fromBar = 0): PartTemplate => ({
   id: 'bass',
@@ -152,6 +155,7 @@ export const CINEMATIC: StylePack = {
         instrument: 'celesta',
         role: 'colour',
         figure: 'sparkle',
+        level: 8,
       },
     ],
     journey: [
@@ -165,7 +169,7 @@ export const CINEMATIC: StylePack = {
     ],
     wonder: [
       theme('celesta'),
-      double('glockenspiel', 0, 12),
+      { ...double('glockenspiel', 0, 12), level: -9 },
       CHOIR_PAD,
       STRINGS_UNDER_CHOIR,
       bass('cellos', 'bass-root'),

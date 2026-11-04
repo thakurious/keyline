@@ -1,6 +1,7 @@
 import type { FilmNote } from '@shared/progress'
 import { RANGES } from '@/audio/ranges'
 import { capabilityOf } from '@/content/instruments/capabilities'
+import { CINEMATIC } from '@/content/styles/cinematic'
 import { fitToInstrument } from '../film'
 import { repair } from '../music/playability'
 import { pick, rng } from '../random'
@@ -472,4 +473,21 @@ export function diagnose(params: FilmParams, role: Role, index: number, attempts
     const built = composeReel(params, motif, role, index, a)
     return issues(built)
   })
+}
+
+/**
+ * The first composer's film with the same mix as the new engine's, so the two can be compared by their writing alone: each
+ * lane is given the job and loudness offset the cinematic style gives the part of the same name.
+ */
+export function withMix(film: ComposedFilm): ComposedFilm {
+  return {
+    ...film,
+    reels: film.reels.map((reel) => ({
+      ...reel,
+      lanes: reel.lanes.map((lane) => {
+        const template = CINEMATIC.parts[reel.role].find((p) => p.id === lane.id)
+        return template ? { ...lane, role: template.role, level: template.level } : lane
+      }),
+    })),
+  }
 }

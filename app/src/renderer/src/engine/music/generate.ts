@@ -83,6 +83,7 @@ export function composePiece(brief: Brief, motif: Motif): Generated {
           label: template.label,
           instrument: template.instrument,
           role: template.role,
+          level: template.level,
           notes: [],
         }
         parts.set(template.id, part)

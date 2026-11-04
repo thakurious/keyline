@@ -1,4 +1,5 @@
 import type { FilmNote } from '@shared/progress'
+import type { PlayRole } from '@/content/instruments/capabilities'
 import { CINEMATIC } from '@/content/styles/cinematic'
 import { issues } from '../music/critic'
 import { composeChecked, composePiece } from '../music/generate'
@@ -25,6 +26,9 @@ export interface ComposedLane {
   notes: FilmNote[]
   /** The player can play this lane themselves. */
   playable?: boolean
+  /** What the lane is for, and any extra loudness in dB, so the film can be mixed. */
+  role?: PlayRole
+  level?: number
 }
 
 export interface ComposedReel {
@@ -88,6 +92,8 @@ function toReel(piece: Piece, role: Role, index: number, params: FilmParams): Co
       instrument: p.instrument,
       notes: p.notes,
       playable: p.playable,
+      role: p.role,
+      level: p.level,
     }))
   return {
     id: String(index + 1),

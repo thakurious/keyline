@@ -2,6 +2,8 @@ import type { FilmNote, FilmTake, FilmTakeInput } from '@shared/progress'
 import { RANGES } from '@/audio/ranges'
 import { missionById } from '@/content'
 import type { Reel } from '@/content/film'
+import type { PlayRole } from '@/content/instruments/capabilities'
+import { BRIGHTNESS, dbToGain, mixDb, PAN } from '@/content/instruments/mix'
 import { writeSmf } from '@/midi/smf'
 import type { ComposedReel } from './compose/compose'
 import type { Exercise } from './exercise'
@@ -194,6 +196,9 @@ export interface ReelLane {
   how?: string
   /** The player can play this lane themselves, replacing the composed one. */
   playable?: boolean
+  /** What a composed lane is for, and any extra loudness in dB: the film is mixed from these. */
+  role?: PlayRole
+  level?: number
 }
 
 interface LaneContext {
@@ -259,15 +264,23 @@ export function reelLanes(reel: Reel, { takes, open, how }: LaneContext): ReelLa
 }
 
 /** Lanes as sounds to schedule: notes in seconds, grouped by instrument. */
-export function laneSounds(
-  lanes: ReelLane[],
-): { instrument: string; notes: { midi: number; start: number; dur: number; velocity: number }[] }[] {
+export function laneSounds(lanes: ReelLane[]): {
+  instrument: string
+  notes: { midi: number; start: number; dur: number; velocity: number }[]
+  gain?: number
+  pan?: number
+  lowpass?: number
+}[] {
   return lanes
     .filter((l) => l.notes.length)
     .map((l) => {
       const beat = 60 / l.tempo
       return {
         instrument: l.instrument,
+        // A composed lane is mixed: balanced against the others by what it is for, and placed where the instrument sits on a stage.
+        gain: l.role ? dbToGain(mixDb(l.instrument, l.role, l.level ?? 0)) : undefined,
+        pan: l.role ? (PAN[l.instrument] ?? 0) : undefined,
+        lowpass: l.role ? BRIGHTNESS[l.instrument] : undefined,
         notes: l.notes.map((n) => ({
           midi: n.midi,
           start: n.start * beat,
@@ -354,6 +367,8 @@ export function composedLanes(reel: ComposedReel, filmId: string, takes: FilmTak
       notes: take ? fitToInstrument(take.notes, lane.instrument) : lane.notes,
       tempo: take?.tempo ?? reel.tempo,
       playable: lane.playable,
+      role: lane.role,
+      level: lane.level,
     }
   })
 }

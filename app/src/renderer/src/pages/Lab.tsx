@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { decodeWav, measure } from '@/audio/analysis'
 import { audio, type FilmSound } from '@/audio/engine'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl, Select } from '@/components/ui/inputs'
+import { CAPABILITIES } from '@/content/instruments/capabilities'
 import { type ComposedFilm, composeFilm } from '@/engine/compose/compose'
 import { MOODS, type Mood } from '@/engine/compose/fantasy'
-import { composeFilmV1 } from '@/engine/compose/v1'
+import { composeFilmV1, withMix } from '@/engine/compose/v1'
 import { laneSounds } from '@/engine/film'
 import { pitchName } from '@/engine/music/theory'
 import { PageHeader } from './PageHeader'
@@ -26,6 +28,51 @@ const load = (): Record<string, Rating> => {
   } catch {
     return {}
   }
+}
+
+/**
+ * Numbers for how the music sounds, for balancing it: each instrument playing the same phrase in its own comfortable range,
+ * and each lane of a film rendered alone. Reached from outside as `window.keylineLab` (see e2e/).
+ */
+async function render(sounds: FilmSound[]) {
+  const { channels, rate } = decodeWav(await audio.renderSounds(sounds))
+  return measure(channels, rate)
+}
+
+const lab = {
+  async instruments(ids?: string[]) {
+    const out: Record<string, unknown>[] = []
+    for (const id of ids ?? Object.keys(CAPABILITIES)) {
+      const cap = CAPABILITIES[id]
+      if (!cap) continue
+      const [low, high] = cap.comfortable ?? cap.range
+      const mid = Math.round((low + high) / 2)
+      const notes = [0, 2, 4, 5, 7, 5, 4, 2].map((d, i) => ({
+        midi: Math.max(cap.range[0], Math.min(cap.range[1], mid + d - 3)),
+        start: i * 1.1,
+        dur: 0.9,
+        velocity: 80,
+      }))
+      out.push({ id, ...(await render([{ instrument: id, notes }])) })
+    }
+    return out
+  },
+  async film(params: Parameters<typeof composeFilm>[0], engine: Engine = 'new') {
+    const film = engine === 'new' ? composeFilm(params) : withMix(composeFilmV1(params))
+    const out: Record<string, unknown>[] = []
+    for (const [i, reel] of film.reels.entries())
+      for (const lane of reel.lanes) {
+        const sounds = laneSounds([{ ...lane, tempo: reel.tempo } as never])
+        out.push({
+          reel: i + 1,
+          role: reel.role,
+          lane: lane.id,
+          instrument: lane.instrument,
+          ...(await render(sounds)),
+        })
+      }
+    return out
+  },
 }
 
 /** A film's reels as sounds on one timeline, each reel after the one before with a short gap. */
@@ -60,6 +107,9 @@ export function Lab() {
   const [ratings, setRatings] = useState<Record<string, Rating>>(load)
   const [playing, setPlaying] = useState<string>()
   const stop = useRef(() => {})
+  useEffect(() => {
+    ;(window as unknown as { keylineLab: typeof lab }).keylineLab = lab
+  }, [])
   useEffect(() => () => audio.stopSounds(), [])
   useEffect(() => localStorage.setItem(STORE, JSON.stringify(ratings)), [ratings])
 
@@ -69,7 +119,7 @@ export function Lab() {
         .map((i) => first + i)
         .map((seed) => {
           const params = { genre: 'fantasy' as const, mood, tonic: Number(tonic), reels: 5 as const, seed }
-          return { seed, new: composeFilm(params), first: composeFilmV1(params) }
+          return { seed, new: composeFilm(params), first: withMix(composeFilmV1(params)) }
         }),
     [first, mood, tonic],
   )
