@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { ProgressBar } from '@/components/ui/Progress'
 import { MISSIONS } from '@/content'
 import { FAMILY_LABEL, NODE_BY_ID, NODES, type NodeState } from '@/engine/skilltree'
+import { chaptersFor } from '@/engine/theorygraph'
 
 const TIERS = [
   ['bronze', 'Bronze', 'Played clean once'],
@@ -105,6 +106,19 @@ export function NodePanel({ id, state, blocked, onSelect, onDrill }: Props) {
               Crash Course chapter {chapter}
             </Link>
           )}
+        </div>
+      )}
+
+      {chaptersFor(id).length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-label font-semibold text-ink-muted uppercase">The theory behind it</span>
+          {chaptersFor(id)
+            .slice(0, 4)
+            .map((c) => (
+              <Link key={c.id} to="/theory/graph" search={{ focus: c.id }} className="text-body-sm text-sky">
+                {c.label} · {c.title}
+              </Link>
+            ))}
         </div>
       )}
 

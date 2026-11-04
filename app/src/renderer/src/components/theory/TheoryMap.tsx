@@ -19,8 +19,8 @@ interface Props {
   selected?: string
   onSelect: (id: string) => void
   stateOf: (id: string) => ChapterState
-  /** Draws labels for every chapter, not only the ones pointed at. */
-  labelAll?: boolean
+  /** Showing the chapters near one: every dot is named. */
+  local?: boolean
 }
 
 const radius = (n: GraphNode) => 4.5 + Math.min(6, Math.sqrt(n.degree) * 1.15)
@@ -30,7 +30,7 @@ const radius = (n: GraphNode) => 4.5 + Math.min(6, Math.sqrt(n.degree) * 1.15)
  * coloured by part. A chapter you have read is solid; one you have not is an outline. Pointing at or choosing a chapter
  * lights it and the ones it connects to and fades the rest.
  */
-export function TheoryMap({ place, visible, selected, onSelect, stateOf, labelAll }: Props) {
+export function TheoryMap({ place, visible, selected, onSelect, stateOf, local }: Props) {
   const [hover, setHover] = useState<string>()
   const parts = useMemo(() => {
     const sums = new Map<string, { x: number; y: number; n: number }>()
@@ -63,13 +63,18 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, labelAl
       (n) => place.get(n.id) as Placed,
     )
     if (!pts.length) return { cx: 0, cy: 0, size: 600 }
-    const labels = visible.size > 60 && !labelAll ? parts : []
+    const labels = local ? [] : parts
     const xs = [...pts.map((p) => p.x), ...labels.map((l) => l.x)]
     const ys = [...pts.map((p) => p.y), ...labels.map((l) => l.y)]
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, size: Math.max(x1 - x0, y1 - y0, 220) + 110 }
-  }, [visible, place, parts, labelAll])
-  const pz = usePanZoom(fit.size, { x: fit.cx, y: fit.cy }, { min: 0.6, max: 5 })
+  }, [visible, place, parts, local])
+  const pz = usePanZoom(
+    fit.size,
+    { x: fit.cx, y: fit.cy },
+    { min: 0.6, max: 5 },
+    `${visible.size}:${fit.cx.toFixed(0)}:${fit.cy.toFixed(0)}`,
+  )
   const focus = hover ?? selected
   const lit = useMemo(() => {
     if (!focus) return undefined
@@ -78,7 +83,7 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, labelAl
   }, [focus])
   // One unit of the drawing is this many screen pixels' worth of size, so text and strokes keep a steady size on screen.
   const u = pz.size / 720
-  const wholeMap = !labelAll && visible.size > 60
+  const wholeMap = !local
 
   return (
     <div className="relative overflow-hidden rounded-md border border-line bg-stage-0">
@@ -133,10 +138,10 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, labelAl
           const r = radius(n) * Math.max(0.5, u * 0.9)
           const colour = partColour(n.part)
           const read = stateOf(n.id) !== 'unread'
-          const faded = lit ? !lit.has(n.id) : false
+          const faded = lit && !local ? !lit.has(n.id) : false
           const isSel = selected === n.id
           const named =
-            isSel || n.id === hover || (lit?.has(n.id) && !faded && !wholeMap) || labelAll || pz.k >= 2.6
+            isSel || n.id === hover || (lit?.has(n.id) && !faded && !wholeMap) || local || pz.k >= 2.6
           return (
             // biome-ignore lint/a11y/useSemanticElements: an SVG group cannot be a button element
             <g

@@ -120,7 +120,13 @@ const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => shellRoute, path: '/orchestra', component: Orchestra }),
     createRoute({ getParentRoute: () => shellRoute, path: '/film', component: Film }),
     createRoute({ getParentRoute: () => shellRoute, path: '/wardrobe', component: Wardrobe }),
-    createRoute({ getParentRoute: () => shellRoute, path: '/skills', component: SkillTree }),
+    createRoute({
+      getParentRoute: () => shellRoute,
+      path: '/skills',
+      validateSearch: (search: Record<string, unknown>): { focus?: string } =>
+        typeof search.focus === 'string' && search.focus ? { focus: search.focus } : {},
+      component: SkillTree,
+    }),
     createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: Settings }),
     // The developer pages exist only in a development build.
     ...(import.meta.env.DEV

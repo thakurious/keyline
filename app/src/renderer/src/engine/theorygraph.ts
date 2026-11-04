@@ -1,4 +1,5 @@
-import { DEEP } from '@/content/theory'
+import { CRASH, DEEP } from '@/content/theory'
+import { GOES_DEEPER, KEY_CHAPTER, KEY_PRACTISES, PRACTISES } from '@/content/theory/practise'
 import type { ChapterHead } from '@/content/theory/types'
 
 export interface GraphNode extends ChapterHead {
@@ -16,10 +17,20 @@ export interface GraphEdge {
   to: string
 }
 
-export const PART_ORDER = DEEP.map((p) => p.n)
-export const PART_TITLE = new Map(DEEP.map((p) => [p.n, p.title]))
+/** The Crash Course is drawn as a part of its own, at the middle of the map, with the ten parts of Deep Theory round it. */
+export const CRASH_PART = 'CC'
+export const PART_ORDER = [CRASH_PART, ...DEEP.map((p) => p.n)]
+export const PART_TITLE = new Map([[CRASH_PART, 'Crash Course'], ...DEEP.map((p) => [p.n, p.title] as const)])
 
-const HEADS = DEEP.flatMap((p) => p.chapters)
+const CRASH_HEADS: ChapterHead[] = CRASH.map(({ blocks: _b, questions, ...rest }) => ({
+  ...rest,
+  part: CRASH_PART,
+  questionCount: questions.length,
+}))
+const HEADS = [...CRASH_HEADS, ...DEEP.flatMap((p) => p.chapters)]
+const DEEP_BY_TITLE = new Map(
+  HEADS.filter((c) => c.course === 'deep' && !KEY_CHAPTER.test(c.title)).map((c) => [c.title, c.id]),
+)
 const IDS = new Set(HEADS.map((c) => c.id))
 
 /** Every link between Deep Theory chapters once, pointing from the chapter you read first. */
@@ -36,6 +47,8 @@ export const EDGES: GraphEdge[] = (() => {
     for (const b of c.buildsOn) add(b, c.id)
     for (const l of c.later) add(c.id, l)
   }
+  for (const [crash, titles] of Object.entries(GOES_DEEPER))
+    for (const t of titles) add(crash, DEEP_BY_TITLE.get(t) ?? '')
   return out
 })()
 
@@ -54,6 +67,19 @@ export const NODES: GraphNode[] = (() => {
 })()
 
 export const NODE_BY_ID = new Map(NODES.map((n) => [n.id, n]))
+
+/** The skills that practise a chapter: hand-listed, and for the chapters of a key, the scale and chords of that key. */
+export function practises(node: GraphNode): string[] {
+  if (node.course !== 'deep') return []
+  const key = KEY_CHAPTER.exec(node.title)
+  if (key) return KEY_PRACTISES[/minor/i.test(node.title) ? 'minor' : 'major']
+  return PRACTISES[node.title] ?? []
+}
+
+/** The chapters that a skill is practised by, the other way round. */
+export function chaptersFor(skill: string): GraphNode[] {
+  return NODES.filter((n) => !KEY_CHAPTER.test(n.title) && practises(n).includes(skill))
+}
 
 /** The chapters within `depth` links of `id`, in either direction, with how far each is. */
 export function around(id: string, depth: number): Map<string, number> {
@@ -100,13 +126,15 @@ export function layout(): Map<string, Placed> {
   const px = new Float64Array(n)
   const py = new Float64Array(n)
   const home = NODES.map((c) => {
-    const a = (PART_ORDER.indexOf(c.part ?? '') / PART_ORDER.length) * Math.PI * 2 - Math.PI / 2
+    if (c.part === CRASH_PART) return { x: 0, y: 0 }
+    const a = ((PART_ORDER.indexOf(c.part ?? '') - 1) / (PART_ORDER.length - 1)) * Math.PI * 2 - Math.PI / 2
     return { x: Math.cos(a) * 340, y: Math.sin(a) * 340 }
   })
   for (let i = 0; i < n; i++) {
     px[i] = (home[i]?.x ?? 0) + (rand() - 0.5) * 120
     py[i] = (home[i]?.y ?? 0) + (rand() - 0.5) * 120
   }
+  const parts = NODES.map((c) => c.part)
   const links = EDGES.map((e) => [index.get(e.from) as number, index.get(e.to) as number] as const)
   const size = NODES.map((c) => 5 + Math.min(7, Math.sqrt(c.degree)))
   const iterations = 320
@@ -136,7 +164,7 @@ export function layout(): Map<string, Placed> {
       const dx = (px[b] as number) - (px[a] as number)
       const dy = (py[b] as number) - (py[a] as number)
       const d = Math.sqrt(dx * dx + dy * dy) || 1
-      const pull = (d - 46) * 0.045
+      const pull = (d - 46) * (parts[a] === parts[b] ? 0.045 : 0.02)
       fx[a] = (fx[a] as number) + (dx / d) * pull
       fy[a] = (fy[a] as number) + (dy / d) * pull
       fx[b] = (fx[b] as number) - (dx / d) * pull
@@ -157,6 +185,8 @@ export function layout(): Map<string, Placed> {
  * The chapters near one, laid out round it: the chapter in the middle, its direct links on a ring, and the chapters two
  * steps out on a wider ring, each close to the chapters it connects through. Spaced so no two sit on top of each other.
  */
+const OUTER_MAX = 36
+
 export function radial(id: string, depth: number): Map<string, Placed> {
   const dist = around(id, depth)
   const out = new Map<string, Placed>([[id, { x: 0, y: 0 }]])
@@ -173,7 +203,11 @@ export function radial(id: string, depth: number): Map<string, Placed> {
     out.set(n.id, pol(r1, a))
   })
   if (depth < 2) return out
+  // The outer ring keeps the chapters most tied to the near ones, so a well-connected chapter does not draw a hundred.
+  const ties = (n: GraphNode) => [...n.from, ...n.to].filter((m) => angle.has(m)).length
   const ring2 = at(2)
+    .sort((a, b) => ties(b) - ties(a))
+    .slice(0, OUTER_MAX)
   // Each far chapter sits towards the near chapters it connects through.
   const want = (n: GraphNode) => {
     const links = [...n.from, ...n.to].filter((m) => angle.has(m)).map((m) => angle.get(m) as number)
@@ -192,5 +226,5 @@ export function radial(id: string, depth: number): Map<string, Placed> {
 /** The colour of a part: ten hues spread round the wheel at one lightness, so each is legible on the dark stage. */
 export function partColour(part: string | undefined): string {
   const i = Math.max(0, PART_ORDER.indexOf(part ?? ''))
-  return `oklch(0.76 0.13 ${(i * 36 + 20) % 360})`
+  return i === 0 ? 'oklch(0.82 0.1 85)' : `oklch(0.76 0.13 ${((i - 1) * 36 + 20) % 360})`
 }

@@ -1,6 +1,8 @@
+import { Link } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { type GraphNode, NODE_BY_ID, PART_TITLE, partColour } from '@/engine/theorygraph'
+import { NODE_BY_ID as SKILL } from '@/engine/skilltree'
+import { type GraphNode, NODE_BY_ID, PART_TITLE, partColour, practises } from '@/engine/theorygraph'
 
 interface Props {
   node: GraphNode
@@ -83,6 +85,26 @@ export function ChapterCard({ node, read, local, onSelect, onOpen, onToggleLocal
           {local ? 'Show the whole map' : 'Show only its neighbours'}
         </Button>
       </div>
+
+      {practises(node).length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-label font-semibold text-ink-muted uppercase">
+            Practise it on the keyboard
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            {practises(node).map((id) => (
+              <Link
+                key={id}
+                to="/skills"
+                search={{ focus: id }}
+                className="rounded-full border border-sky/35 bg-sky/14 px-2.5 py-0.5 text-body-sm text-sky"
+              >
+                {SKILL.get(id)?.label ?? id}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       <Links title="Builds on" ids={node.from} onSelect={onSelect} />
       <Links title="Leads to" ids={node.to} onSelect={onSelect} />

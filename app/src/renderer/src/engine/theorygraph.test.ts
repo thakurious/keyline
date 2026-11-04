@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { around, EDGES, layout, NODE_BY_ID, NODES, radial } from './theorygraph'
+import { PRACTISES } from '@/content/theory/practise'
+import { NODE_BY_ID as SKILL } from './skilltree'
+import { around, chaptersFor, EDGES, layout, NODE_BY_ID, NODES, practises, radial } from './theorygraph'
 
 describe('the Deep Theory graph', () => {
   it('has a node for every chapter and links only between chapters', () => {
@@ -45,7 +47,8 @@ describe('the Deep Theory graph', () => {
     for (const id of ['dt.v1-02.03', 'dt.v1-03.22']) {
       for (const depth of [1, 2]) {
         const map = radial(id, depth)
-        expect(map.size).toBe(around(id, depth).size)
+        expect(map.size).toBeLessThanOrEqual(around(id, depth).size)
+        expect(map.size).toBeGreaterThanOrEqual(around(id, 1).size)
         expect(map.get(id)).toEqual({ x: 0, y: 0 })
         const pts = [...map.values()]
         for (let i = 0; i < pts.length; i++)
@@ -55,5 +58,19 @@ describe('the Deep Theory graph', () => {
             ).toBeGreaterThan(24)
       }
     }
+  })
+  it('puts the Crash Course on the map, joined to the chapters that go deeper', () => {
+    const crash = NODES.filter((n) => n.course === 'crash')
+    expect(crash).toHaveLength(12)
+    for (const c of crash) expect(c.to.length, c.id).toBeGreaterThan(0)
+    expect(NODE_BY_ID.get('cc.4')?.to.map((id) => NODE_BY_ID.get(id)?.title)).toContain('The Major Scale')
+  })
+
+  it('names only skills that exist, and finds chapters from a skill', () => {
+    for (const [title, skills] of Object.entries(PRACTISES))
+      for (const s of skills) expect(SKILL.has(s), `${title}: ${s}`).toBe(true)
+    expect(chaptersFor('scale.major').map((c) => c.title)).toContain('The Major Scale')
+    const keyChapter = NODES.find((n) => n.title === 'F-sharp minor')
+    expect(practises(keyChapter as (typeof NODES)[number])).toContain('scale.naturalMinor')
   })
 })

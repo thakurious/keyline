@@ -5,8 +5,16 @@ import { type PointerEvent, useCallback, useEffect, useRef, useState } from 'rea
  * `centre` where it is centred; the result is the `viewBox` to give the `<svg>`. Elements that handle their own clicks
  * should stop the pointer going down on the way up, so they do not start a drag.
  */
-export function usePanZoom(base: number, centre: { x: number; y: number }, limits = { min: 0.5, max: 4 }) {
+export function usePanZoom(
+  base: number,
+  centre: { x: number; y: number },
+  limits = { min: 0.5, max: 4 },
+  /** When this changes the view goes back to the start, so a pan made for one drawing is not carried into another. */
+  resetKey = '',
+) {
   const [view, setView] = useState({ x: 0, y: 0, k: 1 })
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey is the trigger
+  useEffect(() => setView({ x: 0, y: 0, k: 1 }), [resetKey])
   const svg = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null)
 

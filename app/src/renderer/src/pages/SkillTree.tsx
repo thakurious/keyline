@@ -1,5 +1,5 @@
 import { tierRank } from '@shared/rules'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCampaign } from '@/app/useProgressView'
 import { Constellation } from '@/components/skills/Constellation'
@@ -27,7 +27,10 @@ export function SkillTree() {
   const { view: progressView } = useCampaign()
   const states = useMemo(() => treeState(snapshot), [snapshot])
   const branches = useMemo(() => branchStates(states), [states])
-  const [selected, setSelected] = useState<string>()
+  const { focus } = useSearch({ strict: false }) as { focus?: string }
+  const [selected, setSelected] = useState<string | undefined>(
+    focus && NODE_BY_ID.has(focus) ? focus : undefined,
+  )
   const [filter, setFilter] = useState<Filter>('all')
   const [mode, setMode] = useState<View>('map')
 

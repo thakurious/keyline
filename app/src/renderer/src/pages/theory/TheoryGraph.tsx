@@ -4,16 +4,7 @@ import { ChapterCard } from '@/components/theory/ChapterCard'
 import { TheoryMap } from '@/components/theory/TheoryMap'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
-import {
-  around,
-  layout,
-  NODE_BY_ID,
-  NODES,
-  PART_ORDER,
-  PART_TITLE,
-  partColour,
-  radial,
-} from '@/engine/theorygraph'
+import { layout, NODE_BY_ID, NODES, PART_ORDER, PART_TITLE, partColour, radial } from '@/engine/theorygraph'
 import { cn } from '@/lib/cn'
 import { PageHeader } from '../PageHeader'
 import { useChapterState } from './Theory'
@@ -39,10 +30,9 @@ export function TheoryGraph() {
     [local, selected, depth, whole],
   )
   const visible = useMemo(() => {
-    const base =
-      local && selected ? new Set(around(selected, Number(depth)).keys()) : new Set(NODES.map((n) => n.id))
+    const base = local && selected ? new Set(place.keys()) : new Set(NODES.map((n) => n.id))
     return new Set([...base].filter((id) => !hidden.has(NODE_BY_ID.get(id)?.part ?? '') || id === selected))
-  }, [local, selected, depth, hidden])
+  }, [local, selected, place, hidden])
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -162,7 +152,7 @@ export function TheoryGraph() {
           selected={selected}
           onSelect={setSelected}
           stateOf={stateOf}
-          labelAll={local && visible.size <= 40}
+          local={local && Boolean(selected)}
         />
         {node && (
           <ChapterCard
