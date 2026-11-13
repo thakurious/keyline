@@ -86,6 +86,10 @@ export function Film() {
 
   // A film whose saved choices are damaged cannot be composed; it is shown as such and can be deleted.
   const damaged = Boolean(project && !composed)
+  // Only the instruments given a part are heard; the style has a fixed number of parts, so a large band is not all used.
+  const usedCount = composed
+    ? new Set(composed.reels.flatMap((r) => r.lanes.map((l) => l.instrument))).size
+    : 0
   const open = (id: string) => isUnlocked(id, snapshot)
   const how = (id: string) => unlockStatus(id, snapshot).how
   const claimedAll = territoryCount(snapshot.skills) >= 24
@@ -246,7 +250,7 @@ export function Film() {
         title={title}
         intro={
           composed
-            ? `${article(PACKS[composed.params.genre]?.label ?? 'generated')} film in the ${composed.params.mood} mood, ${composed.reels.length} reels long${composed.params.ensemble?.length ? `, written for ${composed.params.ensemble.length} instruments you chose` : ''}. The same choices always give the same film. Play any part yourself, one at a time, to put your own playing in it.`
+            ? `${article(PACKS[composed.params.genre]?.label ?? 'generated')} film in the ${composed.params.mood} mood, ${composed.reels.length} reels long${composed.params.ensemble?.length ? `, played by ${usedCount} of the ${composed.params.ensemble.length} instruments you chose` : ''}. The same choices always give the same film. Play any part yourself, one at a time, to put your own playing in it.`
             : `Your film, scored one reel at a time with your own playing. Each Cue you clear fills a reel; instruments you earn add layers. ${played} of 5 reels have music so far.`
         }
       />
@@ -480,7 +484,7 @@ export function Film() {
       <p className="m-0 text-body-sm text-ink-faint">
         {composed
           ? composed.params.ensemble?.length
-            ? 'This film is written for the instruments you chose, and heard on them.'
+            ? 'This film is written for the instruments you chose, and heard on them. An instrument the style has no part for stays silent.'
             : 'Generated films are heard with the whole orchestra, so you can hear what the instruments you have yet to earn will sound like.'
           : 'Instruments played here are the ones you have earned; a part waits on the piano until its instrument is yours.'}
       </p>

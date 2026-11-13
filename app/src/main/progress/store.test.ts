@@ -403,3 +403,43 @@ describe('settings in the database', () => {
     expect(() => store?.importAll(bad)).toThrow()
   })
 })
+
+describe('spaced repetition counts only due reviews', () => {
+  it('several exercises in one session are one review, and never reach platinum', () => {
+    store = new ProgressStore(':memory:')
+    const first = new Date('2026-10-01T10:00:00Z')
+    store.recordSession(
+      session({ exercises: [ex(), ex(), ex(), ex({ clean: false, rating: 'good' })] }),
+      first,
+    )
+    const later = new Date('2026-11-05T10:00:00Z')
+    const out = store.recordSession(session({ date: '2026-11-05', exercises: [ex()] }), later)
+    const skill = out.snapshot.skills['scale.major@C']
+    expect(skill?.reviews).toBe(2)
+    expect(skill?.tier).not.toBe('platinum')
+  })
+
+  it('platinum needs real spaced reviews', () => {
+    store = new ProgressStore(':memory:')
+    let day = new Date('2026-09-01T10:00:00Z')
+    let out = store.recordSession(session({ date: '2026-09-01' }), day)
+    for (let i = 0; i < 6; i++) {
+      const due = new Date(out.snapshot.skills['scale.major@C']?.due ?? day)
+      day = new Date(due.getTime() + 3600_000)
+      out = store.recordSession(session({ date: day.toISOString().slice(0, 10) }), day)
+    }
+    const skill = out.snapshot.skills['scale.major@C']
+    expect(skill?.reviews).toBeGreaterThanOrEqual(4)
+    expect(skill?.tier).toBe('platinum')
+  })
+
+  it('getting it wrong early still counts as a lapse', () => {
+    store = new ProgressStore(':memory:')
+    store.recordSession(session(), new Date('2026-10-01T10:00:00Z'))
+    const out = store.recordSession(
+      session({ exercises: [ex({ clean: false, rating: 'again' })] }),
+      new Date('2026-10-01T10:01:00Z'),
+    )
+    expect(out.snapshot.skills['scale.major@C']?.reviews).toBe(2)
+  })
+})

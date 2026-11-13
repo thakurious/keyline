@@ -144,6 +144,9 @@ export function drillProblem(cfg: DrillConfig): string | undefined {
   if (!cfg.keys.length) return 'Choose at least one key.'
   if (cfg.kind === 'chords') {
     if (!cfg.positions.length) return 'Choose at least one position.'
+    // A triad has no third inversion, so with only that ticked there would be nothing to play.
+    if (cfg.chordSet !== 'sevenths' && cfg.chordSet !== 'borrowed' && !cfg.positions.some((p) => p < 3))
+      return 'Triads have no third inversion. Choose root position, first or second inversion.'
     if (cfg.chordSet === 'borrowed' && !cfg.keys.some((k) => keyMode(k) === 'major'))
       return 'Borrowed chords come from the minor into a major key, so choose at least one major key.'
   }
@@ -201,7 +204,9 @@ function chordSpecs(cfg: DrillConfig, random: () => number): GeneratorSpec[] {
       key,
       degrees: cfg.chordSet === 'primary' ? [1, 4, 5] : [1, 2, 3, 4, 5, 6, 7],
       size: seventh ? 'seventh' : 'triad',
-      inversions: cfg.positions.filter((p) => seventh || p < 3),
+      inversions: cfg.positions.filter((p) => seventh || p < 3).length
+        ? cfg.positions.filter((p) => seventh || p < 3)
+        : [0],
       order: 'random',
       count,
       raisedSeventh: cfg.raisedSeventh,

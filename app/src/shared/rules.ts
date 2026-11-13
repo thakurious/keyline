@@ -22,7 +22,7 @@ export function tierRank(tier: Tier | null | undefined): number {
 /**
  * The tier the evidence supports:
  * bronze  clean once · silver  clean on three different days · gold  clean at tempo twice ·
- * platinum  kept through reviews spanning 30+ days without a lapse.
+ * platinum  kept through reviews spanning 30+ days without a lapse (reviews only count when the skill was due).
  */
 export function earnedTier(
   s: Pick<
@@ -35,7 +35,8 @@ export function earnedTier(
     s.lastReview &&
     daysBetween(s.firstReview, s.lastReview) >= 30 &&
     s.lapses === 0 &&
-    s.reviews >= 4
+    s.reviews >= 4 &&
+    s.clean >= 1
   )
     return 'platinum'
   if (s.tempoClean >= 2) return 'gold'

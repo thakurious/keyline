@@ -196,6 +196,7 @@ export function diatonicExercise(spec: DiatonicSpec, ctx: GenContext) {
   let steps = degrees.flatMap((degree) => inversions.map((inversion) => ({ degree, inversion })))
   if (spec.order === 'down') steps = steps.reverse()
   if (spec.order === 'random') steps = shuffle(random, steps)
+  if (!steps.length) throw new Error('Nothing to play: no chords match the chosen degrees and inversions.')
   if (spec.count)
     steps = Array.from({ length: spec.count }, (_, i) => steps[i % steps.length] as (typeof steps)[number])
 

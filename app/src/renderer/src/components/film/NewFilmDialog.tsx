@@ -273,7 +273,8 @@ export function NewFilmDialog({
         {ensemble && !cannot && (
           <p className="m-0 text-body-sm text-ink-muted">
             Each part of the style goes to the instrument here that suits it best; a part none of them can
-            play is left out.
+            play is left out. A style has only a few parts, so with a large band some instruments will not
+            play.
           </p>
         )}
       </fieldset>

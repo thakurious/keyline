@@ -450,7 +450,12 @@ export class ProgressStore {
             card.due = new Date(card.due)
             if (card.last_review) card.last_review = new Date(card.last_review)
           }
-          const next = this.scheduler.next(card, now, RATING[ex.rating]).card
+          // Only a review that is due counts as spaced practice. Playing a skill again before it is due (several
+          // exercises in one session, or a second session the same day) keeps its attempts and clean runs, but
+          // does not push its schedule out or count as a review, unless the player got it wrong (that is a lapse).
+          const dueNow = !prev.card || now.getTime() >= new Date(card.due).getTime()
+          const counts = dueNow || ex.rating === 'again'
+          const next = counts ? this.scheduler.next(card, now, RATING[ex.rating]).card : card
           const updated: SkillProgress = {
             attempts: prev.attempts + ex.attempts,
             clean: prev.clean + (ex.clean ? 1 : 0),
@@ -464,9 +469,9 @@ export class ProgressStore {
             card: JSON.stringify(next),
             due: next.due.toISOString(),
             firstReview: prev.firstReview ?? iso,
-            lastReview: iso,
+            lastReview: counts ? iso : (prev.lastReview ?? iso),
             lapses: next.lapses,
-            reviews: prev.reviews + 1,
+            reviews: prev.reviews + (counts ? 1 : 0),
           }
           updated.tier = maxTier(prev.tier, earnedTier(updated))
           if (tierRank(updated.tier) > tierRank(prev.tier) && updated.tier) {

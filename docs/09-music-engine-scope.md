@@ -5,7 +5,7 @@ generated piece (films, cues, later backing tracks) comes from.
 
 The brief, in your words: one core engine that writes music a player will play; memorable cues and melodies; works across
 several genres; writes full arrangements with every instrument's limits in mind; and when you start a film or a cue you
-choose the instruments and the music is written for exactly those.
+choose the instruments and the music is written for those (each of the style's parts goes to the best-suited chosen instrument; with a large band some instruments get no part).
 
 ## 0. Decisions (2026-11-04)
 

@@ -20,6 +20,8 @@ export interface ExerciseScore {
   medianResponseMs?: number
   legatoBreaks: number
   velocityMisses: number
+  /** Duration exercises: share of released notes held for about the right length (undefined when not graded). */
+  heldRight?: number
   /** Create exercises: what the made-up line did, for the teacher's comments. */
   create?: CreateReport
 }
@@ -51,6 +53,10 @@ export function scoreExercise(exercise: Exercise, results: TargetResult[], windo
         : undefined,
     medianOffsetMs: median(offsets),
     medianResponseMs: median(results.flatMap((r) => (r.responseMs === undefined ? [] : [r.responseMs]))),
+    heldRight:
+      exercise.strictness.duration && sum((r) => r.durationChecked ?? 0)
+        ? sum((r) => r.durationOk ?? 0) / sum((r) => r.durationChecked ?? 0)
+        : undefined,
     legatoBreaks: sum((r) => r.legatoBreaks),
     velocityMisses: sum((r) => r.velocityMisses),
   }
@@ -68,7 +74,8 @@ export function missionStars(scores: ExerciseScore[]): 0 | 1 | 2 | 3 {
   const clean = scores.every((s) => s.clean && s.legatoBreaks === 0)
   const firstTry = scores.every((s) => s.firstTryClean)
   const onTime = scores.every((s) => s.onTime === undefined || s.onTime >= 0.9)
-  if (accuracy >= 0.98 && clean && firstTry && onTime) return 3
+  const held = scores.every((s) => s.heldRight === undefined || s.heldRight >= 0.8)
+  if (accuracy >= 0.98 && clean && firstTry && onTime && held) return 3
   if (accuracy >= 0.95 && clean) return 2
   if (accuracy >= 0.9) return 1
   return 0
@@ -84,8 +91,11 @@ export function reviewRating(score: ExerciseScore): ReviewRating {
   if (!score.clean) return 'again'
   const slow = (score.medianResponseMs ?? 0) > 2500
   const offBeat = score.onTime !== undefined && score.onTime < 0.8
-  if (slow || offBeat || score.legatoBreaks > 0 || score.velocityMisses > 0) return 'hard'
+  const heldWrong = score.heldRight !== undefined && score.heldRight < 0.6
+  if (slow || offBeat || heldWrong || score.legatoBreaks > 0 || score.velocityMisses > 0) return 'hard'
   const quick = score.medianResponseMs !== undefined && score.medianResponseMs < 1200
-  const tight = score.onTime === undefined || score.onTime >= 0.95
+  const tight =
+    (score.onTime === undefined || score.onTime >= 0.95) &&
+    (score.heldRight === undefined || score.heldRight >= 0.8)
   return score.firstTryClean && quick && tight ? 'easy' : 'good'
 }

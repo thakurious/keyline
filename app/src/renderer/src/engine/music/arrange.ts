@@ -56,7 +56,7 @@ function suit(template: PartTemplate, id: string, used: Map<string, number>): nu
 
 /**
  * The parts of a scene for the instruments chosen. With no choice the style's own band is returned as it is. Every part is
- * given to the best chosen instrument for its job; the tune is always kept, on the best one for it; a double that would fall
+ * given to the best chosen instrument for its job (a style has a fixed set of parts, so a large ensemble is not all used); the tune is always kept, on the best one for it; a double that would fall
  * on the instrument already playing the tune is left out.
  */
 export function arrange(templates: PartTemplate[], ensemble?: string[]): PartTemplate[] {
