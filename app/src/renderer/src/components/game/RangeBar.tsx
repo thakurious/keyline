@@ -27,7 +27,7 @@ export function RangeBar({ card }: { card: RangeCard }) {
           />
         )}
       </div>
-      <div className="flex justify-between font-mono text-[11px] text-ink-muted">
+      <div className="flex justify-between text-caption text-ink-muted tabular-nums">
         <span>{noteName(low, 4)}</span>
         {comfortable && (
           <span>

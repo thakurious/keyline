@@ -31,7 +31,7 @@ export interface NoteLaneProps {
 
 const NOTE_STATE: Record<LaneNoteState, string> = {
   upcoming: 'kl-note shadow-[inset_0_1px_0_rgba(255,255,255,.35),inset_0_-2px_0_rgba(0,0,0,.18)]',
-  active: 'kl-note z-[2] shadow-[0_0_0_2px_var(--color-ink),0_0_20px_var(--role)]',
+  active: 'kl-note z-lifted shadow-[0_0_0_2px_var(--color-ink),0_0_20px_var(--role)]',
   hit: 'kl-hit bg-success shadow-glow-success',
   missed:
     'kl-miss bg-[color-mix(in_oklab,var(--color-danger)_28%,var(--color-stage-200))] shadow-[inset_0_0_0_1px_var(--color-danger)]',
@@ -105,7 +105,7 @@ export function NoteLane({
             <div
               key={`${n.midi}-${n.start}-${state}`}
               className={cn(
-                'absolute z-[1] flex items-end justify-center overflow-hidden rounded-xs',
+                'absolute z-raised flex items-end justify-center overflow-hidden rounded-xs',
                 NOTE_STATE[state],
               )}
               style={
@@ -138,7 +138,7 @@ export function NoteLane({
       </div>
 
       <div
-        className="absolute inset-x-0 bottom-0 z-[3] h-[3px]"
+        className="absolute inset-x-0 bottom-0 z-line h-[3px]"
         style={{
           background: 'var(--lane-hit-line)',
           boxShadow: '0 0 22px color-mix(in oklab, var(--lane-hit-line) 45%, transparent)',

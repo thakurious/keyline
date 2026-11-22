@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { keyLayout, type MiddleC, type NoteRole, noteName, pitchClass, ROLE_COLOR } from '@/lib/music'
 
@@ -47,7 +47,31 @@ function keyClasses(black: boolean, state: KeyState): string {
     : 'bg-[linear-gradient(to_bottom,var(--color-key-ivory-shade),var(--color-key-ivory)_14%)]'
 }
 
-/** The on-screen keyboard that mirrors the player's connected range. */
+/** Below these widths (px) a key has no room for its note name; degree labels (R, 3, 5) still show. */
+const NAME_MIN_BLACK = 15
+const NAME_MIN_WHITE = 13
+
+/** The width of an element, kept up to date. */
+function useWidth() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    setWidth(el.clientWidth)
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setWidth(el.clientWidth))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, width] as const
+}
+
+/**
+ * The on-screen keyboard that mirrors the player's connected range. Shown only, it is one picture (role img). With
+ * `onKey` it can be played: every key is a button named for its note, pressed with the pointer, or with Space or Enter
+ * from the computer keyboard (audit S34).
+ */
 export function Keyboard({
   low = 48,
   high = 72,
@@ -62,66 +86,64 @@ export function Keyboard({
   onKey,
 }: KeyboardProps) {
   const layout = keyLayout(low, high)
+  const [box, width] = useWidth()
+  const whites = layout.filter((k) => !k.black).length || 1
+  const whiteWidth = width ? width / whites : Number.POSITIVE_INFINITY
+  const roomBlack = whiteWidth * 0.6 >= NAME_MIN_BLACK
+  const roomWhite = whiteWidth >= NAME_MIN_WHITE
+  const label = ariaLabel ?? `Keyboard from ${noteName(low, middleC)} to ${noteName(high, middleC)}`
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is img or group, and both take a label
     <div
-      role="img"
-      aria-label={ariaLabel ?? `Keyboard from ${noteName(low, middleC)} to ${noteName(high, middleC)}`}
+      role={onKey ? 'group' : 'img'}
+      aria-label={label}
+      data-keyboard={onKey ? 'playable' : 'shown'}
       className={cn(
         'relative w-full select-none bg-stage-0 pt-1.5 before:absolute before:inset-x-0 before:top-0 before:h-1.5 before:border-t before:border-brass/45 before:bg-[linear-gradient(to_bottom,var(--color-stage-300),var(--color-stage-0))]',
         className,
       )}
       style={{ height }}
     >
-      <div className="relative h-full">
+      <div ref={box} className="relative h-full">
         {layout.map((k, index) => {
           const state = keys[k.midi] ?? {}
           const lit = Boolean(state.role || state.status)
+          const room = k.black ? roomBlack : roomWhite
           const showLabel =
             state.label !== undefined ||
-            labels === 'all' ||
-            (labels === 'c' && pitchClass(k.midi) === 0) ||
-            (labels === 'active' && lit)
+            (room &&
+              (labels === 'all' ||
+                (labels === 'c' && pitchClass(k.midi) === 0) ||
+                (labels === 'active' && lit)))
           const filled =
             state.status === 'correct' ||
             state.status === 'wrong' ||
             state.status === 'held' ||
             (!state.status && state.role)
           const out = playable && (k.midi < playable[0] || k.midi > playable[1])
-          return (
-            <div
-              key={k.midi}
-              onPointerDown={
-                onKey
-                  ? (e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
-                      onKey(k.midi, true)
-                    }
-                  : undefined
-              }
-              onPointerUp={onKey ? () => onKey(k.midi, false) : undefined}
-              onPointerCancel={onKey ? () => onKey(k.midi, false) : undefined}
-              className={cn(
-                onKey && 'cursor-pointer touch-none',
-                'absolute top-0 box-border rounded-b-(--key-radius) transition-[background-color,box-shadow,transform] duration-75',
-                filled && (k.black ? 'translate-y-px' : 'translate-y-[2px]'),
-                state.status === 'correct' && 'kl-hit',
-                state.status === 'wrong' && 'kl-miss',
-                k.black ? 'z-[2] h-[62%]' : cn('h-full', index > 0 && 'border-l border-key-gap'),
-                keyClasses(k.black, state),
-                out && 'opacity-30',
-              )}
-              style={
-                {
-                  left: `${k.left}%`,
-                  width: `${k.width}%`,
-                  '--role': state.role ? ROLE_COLOR[state.role] : 'var(--color-sky)',
-                } as CSSProperties
-              }
-            >
+          const name = noteName(k.midi, middleC)
+          const keyClass = cn(
+            onKey && 'cursor-pointer touch-none focus-visible:-outline-offset-2',
+            'absolute top-0 box-border block rounded-b-(--key-radius) p-0 transition-[background-color,box-shadow,transform] duration-fast',
+            filled && (k.black ? 'translate-y-px' : 'translate-y-0.5'),
+            state.status === 'correct' && 'kl-hit',
+            state.status === 'wrong' && 'kl-miss',
+            k.black ? 'z-lifted h-[62%]' : cn('h-full', index > 0 && 'border-l border-key-gap'),
+            keyClasses(k.black, state),
+            out && 'opacity-30',
+          )
+          // Position and width come from the key layout: physical geometry, not tokens.
+          const style = {
+            left: `${k.left}%`,
+            width: `${k.width}%`,
+            '--role': state.role ? ROLE_COLOR[state.role] : 'var(--color-sky)',
+          } as CSSProperties
+          const content = (
+            <>
               {state.finger && (
                 <span
                   className={cn(
-                    'absolute left-1/2 grid size-[18px] -translate-x-1/2 place-items-center rounded-full font-mono text-note font-semibold',
+                    'absolute left-1/2 grid size-4.5 -translate-x-1/2 place-items-center rounded-full font-mono text-note font-semibold',
                     k.black ? (names ? 'bottom-9' : 'bottom-5') : names ? 'bottom-12' : 'bottom-6',
                     k.black ? 'bg-ink text-stage-0' : 'bg-stage-0 text-ink',
                   )}
@@ -135,37 +157,74 @@ export function Keyboard({
                     <span
                       className={cn(
                         'pointer-events-none absolute inset-x-0 text-center font-mono font-semibold',
-                        k.black ? 'bottom-[19px] text-[9px]/3' : 'bottom-[24px] text-note',
+                        k.black ? 'bottom-[19px] text-note' : 'bottom-6 text-note',
                         filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
                       )}
                     >
                       {state.label}
                     </span>
                   )}
-                  <span
-                    className={cn(
-                      'pointer-events-none absolute inset-x-0 text-center font-mono',
-                      k.black ? 'bottom-1.5 text-[9px]/3' : 'bottom-[7px] text-[10px]/3',
-                      filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
-                    )}
-                  >
-                    {noteName(k.midi, middleC)}
-                  </span>
+                  {room && (
+                    <span
+                      className={cn(
+                        'pointer-events-none absolute inset-x-0 text-center font-mono',
+                        k.black ? 'bottom-1.5 text-note' : 'bottom-[7px] text-note',
+                        filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
+                      )}
+                    >
+                      {name}
+                    </span>
+                  )}
                 </>
               ) : (
                 showLabel && (
                   <span
                     className={cn(
                       'pointer-events-none absolute inset-x-0 text-center font-mono font-semibold',
-                      k.black ? 'bottom-1.5 text-[9px]/3' : 'bottom-[7px] text-note',
+                      k.black ? 'bottom-1.5 text-note' : 'bottom-[7px] text-note',
                       filled ? 'text-on-brass' : k.black ? 'text-ink-muted' : 'text-key-label',
                     )}
                   >
-                    {state.label ?? noteName(k.midi, middleC)}
+                    {state.label ?? name}
                   </span>
                 )
               )}
-            </div>
+            </>
+          )
+          if (!onKey)
+            return (
+              <div key={k.midi} data-key={k.midi} className={keyClass} style={style}>
+                {content}
+              </div>
+            )
+          return (
+            <button
+              key={k.midi}
+              type="button"
+              data-key={k.midi}
+              aria-label={name}
+              aria-pressed={state.status === 'held' ? true : undefined}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId)
+                onKey(k.midi, true)
+              }}
+              onPointerUp={() => onKey(k.midi, false)}
+              onPointerCancel={() => onKey(k.midi, false)}
+              onKeyDown={(e) => {
+                if (e.key !== ' ' && e.key !== 'Enter') return
+                e.preventDefault()
+                if (!e.repeat) onKey(k.midi, true)
+              }}
+              onKeyUp={(e) => {
+                if (e.key !== ' ' && e.key !== 'Enter') return
+                e.preventDefault()
+                onKey(k.midi, false)
+              }}
+              className={keyClass}
+              style={style}
+            >
+              {content}
+            </button>
           )
         })}
       </div>

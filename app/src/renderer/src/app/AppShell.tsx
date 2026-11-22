@@ -22,20 +22,21 @@ const NAV: NavItem[] = [
   { to: '/practice', label: 'Practice', icon: 'target' },
   { to: '/theory', label: 'Theory', icon: 'book' },
   { to: '/review', label: 'Review', icon: 'restart' },
-  { to: '/codex', label: 'Mood Codex', icon: 'sparkle', group: 'Library' },
+  { to: '/codex', label: 'Mood codex', icon: 'sparkle', group: 'Library' },
   { to: '/orchestra', label: 'Orchestra', icon: 'piano', group: 'Library' },
-  { to: '/film', label: 'Your Film', icon: 'note', group: 'Library' },
-  { to: '/lab', label: 'Engine lab', icon: 'ear', group: 'Library' },
+  { to: '/film', label: 'Your film', icon: 'note', group: 'Library' },
   { to: '/music', label: 'My music', icon: 'upload', group: 'Library' },
   { to: '/progress', label: 'Progress', icon: 'chart', group: 'You' },
-  { to: '/skills', label: 'Skill Tree', icon: 'layers', group: 'You' },
+  { to: '/skills', label: 'Skill tree', icon: 'layers', group: 'You' },
   { to: '/achievements', label: 'Achievements', icon: 'trophy', group: 'You' },
   { to: '/wardrobe', label: 'Wardrobe', icon: 'sparkle', group: 'You' },
   { to: '/settings', label: 'Settings', icon: 'sliders', group: 'You' },
+  // Developer pages, only in development builds (decisions.md 9): the film listening lab left the player's Library.
   ...(import.meta.env.DEV
     ? [
         { to: '/dev/components', label: 'Components', icon: 'layers', group: 'Developer' } as const,
-        { to: '/dev/engine', label: 'Engine lab', icon: 'piano', group: 'Developer' } as const,
+        { to: '/lab', label: 'Film listening lab', icon: 'ear', group: 'Developer' } as const,
+        { to: '/dev/engine', label: 'Exercise lab', icon: 'piano', group: 'Developer' } as const,
       ]
     : []),
 ]
@@ -146,7 +147,7 @@ export function AppShell() {
           key,
           icon: 'star' as const,
           title: `Crowned: ${title}`,
-          detail: 'See it on the Skill Tree. Crowns open new looks.',
+          detail: 'See it on the Skill tree. Crowns open new looks.',
         })),
       )
     }
@@ -185,7 +186,7 @@ export function AppShell() {
           <NextUpRing />
         </div>
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="px-10 pt-2 empty:hidden">
+          <div className="px-gutter pt-2 empty:hidden">
             <AudioNotice />
           </div>
           <Outlet />

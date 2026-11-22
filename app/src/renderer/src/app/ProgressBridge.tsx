@@ -50,7 +50,7 @@ export function ProgressBridge() {
                     kind: 'codex' as const,
                     key: id,
                     icon: 'sparkle' as const,
-                    title: `Mood Codex: ${entry.name}`,
+                    title: `Mood codex: ${entry.name}`,
                     detail: entry.feeling,
                   },
                 ]

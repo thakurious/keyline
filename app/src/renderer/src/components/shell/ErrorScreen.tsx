@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode, useState } from 'react'
+import { buttonClass } from '@/components/ui/Button'
 
 /** What a person needs to send us: what broke, where, and in which build. */
 export function errorDetails(error: unknown): string {
@@ -30,16 +31,16 @@ export function ErrorScreen({
   const details = errorDetails(error)
   return (
     <div role="alert" className="grid h-full min-h-[60vh] place-items-center bg-stage-50 p-10">
-      <div className="flex max-w-[560px] flex-col gap-4">
-        <h1 className="m-0 font-display text-[40px]/[46px] font-medium">Something went wrong</h1>
-        <p className="m-0 text-[16px]/[26px]">
+      <div className="flex max-w-dialog flex-col gap-4">
+        <h1 className="m-0 font-display text-display-page font-medium text-balance">Something went wrong</h1>
+        <p className="m-0 text-prose text-pretty">
           Keyline hit a problem drawing this screen. Your progress is saved and has not been touched. You can
           go back to Today, or try this screen again.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className="h-11 rounded-sm bg-brass px-[22px] text-[15px] font-semibold text-on-brass"
+            className={buttonClass('primary', 'lg')}
             onClick={() => {
               if (onHome) void Promise.resolve(onHome()).then(() => reset?.())
               else {
@@ -51,17 +52,13 @@ export function ErrorScreen({
             Back to Today
           </button>
           {reset && (
-            <button
-              type="button"
-              className="h-11 rounded-sm border border-line-control bg-stage-200 px-[22px] text-[15px] font-semibold text-ink"
-              onClick={reset}
-            >
+            <button type="button" className={buttonClass('secondary', 'lg')} onClick={reset}>
               Try again
             </button>
           )}
           <button
             type="button"
-            className="h-11 rounded-sm px-3 text-[15px] font-semibold text-ink-muted"
+            className={buttonClass('ghost', 'lg')}
             onClick={() => {
               void navigator.clipboard?.writeText(details).then(() => setCopied(true))
             }}
@@ -69,7 +66,7 @@ export function ErrorScreen({
             {copied ? 'Copied' : 'Copy details'}
           </button>
         </div>
-        <pre className="m-0 max-h-[160px] overflow-auto rounded-sm bg-stage-100 p-3 font-mono text-[12px] text-ink-muted">
+        <pre className="m-0 max-h-40 overflow-auto rounded-sm bg-stage-100 p-3 font-mono text-caption text-ink-muted">
           {details}
         </pre>
       </div>

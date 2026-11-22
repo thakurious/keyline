@@ -21,7 +21,7 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y: level === 'full' ? 10 : 0 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: level === 'full' ? delay : 0, duration: MOTION.base, ease: MOTION.easeOut }}
+      transition={{ delay: level === 'full' ? delay : 0, duration: MOTION.enter, ease: MOTION.easeOut }}
     >
       {children}
     </motion.div>
@@ -101,7 +101,7 @@ export function StarsReveal({
               }
               animate={{ scale: 1, opacity: 1 }}
               transition={
-                level === 'full' ? { ...MOTION.spring, delay: start + i * step } : { duration: MOTION.fast }
+                level === 'full' ? { ...MOTION.spring, delay: start + i * step } : { duration: MOTION.fade }
               }
             >
               <path

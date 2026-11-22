@@ -24,6 +24,11 @@ export function usePanZoom(
   resetKey = '',
   /** Glide rather than jump; false when the player has asked for less motion. */
   animate = true,
+  /**
+   * For a canvas inside a scrolling page: an ordinary wheel scrolls the page, and only a pinch or Ctrl/⌘ and the wheel
+   * zooms, so scrolling past the canvas never gets caught in it.
+   */
+  wheelScrollsPage = false,
 ) {
   const [cam, setCam] = useState<Camera>(START)
   const [box, setBox] = useState({ w: 1000, h: 680 })
@@ -33,6 +38,8 @@ export function usePanZoom(
   const frame = useRef(0)
   const live = useRef({ base, centre, limits, box, animate })
   live.current = { base, centre, limits, box, animate }
+  const scrollsPage = useRef(wheelScrollsPage)
+  scrollsPage.current = wheelScrollsPage
   const set = useCallback((c: Camera) => {
     camRef.current = c
     setCam(c)
@@ -89,6 +96,7 @@ export function usePanZoom(
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     const wheel = (e: WheelEvent) => {
+      if (scrollsPage.current && !e.ctrlKey && !e.metaKey) return
       e.preventDefault()
       cancelAnimationFrame(frame.current)
       const r = el.getBoundingClientRect()

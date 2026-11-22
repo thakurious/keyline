@@ -23,6 +23,10 @@ interface ProgressBarProps {
   /** Replaces the default percentage, e.g. "18 / 30 min". */
   valueText?: string
   tone?: ProgressTone
+  /** Plex Mono for the value, on the play surface only (decisions.md 3); Hanken with tabular figures otherwise. */
+  mono?: boolean
+  /** A fill colour from the tokens that no tone covers, e.g. a mastery tier (`TIER_COLOR`). Overrides `tone`. */
+  color?: string
   className?: string
 }
 
@@ -33,6 +37,8 @@ export function ProgressBar({
   showValue,
   valueText,
   tone = 'brass',
+  mono,
+  color,
   className,
 }: ProgressBarProps) {
   const pct = clampPct(value, max)
@@ -43,14 +49,14 @@ export function ProgressBar({
         <div className="flex justify-between gap-2 text-body-sm text-ink-muted">
           <span>{label}</span>
           {showValue && (
-            <span className="font-mono text-[12px] text-ink tabular">
+            <span className={cn('whitespace-nowrap text-caption text-ink tabular-nums', mono && 'font-mono')}>
               {valueText ?? `${Math.round(pct)}%`}
             </span>
           )}
         </div>
       )}
       <div
-        className="h-1.5 overflow-hidden rounded-full bg-stage-300"
+        className="h-1.5 overflow-hidden rounded-pill bg-stage-300"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={max}
@@ -59,11 +65,11 @@ export function ProgressBar({
       >
         <div
           className={cn(
-            'relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-out',
+            'relative h-full overflow-hidden rounded-pill transition-[width] duration-fill ease-out',
             FILL[tone],
             rising && 'kl-shine',
           )}
-          style={{ width: `${pct}%` }}
+          style={{ width: `${pct}%`, ...(color ? { background: color } : {}) }}
         />
       </div>
     </div>
@@ -123,18 +129,14 @@ export function ProgressRing({
           strokeDashoffset={circumference * (1 - fraction)}
           strokeLinecap="round"
           className={cn(
-            'fill-none transition-[stroke-dashoffset] duration-500 ease-out',
+            'fill-none transition-[stroke-dashoffset] duration-fill ease-out',
             done ? 'stroke-success' : 'stroke-brass',
           )}
         />
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">
-        <div className="font-mono text-[22px]/[26px] font-medium text-ink tabular">{text}</div>
-        {label && (
-          <div className="text-[10px]/[12px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
-            {label}
-          </div>
-        )}
+        <div className="text-display-sm font-semibold text-ink tabular-nums">{text}</div>
+        {label && <div className="text-caption font-medium text-ink-muted">{label}</div>}
       </div>
     </div>
   )

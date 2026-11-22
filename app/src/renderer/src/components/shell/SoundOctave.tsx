@@ -19,8 +19,8 @@ export function SoundOctave() {
         disabled={octave <= -2}
         onClick={() => set(octave - 1)}
       />
-      <span className="w-[110px] text-center font-mono text-[13px]">
-        Sound oct {octave > 0 ? `+${octave}` : octave}
+      <span className="min-w-28 whitespace-nowrap text-center text-body-sm tabular-nums">
+        Sound octave {octave > 0 ? `+${octave}` : octave}
       </span>
       <Button
         size="sm"

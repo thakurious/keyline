@@ -15,14 +15,14 @@ const GLYPH: Record<LessonState, IconName> = {
   mastered: 'star',
 }
 
+// Done is completion, so success, never brass (audit S28); the mission to play next is guidance, so sky.
 const GLYPH_STYLE: Record<LessonState, string> = {
-  mastered: 'bg-brass text-on-brass shadow-[0_0_14px_color-mix(in_oklab,var(--color-brass)_45%,transparent)]',
-  complete:
-    'bg-[color-mix(in_oklab,var(--color-brass)_18%,var(--color-stage-0))] text-brass shadow-[inset_0_0_0_1.5px_var(--color-brass)]',
-  current: 'bg-sky text-on-brass shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-sky)_22%,transparent)]',
-  available: 'bg-stage-0 text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
-  locked: 'bg-stage-0 text-ink-faint shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
-  hardware: 'bg-stage-0 text-ink-faint shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+  mastered: 'bg-success text-on-brass',
+  complete: 'bg-stage-200 text-success shadow-ring-control',
+  current: 'bg-sky text-on-brass ring-4 ring-sky/20',
+  available: 'bg-stage-0 text-ink-muted shadow-ring-control',
+  locked: 'bg-stage-0 text-ink-faint shadow-ring-control',
+  hardware: 'bg-stage-0 text-ink-faint shadow-ring-control',
 }
 
 interface LessonNodeProps {
@@ -68,12 +68,13 @@ export function LessonNode({
       type="button"
       disabled={disabled && !onClick}
       onClick={onClick}
+      aria-current={state === 'current' ? 'step' : undefined}
       className={cn(
-        'flex w-full min-w-0 items-center gap-4 rounded-md border border-line px-4 py-3 text-left',
+        'flex w-full min-w-0 items-center gap-4 rounded-md border border-line px-4 py-3 text-left transition-colors duration-control',
         opened && 'kl-glow border-brass/60',
         disabled ? 'bg-transparent hover:bg-stage-100/60' : 'bg-stage-100 hover:bg-stage-200',
-        state === 'current' &&
-          'border-[color-mix(in_oklab,var(--color-sky)_55%,var(--color-line))] bg-stage-200',
+        // The mission to play now is the current one: the neutral current state (decisions.md 11).
+        state === 'current' && 'border-selected-line bg-selected',
       )}
     >
       <span
@@ -86,24 +87,13 @@ export function LessonNode({
       >
         <Icon name={GLYPH[state]} size={16} />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <span
-          className={cn(
-            kind === 'cue'
-              ? 'font-display text-[18px]/[22px] font-semibold italic'
-              : 'text-[15px]/5 font-semibold',
-            disabled ? 'text-ink-muted' : 'text-ink',
-          )}
-        >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={cn('text-body-lg font-semibold', disabled ? 'text-ink-muted' : 'text-ink')}>
           {title}
         </span>
         <span className="flex flex-wrap items-center gap-2 text-body-sm text-ink-muted">
-          {number && <span className="font-mono text-[12px] text-ink-faint">{number}</span>}
-          {kind === 'cue' && (
-            <Badge tone="brass" icon="sparkle">
-              Cue
-            </Badge>
-          )}
+          {number && <span className="text-caption text-ink-faint tabular-nums">{number}</span>}
+          {kind === 'cue' && <Badge icon="sparkle">Cue</Badge>}
           {kind === 'review' && (
             <Badge tone="sky" icon="restart">
               Review
@@ -113,9 +103,8 @@ export function LessonNode({
           {minutes && <span>{minutes} min</span>}
           {detail && <span>{detail}</span>}
           {state === 'hardware' && requires && (
-            <Badge tone="warning" icon="piano">
-              Needs {requires}+ keys
-            </Badge>
+            // Information for a smaller keyboard, not a warning (audit S29).
+            <Badge icon="piano">Needs {requires}+ keys</Badge>
           )}
           {state === 'locked' && requires && <span>Unlocks after {requires}</span>}
         </span>

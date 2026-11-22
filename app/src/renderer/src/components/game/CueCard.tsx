@@ -15,7 +15,15 @@ export interface CuePass {
 
 interface CueCardProps {
   title: string
+  /** A short line above the title: what kind of Cue this is ("Act 1 Cue"). Sentence case, never a label in capitals. */
   eyebrow?: string
+  /** The heading level of the title: h2 by default, h3 inside a titled section (audit S22). */
+  level?: 2 | 3
+  /**
+   * Shows the title in the card. Off when the page's h1 already says the same thing (the mission brief), so the Cue's
+   * name is not set in Bodoni twice (audit S31); the title still names the card for screen readers.
+   */
+  showTitle?: boolean
   scene?: string
   tags?: string[]
   passes: CuePass[]
@@ -36,6 +44,8 @@ const STRIPS: [NoteRole, number][] = [
 export function CueCard({
   title,
   eyebrow = 'Cue',
+  level = 2,
+  showTitle = true,
   scene,
   tags = [],
   passes,
@@ -43,9 +53,10 @@ export function CueCard({
   action,
   onStart,
 }: CueCardProps) {
+  const Title = `h${level}` as const
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100">
-      <div className="relative flex flex-col gap-2 overflow-hidden bg-[radial-gradient(120%_140%_at_85%_0%,color-mix(in_oklab,var(--color-brass)_18%,var(--color-stage-0))_0%,var(--color-stage-0)_60%)] px-6 pt-8 pb-6">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line-lit bg-stage-100">
+      <div className="surface-lit relative flex flex-col gap-2 overflow-hidden px-6 pt-8 pb-6">
         <div aria-hidden className="absolute inset-y-0 right-6 flex items-end gap-1.5 opacity-55">
           {STRIPS.map(([role, h], i) => (
             <span
@@ -55,14 +66,17 @@ export function CueCard({
             />
           ))}
         </div>
-        <div className="relative text-label font-semibold text-brass uppercase">{eyebrow}</div>
-        <h3 className="relative m-0 font-display text-[32px]/9 font-medium text-balance text-ink italic">
+        <div className="relative text-body-sm font-medium text-ink-muted">{eyebrow}</div>
+        <Title
+          className={cn(
+            'relative m-0 font-display text-display-md font-medium text-balance text-ink italic',
+            !showTitle && 'sr-only',
+          )}
+        >
           {title}
-        </h3>
+        </Title>
         {scene && (
-          <p className="relative m-0 max-w-[46ch] font-display text-[16px]/[22px] text-ink-muted italic">
-            {scene}
-          </p>
+          <p className="relative m-0 max-w-[46ch] font-display text-heading text-ink-muted italic">{scene}</p>
         )}
         {tags.length > 0 && (
           <div className="relative mt-2 flex flex-wrap gap-2">
@@ -77,21 +91,21 @@ export function CueCard({
           {passes.map((p, i) => (
             <li
               key={p.name}
-              className="grid grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-line-soft py-2 last:border-b-0"
+              className="grid grid-cols-[auto_1fr_auto] items-center gap-3 border-b border-line-soft py-2 last:border-b-0"
             >
               <span
                 className={cn(
-                  'grid size-7 place-items-center rounded-full font-mono text-[12px] font-semibold',
-                  p.status === 'done' && 'bg-brass text-on-brass',
+                  'grid size-7 place-items-center rounded-full text-caption font-semibold tabular-nums',
+                  // Done is completion (success), the pass to play now is guidance (sky); brass stays for the action.
+                  p.status === 'done' && 'bg-success text-on-brass',
                   p.status === 'current' && 'bg-sky text-on-brass',
-                  !p.status &&
-                    'bg-stage-0 text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                  !p.status && 'bg-stage-0 text-ink-muted shadow-ring-control',
                 )}
               >
                 {p.status === 'done' ? <Icon name="check" size={14} /> : i + 1}
               </span>
               <div>
-                <div className="text-[14px]/[18px] font-semibold text-ink">{p.name}</div>
+                <div className="text-body leading-4.5 font-semibold text-ink">{p.name}</div>
                 {p.instrument && <div className="text-body-sm text-ink-muted">{p.instrument}</div>}
               </div>
               {p.status === 'done' && p.stars !== undefined ? (
@@ -104,7 +118,7 @@ export function CueCard({
         </ol>
         <div className="flex flex-wrap items-center justify-between gap-3">
           {reward ? (
-            <div className="flex items-center gap-2 font-mono text-body-sm text-ink-muted">
+            <div className="flex items-center gap-2 text-body-sm text-ink-muted tabular-nums">
               <Icon name="trophy" size={16} />
               <strong className="font-semibold text-brass">{reward}</strong>
             </div>

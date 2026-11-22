@@ -2,11 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
 import { type MotionSetting, useSettings } from '@/stores/settings'
 
-/** Durations in seconds and easings, the same values as the CSS tokens in styles/app.css. */
+/**
+ * Durations in seconds and easings, the same values as the CSS tokens in styles/app.css (duration-fast, -fade,
+ * -control, -enter, -fill): `fast` for key colour and press feedback, `fade` for the quick fade that replaces movement
+ * under Reduced motion, `control` for hover and state changes on controls, `enter` for something appearing because of
+ * an action, `fill` for progress fills.
+ */
 export const MOTION = {
-  fast: 0.12,
-  base: 0.24,
-  slow: 0.48,
+  fast: 0.08,
+  fade: 0.12,
+  control: 0.15,
+  enter: 0.24,
+  fill: 0.48,
   easeOut: [0.22, 1, 0.36, 1] as [number, number, number, number],
   easeInOut: [0.65, 0, 0.35, 1] as [number, number, number, number],
   spring: { type: 'spring', stiffness: 380, damping: 28, mass: 0.9 } as const,
@@ -23,6 +30,16 @@ export function effectiveMotion(setting: MotionSetting, systemReduces: boolean):
 
 function systemReduces(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * How to scroll for an in-page jump: glide only under Full motion. Reads the level MotionBridge puts on the root, so it
+ * can be called from an event handler.
+ */
+export function scrollBehaviour(): ScrollBehavior {
+  return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'full'
+    ? 'smooth'
+    : 'auto'
 }
 
 /** A sequence the player has chosen to skip: everything shows its end state at once until it is cleared. */

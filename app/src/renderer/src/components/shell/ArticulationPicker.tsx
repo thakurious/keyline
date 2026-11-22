@@ -19,7 +19,7 @@ export function ArticulationPicker({ className }: { className?: string }) {
       value={instrument}
       onChange={(e) => update({ instrument: e.target.value })}
       className={cn(
-        'h-8 max-w-[150px] cursor-pointer rounded-sm border border-line-control bg-stage-200 px-2 text-body-sm font-medium text-ink',
+        'h-8 max-w-37.5 cursor-pointer rounded-sm border border-line-control bg-stage-200 px-2 text-body-sm font-medium text-ink',
         className,
       )}
     >

@@ -43,14 +43,16 @@ export function StudioPanel({ snapshot }: { snapshot: Snapshot }) {
     return (
       <div
         key={item.id}
+        aria-current={active ? 'true' : undefined}
         className={cn(
-          'flex min-w-0 flex-col gap-2 rounded-md border bg-stage-100 p-4',
-          active ? 'border-sky/60' : 'border-line',
+          'flex min-w-0 flex-col gap-2 rounded-md border p-card',
+          // In use is the neutral selected state, not sky (decisions.md 11).
+          active ? 'border-selected-line bg-selected' : 'border-line bg-stage-100',
         )}
       >
         <div className="flex items-start justify-between gap-2">
-          <span className="text-[14px]/5 font-semibold">{item.label}</span>
-          {active ? <Badge tone="sky">In use</Badge> : !owned ? <Badge>{item.cost} credit</Badge> : null}
+          <span className="text-body leading-5 font-semibold">{item.label}</span>
+          {active ? <Badge>In use</Badge> : !owned ? <Badge>{item.cost} credit</Badge> : null}
         </div>
         <p className="m-0 text-body-sm text-ink-muted">{item.blurb}</p>
         {!active && (
@@ -81,12 +83,8 @@ export function StudioPanel({ snapshot }: { snapshot: Snapshot }) {
         microphone stands. It changes every instrument you play.
       </p>
       <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
-          {ROOMS.map((r) => card('room', r))}
-        </div>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
-          {MICS.map((m) => card('mic', m))}
-        </div>
+        <div className="grid grid-fill-sm gap-3">{ROOMS.map((r) => card('room', r))}</div>
+        <div className="grid grid-fill-sm gap-3">{MICS.map((m) => card('mic', m))}</div>
       </div>
     </Panel>
   )

@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect } from 'react'
+import { useLayer } from '@/lib/layers'
 import { MOTION, useMotion } from '@/lib/motion'
 
 /** How long the cinematic holds before the results begin, in seconds: the results wait this long on Full motion. */
@@ -19,53 +20,57 @@ export function CueCinematic({
   onDone: () => void
 }) {
   const level = useMotion()
+  useLayer(onDone)
   useEffect(() => {
     const timer = window.setTimeout(onDone, (level === 'full' ? CUE_LEAD : 1.2) * 1000)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onDone()
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('keydown', onKey)
-    }
+    return () => window.clearTimeout(timer)
   }, [level, onDone])
 
   const bar = (from: string) =>
     level === 'full'
       ? { initial: { y: from }, animate: { y: '0%' }, exit: { y: from } }
       : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-  const transition = level === 'full' ? { duration: 0.55, ease: MOTION.easeInOut } : { duration: MOTION.fast }
+  const transition = level === 'full' ? { duration: 0.55, ease: MOTION.easeInOut } : { duration: MOTION.fade }
 
   return (
-    <motion.div
-      className="fixed inset-0 z-40 cursor-pointer"
-      onClick={onDone}
-      initial={{ backgroundColor: 'rgba(0,0,0,0)' }}
-      animate={{ backgroundColor: 'rgba(5,6,10,0.82)' }}
-      exit={{ backgroundColor: 'rgba(0,0,0,0)' }}
-      transition={transition}
-    >
+    <div className="fixed inset-0 z-scene">
       <motion.div
-        className="absolute inset-x-0 top-0 h-[16vh] bg-[#05060a]"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-stage-0/80"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={transition}
+      />
+      <motion.div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[16vh] bg-stage-0"
         {...bar('-100%')}
         transition={transition}
       />
       <motion.div
-        className="absolute inset-x-0 bottom-0 h-[16vh] bg-[#05060a]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[16vh] bg-stage-0"
         {...bar('100%')}
         transition={transition}
       />
       <motion.div
-        className="absolute inset-0 grid place-items-center text-center"
+        className="pointer-events-none absolute inset-0 grid place-items-center text-center"
         initial={{ opacity: 0, y: level === 'full' ? 12 : 0 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
         transition={{ delay: level === 'full' ? 0.5 : 0, duration: 0.5, ease: MOTION.easeOut }}
       >
         <div className="flex flex-col items-center gap-3">
-          <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">{label}</span>
-          <span className="font-display text-[56px]/[62px] font-medium text-ink italic">{title}</span>
+          <span className="text-body-lg font-medium text-brass">{label}</span>
+          <span className="font-display text-display-lg font-medium text-ink italic">{title}</span>
         </div>
       </motion.div>
-    </motion.div>
+      {/* A click anywhere skips the scene; Escape does the same. */}
+      <button
+        type="button"
+        aria-label="Skip the scene"
+        className="absolute inset-0 cursor-pointer focus-visible:-outline-offset-4"
+        onClick={onDone}
+      />
+    </div>
   )
 }

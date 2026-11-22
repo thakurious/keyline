@@ -27,7 +27,7 @@ export function ChordReadout({ name, numeral, keyName, notes, mood, className }:
           <Term text={name} variant="subtle" />
         </span>
         {numeral && (
-          <span className="font-mono text-[15px]/[18px] font-semibold text-brass">
+          <span className="font-mono text-body-lg font-semibold text-brass">
             <Term text={numeral} variant="subtle" />
           </span>
         )}
@@ -38,10 +38,10 @@ export function ChordReadout({ name, numeral, keyName, notes, mood, className }:
           {notes.map((n) => (
             <span
               key={`${n.degree}-${n.name}`}
-              className="inline-flex h-6 items-center gap-1.5 rounded-sm bg-[color-mix(in_oklab,var(--role)_16%,var(--color-stage-100))] pr-2 pl-1 font-mono text-[12px] font-semibold text-ink"
+              className="inline-flex h-6 items-center gap-1.5 rounded-sm bg-[color-mix(in_oklab,var(--role)_16%,var(--color-stage-100))] pr-2 pl-1 font-mono text-caption font-semibold text-ink"
               style={{ '--role': ROLE_COLOR[n.role] } as CSSProperties}
             >
-              <span className="grid h-4 min-w-4 place-items-center rounded-[3px] bg-(--role) px-[3px] text-[10px] text-on-brass">
+              <span className="grid h-4 min-w-4 place-items-center rounded-xs bg-(--role) px-0.75 text-note text-on-brass">
                 {n.degree}
               </span>
               {n.name}
@@ -49,9 +49,7 @@ export function ChordReadout({ name, numeral, keyName, notes, mood, className }:
           ))}
         </div>
       )}
-      {mood && (
-        <div className="font-display text-[16px]/[22px] font-medium text-ink-muted italic">{mood}</div>
-      )}
+      {mood && <div className="font-display text-heading font-medium text-ink-muted italic">{mood}</div>}
     </div>
   )
 }

@@ -20,11 +20,16 @@ interface BadgeProps {
   children: ReactNode
 }
 
+/**
+ * A short state or fact on an object, in sentence case ("C major", "Not open yet", "Worn"); capitals only for
+ * abbreviations written that way (MIDI, BPM, XP). Feedback tones (success, warning, danger) mean feedback only; a
+ * difficulty or a size is neutral with words (decisions.md 1, 11).
+ */
 export function Badge({ tone = 'neutral', icon, className, children }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex h-[22px] items-center gap-1 whitespace-nowrap rounded-full border px-2 text-label font-semibold uppercase',
+        'inline-flex h-5.5 items-center gap-1 whitespace-nowrap rounded-pill border px-2 text-caption font-semibold tabular-nums',
         TONE[tone],
         className,
       )}

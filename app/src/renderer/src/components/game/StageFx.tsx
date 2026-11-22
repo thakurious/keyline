@@ -3,6 +3,11 @@ import { useMotion } from '@/lib/motion'
 
 type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void
 
+/** A colour token's value, read when an effect starts, so the canvas uses the same colours as the rest of the stage. */
+function token(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor'
+}
+
 interface Dot {
   x: number
   y: number
@@ -65,14 +70,15 @@ function drifting(dots: Dot[], colour: string, glow: boolean): Draw {
 }
 
 const EFFECTS: Record<string, () => Draw> = {
-  dust: () => drifting(scatter(46, 11, 6, [0.6, 1.7], [0.08, 0.32]), '#f1e6d0', false),
-  motes: () => drifting(scatter(26, 23, 4, [0.8, 1.8], [0.1, 0.35]), '#ffcf8a', true),
+  dust: () => drifting(scatter(46, 11, 6, [0.6, 1.7], [0.08, 0.32]), token('--color-key-ivory'), false),
+  motes: () => drifting(scatter(26, 23, 4, [0.8, 1.8], [0.1, 0.35]), token('--color-brass-bright'), true),
   stars: () => {
     const dots = scatter(90, 37, 0, [0.5, 1.5], [0.2, 0.9])
+    const ink = token('--color-ink')
     return (ctx, w, h, t) => {
       for (const d of dots) {
         ctx.globalAlpha = d.a * (0.55 + 0.45 * Math.sin(t * 0.0015 + d.p * 3))
-        ctx.fillStyle = '#e8ecff'
+        ctx.fillStyle = ink
         ctx.beginPath()
         ctx.arc(d.x * w, d.y * h * 0.8, d.r, 0, Math.PI * 2)
         ctx.fill()
@@ -81,7 +87,7 @@ const EFFECTS: Record<string, () => Draw> = {
     }
   },
   dawn: () => {
-    const dust = drifting(scatter(24, 53, 3, [0.6, 1.4], [0.06, 0.22]), '#ffe9b8', false)
+    const dust = drifting(scatter(24, 53, 3, [0.6, 1.4], [0.06, 0.22]), token('--color-brass-bright'), false)
     return (ctx, w, h, t) => {
       for (const [i, x0] of [0.2, 0.5, 0.78].entries()) {
         const x = (x0 + 0.03 * Math.sin(t * 0.00018 + i)) * w
@@ -100,12 +106,13 @@ const EFFECTS: Record<string, () => Draw> = {
       dust(ctx, w, h, t)
     }
   },
+  // Slow washes of light in the stage's own family (brass, sky and a cool blue between), not a teal-to-purple glow.
   aurora: () => (ctx, w, h, t) => {
-    for (const [i, hue] of [170, 200, 280].entries()) {
+    for (const [i, hue] of [36, 218, 200].entries()) {
       const x = (0.5 + 0.35 * Math.sin(t * 0.00012 + i * 2)) * w
       const y = (0.25 + 0.12 * Math.sin(t * 0.00017 + i)) * h
       const g = ctx.createRadialGradient(x, y, 0, x, y, w * 0.5)
-      g.addColorStop(0, `hsla(${hue}, 80%, 60%, 0.16)`)
+      g.addColorStop(0, `hsla(${hue}, 70%, 62%, 0.12)`)
       g.addColorStop(1, 'transparent')
       ctx.fillStyle = g
       ctx.fillRect(0, 0, w, h)
@@ -155,7 +162,7 @@ export function StageFx({ effect, className }: { effect?: string; className?: st
     <canvas
       ref={ref}
       aria-hidden
-      className={className ?? 'pointer-events-none absolute inset-0 -z-10 size-full'}
+      className={className ?? 'pointer-events-none absolute inset-0 z-behind size-full'}
     />
   )
 }

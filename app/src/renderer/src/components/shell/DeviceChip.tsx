@@ -1,3 +1,4 @@
+import { Meta } from '@/components/ui/Meta'
 import { cn } from '@/lib/cn'
 
 interface DeviceChipProps {
@@ -11,30 +12,22 @@ interface DeviceChipProps {
 
 /** The connected MIDI keyboard, its size and octave shift. Always visible. */
 export function DeviceChip({ name, keys, octave = 0, connected = true, className }: DeviceChipProps) {
-  const meta = [keys && `${keys} keys`, octave !== 0 && `Oct ${octave > 0 ? '+' : ''}${octave}`].filter(
+  const meta = [keys && `${keys} keys`, octave !== 0 && `Octave ${octave > 0 ? '+' : ''}${octave}`].filter(
     Boolean,
   )
   return (
     <span
       role="status"
       className={cn(
-        'inline-flex h-[30px] items-center gap-2.5 whitespace-nowrap rounded-full border border-line bg-stage-100 pr-3 pl-2.5 text-[12px] font-semibold',
+        'inline-flex h-7.5 max-w-full min-w-0 items-center gap-2.5 whitespace-nowrap rounded-pill border border-line bg-stage-100 pr-3 pl-2.5 text-caption font-semibold',
         connected ? 'text-ink' : 'text-ink-muted',
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          'size-2 rounded-full',
-          connected ? 'bg-success shadow-[0_0_8px_var(--color-success)]' : 'bg-danger',
-        )}
-      />
-      {connected ? (name ?? 'MIDI keyboard') : 'No keyboard connected'}
+      <span aria-hidden className={cn('size-2 rounded-full', connected ? 'bg-success' : 'bg-danger')} />
+      <span className="truncate">{connected ? (name ?? 'MIDI keyboard') : 'No keyboard connected'}</span>
       {connected && meta.length > 0 && (
-        <span className="border-l border-line pl-2.5 font-mono text-[11px] font-medium text-ink-muted">
-          {meta.join(' · ')}
-        </span>
+        <Meta items={meta} className="border-l border-line pl-2.5 text-caption font-medium" />
       )}
     </span>
   )

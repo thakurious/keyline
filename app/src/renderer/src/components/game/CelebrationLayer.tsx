@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { hearInstrument } from '@/audio/preview'
 import { playUiSound, type UiSound } from '@/audio/ui-sounds'
 import { Icon } from '@/components/ui/Icon'
+import { useLayer } from '@/lib/layers'
 import { MOTION, useMotion } from '@/lib/motion'
 import { type CelebrationKind, useCelebrations } from '@/stores/celebrations'
 import { useSettings } from '@/stores/settings'
@@ -27,12 +28,11 @@ const SHOWN_MS = 3200
 /**
  * Shows rewards one at a time in the corner: XP, stars, tiers, levels and unlocks. Pages push to the queue
  * (`useCelebrations`) rather than animating themselves, so a reward looks the same wherever it is earned. Click it, or
- * press Escape, to move on; the rest wait behind it.
+ * press Escape when it is the top layer, to move on to the next; the rest wait behind it.
  */
 export function CelebrationLayer() {
   const queue = useCelebrations((s) => s.queue)
   const next = useCelebrations((s) => s.next)
-  const clear = useCelebrations((s) => s.clear)
   const motionLevel = useMotion()
   const current = queue[0]
   const [hovered, setHovered] = useState(false)
@@ -54,12 +54,8 @@ export function CelebrationLayer() {
     return () => window.clearTimeout(timer)
   }, [current, hovered, next, motionLevel])
 
-  useEffect(() => {
-    if (!current) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && clear()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [current, clear])
+  // One Escape moves on by one card, and only when no dialog opened above it (audit S9).
+  useLayer(next, Boolean(current))
 
   const enter =
     motionLevel === 'full'
@@ -74,7 +70,7 @@ export function CelebrationLayer() {
 
   return (
     <div
-      className="pointer-events-none fixed top-14 right-6 z-50 flex w-[340px] flex-col items-end gap-2"
+      className="pointer-events-none fixed top-14 right-6 z-toast flex w-toast flex-col items-end gap-2"
       aria-live="polite"
     >
       <AnimatePresence mode="wait">
@@ -86,8 +82,8 @@ export function CelebrationLayer() {
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             {...enter}
-            transition={motionLevel === 'full' ? MOTION.spring : { duration: MOTION.fast }}
-            className="pointer-events-auto flex w-full cursor-pointer items-center gap-4 rounded-md border border-brass/45 bg-stage-100 p-4 text-left shadow-[0_8px_30px_rgba(0,0,0,0.45)]"
+            transition={motionLevel === 'full' ? MOTION.spring : { duration: MOTION.fade }}
+            className="pointer-events-auto flex w-full cursor-pointer items-center gap-4 rounded-md border border-brass/45 bg-stage-100 p-card text-left shadow-raised"
           >
             <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-stage-0 text-brass shadow-[inset_0_0_0_2px_var(--color-brass)]">
               {motionLevel === 'full' && (
@@ -102,11 +98,14 @@ export function CelebrationLayer() {
               <Icon name={current.icon} size={22} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-[15px]/5 font-semibold text-ink">{current.title}</span>
+              <span className="text-body-lg font-semibold text-ink">{current.title}</span>
               {current.detail && <span className="text-body-sm text-ink-muted">{current.detail}</span>}
             </span>
             {queue.length > 1 && (
-              <span className="shrink-0 font-mono text-[12px] text-ink-muted">+{queue.length - 1}</span>
+              <span className="shrink-0 text-caption text-ink-muted tabular-nums">
+                +{queue.length - 1}
+                <span className="sr-only"> more</span>
+              </span>
             )}
           </motion.button>
         )}

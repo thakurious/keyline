@@ -16,7 +16,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'font-display text-[24px] leading-none font-medium tracking-[-0.01em] text-ink italic',
+        'font-display text-display-sm leading-none font-medium tracking-[-0.01em] text-ink italic',
         className,
       )}
     >

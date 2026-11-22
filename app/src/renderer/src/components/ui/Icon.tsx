@@ -90,6 +90,11 @@ const ICONS = {
     <path key="b" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11" />,
   ],
   search: [<circle key="a" cx={11} cy={11} r={6.5} />, <path key="b" d="M16 16l4.5 4.5" />],
+  info: [<circle key="a" cx={12} cy={12} r={9} />, <path key="b" d="M12 11v5.5M12 7.6v.1" />],
+  alert: [<path key="a" d="M12 4L2.8 19.5h18.4z" />, <path key="b" d="M12 10v4.5M12 17.2v.1" />],
+  close: [<path key="a" d="M6 6l12 12M18 6L6 18" />],
+  plus: [<path key="a" d="M12 5v14M5 12h14" />],
+  minus: [<path key="a" d="M5 12h14" />],
 } satisfies Record<string, Shape[]>
 
 export type IconName = keyof typeof ICONS

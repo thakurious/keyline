@@ -19,7 +19,11 @@ interface SidebarProps {
   topInset?: boolean
 }
 
-/** The app's main navigation. Fixed 232px wide, on the deepest stage colour. */
+/**
+ * The app's main navigation, on the deepest stage colour (w-sidebar). Page names are in sentence case (decisions.md 10),
+ * group names are quiet sentence-case headings (decisions.md 1), and counts are neutral pills so brass stays for the
+ * page's one action (decisions.md 6). The current page takes the neutral current state (decisions.md 11).
+ */
 export function Sidebar({ items, footer, topInset }: SidebarProps) {
   const groups = new Map<string, NavItem[]>()
   for (const item of items) {
@@ -30,7 +34,7 @@ export function Sidebar({ items, footer, topInset }: SidebarProps) {
   return (
     <nav
       aria-label="Main"
-      className="flex h-full w-[232px] shrink-0 flex-col gap-6 border-r border-line bg-stage-0 px-3 pb-5"
+      className="flex h-full w-sidebar shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-stage-0 px-3 pb-5"
     >
       <div className={cn('app-drag flex items-center gap-2.5 px-2', topInset ? 'pt-12' : 'pt-5')}>
         <Mark />
@@ -40,20 +44,21 @@ export function Sidebar({ items, footer, topInset }: SidebarProps) {
         {[...groups].map(([group, list]) => (
           <div key={group || 'main'} className="flex flex-col gap-0.5">
             {group && (
-              <div className="px-3 pt-4 pb-2 text-label font-semibold text-ink-faint uppercase">{group}</div>
+              <div className="px-3 pt-4 pb-1.5 text-body-sm font-semibold text-ink-faint">{group}</div>
             )}
             {list.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: item.to === '/' }}
-                className="group flex h-9 items-center gap-3 rounded-sm px-3 text-[14px] font-medium text-ink-muted no-underline hover:bg-stage-100 hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:bg-stage-200 aria-[current=page]:text-ink"
+                className="group flex h-9 items-center gap-3 rounded-sm px-3 text-body font-medium text-ink-muted no-underline transition-colors duration-control hover:bg-stage-100 hover:text-ink focus-visible:-outline-offset-2 aria-[current=page]:bg-selected aria-[current=page]:text-ink"
               >
-                <Icon name={item.icon} size={18} className="group-aria-[current=page]:text-brass" />
-                <span className="flex-1">{item.label}</span>
+                <Icon name={item.icon} size={18} className="group-aria-[current=page]:text-ink" />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {item.count ? (
-                  <span className="rounded-full bg-brass px-1.5 py-px font-mono text-[11px] font-medium text-on-brass">
+                  <span className="rounded-pill bg-stage-300 px-1.5 text-caption font-semibold text-ink tabular-nums">
                     {item.count}
+                    <span className="sr-only"> new</span>
                   </span>
                 ) : null}
               </Link>
