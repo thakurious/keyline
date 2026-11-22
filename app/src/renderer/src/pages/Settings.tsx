@@ -6,10 +6,13 @@ import { playUiSound } from '@/audio/ui-sounds'
 import { isUnlocked } from '@/audio/unlocks'
 import { LiveKeyboard } from '@/components/music/LiveKeyboard'
 import { About } from '@/components/settings/About'
+import { NavPreview } from '@/components/settings/NavPreview'
 import { TimingCheck } from '@/components/setup/TimingCheck'
 import { DeviceChip } from '@/components/shell/DeviceChip'
+import { NAV_STYLES } from '@/components/shell/nav'
 import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
+import { ChoiceCard } from '@/components/ui/choices'
 import { SegmentedControl, Select, Slider, Switch, TextField } from '@/components/ui/inputs'
 import { cn } from '@/lib/cn'
 import { scrollBehaviour } from '@/lib/motion'
@@ -58,6 +61,7 @@ function Row({ children }: { children: ReactNode }) {
 const SECTIONS = [
   ['midi', 'Keyboard and MIDI'],
   ['sound', 'Sound'],
+  ['navigation', 'Navigation'],
   ['time', 'Daily time'],
   ['grading', 'Lessons and grading'],
   ['data', 'Profile and data'],
@@ -275,6 +279,28 @@ export function Settings() {
               {audioState.outputLatencyMs !== undefined &&
                 ` Your sound card adds about ${Math.round(audioState.outputLatencyMs)} ms of delay.`}
             </p>
+          </Section>
+
+          <Section id="navigation" title="Navigation">
+            <p className="m-0 text-body text-ink-muted">
+              How you move between screens. You can change it whenever you like, and Ctrl K (⌘K on a Mac)
+              jumps to any screen in all three.
+            </p>
+            <fieldset className="m-0 grid grid-cols-3 gap-3 border-0 p-0">
+              <legend className="sr-only">Navigation</legend>
+              {NAV_STYLES.map((n) => (
+                <ChoiceCard
+                  key={n.id}
+                  name="navigation"
+                  selected={s.navStyle === n.id}
+                  onChange={() => s.update({ navStyle: n.id })}
+                  title={n.name}
+                  description={n.description}
+                >
+                  <NavPreview style={n.id} />
+                </ChoiceCard>
+              ))}
+            </fieldset>
           </Section>
 
           <Section id="time" title="Daily time">

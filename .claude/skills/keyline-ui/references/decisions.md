@@ -65,6 +65,16 @@ Also decided:
     `TheoryTerm` is marked like a link (sky, dotted underline). Bodoni chord names only as a display moment (the glossary
     detail heading, the play view's chord readout). Mono only on the play surface and in result tables.
 
+## Decided on 2026-11-22: three kinds of navigation
+
+13. **Navigation is the player's choice**, in Settings, Navigation: **Classic** (the sidebar, the default), **Octave**
+    (a dock of one octave of keys along the bottom, with the studio map behind the wordmark) and **Compass** (Learn,
+    Practice, Create and You along the top). Ctrl K (⌘K on a Mac) jumps to any screen in all three. In Octave the current
+    key is the lit ivory key, the one place where "current" is not the neutral `selected` surface, because the dock is
+    drawn as the instrument; counts stay neutral pills. The play view has no shell, so no navigation shows while playing.
+    The concepts and the reasoning are in `docs/14-navigation-concepts.md`. Which one becomes the default waits for the
+    progressive reveal (R1).
+
 ## Open
 
 None.

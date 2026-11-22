@@ -1,16 +1,25 @@
-import { Outlet, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useCampaign } from '@/app/useProgressView'
 import { INSTRUMENTS } from '@/audio/instruments'
 import { isUnlocked, newInstruments } from '@/audio/unlocks'
 import { CelebrationLayer } from '@/components/game/CelebrationLayer'
 import { NextUpRing } from '@/components/game/NextUp'
 import { AudioNotice } from '@/components/shell/AudioNotice'
+import { CommandPalette } from '@/components/shell/CommandPalette'
+import { CompassNav } from '@/components/shell/CompassNav'
 import { DeviceChip } from '@/components/shell/DeviceChip'
-import { type NavItem, Sidebar } from '@/components/shell/Sidebar'
+import { type NavItem, OCTAVE_WHITE } from '@/components/shell/nav'
+import { OctaveDock } from '@/components/shell/OctaveDock'
+import { Sidebar } from '@/components/shell/Sidebar'
+import { StudioMap } from '@/components/shell/StudioMap'
+import { TopBar } from '@/components/shell/TopBar'
+import { Button } from '@/components/ui/Button'
 import { SKINS } from '@/content/skins'
 import { dueSkills } from '@/engine/review'
 import { branchStates, FAMILY_LABEL, NODE_BY_ID, treeState } from '@/engine/skilltree'
 import { isOwned, newSkins } from '@/engine/skins'
+import { cn } from '@/lib/cn'
 import { useCelebrations } from '@/stores/celebrations'
 import { keyCount, useDevice } from '@/stores/device'
 import { useProgress } from '@/stores/progress'
@@ -51,6 +60,36 @@ export function AppShell() {
   const loaded = useProgress((s) => s.loaded)
   const onboarded = useSettings((s) => s.onboarded)
   const navigate = useNavigate()
+  const pathname = useRouterState({ select: (r) => r.location.pathname })
+  const navStyle = useSettings((s) => s.navStyle)
+  const [studio, setStudio] = useState(false)
+  const [jump, setJump] = useState(false)
+  const { status } = useCampaign()
+  const next = (status.find((m) => m.state === 'current') ?? status.find((m) => m.needsChapter))?.mission
+
+  // Ctrl K (⌘K on a Mac) opens the jump-to box in every kind of navigation; in Octave Alt+1 to Alt+7 play the white keys.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyK') {
+        e.preventDefault()
+        setJump((open) => !open)
+      } else if (
+        navStyle === 'octave' &&
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        /^Digit[1-7]$/.test(e.code)
+      ) {
+        const to = OCTAVE_WHITE[Number(e.code.slice(5)) - 1]
+        if (to) {
+          e.preventDefault()
+          void navigate({ to })
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navStyle, navigate])
 
   // A first run goes to the welcome. Anyone with progress from before the welcome existed has clearly started.
   useEffect(() => {
@@ -167,6 +206,56 @@ export function AppShell() {
             ? { ...item, count: newLooks }
             : item,
   )
+  const device_ = {
+    connected: device.connected,
+    name: device.name,
+    keys: keyCount(calibration?.low, calibration?.high),
+    octave: device.octaveShift,
+  }
+  const overlays = (
+    <>
+      {studio && (
+        <StudioMap
+          items={nav.filter((i) => i.group !== 'Developer')}
+          pathname={pathname}
+          next={next ? `${next.id}, ${next.title}` : undefined}
+          onClose={() => setStudio(false)}
+        />
+      )}
+      {jump && <CommandPalette items={nav} onClose={() => setJump(false)} />}
+      <CelebrationLayer />
+    </>
+  )
+
+  if (navStyle !== 'classic')
+    return (
+      <div className="flex h-full flex-col bg-stage-50">
+        <TopBar
+          topInset={isMac}
+          onBrand={navStyle === 'octave' ? () => setStudio(true) : undefined}
+          onSearch={() => setJump(true)}
+          device={device_}
+          extra={
+            navStyle === 'octave' ? (
+              <Button variant="ghost" size="sm" icon="map" onClick={() => setStudio(true)}>
+                All screens
+              </Button>
+            ) : null
+          }
+        >
+          {navStyle === 'compass' && <CompassNav items={nav} pathname={pathname} />}
+        </TopBar>
+        <main className={cn('min-h-0 flex-1 overflow-y-auto', navStyle === 'octave' && 'pb-28')}>
+          <div className="px-gutter pt-2 empty:hidden">
+            <AudioNotice />
+          </div>
+          <Outlet />
+        </main>
+        {navStyle === 'octave' && <OctaveDock items={nav} pathname={pathname} />}
+        {overlays}
+      </div>
+    )
+
   return (
     <div className="flex h-full bg-stage-50">
       <Sidebar
@@ -176,7 +265,7 @@ export function AppShell() {
           <DeviceChip
             connected={device.connected}
             name={device.name}
-            keys={keyCount(calibration?.low, calibration?.high)}
+            keys={device_.keys}
             octave={device.octaveShift}
           />
         }
@@ -192,7 +281,7 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
-      <CelebrationLayer />
+      {overlays}
     </div>
   )
 }

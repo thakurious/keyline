@@ -18,6 +18,9 @@ export type KeyLabels = 'none' | 'c' | 'all'
 
 export type MotionSetting = 'full' | 'reduced' | 'minimal'
 
+/** How the player moves between screens: a sidebar, the keys along the bottom, or four headings along the top. */
+export type NavStyle = 'classic' | 'octave' | 'compass'
+
 export interface Settings {
   /** Chosen MIDI input, by port name (port ids can change between sessions). */
   inputName?: string
@@ -30,6 +33,8 @@ export interface Settings {
   instrument: string
   /** How much the interface moves: everything, a quiet fade only, or nothing. */
   motion: MotionSetting
+  /** Which kind of navigation the shell draws (Settings, Navigation). */
+  navStyle: NavStyle
   /** Small sounds that go with rewards. Off until the player turns them on. */
   uiSounds: boolean
   /** Instruments the player has been shown as unlocked, so new ones can be pointed out. Unset until first load. */
@@ -69,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
   middleC: 3,
   instrument: 'piano',
   motion: 'full',
+  navStyle: 'classic',
   uiSounds: false,
   soundOctave: 0,
   volume: 0.8,

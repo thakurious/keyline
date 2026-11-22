@@ -1,16 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
-import { Icon, type IconName } from '../ui/Icon'
+import { Icon } from '../ui/Icon'
 import { Mark, Wordmark } from './Brand'
-
-export interface NavItem {
-  to: string
-  label: string
-  icon: IconName
-  group?: string
-  count?: number
-}
+import type { NavItem } from './nav'
 
 interface SidebarProps {
   items: NavItem[]

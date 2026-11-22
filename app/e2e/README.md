@@ -18,3 +18,4 @@ Scripts that drive the built app (`pnpm build` first) with Playwright's Electron
 Set `KEYLINE_PLAYWRIGHT` to the folder holding `node_modules/playwright` (Playwright is not a project dependency) and
 `KEYLINE_E2E_OUT` to where results go (default `/tmp`). Two known false alarms: the key-name labels on white keys read as low
 contrast because the keys use a gradient, and the glossary's scrolled-out rows count as overlapping the A–Z buttons.
+- `node e2e/nav.mjs [out]` shoots Classic, Octave and Compass at 1440 and 1100 px, opens the studio, the jump-to box and a Compass menu, and checks that clicks, Alt+1 to Alt+7, Ctrl K and the Settings choice really move (default `app/e2e/out/nav`).
