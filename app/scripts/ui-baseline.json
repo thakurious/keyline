@@ -1,0 +1,23 @@
+{
+  "note": "Counts from scripts/ui-check.mjs. Fix rules fail the check above these numbers; lower them when you remove findings (pnpm ui:check --write-baseline), never raise them.",
+  "counts": {
+    "transition-all": 0,
+    "outline-none": 2,
+    "click-on-div": 1,
+    "icon-button-label": 0,
+    "raw-hex": 0,
+    "arbitrary-z": 0,
+    "arbitrary-px": 16,
+    "ellipsis": 0,
+    "straight-quotes": 0,
+    "sharp-flat-ascii": 0,
+    "arrow-suffix": 0,
+    "exclamation": 0,
+    "title-case": 0,
+    "eyebrow": 27,
+    "uppercase": 0,
+    "middle-dot": 28,
+    "font-mono": 26,
+    "panel": 17
+  }
+}

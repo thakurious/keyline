@@ -8,5 +8,5 @@ export default defineConfig({
       '@': resolve(import.meta.dirname, 'src/renderer/src'),
     },
   },
-  test: { environment: 'happy-dom', include: ['src/**/*.test.{ts,tsx}'] },
+  test: { environment: 'happy-dom', include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'] },
 })

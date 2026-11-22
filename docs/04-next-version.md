@@ -343,7 +343,9 @@ level, achievements, codex entries, instruments) appear as static text.
   *Decided 2026-11-02: `motion` is approved.*
 - **Motion tokens.** `--motion-fast: 120ms`, `--motion-base: 240ms`, `--motion-slow: 480ms`, easings (`out`, `in-out`,
   `spring`) and spring presets, in `styles/app.css` next to the colour tokens, mirrored in a `lib/motion.ts` for the
-  library. Add them to the component gallery.
+  library. Add them to the component gallery. *Superseded 2026-11-19 (UI redesign): the durations are now `fast` 80ms,
+  `fade` 120ms, `control` 150ms, `enter` 240ms and `fill` 480ms (`duration-*` utilities), recorded in
+  `design-system/project/tokens.json`.*
 - **A reward queue.** One `useCelebrations` store holds events (`xp`, `level`, `tier`, `star`, `achievement`, `codex`,
   `instrument`, `streak`, `weekly`, `film-layer`). A `<CelebrationLayer />` in the app shell plays them one after
   another in a fixed priority (XP, then stars, tier-ups, level, then the rarer unlocks), merges duplicates ("+3 more")

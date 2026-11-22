@@ -1,4 +1,6 @@
-/* Keyline — generated from tokens.json */
+/* Keyline — generated from tokens.json. The app's Tailwind theme (app/src/renderer/src/styles/app.css) carries the same
+   values under Tailwind's names (--color-stage-0, --text-caption, --container-page …); app/scripts/design-tokens.test.mjs
+   checks that the two agree. */
 :root, [data-theme="stage"] {
   --stage-0: #07080c;
   --stage-50: #0c0e14;
@@ -10,7 +12,7 @@
   --line-control: #646d86;
   --ink: #ece6da;
   --ink-muted: #a4a8b4;
-  --ink-faint: #757b8c;
+  --ink-faint: #7c8293;
   --brass: #e8ae5c;
   --brass-bright: #f4c787;
   --on-brass: #1b1206;
@@ -34,10 +36,16 @@
   --tier-gold: #ebc76b;
   --tier-platinum: #9fe3ee;
   --focus: var(--sky);
+  --selected: var(--stage-300);
+  --selected-line: var(--ink);
+  --line-lit: color-mix(in oklab, var(--brass) 30%, var(--line));
   --shadow-raised: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.45);
+  --shadow-ring-control: inset 0 0 0 1.5px var(--line-control);
+  --shadow-ring-brass: inset 0 0 0 1.5px var(--brass);
   --glow-brass: 0 0 22px rgba(232,174,92,0.45);
   --glow-success: 0 0 18px rgba(70,214,200,0.55);
   --glow-danger: 0 0 18px rgba(242,104,90,0.5);
+  --surface-lit: radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--brass) 12%, var(--stage-100)) 0%, var(--stage-100) 60%);
   color-scheme: dark;
 }
 :root {
@@ -49,25 +57,65 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --space-card: var(--space-4);
+  --space-panel: var(--space-5);
+  --space-section: var(--space-6);
+  --space-gutter: var(--space-6);
+  --width-page: 1240px;
+  --width-wide: 1360px;
+  --width-reading: 720px;
+  --width-measure: 68ch;
+  --width-dialog: 560px;
+  --width-dialog-wide: 860px;
+  --width-popover: 400px;
+  --width-toast: 340px;
+  --width-rail: 240px;
+  --width-sidebar: 232px;
   --radius-xs: 3px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-pill: 999px;
-  --font-display: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
-  --font-sans: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --z-behind: -1;
+  --z-raised: 1;
+  --z-lifted: 2;
+  --z-line: 3;
+  --z-hud: 5;
+  --z-sticky: 10;
+  --z-popover: 20;
+  --z-overlay: 30;
+  --z-scene: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --duration-fast: 80ms;
+  --duration-fade: 120ms;
+  --duration-control: 150ms;
+  --duration-enter: 240ms;
+  --duration-fill: 480ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --font-display: "Keyline Accidentals", "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Keyline Accidentals", "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Keyline Accidentals", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 .display-xl { font-family: var(--font-display); font-size: 64px; line-height: 64px; font-weight: 500; letter-spacing: -0.01em; }
-.display-lg { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 500; }
+.display-lg { font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 500; letter-spacing: -0.01em; }
+.display-page { font-family: var(--font-display); font-size: 40px; line-height: 46px; font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
 .display-md { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 500; }
+.display-section { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 500; text-wrap: balance; }
 .display-italic { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 500; font-style: italic; }
 .ui-title { font-family: var(--font-sans); font-size: 20px; line-height: 26px; font-weight: 600; }
+.ui-heading-lg { font-family: var(--font-sans); font-size: 18px; line-height: 24px; font-weight: 600; }
 .ui-heading { font-family: var(--font-sans); font-size: 16px; line-height: 22px; font-weight: 600; }
+.ui-body-lg { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
 .ui-body { font-family: var(--font-sans); font-size: 14px; line-height: 21px; font-weight: 400; }
 .ui-body-sm { font-family: var(--font-sans); font-size: 13px; line-height: 19px; font-weight: 400; }
-.ui-label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.08em; }
+.ui-caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+.ui-label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; }
 .ui-button { font-family: var(--font-sans); font-size: 14px; line-height: 16px; font-weight: 600; }
-.data-xl { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; }
-.data { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; }
+.data-xl { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.data { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .data-note { font-family: var(--font-mono); font-size: 10px; line-height: 12px; font-weight: 600; }
+.prose { font-family: var(--font-sans); font-size: 16px; line-height: 27px; font-weight: 400; }
+.prose-lede { font-family: var(--font-display); font-size: 20px; line-height: 30px; font-weight: 500; font-style: italic; }
+.figure { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }

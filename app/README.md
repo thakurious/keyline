@@ -12,7 +12,7 @@ pnpm dev          # run with hot reload
 pnpm build        # production build into out/
 pnpm preview      # run the production build
 pnpm typecheck
-pnpm lint         # Biome; `pnpm format` applies fixes
+pnpm lint         # Biome and the UI rules (ui:check); `pnpm format` applies fixes
 pnpm test
 pnpm package      # installer for the current platform (package:linux / :mac / :win)
 ```

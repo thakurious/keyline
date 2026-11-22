@@ -13,6 +13,7 @@ Scripts that drive the built app (`pnpm build` first) with Playwright's Electron
   seems (A-weighted) and prints the table for `content/instruments/mix.ts`; run it after changing any instrument's gain or
   samples. It also writes the per-lane numbers for one film to `$KEYLINE_E2E_OUT/filmlanes.json`.
 - `node e2e/focus.mjs` tabs through screens and reports controls with no visible focus ring.
+- `node e2e/shots.mjs [out]` screenshots every screen for a UI audit, in a fresh and a progressed profile at 1440 and 1100 px, plus open states (New film, Next Up, a chord pop-up), a session played on the on-screen keys with its results, and for the progressed profile (which also reads theory, opens Codex entries and saves My music pieces) an opened Codex entry, a composed film, the MIDI import review, the chapter Reward, the placement result, the Skill Tree node panel and full canvas, the Map of ideas full canvas and the Wardrobe Title and Effects tabs, into `out` (default `app/e2e/out/ui/before`, relative to the repository root) with a `manifest.json`.
 
 Set `KEYLINE_PLAYWRIGHT` to the folder holding `node_modules/playwright` (Playwright is not a project dependency) and
 `KEYLINE_E2E_OUT` to where results go (default `/tmp`). Two known false alarms: the key-name labels on white keys read as low

@@ -301,8 +301,9 @@ if (mode === 'layout') {
 }
 
 if (mode === 'monkey') {
+  // Buttons and links that leave the app (the file manager, the browser) are never clicked.
   const deny =
-    /reset|delete|restore|backup|remove|clear|import|choose|drop|quit|new film|surprise|shuffle|save as preset|measure|check my timing|run the welcome|skip set-up|already know/i
+    /reset|delete|restore|backup|remove|clear|import|choose|drop|quit|new film|surprise|shuffle|save as preset|measure|check my timing|run the welcome|skip set-up|already know|open the|show the/i
   for (const r of routes) {
     await page.evaluate((r) => {
       location.hash = '#' + r
@@ -311,7 +312,7 @@ if (mode === 'monkey') {
     const labels = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          'main button:not([disabled]), main a[href], aside button:not([disabled])',
+          'main button:not([disabled]), main a[href]:not([href^="http"]), aside button:not([disabled])',
         ),
       ]
         .filter((el) => {
@@ -330,7 +331,9 @@ if (mode === 'monkey') {
       errors.length = 0
       const before = await page.evaluate(() => location.hash)
       try {
-        const els = await page.$$('main button:not([disabled]), main a[href], aside button:not([disabled])')
+        const els = await page.$$(
+          'main button:not([disabled]), main a[href]:not([href^="http"]), aside button:not([disabled])',
+        )
         const el = els[i]
         if (!el) continue
         await el.click({ timeout: 1500, force: false }).catch(() => {})

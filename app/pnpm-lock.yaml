@@ -15,6 +15,9 @@ importers:
         specifier: 5.4.2
         version: 5.4.2
     devDependencies:
+      '@babel/parser':
+        specifier: 7.29.12
+        version: 7.29.12
       '@biomejs/biome':
         specifier: 2.6.4
         version: 2.6.4
