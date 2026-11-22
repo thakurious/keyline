@@ -8,7 +8,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseChapter } from '../src/renderer/src/content/theory/parse.ts'
+import { parseChapter, sentenceCase, smartQuotes, typeset } from '../src/renderer/src/content/theory/parse.ts'
 
 const APP = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(APP, 'src/renderer/src/content/theory/generated')
@@ -66,6 +66,15 @@ const PARTS = [
     description: 'Tables of intervals, chords, scales and key signatures.',
   },
 ]
+
+// Titles are in sentence case and text has curly quotes, whatever the Markdown says (decisions.md 10; audit S41, S42).
+// Proper nouns are kept by an allow-list in parse.ts.
+function typesetChapter(parsed) {
+  parsed.blocks = typeset(parsed.blocks)
+  parsed.questions = typeset(parsed.questions)
+  if (parsed.title) parsed.title = smartQuotes(sentenceCase(parsed.title))
+  return parsed
+}
 
 function minutes(words) {
   return Math.max(2, Math.round(words / 180))
@@ -139,7 +148,7 @@ for (const part of PARTS) {
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
   const chapters = []
   for (const file of files) {
-    const parsed = parseChapter(readFileSync(join(dir, file), 'utf8'))
+    const parsed = typesetChapter(parseChapter(readFileSync(join(dir, file), 'utf8')))
     const meta = parsed.meta
     if (!parsed.blocks.length) continue
     const figures = JSON.stringify(parsed.blocks).split('"type":"figure"').length - 1
@@ -150,7 +159,7 @@ for (const part of PARTS) {
       id: meta.id,
       course: 'deep',
       label: `${part.n}.${chapters.length + 1}`,
-      title: parsed.title ?? meta.title ?? basename(file, '.md'),
+      title: smartQuotes(sentenceCase(parsed.title ?? meta.title ?? basename(file, '.md'))),
       summary: clip(plain(firstText(parsed.blocks.find((b) => b.type === 'p')) ?? ''), 200) || undefined,
       uses: usesOf(parsed.blocks),
       minutes: minutes(parsed.words),
@@ -163,7 +172,12 @@ for (const part of PARTS) {
     })
   }
   writeFileSync(join(OUT, 'deep', `${part.n}.json`), JSON.stringify(chapters))
-  index.push({ n: part.n, title: part.title, description: part.description, chapters: chapters.map(head) })
+  index.push({
+    n: part.n,
+    title: sentenceCase(part.title),
+    description: smartQuotes(part.description),
+    chapters: chapters.map(head),
+  })
 }
 writeFileSync(join(OUT, 'deep-index.json'), JSON.stringify(index))
 
@@ -173,14 +187,14 @@ const crash = readdirSync(join(APP, 'content/crash'))
   .filter((f) => f.endsWith('.md'))
   .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
   .map((file) => {
-    const parsed = parseChapter(readFileSync(join(APP, 'content/crash', file), 'utf8'))
+    const parsed = typesetChapter(parseChapter(readFileSync(join(APP, 'content/crash', file), 'utf8')))
     const m = parsed.meta
     return {
       id: m.id,
       course: 'crash',
       label: `Chapter ${m.number}`,
-      title: parsed.title ?? m.title,
-      summary: m.summary,
+      title: smartQuotes(sentenceCase(parsed.title ?? m.title)),
+      summary: m.summary ? smartQuotes(m.summary) : m.summary,
       minutes: Number(m.minutes) || minutes(parsed.words),
       buildsOn: (m.buildsOn ?? '')
         .split(',')

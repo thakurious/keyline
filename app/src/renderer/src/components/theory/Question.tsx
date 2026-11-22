@@ -6,6 +6,7 @@ import { Eyebrow } from '@/components/ui/Panel'
 import type { Question as QuestionData } from '@/content/theory/types'
 import { mod12, parseNote, pc } from '@/engine/theory/note'
 import { cn } from '@/lib/cn'
+import { pressVirtual } from '@/midi/service'
 import { useDevice } from '@/stores/device'
 import { useSettings } from '@/stores/settings'
 import { QuizCard } from './reading'
@@ -59,25 +60,31 @@ function PlayQuestion({
   listening = true,
 }: QuestionProps & { question: Extract<QuestionData, { kind: 'play' }> }) {
   const calibration = useSettings((s) => s.calibration)
+  const connected = useDevice((s) => s.connected)
   const [result, setResult] = useState<{ correct: boolean; notes: number[] }>()
   const [first, setFirst] = useState<boolean>()
+  // Without a MIDI keyboard the answer is chosen on the on-screen keys, then checked (audit S34).
+  const [picked, setPicked] = useState<number[]>([])
   const want = new Set(question.notes.map((n) => pc(parseNote(n))))
 
-  // One answer, like a multiple-choice question: the first chord played is the one that counts.
-  const active = listening && first === undefined
-  const held = usePlayedAnswer(active, (notes) => {
+  const judge = (notes: number[]) => {
     const classes = new Set(notes.map(mod12))
     const bassOk = !question.bass || mod12(notes[0] ?? 0) === pc(parseNote(question.bass))
     const correct = classes.size === want.size && [...want].every((p) => classes.has(p)) && bassOk
     setResult({ correct, notes })
     setFirst(correct)
     onAnswer(correct)
-  })
+  }
+
+  // One answer, like a multiple-choice question: the first chord played is the one that counts.
+  const active = listening && first === undefined
+  const onScreen = active && !connected
+  const held = usePlayedAnswer(active && connected, judge)
 
   const low = calibration?.low ?? 48
   const high = calibration?.high ?? 72
   const keys: Partial<Record<number, KeyState>> = {}
-  if (active) for (const n of held) keys[n] = { status: 'held', role: 'melody' }
+  if (active) for (const n of onScreen ? picked : held) keys[n] = { status: 'held', role: 'melody' }
   if (result && !held.length) {
     for (const n of result.notes)
       keys[n] = { status: want.has(mod12(n)) ? 'correct' : 'wrong', role: 'melody' }
@@ -86,13 +93,14 @@ function PlayQuestion({
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-line bg-stage-100 p-6">
       <div className="flex items-baseline justify-between">
-        <Eyebrow className="text-brass">{eyebrow ?? 'Check'}</Eyebrow>
-        {count && <span className="font-mono text-[12px] text-ink-muted">{count}</span>}
+        <Eyebrow>{eyebrow ?? 'Check'}</Eyebrow>
+        {count && <span className="text-caption text-ink-muted tabular-nums">{count}</span>}
       </div>
-      <div className="font-display text-[22px]/[30px] font-medium text-balance text-ink">
+      <div className="text-heading-lg font-semibold text-balance text-ink">
         <Prose text={question.prompt} />
       </div>
       <div
+        role="status"
         className={cn(
           'flex items-center gap-3 rounded-sm border border-dashed px-4 py-3.5 font-semibold',
           result?.correct ? 'border-success/60 text-success' : 'border-sky/60 text-sky',
@@ -105,9 +113,11 @@ function PlayQuestion({
             ? `You played ${[...new Set(result.notes.map((n) => NAMES[mod12(n)]))].join(', ')}.`
             : first === false
               ? 'Skipped.'
-              : active
-                ? 'Play your answer on the keyboard, then let go of the keys.'
-                : 'This one starts listening once you’ve answered the keyboard question above it.'}
+              : onScreen
+                ? 'No keyboard connected: choose the keys on screen, then check.'
+                : active
+                  ? 'Play your answer on the keyboard, then let go of the keys.'
+                  : 'This one starts listening once you’ve answered the keyboard question above it.'}
       </div>
       <Keyboard
         low={low}
@@ -116,7 +126,29 @@ function PlayQuestion({
         labels="active"
         height={84}
         className="overflow-hidden rounded-sm"
+        ariaLabel={onScreen ? 'Choose the keys of your answer' : undefined}
+        onKey={
+          onScreen
+            ? (midi, down) => {
+                // Heard as it is chosen; a second press takes it back out.
+                pressVirtual(midi, down)
+                if (down) setPicked((p) => (p.includes(midi) ? p.filter((n) => n !== midi) : [...p, midi]))
+              }
+            : undefined
+        }
       />
+      {onScreen && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button disabled={!picked.length} onClick={() => judge([...picked].sort((a, b) => a - b))}>
+            Check my answer
+          </Button>
+          {picked.length > 0 && (
+            <Button variant="ghost" onClick={() => setPicked([])}>
+              Clear
+            </Button>
+          )}
+        </div>
+      )}
       {allowUnsure && first === undefined && (
         <div>
           <Button
@@ -131,7 +163,7 @@ function PlayQuestion({
         </div>
       )}
       {first !== undefined && (
-        <div className="kl-rise border-t border-line-soft pt-3 text-[14px]/[21px] text-ink-muted">
+        <div className="kl-rise border-t border-line-soft pt-3 text-body text-ink-muted">
           <Prose text={question.explain} />
         </div>
       )}

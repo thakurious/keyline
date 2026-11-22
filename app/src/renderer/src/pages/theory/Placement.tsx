@@ -81,7 +81,7 @@ export function Placement() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <header className="flex flex-wrap items-center gap-4">
         <Link
           to="/theory"
@@ -90,11 +90,11 @@ export function Placement() {
           <Icon name="chevronLeft" size={14} /> Leave
         </Link>
         <div className="flex flex-1 flex-col">
-          <span className="font-mono text-[12px] text-ink-muted">Crash Course</span>
-          <h1 className="m-0 font-display text-[32px]/10 font-medium">Placement test</h1>
+          <span className="tabular text-caption text-ink-muted">Crash Course</span>
+          <h1 className="m-0 font-display text-display-md font-medium">Placement test</h1>
         </div>
         <ProgressBar
-          className="w-[220px]"
+          className="w-55"
           value={finished ? questions.length : index}
           max={questions.length}
           showValue
@@ -105,7 +105,7 @@ export function Placement() {
       </header>
 
       <div className="flex flex-wrap items-start gap-8">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+        <div className="flex min-w-0 grow-999 basis-140 flex-col gap-4">
           {finished ? (
             <div className="flex flex-col gap-4 rounded-lg border border-line bg-stage-100 p-7">
               <h2 className="m-0 font-display text-display-sm font-medium">
@@ -115,7 +115,7 @@ export function Placement() {
                     ? 'Well done'
                     : 'Start from the beginning'}
               </h2>
-              <p className="m-0 text-[16px]/[26px]">
+              <p className="m-0 text-prose">
                 {finished.length === 12
                   ? 'Every chapter is marked as passed, and every mission that needed one of them is open. You can still read any chapter whenever you like.'
                   : finished.length
@@ -134,7 +134,7 @@ export function Placement() {
                 {index === 0 && (
                   <div className="flex flex-col gap-1 rounded-md border border-line bg-stage-100 px-5 py-4">
                     <span className="font-semibold">A note before you go on</span>
-                    <span className="text-[15px]/6 text-ink-muted">
+                    <span className="text-body-lg text-ink-muted">
                       Please don’t guess. If you aren’t sure of an answer, press “I’m not sure”. It costs you
                       nothing, and we would much rather teach you something you half know than let you skip
                       past it and get stuck later. There’s no time limit.
@@ -166,23 +166,23 @@ export function Placement() {
           )}
         </div>
 
-        <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-1 rounded-md border border-line bg-stage-100 p-5">
-          <span className="mb-2 text-label font-semibold text-ink-muted uppercase">Sections</span>
+        <aside className="flex min-w-0 grow basis-70 flex-col gap-1 rounded-md border border-line bg-stage-100 p-5">
+          <span className="mb-2 text-body-sm font-semibold text-ink-muted">Sections</span>
           {SECTIONS.map((s) => {
             const state = sectionState(s)
             return (
               <div key={s.name} className="flex items-center gap-3 py-1.5">
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={cn('text-[14px] font-semibold', state === 'Next' && 'text-ink-muted')}>
+                  <span className={cn('text-body font-semibold', state === 'Next' && 'text-ink-muted')}>
                     {s.name}
                   </span>
-                  <span className="font-mono text-[11px] text-ink-faint">
+                  <span className="tabular text-label text-ink-faint">
                     Ch. {s.chapters.length > 1 ? `${s.chapters[0]}–${s.chapters.at(-1)}` : s.chapters[0]}
                   </span>
                 </span>
                 <span
                   className={cn(
-                    'text-[12px] font-semibold',
+                    'text-caption font-semibold',
                     state === 'Passed' && 'text-success',
                     state === 'Now' && 'text-sky',
                     state === 'Learn it' && 'text-brass',

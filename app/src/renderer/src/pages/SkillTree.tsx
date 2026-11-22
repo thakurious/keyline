@@ -8,6 +8,7 @@ import { NodePanel } from '@/components/skills/NodePanel'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/inputs'
+import { Page } from '@/components/ui/Page'
 import { conceptById } from '@/engine/concepts'
 import { dueSkills } from '@/engine/review'
 import { branchStates, FAMILY_LABEL, NODE_BY_ID, NODES, treeState } from '@/engine/skilltree'
@@ -97,7 +98,7 @@ export function SkillTree() {
     useSession.getState().start(
       {
         title: `${concept.label}${concept.keying === 'none' ? '' : ` in ${keyName(parseKey(key))}`}`,
-        subtitle: 'Skill Tree drill',
+        subtitle: 'Skill tree drill',
         mode: 'wait',
         allowTempo: true,
         returnTo: '/skills',
@@ -111,30 +112,40 @@ export function SkillTree() {
 
   const crownable = branches.filter((b) => b.crownable)
   return (
-    <div className="mx-auto flex max-w-[1360px] flex-col gap-6 px-10 pt-2 pb-12">
+    <Page width="wide">
       <PageHeader
-        title="Skill Tree"
-        intro={`${lit} of ${NODES.length} skills begun, ${crowns} crowned. Every skill grows from ones before it; a ring has a segment for each key and fills as you play. Click a skill to see where it comes from and drill it.`}
+        title="Skill tree"
+        intro={
+          lit === 0
+            ? 'Every skill grows from ones before it. Nothing is lit yet: play your first mission and the first skill starts to glow. Each ring has a segment for every key and fills as you play.'
+            : `${lit} of ${NODES.length} skills begun, ${crowns} crowned. Every skill grows from ones before it; a ring has a segment for each key and fills as you play. Choose a skill to see where it comes from and drill it.`
+        }
         aside={
-          <Button variant="primary" icon="map" onClick={() => setFull(true)}>
+          <Button icon="map" onClick={() => setFull(true)}>
             Open the full canvas
           </Button>
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="text-label font-semibold text-ink-muted uppercase">Branch crowns</span>
-        {crownable.map((b) => (
-          <Badge key={b.family} tone={b.crowned ? 'brass' : 'neutral'}>
-            {b.crowned ? 'Crowned · ' : ''}
-            {FAMILY_LABEL[b.family]} {b.solid}/{b.main.length}
-          </Badge>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="m-0 text-body-sm font-semibold text-ink-muted">Branch crowns</h2>
+        <ul className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+          {crownable.map((b) => (
+            <li key={b.family}>
+              <Badge tone={b.crowned ? 'brass' : 'neutral'}>
+                {b.crowned
+                  ? `${FAMILY_LABEL[b.family]} crowned`
+                  : `${FAMILY_LABEL[b.family]} ${b.solid} of ${b.main.length}`}
+              </Badge>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
         <SegmentedControl<View>
           label="View"
+          labelHidden
           options={[
             { value: 'map', label: 'Map' },
             { value: 'list', label: 'List' },
@@ -144,6 +155,7 @@ export function SkillTree() {
         />
         <SegmentedControl<Filter>
           label="Show"
+          labelHidden
           options={[
             { value: 'all', label: 'All' },
             { value: 'progress', label: 'In progress' },
@@ -154,7 +166,12 @@ export function SkillTree() {
         />
       </div>
 
-      <div className={cn('grid gap-5', selected ? 'grid-cols-[minmax(0,1fr)_360px]' : 'grid-cols-1')}>
+      <div
+        className={cn(
+          'grid grid-cols-1 items-start gap-5',
+          selected && 'lg:grid-cols-[minmax(0,1fr)_var(--container-popover)]',
+        )}
+      >
         {mode === 'map' ? (
           <Constellation
             states={states}
@@ -179,11 +196,12 @@ export function SkillTree() {
       </div>
       {full && (
         <FullScreen
-          title="Skill Tree"
+          title="Skill tree"
           onClose={() => setFull(false)}
           toolbar={
             <SegmentedControl<Filter>
               label="Show"
+              labelHidden
               options={[
                 { value: 'all', label: 'All' },
                 { value: 'progress', label: 'In progress' },
@@ -205,7 +223,7 @@ export function SkillTree() {
                 onBack={trail.length ? back : undefined}
               />
             ) : (
-              <p className="m-0 p-6 text-body text-ink-muted">
+              <p className="m-0 p-panel text-body text-ink-muted">
                 Choose a skill to see what it needs, where it leads and the theory behind it. Follow its links
                 to the next one: the canvas glides there.
               </p>
@@ -223,7 +241,7 @@ export function SkillTree() {
           />
         </FullScreen>
       )}
-    </div>
+    </Page>
   )
 }
 
@@ -241,13 +259,13 @@ function SkillList({
 }) {
   const families = [...new Set(NODES.map((n) => n.family))]
   return (
-    <div className="flex flex-col gap-5 rounded-md border border-line bg-stage-100 p-5">
+    <div className="flex min-w-0 flex-col gap-section">
       {families.map((family) => {
         const nodes = NODES.filter((n) => n.family === family && states.get(n.id)?.visibility !== 'hidden')
         if (!nodes.length) return null
         return (
           <section key={family} className="flex flex-col gap-1">
-            <h3 className="m-0 text-heading font-semibold">{FAMILY_LABEL[family]}</h3>
+            <h2 className="m-0 pb-1 text-heading-lg font-semibold">{FAMILY_LABEL[family]}</h2>
             {nodes.map((n) => {
               const s = states.get(n.id)
               return (
@@ -257,15 +275,15 @@ function SkillList({
                   aria-pressed={selected === n.id}
                   onClick={() => onSelect(n.id)}
                   className={cn(
-                    'flex items-center justify-between gap-3 rounded-sm px-3 py-1.5 text-left hover:bg-stage-200 aria-pressed:bg-stage-200',
+                    'flex items-center justify-between gap-3 rounded-sm px-3 py-1.5 text-left hover:bg-stage-200 aria-pressed:bg-selected',
                     dim(n.id) && 'opacity-40',
                   )}
                 >
                   <span className="text-body">{n.label}</span>
-                  <span className="font-mono text-body-sm text-ink-muted">
+                  <span className="text-body-sm text-ink-muted tabular-nums">
                     {s?.visibility === 'lit'
-                      ? `${s.counts.bronze}/${s.keys}${s.crown ? ' · crowned' : ''}`
-                      : 'not started'}
+                      ? `${s.counts.bronze} of ${s.keys} started${s.crown ? ', crowned' : ''}`
+                      : 'Not started'}
                   </span>
                 </button>
               )

@@ -212,3 +212,116 @@ function parseBlocks(lines: string[], result: Parsed): Block[] {
   }
   return blocks
 }
+
+// ---------------------------------------------------------------- Typesetting (decision 10, audit S41 and S42)
+
+/** Words that keep their capitals in a title: people, places, modes and the names of works (decisions.md 10). */
+const PROPER = [
+  'Andalusian',
+  'Byzantine',
+  'Dorian',
+  'Phrygian',
+  'Lydian',
+  'Mixolydian',
+  'Aeolian',
+  'Ionian',
+  'Locrian',
+  'Neapolitan',
+  'Picardy',
+  'Italian',
+  'French',
+  'German',
+  'Roman',
+  'Western',
+  'Gregorian',
+  'Pachelbel',
+  'Pachelbel’s',
+  "Pachelbel's",
+]
+const PROPER_BY_LOWER = new Map(PROPER.map((w) => [w.toLowerCase(), w]))
+
+/** Roman numerals and chord symbols are written the way music writes them: I, ii, ♭VI, vii°, IV7. */
+const KEEPS_CASE = /^[♭♯]?(?:[IViv]+|[IViv]+°|[A-G][♭♯]?m?(?:maj)?\d*)$|\d|[A-Z]{2,}/
+
+/**
+ * Sentence case for a chapter or part title: the first word has a capital and the rest do not, except proper nouns,
+ * abbreviations (MIDI, DAW), numerals and chord symbols. Titles of works keep their own capitals ("Pachelbel’s Canon").
+ * It is safe to run again on a title that is already in sentence case.
+ */
+export function sentenceCase(title: string): string {
+  const spaced = title.replace(/\s+[—–]\s+/g, ': ')
+  let first = true
+  const words = spaced.split(/(\s+)/).map((token) => {
+    if (/^\s+$/.test(token) || !token) return token
+    const parts = token.split('-').map((piece, i) => {
+      const m = /^([("“‘']*)(.*?)([)"”’',:;.!?]*)$/.exec(piece)
+      const [, lead = '', word = '', tail = ''] = m ?? []
+      if (!word) return piece
+      const proper = PROPER_BY_LOWER.get(word.toLowerCase())
+      let out: string
+      if (proper) out = proper
+      else if (KEEPS_CASE.test(word) && word !== 'A') out = word
+      else if (first && i === 0) out = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+      else out = word.toLowerCase()
+      return lead + out + tail
+    })
+    first = false
+    return parts.join('-')
+  })
+  const joined = words.join('')
+  // "Analysis: the cinematic lift", but the name of a work after the colon keeps its capitals.
+  return joined.replace(/\bPachelbel[’']s canon\b/, 'Pachelbel’s Canon')
+}
+
+/**
+ * Curly quotes and apostrophes in running text. Code spans (`C3`) and link targets are left alone, and a quote
+ * opens after a space, a bracket or a dash and closes anywhere else.
+ */
+export function smartQuotes(text: string): string {
+  const kept: string[] = []
+  const guarded = text.replace(/`[^`]*`|\]\([^)]*\)/g, (m) => {
+    kept.push(m)
+    return `${kept.length - 1}`
+  })
+  let out = ''
+  for (let i = 0; i < guarded.length; i++) {
+    const c = guarded[i] as string
+    if (c !== '"' && c !== "'") {
+      out += c
+      continue
+    }
+    // The character before, ignoring Markdown emphasis marks.
+    let j = out.length - 1
+    while (j >= 0 && (out[j] === '*' || out[j] === '_')) j--
+    const before = j >= 0 ? (out[j] as string) : ''
+    const opens = before === '' || /[\s([{—–“‘]/.test(before)
+    out += c === '"' ? (opens ? '“' : '”') : opens ? '‘' : '’'
+  }
+  return out.replace(/(\d+)/g, (_, n) => kept[Number(n)] ?? '')
+}
+
+const TEXT_KEYS = new Set([
+  'text',
+  'items',
+  'head',
+  'rows',
+  'title',
+  'caption',
+  'prompt',
+  'options',
+  'explain',
+])
+
+function typesetValue(value: unknown, inText: boolean): unknown {
+  if (typeof value === 'string') return inText ? smartQuotes(value) : value
+  if (Array.isArray(value)) return value.map((v) => typesetValue(v, inText))
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, typesetValue(v, TEXT_KEYS.has(k))]))
+  }
+  return value
+}
+
+/** Curly quotes through every text field of a chapter's blocks or questions (not ids, notes or figure settings). */
+export function typeset<T extends Block[] | Question[]>(items: T): T {
+  return typesetValue(items, false) as T
+}

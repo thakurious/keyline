@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { SegmentedControl } from '@/components/ui/inputs'
+import { Meta } from '@/components/ui/Meta'
+import { Page } from '@/components/ui/Page'
 import { ProgressBar } from '@/components/ui/Progress'
 import { SkinStagePreview, SkinThumb } from '@/components/wardrobe/SkinPreview'
 import { SKINS } from '@/content/skins'
@@ -24,6 +26,8 @@ export function Wardrobe() {
   const worn = useWornSkins()
   const [slot, setSlot] = useState<SkinSlot>('lane')
   const [previewId, setPreviewId] = useState<string>()
+  // Counts up each time the preview should play its phrase again: on a try-on and on wearing a look.
+  const [replay, setReplay] = useState(0)
 
   // What is new stays marked while the player looks, and counts as seen once they leave.
   const fresh = new Set(
@@ -47,104 +51,116 @@ export function Wardrobe() {
   const crowns = crownCounts(snapshot)
   const owned = SKINS.filter((s) => isOwned(s, snapshot)).length
 
-  const wear = (skin: Skin) => update({ equipped: { ...equipped, [skin.slot]: skin.id } })
+  const wear = (skin: Skin) => {
+    update({ equipped: { ...equipped, [skin.slot]: skin.id } })
+    setReplay((n) => n + 1)
+  }
   const items = SKINS.filter((s) => s.slot === slot)
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+    <Page width="wide">
       <PageHeader
         title="Wardrobe"
-        intro={`${owned} of ${SKINS.length} looks earned. Wear one, or click any look to try it on the preview first. Looks are earned by playing; there is nothing to buy.`}
+        intro={`${owned} of ${SKINS.length} looks earned. Try any look on the preview, then wear it. Looks are earned by playing; there is nothing to buy.`}
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-line bg-stage-100 px-5 py-3">
-        <span className="font-display text-[22px] font-medium">{name || 'You'}</span>
-        <span className="text-body-sm text-ink-muted">
-          {rankFor(snapshot.xp).rank} · level {level} · {crowns.nodes}{' '}
-          {crowns.nodes === 1 ? 'crown' : 'crowns'}
-          {crowns.branches ? `, ${crowns.branches} for a whole branch` : ''}
-          {wornTitle && wornTitle !== rankFor(snapshot.xp).rank ? ` · ${wornTitle}` : ''}
-        </span>
-      </div>
+      <section aria-label="Your title" className="flex flex-col gap-1">
+        <h2 className="m-0 text-title font-semibold">{name || 'You'}</h2>
+        <Meta
+          items={[
+            wornTitle ?? rankFor(snapshot.xp).rank,
+            `Level ${level}`,
+            `${crowns.nodes} ${crowns.nodes === 1 ? 'crown' : 'crowns'}${
+              crowns.branches ? `, ${crowns.branches} for a whole branch` : ''
+            }`,
+          ]}
+        />
+      </section>
 
-      <SkinStagePreview skins={shown} />
+      <SkinStagePreview skins={shown} replay={replay} />
 
-      <SegmentedControl<SkinSlot>
-        label="Slot"
-        options={SLOTS.map((s) => ({ value: s.id, label: s.label }))}
-        value={slot}
-        onChange={(v) => {
-          setSlot(v)
-          setPreviewId(undefined)
-        }}
-      />
-      <p className="m-0 -mt-3 text-body-sm text-ink-muted">{SLOTS.find((s) => s.id === slot)?.blurb}</p>
+      <div className="flex flex-col gap-section">
+        <SegmentedControl<SkinSlot>
+          label="Slot"
+          labelHidden
+          hint={SLOTS.find((s) => s.id === slot)?.blurb}
+          options={SLOTS.map((s) => ({ value: s.id, label: s.label }))}
+          value={slot}
+          onChange={(v) => {
+            setSlot(v)
+            setPreviewId(undefined)
+          }}
+        />
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
-        {items.map((skin) => {
-          const status = skinStatus(skin, snapshot)
-          const isWorn = worn.some((w) => w.id === skin.id)
-          const close = !status.owned && status.progress && status.progress[0] / status.progress[1] >= 0.5
-          return (
-            <div
-              key={skin.id}
-              className={cn(
-                'flex min-w-0 flex-col gap-2.5 rounded-md border bg-stage-100 p-4',
-                isWorn ? 'border-brass/60' : previewId === skin.id ? 'border-sky/60' : 'border-line',
-                fresh.has(skin.id) && 'kl-glow border-brass/50',
-              )}
-            >
-              <button
-                type="button"
-                aria-label={`Try ${skin.name} on the preview`}
-                onClick={() => setPreviewId(skin.id)}
-                className="block w-full cursor-pointer text-left"
-              >
-                {status.owned || close ? (
-                  <div className={cn(!status.owned && 'opacity-60')}>
-                    <SkinThumb skin={skin} />
-                  </div>
-                ) : (
-                  <div className="grid h-[76px] place-items-center rounded-sm border border-dashed border-line text-ink-faint">
-                    <Icon name="lock" size={18} />
-                  </div>
+        <h2 className="sr-only">Looks for this part</h2>
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))] gap-4 p-0">
+          {items.map((skin) => {
+            const status = skinStatus(skin, snapshot)
+            const isWorn = worn.some((w) => w.id === skin.id)
+            const close = !status.owned && status.progress && status.progress[0] / status.progress[1] >= 0.5
+            return (
+              <li
+                key={skin.id}
+                aria-current={isWorn ? 'true' : undefined}
+                className={cn(
+                  'flex min-w-0 flex-col gap-2.5 rounded-md border p-card',
+                  isWorn
+                    ? 'border-selected-line bg-selected'
+                    : cn('bg-stage-100', previewId === skin.id ? 'border-line-control' : 'border-line'),
                 )}
-              </button>
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-[14px]/5 font-semibold">{skin.name}</span>
-                {isWorn ? (
-                  <Badge tone="brass">Worn</Badge>
-                ) : fresh.has(skin.id) ? (
-                  <Badge tone="brass">New</Badge>
-                ) : null}
-              </div>
-              <p className="m-0 text-body-sm text-ink-muted">{skin.blurb}</p>
-              {status.owned ? (
-                !isWorn && (
-                  <div>
-                    <Button size="sm" variant="primary" onClick={() => wear(skin)}>
-                      Wear it
-                    </Button>
-                  </div>
-                )
-              ) : (
-                <>
-                  <p className="m-0 text-body-sm text-ink-muted">{status.how}</p>
-                  {status.progress && (
-                    <ProgressBar
-                      value={status.progress[0]}
-                      max={status.progress[1]}
-                      tone="sky"
-                      showValue
-                      valueText={`${status.progress[0]} / ${status.progress[1]}`}
-                    />
+              >
+                <button
+                  type="button"
+                  aria-label={`Try ${skin.name} on the preview`}
+                  aria-pressed={previewId === skin.id}
+                  onClick={() => {
+                    setPreviewId(skin.id)
+                    setReplay((n) => n + 1)
+                  }}
+                  className="block w-full cursor-pointer rounded-sm text-left"
+                >
+                  {status.owned || close ? (
+                    <div className={cn(!status.owned && 'opacity-60')}>
+                      <SkinThumb skin={skin} />
+                    </div>
+                  ) : (
+                    <div className="grid h-19 place-items-center rounded-sm border border-dashed border-line text-ink-faint">
+                      <Icon name="lock" size={18} />
+                    </div>
                   )}
-                </>
-              )}
-            </div>
-          )
-        })}
+                </button>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="m-0 text-body font-semibold">{skin.name}</h3>
+                  {isWorn ? <Badge>Worn</Badge> : fresh.has(skin.id) ? <Badge tone="sky">New</Badge> : null}
+                </div>
+                <p className="m-0 text-body-sm text-ink-muted">{skin.blurb}</p>
+                {status.owned ? (
+                  !isWorn && (
+                    <div>
+                      <Button size="sm" onClick={() => wear(skin)}>
+                        Wear {skin.name}
+                      </Button>
+                    </div>
+                  )
+                ) : (
+                  <>
+                    <p className="m-0 text-body-sm text-ink-muted">{status.how}</p>
+                    {status.progress && (
+                      <ProgressBar
+                        value={status.progress[0]}
+                        max={status.progress[1]}
+                        tone="sky"
+                        showValue
+                        valueText={`${status.progress[0]} of ${status.progress[1]}`}
+                      />
+                    )}
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ul>
       </div>
-    </div>
+    </Page>
   )
 }

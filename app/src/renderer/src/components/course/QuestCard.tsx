@@ -9,14 +9,18 @@ import { TIER_COLOR, TIER_LABEL } from '../game/rewards'
 import { Badge } from '../ui/Badge'
 import { Button, buttonClass } from '../ui/Button'
 import { Icon } from '../ui/Icon'
+import { Meta } from '../ui/Meta'
 
 /** One side quest on the course map: its three stages, its keys round the circle, and the next sitting. */
 export function QuestCard({
   status,
+  primary = false,
   onPlay,
   onFirstSteps,
 }: {
   status: QuestStatus
+  /** The quest to play next on the page: its play button is the page's one brass action (decisions.md 6). */
+  primary?: boolean
   onPlay: () => void
   onFirstSteps: () => void
 }) {
@@ -34,18 +38,16 @@ export function QuestCard({
   return (
     <article
       className={cn(
-        'flex flex-col gap-4 rounded-md border border-line p-5',
+        'flex flex-col gap-4 rounded-md border border-line p-panel',
         locked ? 'bg-transparent' : 'bg-stage-100',
       )}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="m-0 flex items-center gap-2 text-[17px] font-semibold">
+        <h3 className="m-0 flex items-center gap-2 text-heading-lg font-semibold">
           {locked && <Icon name="lock" size={15} className="text-ink-faint" />}
           {quest.title}
         </h3>
-        <span className="font-mono text-[12px] text-ink-muted">
-          {done}/{keys.length} {many} · {quest.minutes} min
-        </span>
+        <Meta items={[`${done}/${keys.length} ${many}`, `${quest.minutes}\u00a0min`]} />
       </header>
 
       {locked ? (
@@ -53,7 +55,7 @@ export function QuestCard({
       ) : (
         <>
           {quest.intro.map((p) => (
-            <p key={p.slice(0, 24)} className="m-0 max-w-[68ch] text-body-sm text-ink-muted">
+            <p key={p.slice(0, 24)} className="m-0 max-w-measure text-body-sm text-ink-muted">
               {p}
             </p>
           ))}
@@ -80,10 +82,12 @@ export function QuestCard({
               return (
                 <li
                   key={s}
+                  aria-current={s === next ? 'step' : undefined}
                   className={cn(
-                    'flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-semibold',
+                    'flex items-center gap-1.5 rounded-pill border px-3 py-1 text-caption font-semibold',
                     reached ? 'border-transparent bg-stage-200 text-ink' : 'border-line text-ink-muted',
-                    s === next && 'border-sky text-ink',
+                    // The stage being worked on is the current one: neutral, with aria-current (decisions.md 11).
+                    s === next && 'border-selected-line bg-selected text-ink',
                   )}
                 >
                   <span
@@ -104,9 +108,9 @@ export function QuestCard({
                 key={k.key}
                 title={`${k.label}: ${k.open ? TIER_LABEL[k.tier ?? 'none'] : `opens with ring ${ringOf(k.key)}`}`}
                 className={cn(
-                  'grid h-8 min-w-10 place-items-center rounded-sm px-1.5 font-mono text-[12px]',
+                  'grid h-8 min-w-10 place-items-center rounded-sm px-1.5 text-caption font-medium tabular-nums',
                   k.open ? 'text-ink' : 'text-ink-faint opacity-60',
-                  !k.tier && 'shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                  !k.tier && 'shadow-ring-control',
                 )}
                 style={
                   k.tier
@@ -120,7 +124,7 @@ export function QuestCard({
           </ul>
 
           <footer className="flex flex-wrap items-center justify-between gap-3">
-            <p className="m-0 max-w-[52ch] text-body-sm text-ink-muted">
+            <p className="m-0 max-w-[52ch] text-body-sm text-ink-muted text-pretty">
               {next === null
                 ? 'Every key is clean at tempo. This one is yours.'
                 : playable.length === 0
@@ -133,7 +137,7 @@ export function QuestCard({
               </Button>
             )}
             {next && playable.length > 0 && (
-              <Button variant="primary" size="sm" onClick={onPlay}>
+              <Button variant={primary ? 'primary' : 'secondary'} size="sm" onClick={onPlay}>
                 {quest.goal.kind === 'trial'
                   ? `Play at ${playable[0]?.label}`
                   : `Play ${Math.min(6, playable.length)} ${Math.min(6, playable.length) === 1 ? one : many}`}

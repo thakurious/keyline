@@ -4,20 +4,18 @@ import { Icon, type IconName } from '../ui/Icon'
 
 export type CalloutKind = 'summary' | 'keys' | 'orchestra' | 'warning' | 'example' | 'prereq' | 'later'
 
-// Each kind maps to a callout used in the source theory vaults.
-const KIND: Record<CalloutKind, { icon: IconName; title: string; collapsible?: boolean; tone: string }> = {
-  summary: { icon: 'sparkle', title: 'Where we’re going', tone: 'var(--color-brass)' },
+// Each kind maps to a callout used in the source theory vaults. Every callout sits on one neutral surface with a muted
+// label and its own icon: the chord-tone colours mean chord tones in these chapters, so they never colour a callout.
+// Only two kinds take a colour, and for what the colour means: sky for "at the keyboard" (go and play), warning for
+// "watch out" (audit S29).
+const KIND: Record<CalloutKind, { icon: IconName; title: string; collapsible?: boolean; tone?: string }> = {
+  summary: { icon: 'sparkle', title: 'Where we’re going' },
   keys: { icon: 'piano', title: 'At the keyboard', tone: 'var(--color-sky)' },
-  orchestra: { icon: 'layers', title: 'In the orchestra', tone: 'var(--color-note-seventh)' },
-  warning: { icon: 'lock', title: 'Watch out', tone: 'var(--color-warning)' },
-  example: { icon: 'note', title: 'Example', tone: 'var(--color-note-fifth)' },
-  prereq: { icon: 'book', title: 'Builds on', collapsible: true, tone: 'var(--color-ink-muted)' },
-  later: {
-    icon: 'chevronRight',
-    title: 'Mentions things that come later',
-    collapsible: true,
-    tone: 'var(--color-ink-muted)',
-  },
+  orchestra: { icon: 'layers', title: 'In the orchestra' },
+  warning: { icon: 'alert', title: 'Watch out', tone: 'var(--color-warning)' },
+  example: { icon: 'note', title: 'Example' },
+  prereq: { icon: 'book', title: 'Builds on', collapsible: true },
+  later: { icon: 'chevronRight', title: 'Mentions things that come later', collapsible: true },
 }
 
 interface CalloutProps {
@@ -33,31 +31,33 @@ export function Callout({ kind = 'summary', title, collapsible, defaultOpen, chi
   const canCollapse = collapsible ?? Boolean(def.collapsible)
   const [open, setOpen] = useState(defaultOpen ?? !canCollapse)
   const shown = !canCollapse || open
-  const neutral = kind === 'prereq' || kind === 'later'
 
   const head = (
     <>
       <Icon name={def.icon} size={16} />
       <span className="flex-1">{title ?? def.title}</span>
       {canCollapse && (
-        <Icon name="chevronDown" size={16} className={cn('transition-transform', open && 'rotate-180')} />
+        <Icon
+          name="chevronDown"
+          size={16}
+          className={cn('transition-transform duration-control', open && 'rotate-180')}
+        />
       )}
     </>
   )
   const headClass = cn(
-    'flex w-full items-center gap-2 px-4 pt-3 text-left text-label font-semibold text-(--tone) uppercase',
+    'flex w-full items-center gap-2 px-4 pt-3 text-left text-body-sm font-semibold',
+    def.tone ? 'text-(--tone)' : 'text-ink-muted',
     canCollapse && !open && 'pb-3',
   )
 
   return (
     <aside
       className={cn(
-        'overflow-hidden rounded-md border',
-        neutral
-          ? 'border-line bg-stage-100'
-          : 'border-[color-mix(in_oklab,var(--tone)_28%,var(--color-line))] bg-[color-mix(in_oklab,var(--tone)_7%,var(--color-stage-100))]',
+        'overflow-hidden rounded-md border bg-stage-100',
+        def.tone ? 'border-[color-mix(in_oklab,var(--tone)_35%,var(--color-line))]' : 'border-line',
       )}
-      style={{ '--tone': def.tone } as React.CSSProperties}
+      style={def.tone ? ({ '--tone': def.tone } as React.CSSProperties) : undefined}
     >
       {canCollapse ? (
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={headClass}>
@@ -70,7 +70,7 @@ export function Callout({ kind = 'summary', title, collapsible, defaultOpen, chi
         <div
           className={cn(
             'px-4 pt-2 pb-3.5 text-ink',
-            kind === 'summary' ? 'font-display text-[19px]/7 italic' : 'text-[15px]/6',
+            kind === 'summary' ? 'font-display text-lede italic' : 'text-body-lg leading-6',
           )}
         >
           {children}

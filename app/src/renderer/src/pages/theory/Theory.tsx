@@ -59,7 +59,7 @@ export function Theory() {
   const crashDone = CRASH.filter((c) => stateOf(c.id) !== 'unread').length
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-8 px-10 pt-2 pb-12">
       <PageHeader
         title="Theory"
         intro="This is the reading side of Keyline. The playing lessons will ask you for things like “the ii chord in F” or “Dm7 in first inversion”, and the chapters here are where you learn what those words mean. Every diagram can be played: with your MIDI keyboard, or by clicking its keys."
@@ -78,7 +78,7 @@ export function Theory() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Look something up"
                 aria-label="Look something up in the glossary"
-                className="w-[200px] bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint"
+                className="w-50 bg-transparent text-body text-ink outline-none placeholder:text-ink-faint"
               />
             </label>
           </form>
@@ -86,13 +86,13 @@ export function Theory() {
       />
 
       <section className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
+        <div className="flex min-w-0 grow-999 basis-140 flex-col gap-3">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <div className="text-label font-semibold text-ink-muted uppercase">Part 1</div>
+              <div className="text-body-sm font-semibold text-ink-muted">Part 1</div>
               <h2 className="m-0 font-display text-display-sm font-medium">Crash Course</h2>
             </div>
-            <span className="font-mono text-[13px] text-ink-muted">
+            <span className="tabular text-body-sm text-ink-muted">
               {crashDone} / {CRASH.length} done
             </span>
           </div>
@@ -117,9 +117,9 @@ export function Theory() {
           ))}
         </div>
 
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100 p-6">
-          <span className="text-label font-semibold text-brass uppercase">Placement test</span>
-          <p className="m-0 text-[15px]/6">
+        <aside className="flex min-w-0 grow basis-80 flex-col gap-4 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100 p-6">
+          <span className="text-body-sm font-semibold text-brass">Placement test</span>
+          <p className="m-0 text-body-lg">
             If you already know some theory, there is no point reading what you know. Take the test, about
             fifteen minutes, and every chapter you clearly understand will be marked as passed.
           </p>
@@ -138,7 +138,7 @@ export function Theory() {
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <div>
-            <div className="text-label font-semibold text-ink-muted uppercase">Part 2</div>
+            <div className="text-body-sm font-semibold text-ink-muted">Part 2</div>
             <h2 className="m-0 font-display text-display-sm font-medium">Deep Theory</h2>
           </div>
           <Badge>Optional</Badge>
@@ -151,7 +151,7 @@ export function Theory() {
           Read it in order, or dip into a part when a lesson sends you here. Lessons link to the chapter
           behind them, so you can always find out why something works.
         </p>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-3">
+        <div className="grid grid-fill-md gap-3">
           {DEEP.map((p) => {
             const read = p.chapters.filter((c) => snapshot.theory[c.id]).length
             return (
@@ -162,11 +162,11 @@ export function Theory() {
                 className="flex flex-col gap-2 rounded-md border border-line bg-stage-100 p-5 text-left hover:bg-stage-200"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-[26px]/none font-medium text-brass">{p.n}</span>
-                  <span className="font-mono text-[12px] text-ink-muted">{p.chapters.length} chapters</span>
+                  <span className="font-display text-display-section/none font-medium text-brass">{p.n}</span>
+                  <span className="tabular text-caption text-ink-muted">{p.chapters.length} chapters</span>
                 </div>
-                <span className="text-[16px] font-semibold text-ink">{p.title}</span>
-                <span className="font-display text-[15px]/[21px] text-ink-muted italic">{p.description}</span>
+                <span className="text-heading font-semibold text-ink">{p.title}</span>
+                <span className="font-display text-body-lg text-ink-muted italic">{p.description}</span>
                 <ProgressBar value={read} max={p.chapters.length} tone="brass" className="mt-auto pt-2" />
               </button>
             )
@@ -183,11 +183,11 @@ export function DeepPart({ part }: { part: string }) {
   const p = DEEP.find((x) => x.n === part)
   if (!p) return null
   return (
-    <div className="mx-auto flex max-w-[960px] flex-col gap-4 px-10 pt-2 pb-12">
-      <PageHeader eyebrow={`Deep Theory · Part ${p.n}`} title={p.title} intro={p.description} />
+    <div className="mx-auto flex max-w-content flex-col gap-4 px-10 pt-2 pb-12">
+      <PageHeader eyebrow={`Deep Theory, part ${p.n}`} title={p.title} intro={p.description} />
       <div>
         <Button variant="ghost" icon="chevronLeft" onClick={() => void navigate({ to: '/theory' })}>
-          All of Theory
+          All of theory
         </Button>
       </div>
       {p.chapters.map((c, i) => (

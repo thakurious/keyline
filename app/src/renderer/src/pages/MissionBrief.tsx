@@ -47,7 +47,7 @@ export function MissionBrief() {
 
   if (!mission || !state) {
     return (
-      <div className="flex max-w-[900px] flex-col gap-4 px-10 pt-4">
+      <div className="flex max-w-content flex-col gap-4 px-10 pt-4">
         <p className="m-0 text-ink-muted">That mission doesn’t exist.</p>
         <Link to="/course" className={buttonClass('secondary')}>
           Back to the course
@@ -67,7 +67,7 @@ export function MissionBrief() {
   }
 
   return (
-    <div className="flex max-w-[1000px] flex-col gap-7 px-10 pt-2 pb-14">
+    <div className="flex max-w-content flex-col gap-7 px-10 pt-2 pb-14">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-body-sm text-ink-muted">
         <Link to="/course" className="text-ink-muted no-underline hover:text-ink">
           Course
@@ -96,7 +96,7 @@ export function MissionBrief() {
         <h1
           className={cn(
             'm-0 font-display font-medium text-balance',
-            mission.kind === 'cue' ? 'text-[48px]/[54px] italic' : 'text-[42px]/[48px]',
+            mission.kind === 'cue' ? 'text-display-lg italic' : 'text-display-page',
           )}
         >
           {mission.title}
@@ -105,7 +105,7 @@ export function MissionBrief() {
 
       <section className="flex flex-col gap-4">
         {mission.intro.map((p) => (
-          <p key={p} className="m-0 max-w-[68ch] text-[17px]/[28px]">
+          <p key={p} className="m-0 max-w-measure text-prose">
             {p}
           </p>
         ))}
@@ -113,8 +113,8 @@ export function MissionBrief() {
 
       {mission.theory && mission.theory.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="m-0 text-label font-semibold text-ink-muted uppercase">Theory behind this</h2>
-          <p className="m-0 max-w-[68ch] text-[15px]/6 text-ink-muted">
+          <h2 className="m-0 text-body-sm font-semibold text-ink-muted">Theory behind this</h2>
+          <p className="m-0 max-w-measure text-body-lg text-ink-muted">
             These Deep Theory chapters go further into what this mission plays. They aren’t required, but
             reading one before you start will make the mission make more sense.
           </p>
@@ -137,7 +137,7 @@ export function MissionBrief() {
       {locked && (
         <div className="flex flex-wrap items-center gap-4 rounded-md border border-line-control bg-stage-100 px-5 py-4">
           <Icon name={state.state === 'hardware' ? 'piano' : 'lock'} size={20} className="text-ink-muted" />
-          <span className="flex-1 text-[15px]">{state.lockedBecause}.</span>
+          <span className="flex-1 text-body-lg">{state.lockedBecause}.</span>
           {state.needsChapter && (
             <>
               <Button variant="ghost" onClick={() => markChapterKnown(state.needsChapter as number)}>
@@ -165,10 +165,11 @@ export function MissionBrief() {
       ) : (
         <>
           {mission.kind === 'cue' && (
-            <div className="max-w-[560px]">
+            <div className="max-w-dialog">
               <CueCard
-                eyebrow={`${actLabel(act)} Cue · Boss challenge`}
+                eyebrow={`${actLabel(act)} Cue, the boss challenge`}
                 title={mission.title}
+                showTitle={false}
                 tags={[
                   ...keys.map((k) => keyName(parseKey(k))),
                   `${mission.tempo ?? 72} BPM`,
@@ -183,14 +184,14 @@ export function MissionBrief() {
                     ? []
                     : [{ name: 'Final take', instrument: `Everything at ${mission.tempo ?? 72} BPM` }]),
                 ]}
-                reward={`+${MISSION_XP.cue ?? 0} XP · opens the next Act`}
+                reward={`+${MISSION_XP.cue ?? 0} XP, and it opens the next Act`}
                 action={state.stars > 0 ? 'Score it again' : 'Score this cue'}
                 onStart={locked ? undefined : () => play(false)}
               />
             </div>
           )}
           <section className={cn('flex flex-col gap-2', mission.kind === 'cue' && 'hidden')}>
-            <h2 className="m-0 text-label font-semibold text-ink-muted uppercase">What you’ll play</h2>
+            <h2 className="m-0 text-body-sm font-semibold text-ink-muted">What you’ll play</h2>
             <ol className="m-0 flex list-none flex-col gap-2 p-0">
               {mission.items.map((item, i) => {
                 const title = generate(item.spec, { range, seed: 1, leftHand }).title
@@ -200,7 +201,7 @@ export function MissionBrief() {
                     key={`${title}-${i}`}
                     className="flex items-center gap-4 rounded-md border border-line bg-stage-100 px-4 py-3"
                   >
-                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-stage-0 font-mono text-[12px] text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-stage-0 tabular text-caption text-ink-muted shadow-ring-control">
                       {i + 1}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -215,7 +216,7 @@ export function MissionBrief() {
           </section>
 
           {newMinutesToday >= budget && state.stars === 0 && (
-            <p className="m-0 max-w-[68ch] rounded-sm border border-warning/40 bg-warning/10 px-4 py-3 text-[15px]">
+            <p className="m-0 max-w-measure rounded-sm border border-warning/40 bg-warning/10 px-4 py-3 text-body-lg">
               You’ve already had {budget} minutes of new material today. New ideas need time to settle, so
               this mission will be better tomorrow. Review and practice are open for as long as you like. If
               you want to carry on anyway, you can.

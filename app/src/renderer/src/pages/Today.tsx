@@ -142,7 +142,7 @@ export function Today() {
   ]
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
         eyebrow={new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(
           new Date(),
@@ -174,7 +174,7 @@ export function Today() {
         </Link>
       )}
 
-      <section className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] items-start gap-6">
+      <section className="kl-rise grid grid-fit-lg items-start gap-6">
         <div className="col-span-2 flex min-w-0 flex-col gap-5 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_30%,var(--color-line))] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_12%,var(--color-stage-100))_0%,var(--color-stage-100)_55%)] p-7">
           {mission ? (
             <>
@@ -184,8 +184,8 @@ export function Today() {
                   {mission.id} · {actLabel(act)} · {act?.title}
                 </span>
               </div>
-              <h2 className="m-0 font-display text-[34px]/10 font-medium">{mission.title}</h2>
-              <p className="m-0 max-w-[64ch] text-[16px]/[26px]">{mission.intro[0]}</p>
+              <h2 className="m-0 font-display text-display-md font-medium">{mission.title}</h2>
+              <p className="m-0 max-w-[64ch] text-prose">{mission.intro[0]}</p>
               {Object.keys(previewKeys).length > 0 && (
                 <Keyboard
                   low={range[0]}
@@ -198,7 +198,7 @@ export function Today() {
                 />
               )}
               {budgetLeft === 0 && mission.kind !== 'setup' && (
-                <p className="m-0 rounded-sm border border-warning/40 bg-warning/10 px-4 py-3 text-[15px]">
+                <p className="m-0 rounded-sm border border-warning/40 bg-warning/10 px-4 py-3 text-body-lg">
                   You’ve reached today’s {budget} minutes of new material. New ideas need time to settle, so
                   this mission will keep until tomorrow. Practice and review are open for as long as you like.
                 </p>
@@ -246,10 +246,10 @@ export function Today() {
           ) : (
             <>
               <Badge tone="success">All caught up</Badge>
-              <h2 className="m-0 font-display text-[34px]/10 font-medium">
+              <h2 className="m-0 font-display text-display-md font-medium">
                 Every written mission is complete
               </h2>
-              <p className="m-0 max-w-[64ch] text-[16px]/[26px]">
+              <p className="m-0 max-w-[64ch] text-prose">
                 The next Acts arrive with later content. Until then, the key map is the best place to spend
                 your time: pick a dim key and drill its core set.
               </p>
@@ -275,10 +275,8 @@ export function Today() {
               <li key={s.title} className="flex items-start gap-3">
                 <span
                   className={cn(
-                    'grid size-7 shrink-0 place-items-center rounded-full font-mono text-[12px] font-semibold',
-                    s.done
-                      ? 'bg-brass text-on-brass'
-                      : 'bg-stage-0 text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                    'grid size-7 shrink-0 place-items-center rounded-full tabular text-caption font-semibold',
+                    s.done ? 'bg-brass text-on-brass' : 'bg-stage-0 text-ink-muted shadow-ring-control',
                   )}
                 >
                   {s.done ? <Icon name="check" size={14} /> : i + 1}
@@ -300,7 +298,7 @@ export function Today() {
 
       {claimKey && (
         <section className="kl-rise">
-          <Panel eyebrow="Key Map">
+          <Panel eyebrow="Key map">
             <div className="flex flex-wrap items-center gap-4">
               <span className="font-semibold">Claim {keyName(parseKey(claimKey))}</span>
               <span className="text-body-sm text-ink-muted">
@@ -337,7 +335,7 @@ export function Today() {
                       {head?.title ?? `Chapter ${r.chapter}`}
                     </Link>
                     <span className="text-body-sm text-ink-muted">
-                      {head ? `${head.minutes} min · ` : ''}helps with {r.forMission}
+                      {head ? `${head.minutes} min. ` : ''}Helps with {r.forMission}.
                     </span>
                   </li>
                 )
@@ -347,10 +345,7 @@ export function Today() {
         </section>
       )}
 
-      <section
-        className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6"
-        style={{ animationDelay: '80ms' }}
-      >
+      <section className="kl-rise grid grid-fit-md gap-6" style={{ animationDelay: '80ms' }}>
         <Panel eyebrow="Streak">
           <Streak
             days={streak.days}
@@ -425,9 +420,7 @@ export function Today() {
               <span
                 className={cn(
                   'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full',
-                  t.done
-                    ? 'bg-brass text-on-brass'
-                    : 'text-ink-muted shadow-[inset_0_0_0_1.5px_var(--color-line-control)]',
+                  t.done ? 'bg-brass text-on-brass' : 'text-ink-muted shadow-ring-control',
                 )}
               >
                 {t.done && <Icon name="check" size={13} className="kl-pop" />}
@@ -448,10 +441,7 @@ export function Today() {
         </Panel>
       </section>
 
-      <section
-        className="kl-rise grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-6"
-        style={{ animationDelay: '160ms' }}
-      >
+      <section className="kl-rise grid grid-fit-lg gap-6" style={{ animationDelay: '160ms' }}>
         <Panel eyebrow="Worth another look" title="Your weak spots">
           {weak.length ? (
             <>

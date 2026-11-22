@@ -90,7 +90,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className="h-8 min-w-11 rounded-sm border border-line-control bg-stage-0 px-3 font-mono text-[13px] text-ink-muted hover:text-ink aria-pressed:border-brass aria-pressed:bg-[color-mix(in_oklab,var(--color-brass)_18%,var(--color-stage-0))] aria-pressed:text-ink"
+      className="h-8 min-w-11 rounded-sm border border-line-control bg-stage-0 px-3 tabular text-body-sm text-ink-muted hover:text-ink aria-pressed:border-brass aria-pressed:bg-[color-mix(in_oklab,var(--color-brass)_18%,var(--color-stage-0))] aria-pressed:text-ink"
     >
       {children}
     </button>
@@ -180,7 +180,7 @@ export function Practice() {
   const keysLearned = draft.keys.filter((k) => knownKeys.has(k)).length
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
         title="Practice"
         intro="Practice is where anything you have learned gets drilled until it is automatic. Build a drill from the settings below, or start one of your saved drills. A few minutes on a small, focused drill does more for you than half an hour of everything at once."
@@ -200,22 +200,20 @@ export function Practice() {
       <div className="flex flex-wrap items-start gap-6">
         <form
           onSubmit={(e) => e.preventDefault()}
-          className="flex min-w-0 flex-[999_1_460px] flex-col gap-[22px] rounded-md border border-line bg-stage-100 p-6"
+          className="flex min-w-0 grow-999 basis-115 flex-col gap-5.5 rounded-md border border-line bg-stage-100 p-6"
         >
-          <Field label="What do you want to practise?">
-            <SegmentedControl<DrillKind>
-              label="Drill type"
-              options={KINDS}
-              value={draft.kind}
-              onChange={(kind) => {
-                const [min, max] = LENGTH_RANGE[kind]
-                update({ kind, length: Math.min(max, Math.max(min, kind === 'chords' ? 20 : 6)) })
-              }}
-            />
-          </Field>
+          <SegmentedControl<DrillKind>
+            label="What do you want to practise?"
+            options={KINDS}
+            value={draft.kind}
+            onChange={(kind) => {
+              const [min, max] = LENGTH_RANGE[kind]
+              update({ kind, length: Math.min(max, Math.max(min, kind === 'chords' ? 20 : 6)) })
+            }}
+          />
 
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-            <legend className="mb-2 text-label font-semibold text-ink-muted uppercase">Keys</legend>
+            <legend className="mb-2 text-body-sm font-semibold text-ink-muted">Keys</legend>
             {(['major', 'minor'] as const).map((mode) => (
               <div key={mode} className="flex flex-wrap gap-1.5">
                 {CIRCLE.map((c) => c[mode]).map((k) => (
@@ -229,7 +227,7 @@ export function Practice() {
                 ))}
               </div>
             ))}
-            <span className="text-[13px] text-ink-muted">
+            <span className="text-body-sm text-ink-muted">
               {draft.keys.length === 0
                 ? 'Choose the keys to practise in.'
                 : `${draft.keys.length} ${draft.keys.length === 1 ? 'key' : 'keys'} chosen${
@@ -242,7 +240,7 @@ export function Practice() {
 
           {draft.kind === 'chords' && (
             <>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
+              <div className="grid grid-fit-sm gap-5">
                 <Select<ChordSet>
                   label="Chords"
                   options={CHORD_SETS}
@@ -297,7 +295,7 @@ export function Practice() {
           )}
 
           {draft.kind === 'scales' && (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
+            <div className="grid grid-fit-sm gap-5">
               <Select<DrillConfig['scale']>
                 label="Scale"
                 options={[
@@ -320,37 +318,31 @@ export function Practice() {
                 value={draft.direction}
                 onChange={(direction) => update({ direction })}
               />
-              <Field label="Octaves">
-                <SegmentedControl<'1' | '2'>
-                  label="Octaves"
-                  options={[
-                    { value: '1', label: 'One' },
-                    { value: '2', label: 'Two' },
-                  ]}
-                  value={String(draft.octaves) as '1' | '2'}
-                  onChange={(v) => update({ octaves: v === '2' ? 2 : 1 })}
-                />
-              </Field>
-              <Field label="Hand">
-                <SegmentedControl<DrillConfig['hand']>
-                  label="Hand"
-                  options={[
-                    { value: 'right', label: 'Right' },
-                    { value: 'left', label: 'Left' },
-                  ]}
-                  value={draft.hand}
-                  onChange={(hand) => update({ hand })}
-                />
-              </Field>
+              <SegmentedControl<'1' | '2'>
+                label="Octaves"
+                options={[
+                  { value: '1', label: 'One' },
+                  { value: '2', label: 'Two' },
+                ]}
+                value={String(draft.octaves) as '1' | '2'}
+                onChange={(v) => update({ octaves: v === '2' ? 2 : 1 })}
+              />
+              <SegmentedControl<DrillConfig['hand']>
+                label="Hand"
+                options={[
+                  { value: 'right', label: 'Right' },
+                  { value: 'left', label: 'Left' },
+                ]}
+                value={draft.hand}
+                onChange={(hand) => update({ hand })}
+              />
             </div>
           )}
 
           {draft.kind === 'progressions' && (
             <>
               <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-                <legend className="mb-2 text-label font-semibold text-ink-muted uppercase">
-                  Progressions
-                </legend>
+                <legend className="mb-2 text-body-sm font-semibold text-ink-muted">Progressions</legend>
                 {(['major', 'minor'] as const).map((mode) => (
                   <div key={mode} className="flex flex-wrap gap-1.5">
                     {PROGRESSIONS.filter((p) => p.mode === mode).map((p) => (
@@ -364,27 +356,25 @@ export function Practice() {
                     ))}
                   </div>
                 ))}
-                <span className="text-[13px] text-ink-muted">
+                <span className="text-body-sm text-ink-muted">
                   Major-key progressions are played in the major keys you chose, and minor ones in the minor
                   keys.
                 </span>
               </fieldset>
-              <Field label="Voicing">
-                <SegmentedControl<DrillConfig['voicing']>
-                  label="Voicing"
-                  options={[
-                    { value: 'voiceLed', label: 'Voice-led' },
-                    { value: 'block', label: 'Root position' },
-                  ]}
-                  value={draft.voicing}
-                  onChange={(voicing) => update({ voicing })}
-                />
-              </Field>
+              <SegmentedControl<DrillConfig['voicing']>
+                label="Voicing"
+                options={[
+                  { value: 'voiceLed', label: 'Voice-led' },
+                  { value: 'block', label: 'Root position' },
+                ]}
+                value={draft.voicing}
+                onChange={(voicing) => update({ voicing })}
+              />
             </>
           )}
 
           {(draft.kind === 'ear' || draft.kind === 'melody') && (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
+            <div className="grid grid-fit-sm gap-5">
               <Slider
                 label={draft.kind === 'ear' ? 'Notes in each phrase' : 'Length of each melody'}
                 min={3}
@@ -409,19 +399,17 @@ export function Practice() {
             />
           )}
 
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5">
+          <div className="grid grid-fit-sm gap-5">
             {draft.kind !== 'ear' && (
-              <Field label="Mode">
-                <SegmentedControl<DrillConfig['mode']>
-                  label="Mode"
-                  options={[
-                    { value: 'wait', label: 'Wait' },
-                    { value: 'tempo', label: 'Tempo' },
-                  ]}
-                  value={draft.mode}
-                  onChange={(mode) => update({ mode })}
-                />
-              </Field>
+              <SegmentedControl<DrillConfig['mode']>
+                label="Mode"
+                options={[
+                  { value: 'wait', label: 'Wait' },
+                  { value: 'tempo', label: 'Tempo' },
+                ]}
+                value={draft.mode}
+                onChange={(mode) => update({ mode })}
+              />
             )}
             {draft.kind !== 'ear' && draft.mode === 'tempo' && (
               <Slider
@@ -435,17 +423,15 @@ export function Practice() {
               />
             )}
             {draft.kind !== 'chords' && (
-              <Field label="Order of keys">
-                <SegmentedControl<DrillConfig['order']>
-                  label="Order of keys"
-                  options={[
-                    { value: 'random', label: 'Random' },
-                    { value: 'circle', label: 'Circle of fifths' },
-                  ]}
-                  value={draft.order}
-                  onChange={(order) => update({ order })}
-                />
-              </Field>
+              <SegmentedControl<DrillConfig['order']>
+                label="Order of keys"
+                options={[
+                  { value: 'random', label: 'Random' },
+                  { value: 'circle', label: 'Circle of fifths' },
+                ]}
+                value={draft.order}
+                onChange={(order) => update({ order })}
+              />
             )}
             {draft.kind === 'chords' && (
               <Select<DrillConfig['order']>
@@ -470,15 +456,14 @@ export function Practice() {
           </div>
 
           {usesDifficulty(draft.kind) && (
-            <div className="flex flex-col gap-2 border-t border-line-soft pt-[18px]">
-              <FieldLabel>Difficulty</FieldLabel>
+            <div className="flex flex-col gap-2 border-t border-line-soft pt-4.5">
               <SegmentedControl<Difficulty>
                 label="Difficulty"
                 options={LEVELS}
                 value={draft.difficulty}
                 onChange={(difficulty) => update({ difficulty })}
               />
-              <p className="m-0 text-[14px]/[21px] text-ink-muted">
+              <p className="m-0 text-body text-ink-muted">
                 <strong className="text-ink">
                   {LEVELS.find((l) => l.value === draft.difficulty)?.label}
                 </strong>{' '}
@@ -488,10 +473,10 @@ export function Practice() {
           )}
         </form>
 
-        <aside className="flex min-w-0 flex-[1_1_340px] flex-col gap-5">
+        <aside className="flex min-w-0 grow basis-85 flex-col gap-5">
           <div className="flex flex-col gap-4 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-[radial-gradient(120%_140%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_12%,var(--color-stage-100))_0%,var(--color-stage-100)_55%)] p-6">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-label font-semibold text-brass uppercase">Your drill</span>
+              <span className="text-body-sm font-semibold text-brass">Your drill</span>
               {!problem && (
                 <Button size="sm" variant="ghost" icon="restart" onClick={() => setSeed(seed + 101)}>
                   Shuffle
@@ -499,25 +484,25 @@ export function Practice() {
               )}
             </div>
             {problem ? (
-              <p className="m-0 text-[15px]/6">{problem}</p>
+              <p className="m-0 text-body-lg">{problem}</p>
             ) : (
               <>
-                <p className="m-0 text-[15px]/6">{describeDrill(draft)}</p>
+                <p className="m-0 text-body-lg">{describeDrill(draft)}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {preview.chips.map((c, i) => (
                     <span
                       // biome-ignore lint/suspicious/noArrayIndexKey: preview chips can repeat and never reorder
                       key={i}
-                      className="inline-flex flex-col gap-0.5 rounded-[6px] border border-line bg-stage-200 px-2.5 py-1.5"
+                      className="inline-flex flex-col gap-0.5 rounded-sm border border-line bg-stage-200 px-2.5 py-1.5"
                     >
-                      <span className="font-display text-[16px]/5 font-medium">
+                      <span className="font-display text-heading font-medium">
                         {draft.kind === 'chords' ? <Term text={c.name} variant="subtle" /> : c.name}
                       </span>
-                      {c.sub && <span className="font-mono text-[11px] text-brass">{c.sub}</span>}
+                      {c.sub && <span className="tabular text-label text-brass">{c.sub}</span>}
                     </span>
                   ))}
                   {preview.more > 0 && (
-                    <span className="self-center text-[13px] text-ink-faint">+{preview.more} more</span>
+                    <span className="self-center text-body-sm text-ink-faint">+{preview.more} more</span>
                   )}
                 </div>
                 {Object.keys(firstKeys).length > 0 && (
@@ -528,7 +513,7 @@ export function Practice() {
                     labels="active"
                     {...keyboardNaming}
                     height={96}
-                    className="overflow-hidden rounded-[6px]"
+                    className="overflow-hidden rounded-sm"
                   />
                 )}
               </>
@@ -551,7 +536,7 @@ export function Practice() {
                   autoFocus
                   placeholder="Ten-minute key warm-up"
                   onChange={(e) => setName(e.target.value)}
-                  className="min-w-[180px] flex-1"
+                  className="min-w-45 flex-1"
                 />
                 <Button type="submit" variant="primary">
                   Save
@@ -590,7 +575,7 @@ export function Practice() {
                   >
                     <div className="min-w-0">
                       <div className="font-semibold">{p.name}</div>
-                      <div className="text-[13px] text-ink-muted">{drillMeta(drill)}</div>
+                      <div className="text-body-sm text-ink-muted">{drillMeta(drill)}</div>
                     </div>
                     <div className="flex justify-end gap-2">
                       <Button size="sm" variant="ghost" onClick={() => void deletePreset(p.id)}>

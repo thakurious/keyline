@@ -496,7 +496,7 @@ export const SKINS: Skin[] = [
     id: 'title-crowned',
     slot: 'title',
     name: 'Crowned',
-    blurb: 'For a first crown on the Skill Tree.',
+    blurb: 'For a first crown on the Skill tree.',
     unlock: { kind: 'crowns', nodes: 1 },
     tokens: {},
     title: 'Crowned',

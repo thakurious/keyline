@@ -1,9 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { cn } from '@/lib/cn'
 import { useDevice } from '@/stores/device'
 import { useSettings } from '@/stores/settings'
 import { buttonClass } from '../ui/Button'
-import { Icon } from '../ui/Icon'
+import { Notice } from '../ui/Notice'
 
 /** A gentle prompt on Today when the keyboard isn't connected or hasn't been measured yet. */
 export function SetupNotice() {
@@ -28,15 +27,19 @@ export function SetupNotice() {
   }
   if (!message) return null
 
+  // Secondary, not brass: the page's one brass action stays the lesson (decisions.md 6).
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-md border border-sky/40 bg-[color-mix(in_oklab,var(--color-sky)_8%,var(--color-stage-100))] px-5 py-4">
-      <Icon name="piano" size={22} className="text-sky" />
-      <p className="m-0 min-w-[280px] flex-1 text-[15px]/6">{message}</p>
-      {action && (
-        <Link to={action.to} className={cn(buttonClass('primary'), 'no-underline')}>
-          {action.label}
-        </Link>
-      )}
-    </div>
+    <Notice
+      icon="piano"
+      action={
+        action && (
+          <Link to={action.to} className={buttonClass('secondary')}>
+            {action.label}
+          </Link>
+        )
+      }
+    >
+      {message}
+    </Notice>
   )
 }

@@ -164,7 +164,7 @@ function keyGoal(snapshot: Snapshot, keyOpen?: (key: string) => boolean): Goal |
     id: `key:${key}`,
     kind: 'key',
     title: `Claim ${keyName(parseKey(key))}`,
-    how: 'Silver on its scale, its chords and its loop claims the key on the Key Map.',
+    how: 'Silver on its scale, its chords and its loop claims the key on the Key map.',
     progress: [got, 6],
     to: { to: '/course', search: { tab: 'keys' } },
   }

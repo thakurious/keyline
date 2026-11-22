@@ -46,7 +46,7 @@ export function Review() {
   }
 
   return (
-    <div className="flex max-w-[1000px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="flex max-w-content flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
         title="Review"
         intro="Every skill you play comes back here a little before you would start to forget it. A clean, quick review pushes it further away; a stumble brings it back sooner. Nothing is lost by getting one wrong: that is how the schedule learns what you need."
@@ -84,7 +84,7 @@ export function Review() {
           {upcoming.map(([id, s]) => (
             <div key={id} className="flex items-center gap-3">
               <span className="flex-1">{skillLabel(id)}</span>
-              <span className="font-mono text-[12px] text-ink-muted">{whenDue(s.due ?? '')}</span>
+              <span className="tabular text-caption text-ink-muted">{whenDue(s.due ?? '')}</span>
               <MasteryBadge tier={s.tier ?? 'none'} />
             </div>
           ))}

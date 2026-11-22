@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useWornSkins } from '@/app/useSkins'
 import { audio } from '@/audio/engine'
@@ -6,19 +6,20 @@ import { CueCard } from '@/components/game/CueCard'
 import { StarRating } from '@/components/game/rewards'
 import { StageFx } from '@/components/game/StageFx'
 import { ChordReadout } from '@/components/music/ChordReadout'
-import { Judgement } from '@/components/music/Judgement'
+import { Judgement, judgementText } from '@/components/music/Judgement'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
 import { TimingCheck } from '@/components/setup/TimingCheck'
-import { ArticulationPicker } from '@/components/shell/ArticulationPicker'
 import { AudioNotice } from '@/components/shell/AudioNotice'
 import { DeviceChip } from '@/components/shell/DeviceChip'
-import { InstrumentPicker } from '@/components/shell/InstrumentPicker'
-import { SoundOctave } from '@/components/shell/SoundOctave'
 import { Badge } from '@/components/ui/Badge'
-import { Button, buttonClass } from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
+import { ConfirmDialog, Overlay } from '@/components/ui/Dialog'
 import { Icon } from '@/components/ui/Icon'
 import { SegmentedControl } from '@/components/ui/inputs'
+import { LiveRegion } from '@/components/ui/LiveRegion'
+import { Meta } from '@/components/ui/Meta'
+import { Notice } from '@/components/ui/Notice'
 import { ProgressBar } from '@/components/ui/Progress'
 import { notesFromTake, takeScore } from '@/engine/film'
 import { type ExerciseScore, missionStars } from '@/engine/grader/score'
@@ -32,6 +33,8 @@ import { keyCount, useDevice } from '@/stores/device'
 import { useFilm } from '@/stores/film'
 import { useSession } from '@/stores/session'
 import { useSettings } from '@/stores/settings'
+import { NoSession } from './NoSession'
+import { SoundPopover } from './SoundPopover'
 import { type PlayMode, usePlayer } from './usePlayer'
 
 /** With `hints: 'first'`, how many steps of each exercise show their notes before only the name is left. */
@@ -101,6 +104,7 @@ export function PlayView() {
   // Without a keyboard the player chooses: wait for one, or use the on-screen keys.
   const [onScreenOk, setOnScreenOk] = useState(false)
   const needsKeyboard = !device.connected && !onScreenOk
+  const midiBlocked = device.status === 'denied' || device.status === 'unsupported'
   const needsTiming = mode === 'tempo' && timingOffset === undefined && !timingSkipped && device.connected
   const player = usePlayer({
     exercise: needsTiming || needsKeyboard ? undefined : exercise,
@@ -190,16 +194,9 @@ export function PlayView() {
 
   if (!config || !exercise) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 bg-stage-0 p-10 text-center">
-        <div className="app-drag fixed inset-x-0 top-0 h-9" />
-        <h1 className="m-0 font-display text-display-md font-medium">Nothing to play yet</h1>
-        <p className="m-0 max-w-[52ch] text-ink-muted">
-          Start a lesson from Today or the Course, and it will open here.
-        </p>
-        <Link to="/" className={buttonClass('secondary')}>
-          Back to Today
-        </Link>
-      </div>
+      <NoSession title="Nothing to play yet">
+        Start a lesson from Today or the Course, and it will open here.
+      </NoSession>
     )
   }
 
@@ -293,38 +290,26 @@ export function PlayView() {
     >
       <StageFx effect={stageEffect} />
       {confirmLeave && (
-        <div
-          role="dialog"
-          aria-label="Leave this session?"
-          className="fixed inset-0 z-40 grid place-items-center bg-stage-0/90 p-8"
+        <ConfirmDialog
+          title="Leave this session?"
+          keepLabel="Keep playing"
+          confirmLabel="Leave"
+          onKeep={() => setConfirmLeave(false)}
+          onConfirm={leaveNow}
         >
-          <div className="flex max-w-[440px] flex-col gap-4 rounded-md border border-line bg-stage-100 p-6">
-            <h2 className="m-0 font-display text-[28px]/[34px] font-medium">Leave this session?</h2>
-            <p className="m-0 text-[15px]/[24px] text-ink-muted">
-              What you have played in it will not be saved, and it will not count towards your progress.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="primary" onClick={() => setConfirmLeave(false)}>
-                Keep playing
-              </Button>
-              <Button variant="ghost" onClick={leaveNow}>
-                Leave
-              </Button>
-            </div>
-          </div>
-        </div>
+          What you have played in it will not be saved, and it will not count towards your progress.
+        </ConfirmDialog>
       )}
       {needsKeyboard && (
-        <div
-          role="dialog"
-          aria-label="Connect your keyboard"
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-stage-0/95 p-8"
-        >
-          <div className="flex max-w-[520px] flex-col gap-4">
-            <h2 className="m-0 font-display text-[32px]/[38px] font-medium">Connect your keyboard</h2>
-            <p className="m-0 text-[16px]/[26px]">
-              Keyline listens to your MIDI keyboard. Plug it in and this screen closes by itself. If you have
-              none to hand, you can click the keys on screen instead.
+        <Overlay label="Connect your keyboard" onEscape={leaveNow}>
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 font-display text-display-section font-medium text-balance">
+              Connect your keyboard
+            </h2>
+            <p className="m-0 text-body-lg text-pretty">
+              {midiBlocked
+                ? 'Keyline can’t reach MIDI on this computer right now. You can click the keys on screen instead, and connect a keyboard later from Settings.'
+                : 'Keyline listens to your MIDI keyboard. Plug it in and this screen closes by itself. If you have none to hand, you can click the keys on screen instead.'}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="primary" onClick={() => setOnScreenOk(true)}>
@@ -335,17 +320,15 @@ export function PlayView() {
               </Button>
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
       {needsTiming && (
-        <div
-          role="dialog"
-          aria-label="Check your timing"
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-stage-0/95 p-8"
-        >
-          <div className="flex max-w-[560px] flex-col gap-4">
-            <h2 className="m-0 font-display text-[32px]/[38px] font-medium">One quick timing check</h2>
-            <p className="m-0 text-[16px]/[26px]">
+        <Overlay label="Check your timing" onEscape={() => setTimingSkipped(true)}>
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 font-display text-display-section font-medium text-balance">
+              One quick timing check
+            </h2>
+            <p className="m-0 text-body-lg text-pretty">
               Tempo mode checks your timing, so Keyline first measures the small delay on your setup. Press
               any key on each click. It takes about twenty seconds and you only do it once.
             </p>
@@ -356,29 +339,31 @@ export function PlayView() {
               </Button>
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
       <header className="app-drag flex shrink-0 flex-wrap items-center gap-4 pt-1 pr-36">
         <Button size="sm" variant="ghost" className="app-no-drag" onClick={leave}>
           <Icon name="chevronLeft" size={14} /> Leave
         </Button>
-        <div className="flex min-w-0 flex-[1_1_260px] flex-col">
-          {config.subtitle && <span className="font-mono text-[12px] text-ink-muted">{config.subtitle}</span>}
-          <span className="truncate font-display text-[22px]/[26px] font-medium">{config.title}</span>
+        <div className="flex min-w-0 flex-1 basis-64 flex-col">
+          <Meta items={[config.subtitle, exercise.title !== config.title && exercise.title]} />
+          <h1 className="m-0 truncate text-heading font-semibold">{config.title}</h1>
         </div>
         <div className="app-no-drag flex flex-wrap items-center gap-3">
           <ProgressBar
-            className="w-[180px]"
+            className="w-44"
             value={index + (done ? 1 : 0)}
             max={exercises.length}
             label="Exercise"
             showValue
             valueText={`${index + 1} / ${exercises.length}`}
             tone="sky"
+            mono
           />
           {config.allowTempo ? (
             <SegmentedControl<PlayMode>
               label="Play mode"
+              labelHidden
               options={[
                 { value: 'wait', label: 'Wait' },
                 { value: 'tempo', label: 'Tempo' },
@@ -401,7 +386,7 @@ export function PlayView() {
                 icon="chevronLeft"
                 onClick={() => setTempoOverride(Math.max(40, tempo - 4))}
               />
-              <span className="w-16 text-center font-mono text-[13px]">{tempo} BPM</span>
+              <span className="w-16 text-center font-mono text-data tabular-nums">{tempo} BPM</span>
               <Button
                 size="sm"
                 variant="ghost"
@@ -411,23 +396,6 @@ export function PlayView() {
               />
             </div>
           )}
-          <Button
-            size="sm"
-            variant={metronome ? 'secondary' : 'ghost'}
-            icon="metronome"
-            label={
-              mode === 'tempo'
-                ? metronome
-                  ? 'Metronome on'
-                  : 'Metronome off'
-                : 'The metronome is used in Tempo mode'
-            }
-            disabled={mode !== 'tempo'}
-            onClick={() => setMetronome(!metronome)}
-          />
-          <InstrumentPicker />
-          <ArticulationPicker />
-          <SoundOctave />
           <Button size="sm" variant="ghost" icon="volume" label="Hear it" onClick={hear} />
           <Button
             size="sm"
@@ -436,6 +404,7 @@ export function PlayView() {
             label="Start this exercise again"
             onClick={again}
           />
+          <SoundPopover tempoMode={mode === 'tempo'} metronome={metronome} onMetronome={setMetronome} />
           <DeviceChip
             connected={device.connected}
             name={device.name}
@@ -448,9 +417,8 @@ export function PlayView() {
       <AudioNotice />
       <div className="flex min-h-0 flex-1 gap-4">
         {config.cue && (
-          <aside className="flex w-[340px] shrink-0 flex-col overflow-y-auto">
+          <aside className="flex w-1/4 max-w-xs min-w-64 shrink-0 flex-col overflow-y-auto">
             <CueCard
-              eyebrow="Cue · Boss challenge"
               title={config.title}
               tags={[
                 ...(exercise.keyId ? [keyName(parseKey(exercise.keyId))] : []),
@@ -466,21 +434,21 @@ export function PlayView() {
           </aside>
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-          <div className="flex shrink-0 flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-5 py-3.5">
-            <Icon name={exercise.hidden ? 'ear' : 'piano'} size={22} className="text-sky" />
-            <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-1">
-              <p className="m-0 text-[16px]/[25px]">
+          <div className="flex shrink-0 items-start gap-3 px-1">
+            <Icon name={exercise.hidden ? 'ear' : 'piano'} size={20} className="mt-0.5 shrink-0 text-sky" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="m-0 text-body-lg text-pretty">
                 {item?.instruction ??
                   (exercise.hidden
-                    ? 'Listen to the phrase, then play it back. Press the speaker button to hear it again.'
+                    ? 'Listen to the phrase, then play it back. Use Hear it to listen again.'
                     : hints === 'name'
-                      ? `${exercise.title}. Play each step from its name alone; the notes appear once you have played them.`
+                      ? 'Play each step from its name alone. The notes appear once you have played them.'
                       : hints === 'first'
-                        ? `${exercise.title}. The first ${HINTED_STEPS} steps show their notes. After that, play from the name alone.`
-                        : `${exercise.title}. Play each step when it reaches the line.`)}
+                        ? `Play each step as it reaches the line. The first ${HINTED_STEPS} steps show their notes; after that, play from the name alone.`
+                        : 'Play each step as it reaches the line.')}
               </p>
               {exercise.adaptations.map((a) => (
-                <span key={a} className="text-body-sm text-warning">
+                <span key={a} className="text-body-sm text-ink-muted">
                   {a}
                 </span>
               ))}
@@ -488,14 +456,13 @@ export function PlayView() {
           </div>
 
           {octaveProblem && (
-            <div className="flex shrink-0 items-center gap-3 rounded-md border border-warning/40 bg-warning/10 px-5 py-3 text-[15px]">
-              <Icon name="piano" size={18} className="text-warning" />
+            <Notice tone="warning" icon="piano" className="shrink-0 py-3">
               {exercise.octaveHint === 0
                 ? `Your octave buttons are set ${shift > 0 ? 'up' : 'down'} by ${Math.abs(shift)}. This exercise is about register, so set them back to the middle.`
                 : `This passage needs your octave buttons set ${exercise.octaveHint > 0 ? 'up' : 'down'} by ${Math.abs(exercise.octaveHint)}.`}{' '}
               {/* The buttons send nothing, so the shift is seen only when a note falls outside the old range. */}
               {`Then play your ${exercise.octaveHint < shift ? 'lowest' : 'highest'} key once, so Keyline can tell.`}
-            </div>
+            </Notice>
           )}
 
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-line">
@@ -527,7 +494,7 @@ export function PlayView() {
               onKey={device.connected ? undefined : pressVirtual}
             />
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-[5] flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-hud flex flex-wrap items-start justify-between gap-4 bg-[linear-gradient(to_bottom,var(--color-stage-0)_35%,transparent)] px-6 py-5">
               {target?.chord && reveal && showNotes ? (
                 <ChordReadout
                   // The overlay lets clicks through to the lane; the readout itself can be hovered for an explanation.
@@ -548,13 +515,18 @@ export function PlayView() {
               {player.last && (
                 <Judgement key={player.last.id} grade={player.last.grade} detail={player.last.detail} />
               )}
+              <LiveRegion
+                message={player.last ? judgementText(player.last.grade, player.last.detail) : undefined}
+                id={player.last?.id}
+              />
             </div>
 
             {player.countIn > 0 && mode === 'tempo' && (
-              <div className="pointer-events-none absolute inset-0 z-[5] grid place-items-center">
+              <div className="pointer-events-none absolute inset-0 z-hud grid place-items-center">
+                {/* The count-in numeral is a musical moment, drawn well above the type scale on purpose. */}
                 <span
                   key={player.countIn}
-                  className="kl-pop font-display text-[120px] leading-none font-medium text-brass/80"
+                  className="kl-pop font-display text-display-xl leading-none font-medium text-brass/80"
                 >
                   {player.countIn}
                 </span>
@@ -562,8 +534,8 @@ export function PlayView() {
             )}
 
             {done && (
-              <div className="absolute inset-0 z-10 grid place-items-center bg-stage-0/70 backdrop-blur-[2px]">
-                <div className="flex w-[440px] flex-col items-center gap-4 rounded-lg border border-line bg-stage-100 p-7 text-center shadow-raised">
+              <div className="absolute inset-0 z-sticky grid place-items-center bg-stage-0/70 backdrop-blur-xs">
+                <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-lg border border-line bg-stage-100 p-panel text-center shadow-raised">
                   <StarRating stars={missionStars([done])} size={28} />
                   <div className="font-display text-display-sm font-medium">
                     {done.clean
@@ -572,11 +544,19 @@ export function PlayView() {
                         ? 'Nearly there.'
                         : 'Let’s take that again.'}
                   </div>
-                  <div className="font-mono text-data text-ink-muted">
-                    {Math.round(done.accuracy * 100)}% · {done.wrongNotes} wrong
-                    {done.missed ? ` · ${done.missed} missed` : ''}
-                    {done.legatoBreaks ? ` · ${done.legatoBreaks} detached` : ''}
-                  </div>
+                  <Meta
+                    className="font-mono text-data"
+                    items={[
+                      `${Math.round(done.accuracy * 100)}%`,
+                      [
+                        `${done.wrongNotes} wrong`,
+                        done.missed ? `${done.missed} missed` : '',
+                        done.legatoBreaks ? `${done.legatoBreaks} detached` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(', '),
+                    ]}
+                  />
                   <div className="flex items-center gap-3">
                     <Button onClick={again} icon="restart">
                       Again
@@ -593,14 +573,14 @@ export function PlayView() {
           {config.cue && (
             <div className="flex shrink-0 flex-wrap items-center gap-5 text-body-sm text-ink-muted">
               <span className="flex items-center gap-2">
-                <span className="inline-block h-3 w-5 rounded-[3px] border border-dashed border-ink-muted" />
+                <span className="inline-block h-3 w-5 rounded-xs border border-dashed border-ink-muted" />
                 Earlier passes, playing back
               </span>
               <span className="flex items-center gap-2">
-                <span className="inline-block h-3 w-5 rounded-[3px] bg-note-melody" />
+                <span className="inline-block h-3 w-5 rounded-xs bg-note-melody" />
                 Your part
               </span>
-              <span className="font-mono text-[12px]">
+              <span className="font-mono text-caption">
                 {config.cue.atTempo
                   ? `Every pass at ${config.cue.tempo} BPM`
                   : `Wait mode first, then once at ${config.cue.tempo} BPM`}
@@ -614,7 +594,7 @@ export function PlayView() {
                   // biome-ignore lint/suspicious/noArrayIndexKey: steps are positional
                   key={i}
                   className={cn(
-                    'rounded-sm border px-2 py-1 font-mono text-[12px]',
+                    'rounded-sm border px-2 py-1 font-mono text-caption',
                     i < doneSteps && 'border-brass/40 bg-brass/10 text-brass',
                     i === player.current && !player.finished && 'border-sky bg-stage-200 text-ink',
                     i > player.current && 'border-line text-ink-faint',
@@ -629,17 +609,17 @@ export function PlayView() {
             <div className="flex gap-6 text-body-sm text-ink-muted">
               <span>
                 Steps{' '}
-                <strong className="font-mono text-[15px] text-ink">
+                <strong className="font-mono text-body-lg text-ink">
                   {doneSteps} / {exercise.targets.length}
                 </strong>
               </span>
               <span>
-                Wrong notes <strong className="font-mono text-[15px] text-ink">{player.wrongNotes}</strong>
+                Wrong notes <strong className="font-mono text-body-lg text-ink">{player.wrongNotes}</strong>
               </span>
               {avgOffset !== undefined && (
                 <span>
                   Average timing{' '}
-                  <strong className="font-mono text-[15px] text-ink">
+                  <strong className="font-mono text-body-lg text-ink">
                     {avgOffset > 0 ? '+' : ''}
                     {avgOffset} ms
                   </strong>

@@ -101,7 +101,7 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
               d={wedge(c.ring[0], c.ring[1], c.deg)}
               style={{ fill: fill(regions[c.id]), animationDelay: `${i * 22}ms` }}
               className={cn(
-                'kl-rise stroke-stage-50 [stroke-width:3] transition-[fill,opacity] duration-500',
+                'kl-rise stroke-stage-50 [stroke-width:3] transition-[fill,opacity] duration-fill',
                 regions[c.id]?.open && regions[c.id]?.territory === 'fogged' && 'opacity-50',
                 regions[c.id]?.territory === 'seen' && 'stroke-brass/60',
                 regions[c.id]?.territory === 'fortified' &&
@@ -128,13 +128,13 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
             aria-label={`${keyName(parseKey(c.id))}${region?.open ? `, ${region.territory ?? 'fogged'}, ${Math.round((region?.mastery ?? 0) * 100)}% of the core set` : ', locked'}`}
             className={cn(
               'absolute grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-display font-medium',
-              c.ring === RINGS.major ? 'text-[20px]' : 'text-[15px]',
+              c.ring === RINGS.major ? 'text-title' : 'text-body-lg',
               !region?.open ? 'text-ink-faint' : bright ? 'text-on-brass' : 'text-ink',
             )}
             style={{ left: x * scale, top: y * scale }}
           >
             {region?.territory === 'crowned' && (
-              <span aria-hidden className="kl-pop absolute -top-1 text-[13px]/none">
+              <span aria-hidden className="kl-pop absolute -top-1 text-body-sm/none">
                 ⚑
               </span>
             )}
@@ -144,8 +144,8 @@ export function KeyMap({ regions, selected, onSelect, size = 520 }: KeyMapProps)
       })}
       <div className="pointer-events-none absolute inset-0 grid place-items-center">
         <div className="flex flex-col items-center gap-0.5 text-center">
-          <span className="text-label font-semibold text-ink-muted uppercase">Circle of</span>
-          <span className="font-display text-[22px] font-medium text-ink italic">fifths</span>
+          <span className="text-body-sm font-semibold text-ink-muted">Circle of</span>
+          <span className="font-display text-display-sm font-medium text-ink italic">fifths</span>
         </div>
       </div>
     </div>

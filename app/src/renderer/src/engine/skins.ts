@@ -92,7 +92,7 @@ export function skinStatus(skin: Skin, snapshot: Snapshot): SkinStatus {
       const n = territoryCount(snapshot.skills)
       return {
         owned: n >= u.count,
-        how: `Claim ${u.count} keys on the Key Map.`,
+        how: `Claim ${u.count} keys on the Key map.`,
         progress: [Math.min(n, u.count), u.count],
       }
     }
@@ -103,8 +103,8 @@ export function skinStatus(skin: Skin, snapshot: Snapshot): SkinStatus {
       const owned = c.nodes >= nodes && c.branches >= branches
       const how =
         branches > 0
-          ? `Earn ${branches === 1 ? 'a branch crown' : `${branches} branch crowns`} on the Skill Tree.`
-          : `Earn ${nodes === 1 ? 'a crown' : `${nodes} crowns`} on the Skill Tree.`
+          ? `Earn ${branches === 1 ? 'a branch crown' : `${branches} branch crowns`} on the Skill tree.`
+          : `Earn ${nodes === 1 ? 'a crown' : `${nodes} crowns`} on the Skill tree.`
       const [have, want] = branches > 0 ? [c.branches, branches] : [c.nodes, nodes]
       return { owned, how, progress: [Math.min(have, want), want] }
     }

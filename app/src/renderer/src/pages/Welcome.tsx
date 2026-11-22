@@ -83,7 +83,7 @@ export function Welcome() {
   return (
     <div className="flex h-full flex-wrap bg-stage-50">
       <div className="app-drag fixed inset-x-0 top-0 h-9" />
-      <section className="flex min-w-0 flex-[1_1_560px] flex-col gap-6 overflow-y-auto px-14 pt-16 pb-12">
+      <section className="flex min-w-0 grow basis-140 flex-col gap-6 overflow-y-auto px-14 pt-16 pb-12">
         <div className="flex items-center gap-3">
           <Mark size={34} />
           <Wordmark />
@@ -102,12 +102,12 @@ export function Welcome() {
                     : 'border-line text-ink-faint',
               )}
             >
-              <span className="font-mono text-[12px]">{i + 1}</span>
+              <span className="tabular text-caption">{i + 1}</span>
               {label}
             </li>
           ))}
         </ol>
-        <div className="flex max-w-[640px] flex-col gap-5" data-welcome-step={step}>
+        <div className="flex max-w-160 flex-col gap-5" data-welcome-step={step}>
           {step === 0 && <Greeting onNext={() => go(1)} onSkip={() => finish('/')} />}
           {step === 1 && (
             <FirstNotes
@@ -137,11 +137,11 @@ export function Welcome() {
       </section>
       <section
         aria-hidden="true"
-        className="relative flex min-w-0 flex-[1_1_480px] flex-col justify-end overflow-hidden border-l border-line bg-stage-0"
+        className="relative flex min-w-0 grow basis-120 flex-col justify-end overflow-hidden border-l border-line bg-stage-0"
       >
         {step === 1 ? (
           <div className="flex flex-1 flex-col justify-end gap-3 p-8">
-            <p className="m-0 text-center font-display text-[19px] text-ink-muted italic">
+            <p className="m-0 text-center font-display text-heading-lg text-ink-muted italic">
               Press a few keys. They light up here.
             </p>
             <LiveKeyboard height={150} labels="c" />
@@ -187,8 +187,8 @@ function Greeting({ onNext, onSkip }: { onNext: () => void; onSkip: () => void }
   const [name, setName] = useState(playerName ?? '')
   return (
     <>
-      <h1 className="m-0 font-display text-[48px]/[54px] font-medium">Welcome. Let’s get you playing.</h1>
-      <p className="m-0 text-[17px]/[28px]">
+      <h1 className="m-0 font-display text-display-lg font-medium">Welcome. Let’s get you playing.</h1>
+      <p className="m-0 text-prose">
         Keyline is here to make you comfortable at a MIDI keyboard: playing the chords you want, finding the
         melody you can hear in your head, and knowing which notes will give you the sound you are after. There
         is no set-up first. In a moment you will play four notes.
@@ -202,7 +202,7 @@ function Greeting({ onNext, onSkip }: { onNext: () => void; onSkip: () => void }
         }}
       >
         <div className="flex flex-col gap-2">
-          <label className="text-label font-semibold text-ink-muted uppercase" htmlFor="player-name">
+          <label className="text-body-sm font-semibold text-ink-muted" htmlFor="player-name">
             What should we call you?
           </label>
           <input
@@ -211,7 +211,7 @@ function Greeting({ onNext, onSkip }: { onNext: () => void; onSkip: () => void }
             value={name}
             autoComplete="given-name"
             onChange={(e) => setName(e.target.value)}
-            className="h-11 max-w-[360px] rounded-sm border border-line-control bg-stage-200 px-3 text-[16px] text-ink outline-none focus-visible:border-sky"
+            className="h-11 max-w-90 rounded-sm border border-line-control bg-stage-200 px-3 text-heading text-ink outline-none focus-visible:border-sky"
           />
         </div>
         <Nav
@@ -243,12 +243,12 @@ function FirstNotes({ onPlay, onSkip }: { onPlay: () => void; onSkip: () => void
         : 'Plug in your MIDI keyboard and it appears here straight away. Without one, you can click the keys on screen.'
   return (
     <>
-      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">Your first notes</h1>
-      <p className="m-0 text-[17px]/[28px]">
+      <h1 className="m-0 font-display text-display-lg font-medium">Your first notes</h1>
+      <p className="m-0 text-prose">
         Four notes will reach the line, one after another. Play each as it arrives and a warm chord sounds
         underneath. The music waits for you, and nothing is marked.
       </p>
-      <p className="m-0 text-[17px]/[28px] text-ink-muted">{status}</p>
+      <p className="m-0 text-prose text-ink-muted">{status}</p>
       <div className="flex flex-wrap items-center gap-4">
         <DeviceChip
           connected={device.connected}
@@ -290,12 +290,12 @@ function YourFilm({ onNext }: { onNext: () => void }) {
       <AnimatePresence>
         {card && <CueCinematic title="Your film begins" label="Reel one" onDone={() => setCard(false)} />}
       </AnimatePresence>
-      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">
+      <h1 className="m-0 font-display text-display-lg font-medium">
         {firstTake ? 'That is the opening of your film.' : 'Tell us about yourself'}
       </h1>
       {firstTake ? (
         <div className="flex flex-col gap-3">
-          <p className="m-0 text-[17px]/[28px]">
+          <p className="m-0 text-prose">
             {playerName ? `${playerName}, you` : 'You'} just played the first line of the score. Keyline keeps
             it: as you learn, the film grows around it, and the instruments you earn will play it back.
           </p>
@@ -306,12 +306,12 @@ function YourFilm({ onNext }: { onNext: () => void }) {
           </div>
         </div>
       ) : (
-        <p className="m-0 text-[17px]/[28px]">
+        <p className="m-0 text-prose">
           Tell us a little about yourself, so the first lessons are neither too easy nor too hard.
         </p>
       )}
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-2 text-label font-semibold text-ink-muted uppercase">
+        <legend className="mb-2 text-body-sm font-semibold text-ink-muted">
           Which sounds most like you?
         </legend>
         {LEVELS.map((l) => (
@@ -372,8 +372,8 @@ function WhereToStart({
   if (level === 'new')
     return (
       <>
-        <h1 className="m-0 font-display text-[44px]/[50px] font-medium">{intro}</h1>
-        <p className="m-0 text-[17px]/[28px]">
+        <h1 className="m-0 font-display text-display-lg font-medium">{intro}</h1>
+        <p className="m-0 text-prose">
           Your first stop is the Crash Course, chapter 1: the keyboard map. It takes about five minutes and
           teaches you how to find any note, which is exactly what the first playing lesson asks of you. From
           then on the course tells you when a chapter is worth reading before a lesson, so theory and playing
@@ -397,8 +397,8 @@ function WhereToStart({
   if (level === 'theory')
     return (
       <>
-        <h1 className="m-0 font-display text-[44px]/[50px] font-medium">{intro}</h1>
-        <p className="m-0 text-[17px]/[28px]">
+        <h1 className="m-0 font-display text-display-lg font-medium">{intro}</h1>
+        <p className="m-0 text-prose">
           Since you know some theory already, take the placement test. It asks two quick questions about each
           Crash Course chapter, and any chapter you answer both questions for is marked as known, so the
           lessons that need it open straight away. If you aren’t sure of an answer, say so: guessing only
@@ -421,14 +421,14 @@ function WhereToStart({
     )
   return (
     <>
-      <h1 className="m-0 font-display text-[44px]/[50px] font-medium">{intro}</h1>
-      <p className="m-0 text-[17px]/[28px]">
+      <h1 className="m-0 font-display text-display-lg font-medium">{intro}</h1>
+      <p className="m-0 text-prose">
         Since you can already play a little, let’s find out how much. The warm-up plays the final check from
         each lesson in Act I, one after another: notes, touch, scales and short melodies. Every lesson whose
         check you play to the two-star standard is marked complete, so the course starts you after it. It
         takes about ten minutes, and the lane waits for you, so take each one at your own pace.
       </p>
-      <p className="m-0 text-[17px]/[28px] text-ink-muted">
+      <p className="m-0 text-prose text-ink-muted">
         Afterwards, the placement test does the same for the theory chapters. You’ll find it under Theory.
       </p>
       <Nav

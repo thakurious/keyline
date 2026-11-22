@@ -96,13 +96,13 @@ export function MyMusic() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
         title="My music"
         intro="Bring in your own music to practise. That might be a MIDI file from a sketch you are working on, or just a chord progression you want under your fingers. Keyline finds the key, splits the music into parts your keyboard can manage, and turns it into practice like any other lesson."
       />
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(340px,1fr))] gap-5">
+      <div className="grid grid-fit-lg gap-5">
         <DropZone onFile={readFile} error={importError} />
         <ProgressionInput
           onSave={async (piece, start) => {
@@ -162,7 +162,7 @@ function DropZone({ onFile, error }: { onFile: (file: File | undefined) => void;
         }}
         onDragLeave={() => setOver(false)}
         onDrop={drop}
-        className={`flex min-h-[150px] flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-md border-[1.5px] border-dashed p-6 text-center transition-colors ${over ? 'border-brass bg-brass/8' : 'border-line-control bg-stage-100 hover:border-ink-muted'}`}
+        className={`flex min-h-37.5 flex-1 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-md border-2 border-dashed p-6 text-center transition-colors ${over ? 'border-brass bg-brass/8' : 'border-line-control bg-stage-100 hover:border-ink-muted'}`}
       >
         <Icon name="upload" size={26} className="text-brass" />
         <span className="font-semibold">Drop a MIDI file here, or choose one</span>
@@ -222,7 +222,7 @@ function ProgressionInput({
           setText(e.target.value)
           setSaved(false)
         }}
-        className="h-10 rounded-sm border border-line-control bg-stage-200 px-3 font-mono text-[15px] text-ink outline-none focus-visible:border-sky"
+        className="h-10 rounded-sm border border-line-control bg-stage-200 px-3 tabular text-body-lg text-ink outline-none focus-visible:border-sky"
       />
       <span className="text-body-sm text-ink-muted">
         Use Roman numerals with a key, such as i ♭VI ♭III ♭VII in D minor, or chord names, such as Dm B♭ F C.
@@ -237,12 +237,12 @@ function ProgressionInput({
             <span
               // biome-ignore lint/suspicious/noArrayIndexKey: a progression can repeat a chord
               key={i}
-              className="flex min-w-16 flex-col gap-0.5 rounded-[6px] border border-line bg-stage-200 px-2.5 py-1.5"
+              className="flex min-w-16 flex-col gap-0.5 rounded-sm border border-line bg-stage-200 px-2.5 py-1.5"
             >
-              <span className="font-display text-[17px]/5">
+              <span className="font-display text-prose">
                 <Term text={c.symbol} />
               </span>
-              <span className="font-mono text-[11px] text-brass">
+              <span className="tabular text-label text-brass">
                 <Term text={c.numeral} />
               </span>
             </span>
@@ -333,7 +333,7 @@ function ImportReview({
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div className="flex flex-col gap-1">
           <Eyebrow>Just imported</Eyebrow>
-          <h2 className="m-0 font-display text-[26px]/8 font-medium">{piece.name}</h2>
+          <h2 className="m-0 font-display text-display-section font-medium">{piece.name}</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           {piece.key && <Badge tone="brass">{keyName(parseKey(piece.key))}</Badge>}
@@ -343,7 +343,7 @@ function ImportReview({
           </Badge>
         </div>
       </div>
-      <p className="m-0 max-w-[72ch] text-[15px]/6">
+      <p className="m-0 max-w-[72ch] text-body-lg">
         {passes.length > piece.chosen.length
           ? `Your file has ${words(piece.parts.length)} ${piece.parts.length === 1 ? 'part' : 'parts'}. Some of them are wider than your ${keys} keys can reach at once, so Keyline has turned them into passes, the same way the Cues work: you play one slice at a time, and everything else is drawn faintly behind it so you can see where your part sits. Start with the part you know best.`
           : `Your file has ${words(piece.parts.length)} ${piece.parts.length === 1 ? 'part' : 'parts'}, and each one fits your ${keys} keys, sometimes with an octave shift that Keyline makes for you. You play one part at a time, and the others are drawn faintly behind it so you can see where your part sits.`}{' '}
@@ -359,7 +359,7 @@ function ImportReview({
             <div
               key={part.id}
               data-part={part.name}
-              className="grid grid-cols-[24px_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 border-b border-line-soft py-3"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto_auto_auto] items-center gap-3.5 border-b border-line-soft py-3"
             >
               <input
                 type="checkbox"
@@ -372,11 +372,12 @@ function ImportReview({
                 <span className="block font-semibold">{part.name}</span>
                 <span className="text-body-sm text-ink-muted">{part.detail}</span>
               </span>
-              <span className="font-mono text-[12px] text-ink-muted">
+              <span className="tabular text-caption text-ink-muted">
                 {name(part.low)} – {name(part.high)}
               </span>
               <SegmentedControl<Hand>
                 label={`Hand for ${part.name}`}
+                labelHidden
                 value={handOf(part.id)}
                 onChange={(h) => setHand(part.id, h)}
                 options={[
@@ -402,7 +403,7 @@ function ImportReview({
               className="flex min-w-40 flex-col gap-0.5 rounded-sm border border-line bg-stage-200 px-3.5 py-2.5"
             >
               <span className="font-semibold">{s.name.split(',')[0]}</span>
-              <span className="text-[12px] text-ink-muted">
+              <span className="text-caption text-ink-muted">
                 {s.name.includes(',') ? s.name.split(', ').slice(1).join(', ') : `${s.end - s.start} bars`}
               </span>
             </span>
@@ -467,14 +468,14 @@ function Library({
           >
             <div className="flex flex-wrap items-center gap-3.5">
               <Icon name={p.source === 'midi' ? 'upload' : 'note'} size={18} className="text-ink-muted" />
-              <span className="min-w-[200px] flex-1">
+              <span className="min-w-50 flex-1">
                 <span className="block font-semibold">{p.name}</span>
                 <span className="text-body-sm text-ink-muted">{p.meta}</span>
               </span>
               <ProgressBar
                 value={pct}
                 tone="sky"
-                className="w-[140px]"
+                className="w-35"
                 label={p.units > 1 ? 'Sections learned' : 'Learned'}
                 showValue
                 valueText={`${pct}%`}
@@ -527,7 +528,7 @@ function Library({
                           )}
                           {s.name.split(',')[0]}
                         </span>
-                        <span className="font-mono text-[12px] text-ink-muted">
+                        <span className="tabular text-caption text-ink-muted">
                           {best === undefined ? 'Not played yet' : `Best ${Math.round(best * 100)}%`}
                         </span>
                       </button>

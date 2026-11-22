@@ -63,13 +63,13 @@ describe('the Deep Theory graph', () => {
     const crash = NODES.filter((n) => n.course === 'crash')
     expect(crash).toHaveLength(12)
     for (const c of crash) expect(c.to.length, c.id).toBeGreaterThan(0)
-    expect(NODE_BY_ID.get('cc.4')?.to.map((id) => NODE_BY_ID.get(id)?.title)).toContain('The Major Scale')
+    expect(NODE_BY_ID.get('cc.4')?.to.map((id) => NODE_BY_ID.get(id)?.title)).toContain('The major scale')
   })
 
   it('names only skills that exist, and finds chapters from a skill', () => {
     for (const [title, skills] of Object.entries(PRACTISES))
       for (const s of skills) expect(SKILL.has(s), `${title}: ${s}`).toBe(true)
-    expect(chaptersFor('scale.major').map((c) => c.title)).toContain('The Major Scale')
+    expect(chaptersFor('scale.major').map((c) => c.title)).toContain('The major scale')
     const keyChapter = NODES.find((n) => n.title === 'F-sharp minor')
     expect(practises(keyChapter as (typeof NODES)[number])).toContain('scale.naturalMinor')
   })

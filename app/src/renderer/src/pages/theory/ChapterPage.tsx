@@ -24,7 +24,7 @@ function chapterRef(id: string): string {
 function BuildsOn({ ids }: { ids: string[] }) {
   if (!ids.length) return null
   return (
-    <p className="m-0 text-[15px]/6 text-ink-muted">
+    <p className="m-0 text-body-lg text-ink-muted">
       This chapter builds on{' '}
       {ids.map((id, i) => (
         <Fragment key={id}>
@@ -59,7 +59,7 @@ function Check({ chapter, onDone }: { chapter: Chapter; onDone: (score: number) 
   return (
     <section id="check" className="flex scroll-mt-6 flex-col gap-4">
       <h2 className="m-0 mt-4 font-display text-display-sm font-medium">Check your understanding</h2>
-      <p className="m-0 text-[17px]/[28px]">
+      <p className="m-0 text-prose">
         {total} short questions.{' '}
         {chapter.questions.some((q) => q.kind === 'play')
           ? 'Some of them ask you to answer on the keyboard. '
@@ -98,9 +98,9 @@ function Reward({ outcome, text }: { outcome?: TheoryOutcome; text: string }) {
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-md border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100 px-5 py-4">
       <Icon name="check" size={18} className="text-brass" />
-      <span className="flex-1 text-[15px]/6">{text}</span>
+      <span className="flex-1 text-body-lg">{text}</span>
       {outcome && outcome.xpGained > 0 && (
-        <span className="font-mono text-[15px] text-brass">+{outcome.xpGained} XP</span>
+        <span className="tabular text-body-lg text-brass">+{outcome.xpGained} XP</span>
       )}
       {outcome?.achievements.map((a) => (
         <Badge key={a} tone="brass" icon="trophy">
@@ -129,10 +129,10 @@ function ReadingBar() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none fixed top-0 right-0 left-[232px] z-30 h-[2px] bg-transparent"
+      className="pointer-events-none fixed top-0 right-0 left-(--container-sidebar) z-sticky h-0.5 bg-transparent"
     >
       <div
-        className="h-full origin-left bg-brass transition-transform duration-150 ease-out"
+        className="h-full origin-left bg-brass transition-transform duration-control ease-out"
         style={{ transform: `scaleX(${fraction})` }}
       />
     </div>
@@ -165,7 +165,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   if (chapter === undefined) return <div ref={top} />
   if (chapter === null) {
     return (
-      <div className="mx-auto max-w-[720px] px-10 pt-10">
+      <div className="mx-auto max-w-reading px-10 pt-10">
         <p className="text-ink-muted">That chapter doesn’t exist.</p>
         <Link to="/theory">Back to Theory</Link>
       </div>
@@ -190,9 +190,9 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
   }
 
   return (
-    <div ref={top} className="mx-auto flex max-w-[1180px] gap-10 px-10 pt-2 pb-16">
+    <div ref={top} className="mx-auto flex max-w-page gap-10 px-10 pt-2 pb-16">
       <ReadingBar />
-      <article className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-5">
+      <article className="flex min-w-0 max-w-reading flex-1 flex-col gap-5">
         <nav
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-1.5 text-body-sm text-ink-muted"
@@ -209,7 +209,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               params={{ part: chapter.part ?? 'I' }}
               className="text-ink-muted hover:text-ink"
             >
-              Deep Theory · {part?.title}
+              Deep Theory: {part?.title}
             </Link>
           )}
           <Icon name="chevronRight" size={12} />
@@ -217,12 +217,12 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
         </nav>
 
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-[12px] text-ink-muted">
+          <span className="tabular text-caption text-ink-muted">
             {chapter.minutes} min read
             {chapter.questions.length ? ` · ${chapter.questions.length} questions` : ''}
             {progress ? ` · ${progress.state === 'passed' ? 'passed' : 'read'}` : ''}
           </span>
-          <h1 className="m-0 font-display text-[40px]/[46px] font-medium tracking-[-0.01em]">
+          <h1 className="m-0 font-display text-display-page font-medium tracking-[-0.01em]">
             {chapter.title}
           </h1>
         </div>
@@ -242,7 +242,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
         <ChapterBody blocks={chapter.blocks} />
 
         {chapter.later.length > 0 && (
-          <p className="m-0 border-t border-line-soft pt-4 text-[14px]/[22px] text-ink-muted">
+          <p className="m-0 border-t border-line-soft pt-4 text-body text-ink-muted">
             This chapter mentions a few things that come later:{' '}
             {chapter.later.slice(0, 6).map((id, i) => (
               <Fragment key={id}>

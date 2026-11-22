@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { audio, type FilmSound } from '@/audio/engine'
 import { INSTRUMENTS } from '@/audio/instruments'
+import { useFocusTrap, useLayer } from '@/lib/layers'
 
 export interface ScreeningReel {
   reel: { title: string; scene: string; mood: string }
@@ -15,8 +16,8 @@ const sleep = (ms: number, cancelled: () => boolean) =>
   })
 
 /**
- * The Screening (docs/04 §5.3): every reel in turn, each opening on its title card, ending on the credits. Click or
- * press Escape to stop.
+ * The screening (docs/04 §5.3): every reel in turn, each opening on its title card, ending on the credits. Click or
+ * press Escape to stop; focus goes back to the button that started it.
  */
 export function Screening({
   reels,
@@ -33,6 +34,10 @@ export function Screening({
     { title: string; scene: string; mood: string; n: string } | 'credits' | undefined
   >()
   const stopped = useRef(false)
+  const box = useRef<HTMLDivElement>(null)
+  const stop = useRef<HTMLButtonElement>(null)
+  useLayer(onClose)
+  useFocusTrap(box, stop)
 
   useEffect(() => {
     stopped.current = false
@@ -54,35 +59,35 @@ export function Screening({
       }
       if (!cancelled()) setCard('credits')
     })()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
     return () => {
       stopped.current = true
       audio.stopSounds()
-      window.removeEventListener('keydown', onKey)
     }
-  }, [reels, onClose])
+  }, [reels])
 
   const used = [...new Set(reels.flatMap((r) => r.sounds.map((s) => s.instrument)))].map(
     (id) => INSTRUMENTS.find((i) => i.id === id)?.label ?? id,
   )
   return (
     <div
+      ref={box}
       role="dialog"
-      aria-label="The Screening"
-      className="fixed inset-0 z-40 grid place-items-center bg-[#05060a] p-10 text-center"
+      aria-modal="true"
+      aria-label="The screening"
+      className="fixed inset-0 z-scene grid place-items-center bg-stage-0 p-10 text-center"
     >
       <button
+        ref={stop}
         type="button"
-        aria-label="Stop the Screening"
+        aria-label="Stop the screening"
         className="absolute inset-0 cursor-pointer"
         onClick={onClose}
       />
       {card === 'credits' ? (
-        <div key="credits" className="kl-rise pointer-events-none relative flex max-w-[640px] flex-col gap-5">
-          <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">The end</span>
-          <span className="font-display text-[52px]/[58px] font-medium text-ink italic">{title}</span>
-          <p className="m-0 text-[17px]/[28px] text-ink-muted">
+        <div key="credits" className="kl-rise pointer-events-none relative flex max-w-reading flex-col gap-5">
+          <span className="text-body-lg font-medium text-brass">The end</span>
+          <span className="font-display text-display-lg font-medium text-ink italic">{title}</span>
+          <p className="m-0 text-prose text-ink-muted">
             Music performed by {name || 'you'}
             <br />
             Instruments: {used.join(', ')}
@@ -93,11 +98,11 @@ export function Screening({
       ) : card ? (
         <div
           key={card.title}
-          className="kl-rise pointer-events-none relative flex max-w-[680px] flex-col gap-4"
+          className="kl-rise pointer-events-none relative flex max-w-reading flex-col gap-4"
         >
-          <span className="text-label font-semibold tracking-[0.3em] text-brass uppercase">{card.n}</span>
-          <span className="font-display text-[56px]/[62px] font-medium text-ink italic">{card.title}</span>
-          <p className="m-0 text-[18px]/[28px] text-ink-muted">{card.scene}</p>
+          <span className="text-body-lg font-medium text-brass">{card.n}</span>
+          <span className="font-display text-display-lg font-medium text-ink italic">{card.title}</span>
+          <p className="m-0 text-lede text-ink-muted text-pretty">{card.scene}</p>
           <span className="text-body-sm text-ink-faint">{card.mood}</span>
         </div>
       ) : null}

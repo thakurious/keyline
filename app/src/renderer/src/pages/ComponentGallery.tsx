@@ -64,7 +64,7 @@ const LANE: LaneNote[] = [
 export function ComponentGallery() {
   const [cinema, setCinema] = useState(false)
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-16">
+    <div className="mx-auto flex max-w-page flex-col gap-8 px-10 pt-2 pb-16">
       <PageHeader
         title="Components"
         intro="Every Keyline component, rendered with the real code. Compare these against the design system artifact."
@@ -74,7 +74,7 @@ export function ComponentGallery() {
         <div className="flex flex-col gap-3">
           {[56, 40, 32, 26, 22, 18].map((px) => (
             <div key={px} className="flex items-baseline gap-4">
-              <span className="w-12 font-mono text-[12px] text-ink-faint">{px}px</span>
+              <span className="w-12 font-mono text-caption text-ink-faint">{px}px</span>
               <span className="font-display font-medium text-ink" style={{ fontSize: px, lineHeight: 1.15 }}>
                 Measure your keyboard
               </span>
@@ -133,14 +133,14 @@ export function ComponentGallery() {
           {ICON_NAMES.map((n) => (
             <div key={n} className="flex w-16 flex-col items-center gap-1.5" title={n}>
               <Icon name={n} size={22} />
-              <span className="font-mono text-[10px] text-ink-faint">{n}</span>
+              <span className="font-mono text-note text-ink-faint">{n}</span>
             </div>
           ))}
         </div>
       </Section>
 
       <Section title="Inputs">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
+        <div className="grid grid-fit-md gap-6">
           <SegmentedControl
             label="Play mode"
             options={[
@@ -192,7 +192,7 @@ export function ComponentGallery() {
       </Section>
 
       <Section title="Progress and rewards">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+        <div className="grid grid-fit-sm gap-4">
           <StatTile
             label="Accuracy · 7 days"
             value="96.4"
@@ -212,7 +212,7 @@ export function ComponentGallery() {
             <ProgressRing value={30} max={30} valueText="30m" label="Done" size={96} stroke={6} />
           </div>
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+        <div className="grid grid-fit-lg gap-6">
           <Panel eyebrow="Rank">
             <LevelBar level={14} rank="Arranger" nextRank="Orchestrator" xp={2340} next={3000} />
           </Panel>
@@ -232,7 +232,7 @@ export function ComponentGallery() {
             <MasteryBadge key={t} tier={t} />
           ))}
         </div>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3">
+        <div className="grid grid-fit-lg gap-3">
           <AchievementCard
             tier="gold"
             unlocked
@@ -262,7 +262,7 @@ export function ComponentGallery() {
       </Section>
 
       <Section title="Course">
-        <div className="flex max-w-[640px] flex-col gap-3">
+        <div className="flex max-w-160 flex-col gap-3">
           <LessonNode
             number="C.9"
             kind="reading"
@@ -302,7 +302,7 @@ export function ComponentGallery() {
           />
           <LessonNode number="T2.1" title="Left-hand root, right-hand triad" state="hardware" requires={49} />
         </div>
-        <div className="max-w-[560px]">
+        <div className="max-w-dialog">
           <CueCard
             eyebrow="Unit 1 Cue · Boss challenge"
             title="The Long Road Home"
@@ -356,7 +356,7 @@ export function ComponentGallery() {
 
       <Section title="Theory">
         <div className="flex flex-wrap gap-10">
-          <div className="flex max-w-[680px] flex-1 flex-col gap-4">
+          <div className="flex max-w-170 flex-1 flex-col gap-4">
             <Callout kind="prereq">
               You will get more out of this chapter if you have already read Chords and Inversions.
             </Callout>

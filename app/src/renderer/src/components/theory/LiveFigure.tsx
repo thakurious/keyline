@@ -19,7 +19,7 @@ export function CircleOfFifths({ highlight }: { highlight?: string }) {
   return (
     <svg
       viewBox={`0 0 ${size} ${size}`}
-      className="mx-auto block w-full max-w-[340px]"
+      className="mx-auto block w-full max-w-85"
       role="img"
       aria-label="The circle of fifths"
     >
@@ -40,7 +40,7 @@ export function CircleOfFifths({ highlight }: { highlight?: string }) {
               y={outer.y}
               textAnchor="middle"
               dominantBaseline="central"
-              className={cn('font-display text-[19px]', on ? 'fill-brass' : 'fill-ink')}
+              className={cn('font-display text-heading-lg', on ? 'fill-brass' : 'fill-ink')}
             >
               {keyName(parseKey(k.major)).replace(' major', '')}
             </text>
@@ -49,7 +49,7 @@ export function CircleOfFifths({ highlight }: { highlight?: string }) {
               y={inner.y}
               textAnchor="middle"
               dominantBaseline="central"
-              className="fill-ink-muted font-display text-[14px]"
+              className="fill-ink-muted font-display text-body"
             >
               {keyName(parseKey(k.minor)).replace(' minor', 'm')}
             </text>
@@ -59,7 +59,7 @@ export function CircleOfFifths({ highlight }: { highlight?: string }) {
                 y={sigAt.y}
                 textAnchor="middle"
                 dominantBaseline="central"
-                className="fill-ink-faint font-mono text-[9px]"
+                className="fill-ink-faint font-sans text-note tabular-nums"
               >
                 {sig}
               </text>
@@ -147,7 +147,7 @@ export function LiveFigure({
       <figure className="m-0 flex flex-col gap-3 rounded-md border border-line bg-stage-100 p-5">
         <CircleOfFifths />
         {caption && (
-          <figcaption className="font-display text-[15px]/[22px] text-ink-muted italic">
+          <figcaption className="text-body-sm text-ink-muted">
             <Prose text={caption} />
           </figcaption>
         )}
@@ -198,7 +198,7 @@ export function LiveFigure({
     <figure className="m-0 overflow-hidden rounded-md border border-line bg-stage-100">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div>
-          <div className="font-display text-display-sm font-medium text-ink">{title ?? view.title}</div>
+          <div className="text-heading-lg font-semibold text-ink">{title ?? view.title}</div>
           {view.subtitle && <div className="text-body-sm text-ink-muted">{view.subtitle}</div>}
         </div>
         <div className="flex items-center gap-2">
@@ -228,10 +228,11 @@ export function LiveFigure({
                 setIndex(i)
                 hear(s)
               }}
-              className="flex flex-col items-start rounded-[6px] border border-line bg-stage-200 px-2.5 py-1 text-left aria-pressed:border-brass"
+              // The chord being shown is the neutral selected state (decisions.md 11); symbols are Hanken (decisions.md 12).
+              className="flex flex-col items-start rounded-sm border border-line bg-stage-200 px-2.5 py-1 text-left transition-colors duration-control hover:bg-stage-300 aria-pressed:border-selected-line aria-pressed:bg-selected"
             >
-              <span className="font-mono text-[13px] font-semibold text-brass">{s.label}</span>
-              {s.sub && <span className="font-display text-[14px] text-ink">{s.sub}</span>}
+              <span className="text-body-sm font-semibold text-ink tabular-nums">{s.label}</span>
+              {s.sub && <span className="text-body-sm text-ink-muted">{s.sub}</span>}
             </button>
           ))}
         </div>
@@ -245,7 +246,7 @@ export function LiveFigure({
         onKey={connected ? undefined : pressVirtual}
       />
       {caption && (
-        <figcaption className="border-t border-line-soft px-4 pt-2.5 pb-3 font-display text-[15px]/[22px] text-ink-muted italic">
+        <figcaption className="border-t border-line-soft px-4 pt-2.5 pb-3 text-body-sm text-ink-muted">
           <Prose text={caption} />
         </figcaption>
       )}

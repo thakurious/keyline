@@ -4,7 +4,7 @@ import { parseNote } from '@/engine/theory/note'
 import { figureView } from './figures'
 import { GLOSSARY } from './glossary'
 import { CRASH, chapterHead, DEEP, loadChapter, missionsUnlockedBy } from './index'
-import { parseChapter } from './parse'
+import { parseChapter, sentenceCase, smartQuotes } from './parse'
 import { lookupTerm } from './terms'
 import type { Block, Chapter } from './types'
 
@@ -209,5 +209,47 @@ describe('glossary and terms', () => {
     expect(text).not.toMatch(/\[\[[A-Za-z0-9]|\[!\w+\]/)
     for (const m of text.matchAll(/\(ch:([^)]+)\)/g))
       expect(ids.has(m[1] ?? ''), `link to ${m[1]}`).toBe(true)
+  })
+})
+
+describe('typesetting', () => {
+  it('puts titles in sentence case and keeps proper nouns, numerals and abbreviations', () => {
+    expect(sentenceCase('The Circle of Fifths')).toBe('The circle of fifths')
+    expect(sentenceCase('Minor-Major Seventh')).toBe('Minor-major seventh')
+    expect(sentenceCase('Octatonic (Diminished) Scale')).toBe('Octatonic (diminished) scale')
+    expect(sentenceCase('Double Harmonic (Byzantine)')).toBe('Double harmonic (Byzantine)')
+    expect(sentenceCase('The ♭VII Chord')).toBe('The ♭VII chord')
+    expect(sentenceCase('The ii Chord (minor keys)')).toBe('The ii chord (minor keys)')
+    expect(sentenceCase('Analysis — The 12-Bar Blues')).toBe('Analysis: the 12-bar blues')
+    expect(sentenceCase("Analysis — Pachelbel's Canon")).toBe('Analysis: Pachelbel’s Canon')
+    expect(sentenceCase('Reading MIDI Notes')).toBe('Reading MIDI notes')
+  })
+
+  it('is safe to run again on a title that is already right', () => {
+    for (const t of [
+      'Diatonic chords and Roman numerals',
+      'Rhythm in the piano roll',
+      'Keys and the circle of fifths',
+    ])
+      expect(sentenceCase(t)).toBe(t)
+  })
+
+  it('curls quotes outside code spans', () => {
+    expect(smartQuotes('Don\'t call it "C4"')).toBe('Don’t call it “C4”')
+    expect(smartQuotes("Your DAW calls middle C 'C3'.")).toBe('Your DAW calls middle C ‘C3’.')
+    expect(smartQuotes('Play `Cmaj7\'` as **"one"** [x](ch:a\'b)')).toBe(
+      "Play `Cmaj7'` as **“one”** [x](ch:a'b)",
+    )
+  })
+
+  it('ships no straight quotes or title-case chapter titles', () => {
+    for (const c of CRASH) {
+      expect(c.title).toBe(sentenceCase(c.title))
+      expect(c.title).not.toMatch(/['"]/)
+    }
+    for (const p of DEEP) {
+      expect(p.title).toBe(sentenceCase(p.title))
+      for (const c of p.chapters) expect(c.title).toBe(sentenceCase(c.title))
+    }
   })
 })

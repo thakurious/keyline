@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState } from 'react'
 import { StageFx } from '@/components/game/StageFx'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { type LaneNote, NoteLane } from '@/components/music/NoteLane'
+import { Button } from '@/components/ui/Button'
 import { rootStyle, type Skin } from '@/engine/skins'
 import { useMotion } from '@/lib/motion'
 import { useSettings } from '@/stores/settings'
@@ -18,8 +19,12 @@ export function previewStyle(
 const LOW = 55
 const HIGH = 76
 const PERIOD = 8
+/** The frame the preview rests on: the chord sounding, so a still preview still shows the look at work. */
+const REST = 1.6
+/** The phrase plays at two beats a second, so it lasts about four seconds, then rests. */
+const BEATS_PER_SECOND = 2
 
-/** A short phrase over a chord, falling onto the line and looping. */
+/** A short phrase over a chord, falling onto the line. */
 const PHRASE: LaneNote[] = [
   { midi: 60, start: 1, dur: 2, role: 'root', label: 'R' },
   { midi: 64, start: 1, dur: 2, role: 'third', label: '3' },
@@ -39,19 +44,41 @@ function framed(at: number): { notes: LaneNote[]; keys: Record<number, KeyState>
   return { notes, keys }
 }
 
-/** The whole look at work: the stage, the lane with falling notes, the keys and the hit effect, in a frame of its own. */
-export function SkinStagePreview({ skins }: { skins: Skin[] }) {
+/**
+ * The whole look at work: the stage, the lane with falling notes, the keys and the hit effect, in a frame of its own.
+ * The phrase plays once when the page opens and again whenever `replay` changes (a try-on) or the player asks for it,
+ * then rests on a still frame. Under Reduced and Minimal motion it only ever shows the still frame.
+ */
+export function SkinStagePreview({ skins, replay = 0 }: { skins: Skin[]; replay?: number }) {
   const colourBlindNotes = useSettings((s) => s.colourBlindNotes)
   const motion = useMotion()
-  const [at, setAt] = useState(0.4)
+  const [at, setAt] = useState(motion === 'full' ? 0.4 : REST)
+  const [again, setAgain] = useState(0)
+  // The clock runs on the frame callback and only touches state for about thirty frames a second, for four seconds.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay and again are the signals to play the phrase once more
   useEffect(() => {
     if (motion !== 'full') {
-      setAt(1.6)
+      setAt(REST)
       return
     }
-    const id = window.setInterval(() => setAt((a) => (a + 0.06) % PERIOD), 40)
-    return () => window.clearInterval(id)
-  }, [motion])
+    const start = performance.now()
+    let frame = 0
+    let last = -1
+    const tick = (now: number) => {
+      const beat = 0.4 + ((now - start) / 1000) * BEATS_PER_SECOND
+      if (beat >= PERIOD) {
+        setAt(REST)
+        return
+      }
+      if (now - last >= 33) {
+        last = now
+        setAt(beat)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [motion, replay, again])
   const { style, fx } = previewStyle(skins, colourBlindNotes)
   const stage = skins.find((s) => s.slot === 'stage')?.effect
   const { notes, keys } = framed(at)
@@ -73,6 +100,15 @@ export function SkinStagePreview({ skins }: { skins: Skin[] }) {
         className="mx-4 mt-3"
       />
       <Keyboard low={LOW} high={HIGH} keys={keys} labels="c" names height={96} className="px-4" />
+      {motion === 'full' && (
+        <Button
+          size="sm"
+          icon="restart"
+          label="Play the preview again"
+          className="absolute top-3 right-3 z-raised"
+          onClick={() => setAgain((n) => n + 1)}
+        />
+      )}
     </div>
   )
 }
@@ -117,16 +153,15 @@ export function SkinThumb({ skin }: { skin: Skin }) {
       return (
         <div
           style={{ ...style, background: 'var(--stage-bg)' }}
-          className="grid h-[76px] place-items-end rounded-sm border border-line p-2 text-[11px] text-ink-muted"
-        >
-          {skin.effect ? `${skin.effect}` : 'quiet'}
-        </div>
+          aria-hidden
+          className="grid h-19 place-items-end rounded-sm border border-line p-2"
+        />
       )
     case 'accent':
       return (
         <div
           style={style}
-          className="flex h-[76px] items-center gap-3 rounded-sm border border-line bg-stage-100 px-3"
+          className="flex h-19 items-center gap-3 rounded-sm border border-line bg-stage-100 px-3"
         >
           <span className="size-6 rounded-full bg-brass shadow-glow-brass" />
           <span className="rounded-sm bg-brass px-3 py-1.5 text-body-sm font-semibold text-on-brass">
@@ -138,29 +173,22 @@ export function SkinThumb({ skin }: { skin: Skin }) {
       return <FxDemo style={style} fx={fx} />
     case 'title':
       return (
-        <div className="grid h-[76px] place-items-center rounded-sm border border-line bg-stage-100 text-center">
-          <span className="font-display text-[20px] text-ink italic">{skin.title}</span>
+        <div className="grid h-19 place-items-center rounded-sm border border-line bg-stage-100 text-center">
+          <span className="text-heading-lg font-semibold text-ink">{skin.title}</span>
         </div>
       )
   }
 }
 
-/** A note that is hit again and again, to show what the effect does. */
+/** A note hit once when it appears, to show what the effect does; it does not repeat. */
 function FxDemo({ style, fx }: { style: CSSProperties; fx?: string }) {
-  const [n, setN] = useState(0)
-  const motion = useMotion()
-  useEffect(() => {
-    if (motion !== 'full') return
-    const id = window.setInterval(() => setN((v) => v + 1), 1400)
-    return () => window.clearInterval(id)
-  }, [motion])
   return (
     <div
       style={style}
       data-fx={fx}
-      className="grid h-[76px] place-items-center rounded-sm border border-line bg-stage-0"
+      className="grid h-19 place-items-center rounded-sm border border-line bg-stage-0"
     >
-      <div key={n} className="kl-hit h-9 w-16 rounded-xs bg-success" />
+      <div className="kl-hit h-9 w-16 rounded-xs bg-success" />
     </div>
   )
 }

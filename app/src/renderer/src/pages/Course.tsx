@@ -16,7 +16,7 @@ import { examSession } from '@/content/session'
 import { chapterHead } from '@/content/theory'
 import type { Act } from '@/content/types'
 import { conceptById } from '@/engine/concepts'
-import { firstStepsSession, questSession, questStatus } from '@/engine/quests'
+import { firstStepsSession, keysToPlay, questSession, questStatus } from '@/engine/quests'
 import { ALL_KEYS, type KeyId, keyName, parseKey, ringOf } from '@/engine/theory/key'
 import type { Tier } from '@/engine/unlock'
 import { cn } from '@/lib/cn'
@@ -99,11 +99,11 @@ export function Course() {
         )}
       >
         <span className="flex items-baseline justify-between gap-2">
-          <span className="text-[14px] font-semibold">
-            <span className="mr-2 font-mono text-ink-faint">{a.path ?? (a.id === 0 ? 'P' : a.id)}</span>
+          <span className="text-body font-semibold">
+            <span className="mr-2 tabular text-ink-faint">{a.path ?? (a.id === 0 ? 'P' : a.id)}</span>
             {a.title}
           </span>
-          <span className="font-mono text-[12px] text-ink-muted">
+          <span className="tabular text-caption text-ink-muted">
             {complete}/{st.length}
           </span>
         </span>
@@ -118,6 +118,12 @@ export function Course() {
       </button>
     )
   }
+
+  // The one quest whose play button is brass: the first that is open and not finished (decisions.md 6).
+  const firstOpenQuest = line?.quests.find((q) => {
+    const st = questStatus(q, view)
+    return !st.locked && st.next !== null && keysToPlay(st).length > 0
+  })?.id
 
   const playQuest = (id: string, firstSteps = false) => {
     const quest = QUEST_LINES.flatMap((l) => l.quests).find((q) => q.id === id)
@@ -142,8 +148,8 @@ export function Course() {
         )}
       >
         <span className="flex items-baseline justify-between gap-2">
-          <span className="text-[14px] font-semibold">{l.title}</span>
-          <span className="font-mono text-[12px] text-ink-muted">
+          <span className="text-body font-semibold">{l.title}</span>
+          <span className="tabular text-caption text-ink-muted">
             {started}/{l.quests.length}
           </span>
         </span>
@@ -172,13 +178,14 @@ export function Course() {
   const total = actStatus.length
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-7 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-7 px-10 pt-2 pb-12">
       <PageHeader
         title="Course"
         intro="Foundations come first. Each Act ends in a Cue, a short scene you score in passes, and passing it opens the next Act and a new ring of keys. Nothing waits for you without saying what it needs."
         aside={
           <SegmentedControl
             label="Course view"
+            labelHidden
             options={[
               { value: 'missions', label: 'Missions' },
               { value: 'keys', label: 'Key map' },
@@ -191,21 +198,19 @@ export function Course() {
 
       {tab === 'missions' ? (
         <div className="flex flex-wrap items-start gap-7">
-          <nav aria-label="Acts" className="flex max-w-[320px] flex-[1_1_260px] flex-col gap-1.5">
+          <nav aria-label="Acts" className="flex max-w-80 grow basis-65 flex-col gap-1.5">
             {ACTS.map(actButton)}
-            <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">Style paths</span>
+            <span className="mt-4 mb-0.5 text-body-sm font-semibold text-ink-muted">Style paths</span>
             <p className="m-0 mb-1 text-body-sm text-ink-muted">
               Four genres, five missions and a Cue each. They open after Cue IV; take them in any order.
             </p>
             {STYLE_PATHS.map(actButton)}
-            <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">
-              Hardware branches
-            </span>
+            <span className="mt-4 mb-0.5 text-body-sm font-semibold text-ink-muted">Hardware branches</span>
             <p className="m-0 mb-1 text-body-sm text-ink-muted">
               For a bigger keyboard. Everything else works on 25 keys, so these are never in the way.
             </p>
             {HARDWARE_BRANCHES.map(actButton)}
-            <span className="mt-4 mb-0.5 text-label font-semibold text-ink-muted uppercase">Side quests</span>
+            <span className="mt-4 mb-0.5 text-body-sm font-semibold text-ink-muted">Side quests</span>
             <p className="m-0 mb-1 text-body-sm text-ink-muted">
               Optional, and they never hold anything up. Bronze, silver and gold in every key.
             </p>
@@ -213,16 +218,17 @@ export function Course() {
           </nav>
 
           {line ? (
-            <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
+            <section className="flex min-w-0 grow-999 basis-130 flex-col gap-5">
               <div className="flex flex-col gap-3 rounded-lg border border-line bg-[radial-gradient(120%_160%_at_100%_0%,color-mix(in_oklab,var(--color-brass)_8%,var(--color-stage-100))_0%,var(--color-stage-100)_60%)] p-7">
-                <span className="text-label font-semibold text-ink-muted uppercase">Side quests</span>
-                <h2 className="m-0 font-display text-[34px]/10 font-medium">{line.title}</h2>
-                <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{line.framing}</p>
+                <span className="text-body-sm font-semibold text-ink-muted">Side quests</span>
+                <h2 className="m-0 font-display text-display-md font-medium">{line.title}</h2>
+                <p className="m-0 max-w-[66ch] text-prose">{line.framing}</p>
               </div>
               <div className="flex flex-col gap-3">
                 {line.quests.map((q) => (
                   <QuestCard
                     key={q.id}
+                    primary={q.id === firstOpenQuest}
                     status={questStatus(q, view)}
                     onPlay={() => playQuest(q.id)}
                     onFirstSteps={() => playQuest(q.id, true)}
@@ -231,13 +237,13 @@ export function Course() {
               </div>
             </section>
           ) : (
-            <section className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
+            <section className="flex min-w-0 grow-999 basis-130 flex-col gap-5">
               <div className="flex flex-col gap-3 rounded-lg border border-line bg-[radial-gradient(120%_160%_at_100%_0%,color-mix(in_oklab,var(--color-sky)_8%,var(--color-stage-100))_0%,var(--color-stage-100)_60%)] p-7">
-                <span className="text-label font-semibold text-ink-muted uppercase">{actLabel(act)}</span>
-                <h2 className="m-0 font-display text-[34px]/10 font-medium">{act?.title}</h2>
-                <p className="m-0 max-w-[66ch] text-[16px]/[26px]">{act?.framing}</p>
+                <span className="text-body-sm font-semibold text-ink-muted">{actLabel(act)}</span>
+                <h2 className="m-0 font-display text-display-md font-medium">{act?.title}</h2>
+                <p className="m-0 max-w-[66ch] text-prose">{act?.framing}</p>
                 <span className="flex flex-wrap items-center gap-4">
-                  <span className="font-mono text-[13px] text-ink-muted">
+                  <span className="tabular text-body-sm text-ink-muted">
                     {done} of {total} complete
                   </span>
                   {examOpen && (
@@ -302,11 +308,11 @@ export function Course() {
           <div className="flex flex-col gap-3">
             <KeyMap regions={regions} selected={selectedKey} onSelect={setSelectedKey} />
             <p className="m-0 text-center text-body-sm text-ink-muted">
-              <strong className="text-ink">{claimed} of 24</strong> keys claimed. Silver on a key's scale,
+              <strong className="text-ink">{claimed} of 24</strong> keys claimed. Silver on a key’s scale,
               chords and loop claims it; Gold fortifies it; Platinum plants a flag.
             </p>
           </div>
-          <section className="flex min-w-[300px] flex-1 flex-col gap-4 rounded-lg border border-line bg-stage-100 p-6">
+          <section className="flex min-w-75 flex-1 flex-col gap-4 rounded-lg border border-line bg-stage-100 p-6">
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="m-0 font-display text-display-md font-medium">
                 {keyName(parseKey(selectedKey))}

@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
-import { FullScreen } from '@/components/canvas/FullScreen'
+import { CANVAS_HINT, FullScreen } from '@/components/canvas/FullScreen'
 import { ChapterCard } from '@/components/theory/ChapterCard'
 import { TheoryMap } from '@/components/theory/TheoryMap'
 import { Button } from '@/components/ui/Button'
@@ -75,7 +75,7 @@ export function TheoryGraph() {
   const read = NODES.filter((n) => stateOf(n.id) !== 'unread').length
 
   const search = (id: string) => (
-    <div className="relative w-[280px]">
+    <div className="relative w-70">
       <label htmlFor={id} className="sr-only">
         Find a chapter
       </label>
@@ -84,10 +84,10 @@ export function TheoryGraph() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Find a chapter"
-        className="h-10 w-full rounded-sm border border-line-control bg-stage-200 px-3 text-[15px] font-medium text-ink placeholder:text-ink-faint"
+        className="h-10 w-full rounded-sm border border-line-control bg-stage-200 px-3 text-body-lg font-medium text-ink placeholder:text-ink-faint"
       />
       {matches.length > 0 && (
-        <ul className="absolute top-11 z-20 m-0 flex w-full list-none flex-col rounded-sm border border-line-control bg-stage-200 p-1 shadow-lg">
+        <ul className="absolute top-11 z-popover m-0 flex w-full list-none flex-col rounded-sm border border-line-control bg-stage-200 p-1 shadow-raised">
           {matches.map((m) => (
             <li key={m.id}>
               <button
@@ -95,7 +95,7 @@ export function TheoryGraph() {
                 onClick={() => pick(m.id)}
                 className="flex w-full items-baseline gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-stage-300"
               >
-                <span className="font-mono text-body-sm text-ink-faint">{m.label}</span>
+                <span className="tabular text-body-sm text-ink-faint">{m.label}</span>
                 <span className="text-body-sm">{m.title}</span>
               </button>
             </li>
@@ -140,18 +140,18 @@ export function TheoryGraph() {
   )
 
   return (
-    <div className="mx-auto flex max-w-[1360px] flex-col gap-5 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-wide flex-col gap-5 px-10 pt-2 pb-12">
       <PageHeader
         eyebrow="Deep Theory"
         title="Map of ideas"
-        intro={`${NODES.length} chapters and how they lead into each other. Each dot is a chapter and each line says "read this first". Click one to see what it is, where you hear it in real music, and what it builds on and leads to. You have read ${read}.`}
+        intro={`${NODES.length} chapters and how they lead into each other. Each dot is a chapter and each line says “read this first”. Click one to see what it is, where you hear it in real music, and what it builds on and leads to. You have read ${read}.`}
         aside={
           <div className="flex gap-2">
             <Button variant="primary" icon="map" onClick={() => setFull(true)}>
               Open the full canvas
             </Button>
             <Button variant="ghost" icon="chevronLeft" onClick={() => void navigate({ to: '/theory' })}>
-              All of Theory
+              All of theory
             </Button>
           </div>
         }
@@ -183,7 +183,7 @@ export function TheoryGraph() {
 
       {partChips}
 
-      <div className={cn('grid gap-5', node ? 'grid-cols-[minmax(0,1fr)_380px]' : 'grid-cols-1')}>
+      <div className={cn('grid gap-5', node ? 'grid-cols-[minmax(0,1fr)_23.75rem]' : 'grid-cols-1')}>
         <TheoryMap
           place={place}
           visible={visible}
@@ -205,7 +205,7 @@ export function TheoryGraph() {
       </div>
       <p className="m-0 text-body-sm text-ink-muted">
         Solid dots are chapters you have read, outlines are not read yet, and bigger dots are chapters more
-        others connect to. Drag to move, scroll to zoom.
+        others connect to. {CANVAS_HINT}
       </p>
       {full && (
         <FullScreen

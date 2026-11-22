@@ -15,10 +15,10 @@ import { useSettings } from '@/stores/settings'
 
 type Step = 'low' | 'high' | 'confirm'
 
-const MIDDLE_C_OPTIONS: { value: `${MiddleC}`; label: string }[] = [
-  { value: '3', label: 'C3 · Ableton, Logic, Cubase' },
-  { value: '4', label: 'C4 · Scientific' },
-  { value: '5', label: 'C5 · FL Studio' },
+const MIDDLE_C_OPTIONS: { value: `${MiddleC}`; label: string; detail: string }[] = [
+  { value: '3', label: 'C3', detail: 'Ableton, Logic, Cubase' },
+  { value: '4', label: 'C4', detail: 'Scientific' },
+  { value: '5', label: 'C5', detail: 'FL Studio' },
 ]
 
 // Widen to white keys so the drawing starts and ends cleanly.
@@ -95,7 +95,7 @@ export function Calibrate() {
   return (
     <div className="flex h-full flex-col items-center gap-8 overflow-y-auto bg-stage-50 px-10 pt-6 pb-12">
       <div className="app-drag fixed inset-x-0 top-0 h-9" />
-      <header className="flex w-full max-w-[1120px] items-center justify-between gap-4 pt-4">
+      <header className="flex w-full max-w-page items-center justify-between gap-4 pt-4">
         <div className="flex items-center gap-2.5">
           <Mark />
           <Wordmark />
@@ -103,12 +103,12 @@ export function Calibrate() {
         <DeviceChip connected={device.connected} name={device.name} keys={measured ?? expected} />
       </header>
 
-      <section className="flex w-full max-w-[1120px] flex-col gap-6">
-        <div className="flex max-w-[720px] flex-col gap-3">
-          <h1 className="m-0 font-display text-[40px]/[46px] font-medium text-balance">
+      <section className="flex w-full max-w-page flex-col gap-6">
+        <div className="flex max-w-reading flex-col gap-3">
+          <h1 className="m-0 font-display text-display-page font-medium text-balance">
             Let’s get to know your keyboard
           </h1>
-          <p className="m-0 text-[17px]/7 text-ink-muted">
+          <p className="m-0 text-prose text-ink-muted">
             Press the lowest key on your keyboard, then the highest. This tells Keyline how many keys you
             have, so every lesson fits under your hands and nothing asks you to reach for a key that isn’t
             there. If you have pressed the octave buttons, set them back to the middle before you start.
@@ -121,7 +121,7 @@ export function Calibrate() {
               <Badge tone={step === 'confirm' ? 'success' : 'sky'}>
                 {step === 'low' ? 'Step 1 of 2' : step === 'high' ? 'Step 2 of 2' : 'Measured'}
               </Badge>
-              <span className="text-[16px] font-semibold">
+              <span className="text-heading font-semibold">
                 {!device.connected
                   ? 'Plug in your keyboard to begin.'
                   : step === 'low'
@@ -171,19 +171,14 @@ export function Calibrate() {
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-6 border-t border-line pt-5">
-          <div className="flex max-w-[560px] flex-col gap-2">
-            <span className="text-label font-semibold text-ink-muted uppercase">
-              How should we name middle C?
-            </span>
+          <div className="flex max-w-dialog flex-col gap-2">
             <SegmentedControl
-              label="Middle C naming"
+              label="How should we name middle C?"
               options={MIDDLE_C_OPTIONS}
               value={`${middleC}`}
               onChange={(v) => update({ middleC: Number(v) as MiddleC })}
+              hint="Pick whatever your DAW uses, so the note names here match the ones in your piano roll."
             />
-            <span className="text-body-sm text-ink-muted">
-              Pick whatever your DAW uses, so the note names here match the ones in your piano roll.
-            </span>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" onClick={() => router.history.back()}>

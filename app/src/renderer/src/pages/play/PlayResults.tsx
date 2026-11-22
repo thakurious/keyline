@@ -172,10 +172,7 @@ export function PlayResults() {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a click is a shortcut; Escape does the same from the keyboard
     // biome-ignore lint/a11y/useKeyWithClickEvents: Escape (a window key handler above) skips the reveal
-    <div
-      onClick={() => useSkip.getState().set(true)}
-      className="h-full overflow-y-auto bg-[radial-gradient(90%_60%_at_50%_0%,color-mix(in_oklab,var(--color-brass)_10%,var(--color-stage-50))_0%,var(--color-stage-50)_70%)]"
-    >
+    <div onClick={() => useSkip.getState().set(true)} className="h-full overflow-y-auto">
       <div className="app-drag fixed inset-x-0 top-0 h-9" />
       <AnimatePresence>
         {cueCleared && cinema && motionLevel !== 'minimal' && (
@@ -193,17 +190,17 @@ export function PlayResults() {
         tiers={outcome?.tierUps.length ?? 0}
         achievements={outcome?.achievements.length ?? 0}
       />
-      <div className="mx-auto flex max-w-[1080px] flex-col gap-7 px-10 py-12">
+      <div className="mx-auto flex max-w-page flex-col gap-7 px-10 py-12">
         <header className="flex flex-col items-center gap-3.5 text-center">
-          <span className="text-label font-semibold text-brass uppercase">{config.title} · complete</span>
+          <span className="text-body-sm font-semibold text-brass">{config.title}: complete</span>
           <StarsReveal stars={stars} size={40} start={starStart} step={STAR_STEP} />
-          <h1 className="m-0 font-display text-[48px]/[54px] font-medium">{HEADLINE[stars]}</h1>
+          <h1 className="m-0 font-display text-display-lg font-medium">{HEADLINE[stars]}</h1>
         </header>
 
         <section className="flex flex-col gap-3.5 rounded-lg border border-line bg-stage-100 px-8 py-7">
-          <span className="text-label font-semibold text-ink-muted uppercase">How it went</span>
+          <span className="text-body-sm font-semibold text-ink-muted">How it went</span>
           {feedback.map((p) => (
-            <p key={p} className="m-0 max-w-[70ch] text-[17px]/7">
+            <p key={p} className="m-0 max-w-[70ch] text-prose">
               {p}
             </p>
           ))}
@@ -212,8 +209,8 @@ export function PlayResults() {
         {outcome && (
           <section className="flex flex-col gap-4 rounded-lg border border-[color-mix(in_oklab,var(--color-brass)_35%,var(--color-line))] bg-stage-100 px-8 py-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <span className="text-label font-semibold text-brass uppercase">Earned</span>
-              <span className="font-mono text-[18px] text-brass">
+              <span className="text-body-sm font-semibold text-brass">Earned</span>
+              <span className="tabular text-heading-lg text-brass">
                 +<CountUp to={outcome.xpGained} delay={earnedAt} /> XP
               </span>
             </div>
@@ -233,7 +230,7 @@ export function PlayResults() {
                     delay={tiersAt + i * 0.3}
                     className="flex flex-wrap items-center gap-3"
                   >
-                    <span className="min-w-[220px] flex-1">{skillLabel(t.skill)}</span>
+                    <span className="min-w-55 flex-1">{skillLabel(t.skill)}</span>
                     <MasteryBadge tier={t.from ?? 'none'} />
                     <span className="text-ink-faint">→</span>
                     <span
@@ -263,19 +260,25 @@ export function PlayResults() {
           </section>
         )}
 
-        <section className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
+        <section className="grid grid-fit-sm gap-4">
           <StatTile
+            mono
             label="Accuracy"
             value={total ? String(Math.round((hits / total) * 100)) : '0'}
             unit="%"
           />
-          <StatTile label="Clean steps" value={cleanSteps} unit={`/ ${steps}`} />
+          <StatTile mono label="Clean steps" value={cleanSteps} unit={`/ ${steps}`} />
           {avgOffset !== undefined ? (
-            <StatTile label="Average timing" value={`${avgOffset > 0 ? '+' : ''}${avgOffset}`} unit="ms" />
+            <StatTile
+              mono
+              label="Average timing"
+              value={`${avgOffset > 0 ? '+' : ''}${avgOffset}`}
+              unit="ms"
+            />
           ) : (
-            <StatTile label="Exercises" value={list.length} unit={`/ ${exercises.length}`} />
+            <StatTile mono label="Exercises" value={list.length} unit={`/ ${exercises.length}`} />
           )}
-          {minutes && <StatTile label="Time" value={minutes} unit="min" />}
+          {minutes && <StatTile mono label="Time" value={minutes} unit="min" />}
         </section>
 
         <section className="flex flex-col gap-2">
@@ -284,8 +287,8 @@ export function PlayResults() {
               key={p.exercise.id}
               className="flex flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-5 py-3"
             >
-              <span className="font-mono text-[12px] text-ink-faint">{i + 1}</span>
-              <span className="min-w-[200px] flex-1 font-semibold">{p.exercise.title}</span>
+              <span className="font-mono text-caption text-ink-faint">{i + 1}</span>
+              <span className="min-w-50 flex-1 font-semibold">{p.exercise.title}</span>
               <span className="font-mono text-data text-ink-muted">
                 {Math.round(p.score.accuracy * 100)}% · {p.score.wrongNotes} wrong
                 {p.attempts > 1 ? ` · ${p.attempts} tries` : ''}
@@ -358,7 +361,7 @@ function TakeExport({
 
   return (
     <section className="flex flex-wrap items-center gap-4 rounded-md border border-line bg-stage-100 px-6 py-4">
-      <div className="flex min-w-[260px] flex-1 flex-col gap-1">
+      <div className="flex min-w-65 flex-1 flex-col gap-1">
         <span className="font-semibold">Keep this take</span>
         <span className="text-body-sm text-ink-muted">
           {saved?.path
@@ -403,8 +406,8 @@ function ProvedMissions({
   const cue = exam?.cue ? `${exam.cue} (${exam.cueTitle ?? 'the Cue'})` : 'the Cue'
   return (
     <section className="flex flex-col gap-2 rounded-md border border-line bg-stage-100 px-6 py-5">
-      <span className="text-label font-semibold text-brass uppercase">What you proved</span>
-      <p className="m-0 max-w-[70ch] text-[16px]/[26px]">
+      <span className="text-body-sm font-semibold text-brass">What you proved</span>
+      <p className="m-0 max-w-[70ch] text-prose">
         {ids.length === 0
           ? `None of the checks reached the two-star standard this time, so ${scope} stays as it was. That is no bad thing: the missions are quick when your hands already know the way, and you can try any of them with Prove it whenever you like.`
           : ids.length === total

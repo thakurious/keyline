@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '@/audio/engine'
 import { Button } from '@/components/ui/Button'
+import { Chip, ChoiceCard } from '@/components/ui/choices'
 import { Dialog } from '@/components/ui/Dialog'
-import { SegmentedControl } from '@/components/ui/inputs'
+import { SegmentedControl, Select, TextField } from '@/components/ui/inputs'
 import { canCarryTune, ENSEMBLE_CHOICES, PRESETS } from '@/content/instruments/ensembles'
 import { PACKS } from '@/content/styles'
 import { composeFilm, filmTitle } from '@/engine/compose/compose'
 import { laneSounds } from '@/engine/film'
 import { pitchName, SCALE_LABEL } from '@/engine/music/theory'
-import { cn } from '@/lib/cn'
 
 export interface NewFilmChoice {
   title: string
@@ -23,33 +23,8 @@ export interface NewFilmChoice {
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000) + 1
 
-const Card = ({
-  on,
-  onPick,
-  title,
-  blurb,
-  name,
-}: {
-  on: boolean
-  onPick: () => void
-  title: string
-  blurb: string
-  name: string
-}) => (
-  <label
-    className={cn(
-      'flex cursor-pointer flex-col gap-1 rounded-md border p-3',
-      on ? 'border-brass/60 bg-brass/8' : 'border-line bg-stage-0 hover:bg-stage-200',
-    )}
-  >
-    <input type="radio" name={name} checked={on} onChange={onPick} className="sr-only" />
-    <strong className="font-semibold">{title}</strong>
-    <span className="text-body-sm text-ink-muted">{blurb}</span>
-  </label>
-)
-
-const Label = ({ children }: { children: React.ReactNode }) => (
-  <span className="text-label font-semibold text-ink-muted uppercase">{children}</span>
+const Legend = ({ children }: { children: React.ReactNode }) => (
+  <legend className="float-left mb-2 w-full p-0 text-body-sm font-semibold text-ink-muted">{children}</legend>
 )
 
 /**
@@ -127,8 +102,8 @@ export function NewFilmDialog({
 
   return (
     <Dialog
-      eyebrow="New film"
       title="Score a film"
+      size="wide"
       onClose={onClose}
       footer={
         <>
@@ -152,115 +127,90 @@ export function NewFilmDialog({
       }
     >
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-2">
-          <Label>Style</Label>
-        </legend>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
+        <Legend>Style</Legend>
+        <div className="clear-left grid grid-fill-sm gap-3">
           {Object.entries(PACKS).map(([id, p]) => (
-            <Card
+            <ChoiceCard
               key={id}
               name="genre"
-              on={genre === id}
-              onPick={() => setGenre(id)}
+              selected={genre === id}
+              onChange={() => setGenre(id)}
               title={p.label}
-              blurb={p.blurb}
+              description={p.blurb}
             />
           ))}
         </div>
       </fieldset>
 
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend className="mb-2">
-          <Label>Mood</Label>
-        </legend>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+        <Legend>Mood</Legend>
+        <div className="clear-left grid grid-fill-sm gap-3">
           {pack.moods.map((m) => (
-            <Card
+            <ChoiceCard
               key={m.id}
               name="mood"
-              on={mood === m.id}
-              onPick={() => setMoodChoice(m.id)}
+              selected={mood === m.id}
+              onChange={() => setMoodChoice(m.id)}
               title={m.label}
-              blurb={m.blurb}
+              description={m.blurb}
             />
           ))}
         </div>
       </fieldset>
 
       <div className="flex flex-wrap items-end gap-6">
-        <label className="flex flex-col gap-2">
-          <Label>Key</Label>
-          <select
-            value={tonic}
-            onChange={(e) => setTonic(Number(e.target.value))}
-            className="h-10 rounded-sm border border-line-control bg-stage-200 px-2 text-[15px] font-medium text-ink"
-          >
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((t) => (
-              <option key={t} value={t}>
-                {pitchName(t, t, scale)} {SCALE_LABEL[scale]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="flex flex-col gap-2">
-          <Label>Length</Label>
-          <SegmentedControl<'3' | '4' | '5'>
-            label="Length in reels"
-            options={[
-              { value: '3', label: '3 reels' },
-              { value: '4', label: '4 reels' },
-              { value: '5', label: '5 reels' },
-            ]}
-            value={reels}
-            onChange={setReels}
-          />
-        </div>
+        <Select
+          label="Key"
+          className="w-44"
+          value={String(tonic)}
+          onChange={(v) => setTonic(Number(v))}
+          options={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((t) => ({
+            value: String(t),
+            label: `${pitchName(t, t, scale)} ${SCALE_LABEL[scale]}`,
+          }))}
+        />
+        <SegmentedControl<'3' | '4' | '5'>
+          label="Length"
+          options={[
+            { value: '3', label: '3 reels' },
+            { value: '4', label: '4 reels' },
+            { value: '5', label: '5 reels' },
+          ]}
+          value={reels}
+          onChange={setReels}
+        />
         <span className="pb-2 text-body-sm text-ink-muted">{arc}</span>
       </div>
 
       <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
-        <legend className="mb-1">
-          <Label>Instruments</Label>
-        </legend>
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
+        <Legend>Instruments</Legend>
+        <div className="clear-left grid grid-fill-sm gap-2">
           {PRESETS.map((p) => (
-            <Card
+            <ChoiceCard
               key={p.id}
               name="preset"
-              on={preset === p.id}
-              onPick={() => pick(p.id)}
+              selected={preset === p.id}
+              onChange={() => pick(p.id)}
               title={p.label}
-              blurb={p.blurb}
+              description={p.blurb}
             />
           ))}
         </div>
         {preset === 'custom' && (
-          <div className="flex flex-col gap-3 rounded-md border border-line bg-stage-0 p-4">
+          <div className="flex flex-col gap-3 rounded-md border border-line bg-stage-0 p-card">
             {groups.map((g) => (
-              <div key={g} className="flex flex-col gap-1.5">
-                <span className="text-body-sm font-semibold text-ink-muted">{g}</span>
-                <div className="flex flex-wrap gap-2">
+              <fieldset key={g} className="m-0 min-w-0 border-0 p-0">
+                <legend className="float-left mb-1.5 w-full p-0 text-body-sm font-semibold text-ink-muted">
+                  {g}
+                </legend>
+                <div className="clear-left flex flex-wrap gap-2">
                   {ENSEMBLE_CHOICES.filter((c) => c.group === g).map((c) => (
-                    <label
-                      key={c.id}
-                      className={cn(
-                        'flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-body-sm',
-                        custom.includes(c.id)
-                          ? 'border-brass/60 bg-brass/8 text-ink'
-                          : 'border-line text-ink-muted',
-                      )}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={custom.includes(c.id)}
-                        onChange={() => toggle(c.id)}
-                        className="sr-only"
-                      />
+                    <Chip key={c.id} tick selected={custom.includes(c.id)} onChange={() => toggle(c.id)}>
                       {c.label}
-                    </label>
+                    </Chip>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             ))}
           </div>
         )}
@@ -280,18 +230,15 @@ export function NewFilmDialog({
       </fieldset>
 
       <div className="flex flex-wrap items-end gap-4">
-        <label className="flex flex-col gap-2">
-          <Label>Title</Label>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={filmTitle(seed)}
-            className="h-10 w-[300px] rounded-sm border border-line-control bg-stage-200 px-3 text-[15px] text-ink outline-none focus-visible:border-sky"
-          />
-        </label>
-        <Button size="sm" onClick={() => setSeed(newSeed())}>
-          Surprise me
-        </Button>
+        <TextField
+          label="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={filmTitle(seed)}
+          spellCheck={false}
+          inputClassName="w-72"
+        />
+        <Button onClick={() => setSeed(newSeed())}>Surprise me</Button>
       </div>
     </Dialog>
   )

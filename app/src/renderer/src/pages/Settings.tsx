@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { SegmentedControl, Select, Slider, Switch, TextField } from '@/components/ui/inputs'
 import { cn } from '@/lib/cn'
+import { scrollBehaviour } from '@/lib/motion'
 import { type MiddleC, noteName } from '@/lib/music'
 import { isLoopbackPort } from '@/midi/devices'
 import { resetOctaveShift, selectInput } from '@/midi/service'
@@ -38,7 +39,7 @@ function Section({
       className="flex scroll-mt-4 flex-col gap-5 rounded-md border border-line bg-stage-100 p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 text-[18px]/6 font-semibold">{title}</h2>
+        <h2 className="m-0 text-heading-lg font-semibold">{title}</h2>
         {aside}
       </div>
       {children}
@@ -84,26 +85,26 @@ export function Settings() {
   }[device.status]
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader title="Settings" />
       <div className="flex flex-wrap items-start gap-8">
-        <nav aria-label="Settings sections" className="sticky top-2 flex w-[200px] flex-col gap-0.5">
+        <nav aria-label="Settings sections" className="sticky top-2 flex w-50 flex-col gap-0.5">
           {SECTIONS.map(([id, label]) => (
             <a
               key={id}
               href={`#${id}`}
               onClick={(e) => {
                 e.preventDefault()
-                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+                document.getElementById(id)?.scrollIntoView({ behavior: scrollBehaviour() })
               }}
-              className="rounded-sm px-3 py-2 text-[14px] font-medium text-ink-muted no-underline hover:bg-stage-100 hover:text-ink"
+              className="rounded-sm px-3 py-2 text-body font-medium text-ink-muted no-underline hover:bg-stage-100 hover:text-ink"
             >
               {label}
             </a>
           ))}
         </nav>
 
-        <div className="flex min-w-0 max-w-[780px] flex-[999_1_520px] flex-col gap-5">
+        <div className="flex min-w-0 max-w-reading grow-999 basis-130 flex-col gap-5">
           <Section
             id="midi"
             title="Keyboard and MIDI"
@@ -117,7 +118,7 @@ export function Settings() {
             }
           >
             {statusText && <p className="m-0 text-body text-ink-muted">{statusText}</p>}
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+            <div className="grid grid-fit-sm gap-5">
               <Select
                 label="MIDI input"
                 options={
@@ -173,7 +174,7 @@ export function Settings() {
             )}
 
             <div className="flex flex-col gap-2">
-              <span className="text-label font-semibold text-ink-muted uppercase">Try it</span>
+              <span className="text-body-sm font-semibold text-ink-muted">Try it</span>
               <LiveKeyboard height={120} className="overflow-hidden rounded-sm" />
               <span className="text-body-sm text-ink-muted">
                 Play anything. The keys you press light up here, and you should hear them straight away.
@@ -181,23 +182,20 @@ export function Settings() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-label font-semibold text-ink-muted uppercase">Timing</span>
+              <span className="text-body-sm font-semibold text-ink-muted">Timing</span>
               <TimingCheck />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <span className="text-label font-semibold text-ink-muted uppercase">Middle C naming</span>
-              <SegmentedControl
-                label="Middle C naming"
-                options={[
-                  { value: '3', label: 'C3 · Ableton, Logic, Cubase' },
-                  { value: '4', label: 'C4 · Scientific' },
-                  { value: '5', label: 'C5 · FL Studio' },
-                ]}
-                value={`${s.middleC}`}
-                onChange={(v) => s.update({ middleC: Number(v) as MiddleC })}
-              />
-            </div>
+            <SegmentedControl
+              label="Middle C naming"
+              options={[
+                { value: '3', label: 'C3', detail: 'Ableton, Logic, Cubase' },
+                { value: '4', label: 'C4', detail: 'Scientific' },
+                { value: '5', label: 'C5', detail: 'FL Studio' },
+              ]}
+              value={`${s.middleC}`}
+              onChange={(v) => s.update({ middleC: Number(v) as MiddleC })}
+            />
           </Section>
 
           <Section
@@ -211,7 +209,7 @@ export function Settings() {
               ) : null
             }
           >
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-5">
+            <div className="grid grid-fit-sm items-end gap-5">
               <Select
                 label="Instrument"
                 options={INSTRUMENTS.filter((i) => isUnlocked(i.id, progress.snapshot)).map((i) => ({
@@ -236,9 +234,10 @@ export function Settings() {
               </p>
             )}
             {audioState.error && <p className="m-0 text-body text-danger">{audioState.error}</p>}
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] items-end gap-5">
+            <div className="grid grid-fit-sm items-end gap-5">
               <SegmentedControl<MotionSetting>
                 label="Motion"
+                hint="Reduced keeps the falling notes but drops glows and pulses. Minimal shows every change at once."
                 options={[
                   { value: 'full', label: 'Full' },
                   { value: 'reduced', label: 'Reduced' },
@@ -256,7 +255,7 @@ export function Settings() {
                 }}
               />
             </div>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
+            <div className="grid grid-fit-sm gap-5">
               <Slider
                 label="Instrument volume"
                 value={Math.round(s.volume * 100)}
@@ -289,7 +288,7 @@ export function Settings() {
               format={(v) => `${v} min`}
               ticks={['20', '30', '40', '50', '60']}
             />
-            <p className="m-0 text-[15px]/6">
+            <p className="m-0 text-body-lg">
               This is how much of each day goes on new lessons and chapters. We suggest 30 minutes. New ideas
               need time between sessions to settle, and more than an hour of new material in one day tends to
               slip away by the next morning. When you reach your limit, Practice and Review stay open for as
@@ -298,40 +297,27 @@ export function Settings() {
           </Section>
 
           <Section id="grading" title="Lessons and grading">
-            <div className="flex flex-col gap-2">
-              <span className="text-label font-semibold text-ink-muted uppercase">
-                Timing window in tempo mode
-              </span>
-              <SegmentedControl<TimingWindow>
-                label="Timing window"
-                options={[
-                  { value: 'relaxed', label: 'Relaxed · ±120 ms' },
-                  { value: 'standard', label: 'Standard · ±80 ms' },
-                  { value: 'tight', label: 'Tight · ±40 ms' },
-                ]}
-                value={s.timingWindow}
-                onChange={(timingWindow) => s.update({ timingWindow })}
-              />
-              <span className="text-body-sm text-ink-muted">
-                How early or late a note can be and still count as on time. Wrong notes are always wrong,
-                whatever you choose here.
-              </span>
-            </div>
-            <div className="flex flex-col gap-2">
-              <span className="text-label font-semibold text-ink-muted uppercase">
-                Note names on the keys
-              </span>
-              <SegmentedControl<KeyLabels>
-                label="Note names"
-                options={[
-                  { value: 'none', label: 'None' },
-                  { value: 'c', label: 'C only' },
-                  { value: 'all', label: 'All notes' },
-                ]}
-                value={s.keyLabels}
-                onChange={(keyLabels) => s.update({ keyLabels })}
-              />
-            </div>
+            <SegmentedControl<TimingWindow>
+              label="Timing window in tempo mode"
+              options={[
+                { value: 'relaxed', label: 'Relaxed', detail: '±120\u00a0ms' },
+                { value: 'standard', label: 'Standard', detail: '±80\u00a0ms' },
+                { value: 'tight', label: 'Tight', detail: '±40\u00a0ms' },
+              ]}
+              value={s.timingWindow}
+              onChange={(timingWindow) => s.update({ timingWindow })}
+              hint="How early or late a note can be and still count as on time. Wrong notes are always wrong, whatever you choose here."
+            />
+            <SegmentedControl<KeyLabels>
+              label="Note names on the keys"
+              options={[
+                { value: 'none', label: 'None' },
+                { value: 'c', label: 'C only' },
+                { value: 'all', label: 'All notes' },
+              ]}
+              value={s.keyLabels}
+              onChange={(keyLabels) => s.update({ keyLabels })}
+            />
             <div className="flex flex-col gap-3">
               <Switch
                 label="Left-hand mode: finger and name scales for the left hand"
@@ -363,7 +349,7 @@ export function Settings() {
             <div className="flex flex-wrap items-end gap-3">
               <TextField
                 label="Your name"
-                className="w-[260px]"
+                className="w-65"
                 value={s.playerName ?? ''}
                 placeholder="What should we call you?"
                 onChange={(e) => s.update({ playerName: e.target.value || undefined })}

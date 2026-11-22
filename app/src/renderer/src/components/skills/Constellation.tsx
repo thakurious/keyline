@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { CANVAS_HINT, CanvasControls } from '@/components/canvas/FullScreen'
+import { TIER_LABEL, TierSwatch } from '@/components/game/rewards'
 import {
   type BranchState,
   FAMILY_LABEL,
   FIRST_RING,
   layout,
-  NODE_BY_ID,
   NODES,
   type NodeState,
   RING,
@@ -58,6 +59,24 @@ function Ring({ state }: { state: NodeState }) {
         />
       ))}
     </>
+  )
+}
+
+/** What the rings mean: one segment per key, coloured by tier, and how to move round. Sits in a corner of the map. */
+function MapKey() {
+  return (
+    <div className="pointer-events-none absolute bottom-3 left-4 flex max-w-[calc(100%-6rem)] flex-col gap-1 rounded-sm bg-stage-0/80 px-2 py-1.5 text-caption text-ink-muted">
+      <ul className="m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1 p-0">
+        <li>Each segment is one key.</li>
+        {(['bronze', 'silver', 'gold', 'platinum'] as const).map((t) => (
+          <li key={t} className="flex items-center gap-1.5">
+            <TierSwatch tier={t} size="sm" />
+            {TIER_LABEL[t]}
+          </li>
+        ))}
+      </ul>
+      <p className="m-0">{CANVAS_HINT} Click a skill to see where it leads.</p>
+    </div>
   )
 }
 
@@ -129,7 +148,8 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
     { x: fit.cx, y: fit.cy },
     full ? { min: 0.3, max: 5 } : { min: 0.6, max: 3.2 },
     full ? 'full' : 'embedded',
-    motion !== 'minimal',
+    motion === 'full',
+    !full,
   )
   const cam = useRef(pz)
   cam.current = pz
@@ -144,6 +164,10 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
   const u = Math.max(0.55, pz.upp * 1.0)
   const crowned = new Set(branches.filter((b) => b.crowned).map((b) => b.family))
   const labelFor = hover ?? selected
+  const litCount = useMemo(
+    () => [...states.values()].filter((st) => st.visibility === 'lit').length,
+    [states],
+  )
 
   return (
     <div
@@ -158,7 +182,7 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
         viewBox={pz.viewBox}
         className={`block w-full cursor-grab touch-none select-none active:cursor-grabbing ${full ? 'h-full' : 'h-[640px]'}`}
         role="img"
-        aria-label="Skill Tree constellation"
+        aria-label="Skill tree constellation"
         {...pz.handlers}
       >
         {/* The rings: how far along a skill is. */}
@@ -171,23 +195,35 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
             strokeDasharray="2 6"
           />
         ))}
-        {/* Sector labels, once something in the family has appeared */}
+        {/* Sector labels, once something in the family has appeared; each is pushed outwards until it clears the nodes */}
         {sectors.map(({ family, from, to }) => {
           const reach = fit.reach.get(family)
           if (reach === undefined) return null
           const a = (from + to) / 2
-          const r = reach + 54
+          const text = `${FAMILY_LABEL[family]}${crowned.has(family) ? ', crowned' : ''}`
+          const halfW = (text.length * 3.8 + 6) * u
+          const halfH = 9 * u
+          let r = reach + 54
+          for (let step = 0; step < 12; step++) {
+            const [x, y] = [Math.cos(a) * r, Math.sin(a) * r]
+            const hit = [...place].some(([id, p]) => {
+              if (states.get(id)?.visibility === 'hidden') return false
+              const pad = 22 * Math.max(1, u * 0.85)
+              return Math.abs(p.x - x) < halfW + pad && Math.abs(p.y - y) < halfH + pad
+            })
+            if (!hit) break
+            r += 28 * u
+          }
           return (
             <text
               key={family}
               x={Math.cos(a) * r}
               y={Math.sin(a) * r}
               textAnchor="middle"
-              className="fill-ink-faint font-semibold tracking-wider uppercase"
+              className="fill-ink-faint font-semibold"
               style={{ fontSize: 13 * u }}
             >
-              {FAMILY_LABEL[family]}
-              {crowned.has(family) ? ' · crowned' : ''}
+              {text}
             </text>
           )
         })}
@@ -234,15 +270,19 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
               className={fresh.has(n.id) ? 'kl-claim cursor-pointer' : 'cursor-pointer'}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => onSelect(n.id)}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(n.id))}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return
+                e.preventDefault()
+                onSelect(n.id)
+              }}
               onMouseEnter={() => setHover(n.id)}
               onMouseLeave={() => setHover(undefined)}
               onFocus={() => setHover(n.id)}
               onBlur={() => setHover(undefined)}
             >
-              <circle r={NODE_R + 8} fill="transparent" />
-              {s.recommended && motion === 'full' && (
-                <circle r={NODE_R + 6} fill="none" stroke="var(--color-brass)" className="kl-ping" />
+              <circle r={NODE_R + 12} fill="transparent" />
+              {s.recommended && (
+                <circle r={NODE_R + 6} fill="none" stroke="var(--color-sky)" strokeWidth={2} />
               )}
               {lit ? (
                 <>
@@ -264,49 +304,40 @@ export function Constellation({ states, branches, selected, onSelect, fresh, dim
                   fill={s.crown === 'gold' ? 'var(--color-tier-gold)' : 'var(--color-tier-silver)'}
                 />
               )}
-              {isSel && <circle r={NODE_R + 5} fill="none" stroke="var(--color-sky)" strokeWidth={1.5} />}
+              {isSel && <circle r={NODE_R + 11} fill="none" stroke="var(--color-ink)" strokeWidth={1.5} />}
             </g>
           )
         })}
-        {/* The name of the skill pointed at */}
-        {labelFor &&
-          (() => {
-            const p = place.get(labelFor)
-            const n = NODE_BY_ID.get(labelFor)
-            if (!p || !n || states.get(labelFor)?.visibility === 'hidden') return null
-            return (
-              <text
-                x={p.x}
-                y={p.y + (NODE_R + 18) * Math.max(1, u * 0.9)}
-                textAnchor="middle"
-                className="pointer-events-none fill-ink font-semibold"
-                style={{ fontSize: 12 * u }}
-                stroke="var(--color-stage-0)"
-                strokeWidth={4}
-                paintOrder="stroke"
-              >
-                {n.label}
-              </text>
-            )
-          })()}
+        {/* Names: the skill pointed at or chosen, the suggestion, and every lit skill while there are few or the view is close */}
+        {NODES.map((n) => {
+          const st = states.get(n.id)
+          const p = place.get(n.id)
+          if (!st || !p || st.visibility === 'hidden') return null
+          const pointed = n.id === labelFor
+          const suggested = st.recommended
+          const named = st.visibility === 'lit' && (litCount <= 12 || pz.k >= 1.6)
+          if (!pointed && !suggested && !named) return null
+          const text =
+            suggested && !pointed ? `${litCount === 0 ? 'Start here' : 'Next'}: ${n.label}` : n.label
+          return (
+            <text
+              key={`name-${n.id}`}
+              x={p.x}
+              y={p.y + (NODE_R + 18) * Math.max(1, u * 0.9)}
+              textAnchor="middle"
+              className={`pointer-events-none font-semibold ${pointed ? 'fill-ink' : suggested ? 'fill-sky' : 'fill-ink-muted'}`}
+              style={{ fontSize: 12 * u }}
+              stroke="var(--color-stage-0)"
+              strokeWidth={4}
+              paintOrder="stroke"
+            >
+              {text}
+            </text>
+          )
+        })}
       </svg>
-      <div className="absolute right-3 bottom-3 flex flex-col gap-1">
-        {[
-          ['+', 'Zoom in', () => pz.zoom(1.25)],
-          ['−', 'Zoom out', () => pz.zoom(1 / 1.25)],
-          ['⟲', 'Reset the view', pz.reset],
-        ].map(([glyph, label, act]) => (
-          <button
-            key={label as string}
-            type="button"
-            aria-label={label as string}
-            onClick={act as () => void}
-            className="grid size-8 place-items-center rounded-sm border border-line-control bg-stage-200 text-ink hover:bg-stage-300"
-          >
-            {glyph as string}
-          </button>
-        ))}
-      </div>
+      <MapKey />
+      <CanvasControls onZoomIn={() => pz.zoom(1.25)} onZoomOut={() => pz.zoom(1 / 1.25)} onReset={pz.reset} />
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { CanvasControls } from '@/components/canvas/FullScreen'
 import type { ChapterState } from '@/components/theory/reading'
 import {
   EDGES,
@@ -79,7 +80,8 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local, 
     { x: fit.cx, y: fit.cy },
     full ? { min: 0.3, max: 6 } : { min: 0.6, max: 5 },
     `${visible.size}:${fit.cx.toFixed(0)}:${fit.cy.toFixed(0)}`,
-    motion !== 'minimal',
+    motion === 'full',
+    !full,
   )
   const cam = useRef(pz)
   cam.current = pz
@@ -145,7 +147,7 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local, 
               x={x}
               y={y}
               textAnchor="middle"
-              className="pointer-events-none font-semibold tracking-wider uppercase"
+              className="pointer-events-none font-semibold"
               style={{ fontSize: (full ? 20 : 15) * u, fill: partColour(part), opacity: 0.8 }}
               stroke="var(--color-stage-0)"
               strokeWidth={4 * u}
@@ -183,7 +185,11 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local, 
               className="cursor-pointer"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => onSelect(n.id)}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(n.id))}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return
+                e.preventDefault()
+                onSelect(n.id)
+              }}
               onMouseEnter={() => setHover(n.id)}
               onMouseLeave={() => setHover(undefined)}
               onFocus={() => setHover(n.id)}
@@ -234,23 +240,7 @@ export function TheoryMap({ place, visible, selected, onSelect, stateOf, local, 
           )
         })}
       </svg>
-      <div className="absolute right-3 bottom-3 flex flex-col gap-1">
-        {[
-          ['+', 'Zoom in', () => pz.zoom(1.25)],
-          ['−', 'Zoom out', () => pz.zoom(1 / 1.25)],
-          ['⟲', 'Reset the view', pz.reset],
-        ].map(([glyph, label, act]) => (
-          <button
-            key={label as string}
-            type="button"
-            aria-label={label as string}
-            onClick={act as () => void}
-            className="grid size-8 place-items-center rounded-sm border border-line-control bg-stage-200 text-ink hover:bg-stage-300"
-          >
-            {glyph as string}
-          </button>
-        ))}
-      </div>
+      <CanvasControls onZoomIn={() => pz.zoom(1.25)} onZoomOut={() => pz.zoom(1 / 1.25)} onReset={pz.reset} />
     </div>
   )
 }

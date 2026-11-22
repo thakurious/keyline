@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useLayer } from '@/lib/layers'
 import { Keyboard, type KeyState } from '../music/Keyboard'
 import { Icon } from '../ui/Icon'
 
@@ -85,6 +86,8 @@ export function TheoryTerm({
   }, [open, defaultOpen])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  // Escape closes the pop-up and leaves focus on the term.
+  useLayer(() => setOpen(false), open && !defaultOpen)
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover is a convenience; the button inside opens it on focus
@@ -98,7 +101,8 @@ export function TheoryTerm({
         className={
           variant === 'subtle'
             ? 'cursor-help underline decoration-current/30 decoration-dotted underline-offset-[0.2em]'
-            : 'cursor-help px-px font-mono text-[0.9em] font-semibold text-brass underline decoration-brass/60 decoration-dotted underline-offset-4'
+            : // Marked like a link, in the colour of guidance (decisions.md 12): Hanken with tabular figures.
+              'cursor-help px-px font-sans font-semibold text-sky tabular-nums underline decoration-sky/60 decoration-dotted underline-offset-4'
         }
       >
         {children ?? term}
@@ -112,11 +116,11 @@ export function TheoryTerm({
             style={style}
             onMouseEnter={show}
             onMouseLeave={hide}
-            className="fixed z-50 flex flex-col gap-2 rounded-md border border-line-control bg-stage-200 p-3.5 text-left font-sans text-body-sm whitespace-normal text-ink-muted shadow-raised"
+            className="fixed z-popover flex flex-col gap-2 rounded-md border border-line-control bg-stage-200 p-3.5 text-left font-sans text-body-sm whitespace-normal text-ink-muted shadow-raised"
           >
             <span className="flex items-baseline gap-2">
-              <span className="font-display text-[24px]/7 font-medium text-ink">{term}</span>
-              {reads && <span className="font-display text-[14px] text-ink-muted italic">“{reads}”</span>}
+              <span className="text-title font-semibold text-ink tabular-nums">{term}</span>
+              {reads && <span className="text-body-sm text-ink-muted">“{reads}”</span>}
             </span>
             <span className="text-ink">{definition}</span>
             {keys && (
@@ -130,7 +134,7 @@ export function TheoryTerm({
               />
             )}
             {chapter && (
-              <span className="flex items-center gap-1.5 text-[12px] text-sky">
+              <span className="flex items-center gap-1.5 text-caption text-sky">
                 <Icon name="book" size={14} />
                 {chapter}
               </span>

@@ -35,7 +35,7 @@ function Links({
   if (!ids.length) return null
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-label font-semibold text-ink-muted uppercase">{title}</span>
+      <span className="text-body-sm font-semibold text-ink-muted">{title}</span>
       <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
         {ids.map((id) => {
           const n = NODE_BY_ID.get(id)
@@ -53,7 +53,7 @@ function Links({
                     className="size-2 shrink-0 rounded-full"
                     style={{ background: partColour(n.part) }}
                   />
-                  <span className="font-mono text-body-sm text-ink-faint">{n.label}</span>
+                  <span className="text-body-sm text-ink-faint tabular-nums">{n.label}</span>
                   <span className="text-body-sm text-ink">{n.title}</span>
                 </span>
                 {full && n.summary && (
@@ -108,38 +108,35 @@ export function ChapterCard({ node, read, local, onSelect, onOpen, onToggleLocal
       className={
         full
           ? 'flex min-w-0 flex-col gap-5 p-6'
-          : 'flex max-h-[680px] min-w-0 flex-col gap-4 overflow-y-auto rounded-md border border-line bg-stage-100 p-5'
+          : 'flex max-h-170 min-w-0 flex-col gap-4 overflow-y-auto rounded-md border border-line bg-stage-100 p-5'
       }
       aria-label={node.title}
     >
       <div className="flex flex-col gap-1">
         {onBack && (
           <button type="button" onClick={onBack} className="self-start text-body-sm text-sky hover:underline">
-            ← Back to the last chapter
+            Back to the last chapter
           </button>
         )}
-        <span className="flex items-center gap-2 text-label font-semibold text-ink-muted uppercase">
+        <span className="flex items-center gap-2 text-body-sm font-semibold text-ink-muted">
           <span aria-hidden className="size-2.5 rounded-full" style={{ background: partColour(node.part) }} />
           {PART_TITLE.get(node.part ?? '')} · {node.label}
         </span>
-        <h2 className="m-0 font-display text-[26px]/[32px] font-medium">{node.title}</h2>
+        <h2 className="m-0 text-title font-semibold text-balance">{node.title}</h2>
         <div className="flex flex-wrap gap-2 pt-1">
           <Badge>{node.minutes} min</Badge>
           {read && <Badge tone="success">Read</Badge>}
           {node.questionCount > 0 && <Badge>{node.questionCount} questions</Badge>}
-          <Badge>
-            {node.from.length} before · {node.to.length} after
-          </Badge>
+          <Badge>{node.from.length} before</Badge>
+          <Badge>{node.to.length} after</Badge>
         </div>
       </div>
 
       {node.summary && <p className="m-0 text-body text-ink-muted">{node.summary}</p>}
 
       {node.uses && (
-        <div className="flex flex-col gap-1 rounded-sm border-l-2 border-brass bg-stage-200 px-3 py-2.5">
-          <span className="text-label font-semibold text-brass uppercase">
-            In real music · {node.uses.label}
-          </span>
+        <div className="flex flex-col gap-1 rounded-sm border-l-2 border-line-control bg-stage-200 px-3 py-2.5">
+          <span className="text-body-sm font-semibold text-ink-muted">In real music: {node.uses.label}</span>
           <p className="m-0 text-body-sm text-ink">{node.uses.text}</p>
         </div>
       )}
@@ -157,16 +154,14 @@ export function ChapterCard({ node, read, local, onSelect, onOpen, onToggleLocal
 
       {practises(node).length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-label font-semibold text-ink-muted uppercase">
-            Practise it on the keyboard
-          </span>
+          <span className="text-body-sm font-semibold text-ink-muted">Practise it on the keyboard</span>
           <div className="flex flex-wrap gap-1.5">
             {practises(node).map((id) => (
               <Link
                 key={id}
                 to="/skills"
                 search={{ focus: id }}
-                className="rounded-full border border-sky/35 bg-sky/14 px-2.5 py-0.5 text-body-sm text-sky"
+                className="rounded-pill border border-sky/35 bg-sky/14 px-2.5 py-0.5 text-body-sm text-sky"
               >
                 {SKILL.get(id)?.label ?? id}
               </Link>
@@ -177,19 +172,19 @@ export function ChapterCard({ node, read, local, onSelect, onOpen, onToggleLocal
 
       {full && keys && (
         <div className="flex flex-col gap-1">
-          <span className="text-label font-semibold text-ink-muted uppercase">{keys.title}</span>
+          <span className="text-body-sm font-semibold text-ink-muted">{keys.title}</span>
           <p className="m-0 text-body-sm text-ink">{keys.text}</p>
         </div>
       )}
       {full && warning && (
         <div className="flex flex-col gap-1">
-          <span className="text-label font-semibold text-warning uppercase">{warning.title}</span>
+          <span className="text-body-sm font-semibold text-warning">{warning.title}</span>
           <p className="m-0 text-body-sm text-ink">{warning.text}</p>
         </div>
       )}
       {full && outline.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-label font-semibold text-ink-muted uppercase">Inside this chapter</span>
+          <span className="text-body-sm font-semibold text-ink-muted">Inside this chapter</span>
           <ol className="m-0 flex list-decimal flex-col gap-0.5 pl-5 text-body-sm text-ink-muted">
             {outline.map((b) => (b.type === 'h2' ? <li key={b.id}>{b.text}</li> : null))}
           </ol>

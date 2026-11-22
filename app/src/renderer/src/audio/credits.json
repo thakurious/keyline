@@ -6,7 +6,7 @@
     "licence": "CC BY 3.0",
     "url": "https://creativecommons.org/licenses/by/3.0/",
     "covers": "Piano",
-    "note": "Hosted by the Tone.js project."
+    "note": "Keyline plays these recordings as they were published."
   },
   {
     "id": "tonejs",
@@ -24,7 +24,7 @@
     "licence": "CC0 1.0",
     "url": "https://github.com/sgossner/VSCO-2-CE",
     "covers": "String sections, pizzicato, tremolo and spiccato strings, piccolo, flute, oboe, clarinet, bassoon, horn, trumpet with mutes, trombone, tuba, harp, timpani, glockenspiel, xylophone, marimba, tubular bells, pipe organ and upright pianos",
-    "note": "Keyline trims, levels and compresses these recordings to mono Opus (app/scripts/build-packs.mjs), so they are not the original files."
+    "note": "Keyline trims, levels and compresses these recordings, so they are not the original files."
   },
   {
     "id": "vcsl",
@@ -33,7 +33,7 @@
     "licence": "CC0 1.0",
     "url": "https://github.com/sgossner/VCSL",
     "covers": "Steinway B and Kawai grands, Yamaha and Knight uprights, three harpsichords, church and Renaissance organs, concert and folk harps, dan tranh, psaltery, strumstick, kalimba, tenor saxophone, recorders, ocarina, harmonica, vibraphone, balafon, marimba, hand chimes, tubular glockenspiel and wine glasses",
-    "note": "Converted the same way as VSCO 2 CE."
+    "note": "Keyline trims, levels and compresses these recordings the same way, so they are not the original files."
   },
   {
     "id": "celesta",
@@ -42,7 +42,7 @@
     "licence": "CC0 1.0",
     "url": "https://gitlab.com/Nbickford/a-sampled-celesta",
     "covers": "Celesta",
-    "note": "Recordings of a Mustel celesta at UCLA's Schoenberg Hall. Keyline renders notes from the tuned, denoised mix SoundFont and compresses them to mono Opus."
+    "note": "Recordings of a Mustel celesta at UCLA's Schoenberg Hall. Keyline makes each note from the tuned and cleaned recordings and compresses them."
   },
   {
     "id": "choir",

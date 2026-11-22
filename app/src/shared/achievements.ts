@@ -82,7 +82,7 @@ const trialsAt = (c: AchievementContext, stage: SweepStage) =>
 export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'first-notes',
-    title: 'First Notes',
+    title: 'First notes',
     description: 'Complete your first mission.',
     tier: 'bronze',
     icon: 'note',
@@ -90,7 +90,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'clean-sheet',
-    title: 'Clean Sheet',
+    title: 'Clean sheet',
     description: 'Earn three stars on a mission: every step right first time.',
     tier: 'bronze',
     icon: 'star',
@@ -106,7 +106,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'proved-it',
-    title: 'Proved It',
+    title: 'Proved it',
     description: 'Complete a mission with Prove it.',
     tier: 'bronze',
     icon: 'check',
@@ -130,7 +130,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'hundred-clean',
-    title: 'A Hundred Clean Notes',
+    title: 'A hundred clean notes',
     description: 'Play a hundred notes in exercises with no wrong notes.',
     tier: 'bronze',
     icon: 'piano',
@@ -138,7 +138,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'thousand-clean',
-    title: 'A Thousand Clean Notes',
+    title: 'A thousand clean notes',
     description: 'Play a thousand notes in exercises with no wrong notes.',
     tier: 'gold',
     icon: 'piano',
@@ -146,7 +146,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'silver-lining',
-    title: 'Silver Lining',
+    title: 'Silver lining',
     description: 'Take a skill to silver: clean on three different days.',
     tier: 'silver',
     icon: 'layers',
@@ -154,7 +154,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'in-time',
-    title: 'In Time',
+    title: 'In time',
     description: 'Take a skill to gold: clean at tempo, twice.',
     tier: 'gold',
     icon: 'metronome',
@@ -170,7 +170,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'ring-one',
-    title: 'Ring One',
+    title: 'Ring one',
     description: 'Play the core set of all six Ring 1 keys cleanly.',
     tier: 'gold',
     icon: 'map',
@@ -178,7 +178,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'week-one',
-    title: 'Week One',
+    title: 'Week one',
     description: 'Reach your daily goal seven days in a row.',
     tier: 'silver',
     icon: 'flame',
@@ -186,7 +186,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'thirty-nights',
-    title: 'Thirty Nights',
+    title: 'Thirty nights',
     description: 'Reach your daily goal thirty days in a row.',
     tier: 'platinum',
     icon: 'flame',
@@ -194,7 +194,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'back-for-more',
-    title: 'Back for More',
+    title: 'Back for more',
     description: 'Finish ten review sessions.',
     tier: 'silver',
     icon: 'restart',
@@ -202,7 +202,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'well-read',
-    title: 'Well Read',
+    title: 'Well read',
     description: 'Read, or show you know, five Crash Course chapters.',
     tier: 'bronze',
     icon: 'book',
@@ -210,7 +210,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'top-of-the-class',
-    title: 'Top of the Class',
+    title: 'Top of the class',
     description: 'Pass the check questions of all twelve Crash Course chapters.',
     tier: 'gold',
     icon: 'star',
@@ -230,8 +230,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'first-claim',
-    title: 'Claimed Territory',
-    description: 'Claim a key on the Key Map: Silver on its scale, its chords and its loop.',
+    title: 'Claimed territory',
+    description: 'Claim a key on the Key map: silver on its scale, its chords and its loop.',
     tier: 'bronze',
     icon: 'map',
     progress: (c) => [territoryCount(c.snapshot.skills), 1],
@@ -246,7 +246,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'the-whole-map',
-    title: 'The Whole Map',
+    title: 'The whole map',
     description: 'Claim all 24 keys, major and minor.',
     tier: 'gold',
     icon: 'map',
@@ -255,14 +255,14 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'the-crown',
     title: 'Crowned',
-    description: 'Take a key to Platinum on all of its core skills and plant a flag there.',
+    description: 'Take a key to platinum on all of its core skills and plant a flag there.',
     tier: 'platinum',
     icon: 'trophy',
     progress: (c) => [territoryCount(c.snapshot.skills, 'crowned'), 1],
   },
   {
     id: 'circle-walker',
-    title: 'Circle Walker',
+    title: 'Circle walker',
     description: 'Play one thing cleanly in every key of the circle: bronze on a circle sweep.',
     tier: 'silver',
     icon: 'map',
@@ -270,7 +270,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'all-the-way-round',
-    title: 'All the Way Round',
+    title: 'All the way round',
     description: 'Take every circle sweep to bronze.',
     tier: 'gold',
     icon: 'map',
@@ -278,7 +278,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'steady-hands',
-    title: 'Steady Hands',
+    title: 'Steady hands',
     description: 'Take a circle sweep to silver: every key clean on three different days.',
     tier: 'gold',
     icon: 'layers',
@@ -286,7 +286,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'golden-circle',
-    title: 'The Golden Circle',
+    title: 'The golden circle',
     description: 'Take a circle sweep to gold: every key clean at tempo, twice.',
     tier: 'platinum',
     icon: 'metronome',
@@ -294,7 +294,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'wheel-of-modes',
-    title: 'The Wheel of Modes',
+    title: 'The wheel of modes',
     description: 'Play all seven modes on the white keys cleanly: bronze on the mode wheel.',
     tier: 'silver',
     icon: 'sparkle',
@@ -305,7 +305,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'off-the-beaten-mode',
-    title: 'Off the Beaten Mode',
+    title: 'Off the beaten mode',
     description: 'Take Phrygian, Mixolydian and Locrian to bronze in all twelve keys.',
     tier: 'gold',
     icon: 'map',
@@ -313,7 +313,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'beyond-major-and-minor',
-    title: 'Beyond Major and Minor',
+    title: 'Beyond major and minor',
     description:
       'Take one of the other scales (harmonic or melodic minor, blues, whole-tone, octatonic, Phrygian dominant) to bronze in all twelve keys.',
     tier: 'silver',
@@ -322,7 +322,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'every-scale-in-the-book',
-    title: 'Every Scale in the Book',
+    title: 'Every scale in the book',
     description: 'Take all six of the other scales to bronze in all twelve keys.',
     tier: 'platinum',
     icon: 'book',
@@ -330,7 +330,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'chord-collector',
-    title: 'Chord Collector',
+    title: 'Chord collector',
     description:
       'Play every chord of one family in the chord collection (ninths, elevenths, thirteenths, altered dominants, quartal chords or polychords) cleanly.',
     tier: 'silver',
@@ -339,7 +339,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'whole-collection',
-    title: 'The Whole Collection',
+    title: 'The whole collection',
     description:
       'Finish every family in the chord collection, and take augmented, diminished seventh and half-diminished chords to bronze in all twelve keys.',
     tier: 'platinum',
@@ -351,7 +351,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'in-the-lab',
-    title: 'In the Lab',
+    title: 'In the lab',
     description: 'Finish one quest in the harmony lab: every key of a sweep, or every piece of a set.',
     tier: 'silver',
     icon: 'sparkle',
@@ -359,7 +359,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'harmony-nerd',
-    title: 'Harmony Nerd',
+    title: 'Harmony nerd',
     description: 'Finish every quest in the harmony lab.',
     tier: 'platinum',
     icon: 'trophy',
@@ -367,7 +367,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'good-ear',
-    title: 'Good Ear',
+    title: 'Good ear',
     description: 'Climb one ear ladder to the top: every rung played back by ear without a wrong note.',
     tier: 'silver',
     icon: 'ear',
@@ -375,7 +375,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'big-ears',
-    title: 'Big Ears',
+    title: 'Big ears',
     description:
       'Climb all four ear ladders: intervals, chord qualities, progressions and melodic dictation.',
     tier: 'gold',
@@ -384,7 +384,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'on-the-beat',
-    title: 'On the Beat',
+    title: 'On the beat',
     description:
       'Clear a third of a tempo trial: a core skill played clean and on the beat at rising speeds.',
     tier: 'silver',
@@ -393,7 +393,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'full-speed',
-    title: 'Full Speed',
+    title: 'Full speed',
     description: 'Clear every tempo of a tempo trial, clean and on the beat.',
     tier: 'gold',
     icon: 'metronome',
@@ -401,7 +401,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'metronome-mind',
-    title: 'Metronome Mind',
+    title: 'Metronome mind',
     description: 'Clear every tempo of all five tempo trials.',
     tier: 'platinum',
     icon: 'metronome',
@@ -417,7 +417,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'whole-songbook',
-    title: 'The Whole Songbook',
+    title: 'The whole songbook',
     description: 'Play every tune of the melody library in all twelve keys.',
     tier: 'platinum',
     icon: 'note',
@@ -425,7 +425,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'celesta',
-    title: 'Bells in the Score',
+    title: 'Bells in the score',
     description: 'Score the Cue at the end of Act III, The Letter, and unlock the celesta in Settings.',
     tier: 'silver',
     icon: 'sparkle',
@@ -433,7 +433,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'choir',
-    title: 'The Voices Join',
+    title: 'The voices join',
     description: 'Score the Cue at the end of Act V, Main Titles, and unlock the choir in Settings.',
     tier: 'gold',
     icon: 'sparkle',
@@ -441,7 +441,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'weekly-regular',
-    title: 'Challenge Accepted',
+    title: 'Challenge accepted',
     description: 'Finish a weekly challenge: one idea, played clean in every key it was set for.',
     tier: 'silver',
     icon: 'flame',
@@ -449,7 +449,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     id: 'month-of-weeks',
-    title: 'A Month of Mondays',
+    title: 'A month of Mondays',
     description: 'Finish four weekly challenges.',
     tier: 'gold',
     icon: 'flame',

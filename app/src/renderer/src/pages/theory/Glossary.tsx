@@ -38,7 +38,7 @@ export function Glossary({ q = '' }: { q?: string }) {
   const letters = [...new Set(SORTED.map((e) => sortKey(e).charAt(0).toUpperCase()))]
 
   return (
-    <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-body-sm text-ink-muted">
         <Link to="/theory" className="text-ink-muted hover:text-ink">
           Theory
@@ -51,7 +51,7 @@ export function Glossary({ q = '' }: { q?: string }) {
         intro="Every symbol and word Keyline uses, explained properly. You will see the same explanations when you hover over a term anywhere else in the app. Type any chord symbol or numeral, such as F♯m7 or ♭VII, and it will be explained too."
       />
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex w-[300px] shrink-0 flex-col gap-3">
+        <div className="flex w-75 shrink-0 flex-col gap-3">
           <label className="flex h-10 items-center gap-2 rounded-sm border border-line-control bg-stage-0 px-3">
             <Icon name="search" size={16} className="text-ink-muted" />
             <input
@@ -63,7 +63,7 @@ export function Glossary({ q = '' }: { q?: string }) {
               }}
               placeholder="Search"
               aria-label="Search the glossary"
-              className="flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-faint"
+              className="flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-faint"
             />
           </label>
           {query.trim() && (
@@ -85,7 +85,7 @@ export function Glossary({ q = '' }: { q?: string }) {
                 className="flex items-baseline gap-2 border-b border-line-soft px-3.5 py-2 text-left last:border-0 hover:bg-stage-100 aria-pressed:bg-stage-200"
               >
                 <span
-                  className="min-w-0 max-w-[65%] shrink-0 truncate font-display text-[17px] text-ink"
+                  className="min-w-0 max-w-[65%] shrink-0 truncate font-display text-prose text-ink"
                   title={e.term}
                 >
                   {e.term}
@@ -101,7 +101,7 @@ export function Glossary({ q = '' }: { q?: string }) {
                   key={l}
                   type="button"
                   onClick={() => setSelected(SORTED.find((e) => sortKey(e).toUpperCase().startsWith(l))?.id)}
-                  className="grid size-7 place-items-center rounded-[4px] font-mono text-[12px] text-ink-muted hover:bg-stage-200 hover:text-ink"
+                  className="grid size-7 place-items-center rounded-xs tabular text-caption text-ink-muted hover:bg-stage-200 hover:text-ink"
                 >
                   {l}
                 </button>
@@ -111,15 +111,15 @@ export function Glossary({ q = '' }: { q?: string }) {
         </div>
 
         {info && (
-          <article className="flex min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-lg border border-line bg-stage-100 p-7">
+          <article className="flex min-w-0 grow basis-105 flex-col gap-4 rounded-lg border border-line bg-stage-100 p-7">
             <div className="flex flex-wrap items-baseline gap-3">
-              <h2 className="m-0 font-display text-[40px]/none font-medium">{info.term}</h2>
+              <h2 className="m-0 font-display text-display-page/none font-medium">{info.term}</h2>
               {info.reads && (
-                <span className="font-display text-[18px] text-ink-muted italic">“{info.reads}”</span>
+                <span className="font-display text-heading-lg text-ink-muted italic">“{info.reads}”</span>
               )}
             </div>
             {info.text.map((t) => (
-              <p key={t} className="m-0 max-w-[64ch] text-[17px]/[28px]">
+              <p key={t} className="m-0 max-w-[64ch] text-prose">
                 <Prose text={t} />
               </p>
             ))}
@@ -133,16 +133,16 @@ export function Glossary({ q = '' }: { q?: string }) {
                 className="overflow-hidden rounded-sm"
               />
             )}
-            <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 border-t border-line-soft pt-4 text-[14px]">
+            <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 border-t border-line-soft pt-4 text-body">
               {shown?.also && shown.also.length > 0 && (
                 <>
-                  <dt className="text-label font-semibold text-ink-muted uppercase">Also written as</dt>
+                  <dt className="text-body-sm font-semibold text-ink-muted">Also written as</dt>
                   <dd className="m-0">{shown.also.join(' · ')}</dd>
                 </>
               )}
               {(info.chapter || info.deep) && (
                 <>
-                  <dt className="text-label font-semibold text-ink-muted uppercase">Taught in</dt>
+                  <dt className="text-body-sm font-semibold text-ink-muted">Taught in</dt>
                   <dd className="m-0 flex flex-col gap-1">
                     {[info.chapter, info.deep]
                       .filter((x): x is string => Boolean(x))
@@ -161,7 +161,7 @@ export function Glossary({ q = '' }: { q?: string }) {
               )}
               {shown?.related && shown.related.length > 0 && (
                 <>
-                  <dt className="text-label font-semibold text-ink-muted uppercase">Related</dt>
+                  <dt className="text-body-sm font-semibold text-ink-muted">Related</dt>
                   <dd className="m-0 flex flex-wrap gap-1.5">
                     {shown.related.map((r) => {
                       const rel = GLOSSARY.find((e) => e.id === r)
@@ -175,7 +175,7 @@ export function Glossary({ q = '' }: { q?: string }) {
                               setSelected(r)
                             }}
                             className={cn(
-                              'rounded-sm border border-line-control bg-stage-0 px-2.5 py-1 text-[13px] text-ink hover:bg-stage-200',
+                              'rounded-sm border border-line-control bg-stage-0 px-2.5 py-1 text-body-sm text-ink hover:bg-stage-200',
                             )}
                           >
                             {rel.reads && rel.term.length <= 4 ? `${rel.term} · ${rel.reads}` : rel.term}

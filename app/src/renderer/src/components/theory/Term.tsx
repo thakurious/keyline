@@ -55,7 +55,8 @@ const TOKEN = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\(ch:[^)]+\))/g
 
 /**
  * Renders the chapters' inline Markdown: **bold**, *italic*, `code` (a term, which explains itself) and chapter links.
- * `plain` turns terms into plain monospace, for text already inside a pop-up.
+ * `plain` turns terms into plain text, for text already inside a pop-up. Chord symbols and numerals are Hanken with
+ * tabular figures (decisions.md 12).
  */
 export function Prose({ text, plain = false }: { text: string; plain?: boolean }) {
   const parts = text.split(TOKEN)
@@ -72,12 +73,12 @@ export function Prose({ text, plain = false }: { text: string; plain?: boolean }
         if (part.startsWith('`') && part.endsWith('`')) {
           const inner = part.slice(1, -1)
           return plain ? (
-            <code key={key} className="font-mono text-[0.9em] text-brass">
+            <code key={key} className="font-sans font-semibold text-ink tabular-nums">
               {inner}
             </code>
           ) : (
             <Term key={key} text={inner}>
-              <code className="font-mono">{inner}</code>
+              <code className="font-sans tabular-nums">{inner}</code>
             </Term>
           )
         }

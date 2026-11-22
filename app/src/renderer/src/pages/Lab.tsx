@@ -162,10 +162,9 @@ export function Lab() {
   const marked = Object.values(ratings).filter((r) => r.verdict || r.prefer || r.note).length
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
-        eyebrow="Developer"
-        title="Engine lab"
+        title="Film listening lab"
         intro="Music from the new engine in five styles. In the cinematic fantasy style the first composer’s film plays beside it for the same choices. Listen, mark what is good or forgettable, and say what is wrong with anything that sounds wrong. Your marks stay on this computer; copy them out when you are done."
         aside={
           <Button variant="secondary" onClick={() => void copy()}>
@@ -218,7 +217,7 @@ export function Lab() {
         return (
           <section key={seed} className="flex flex-col gap-4 rounded-md border border-line bg-stage-100 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="m-0 font-display text-[22px] font-medium">
+              <h2 className="m-0 font-display text-display-sm font-medium">
                 {fantasy ? 'Film' : pack.label} {seed}
               </h2>
               {fantasy && (
@@ -242,7 +241,7 @@ export function Lab() {
                 return (
                   <div key={engine} className="flex min-w-0 flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-label font-semibold text-ink-muted uppercase">
+                      <span className="text-body-sm font-semibold text-ink-muted">
                         {fantasy ? (engine === 'new' ? 'New engine' : 'First composer') : pack.blurb}
                       </span>
                       <Button

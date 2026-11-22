@@ -228,10 +228,10 @@ export function Film() {
 
   if (damaged && project)
     return (
-      <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+      <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
         <PageHeader
           title={project.title}
-          intro="This film's saved choices are damaged, so it cannot be composed. Nothing else is affected."
+          intro="This film’s saved choices are damaged, so it cannot be composed. Nothing else is affected."
         />
         <div className="flex items-center gap-3">
           <Button variant="primary" onClick={() => switchFilm(CAMPAIGN)}>
@@ -245,7 +245,7 @@ export function Film() {
     )
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-8 px-10 pt-2 pb-12">
       <PageHeader
         title={title}
         intro={
@@ -283,7 +283,7 @@ export function Film() {
           disabled={!screenable.length}
           onClick={() => setScreening(true)}
         >
-          Play the Screening
+          Play the screening
         </Button>
         <span className="text-body-sm text-ink-muted">
           Every reel in turn, with title cards and credits. Escape stops it.
@@ -300,7 +300,7 @@ export function Film() {
         )}
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+      <div className="grid grid-fill-sm gap-3">
         {reels.map((r) => (
           <button
             key={r.id}
@@ -309,8 +309,8 @@ export function Film() {
             aria-pressed={selected === r.id}
             className={`flex flex-col gap-1 rounded-md border p-4 text-left ${selected === r.id ? 'border-brass/60 bg-brass/8' : 'border-line bg-stage-100'} ${r.locked ? 'opacity-70' : ''}`}
           >
-            <span className="font-mono text-[12px] text-ink-muted">Reel {r.id}</span>
-            <span className="font-display text-[20px]/6 font-medium">{r.title}</span>
+            <span className="tabular text-caption text-ink-muted">Reel {r.id}</span>
+            <span className="font-display text-title font-medium">{r.title}</span>
             <span className="text-body-sm text-ink-muted">
               {r.locked
                 ? 'Claim all 24 keys to open'
@@ -323,11 +323,11 @@ export function Film() {
       </div>
 
       <Panel eyebrow={`Reel ${current.id} · ${current.mood}`} title={current.title}>
-        <p className="m-0 font-display text-[19px] text-ink-muted italic">{current.scene}</p>
-        {current.detail && <p className="m-0 font-mono text-[13px] text-ink-muted">{current.detail}</p>}
+        <p className="m-0 font-display text-heading-lg text-ink-muted italic">{current.scene}</p>
+        {current.detail && <p className="m-0 tabular text-body-sm text-ink-muted">{current.detail}</p>}
         {current.locked ? (
           <p className="m-0 text-ink-muted">
-            This reel opens when every key on the Key Map is claimed.{' '}
+            This reel opens when every key on the Key map is claimed.{' '}
             <Link to="/course" className="text-sky">
               Open the map
             </Link>
@@ -370,9 +370,9 @@ export function Film() {
                 const label = INSTRUMENTS.find((i) => i.id === lane.instrument)?.label ?? lane.instrument
                 const part = composed?.reels.find((r) => r.id === current.id)
                 return (
-                  <li key={lane.id} className="grid grid-cols-[200px_1fr_auto] items-center gap-4">
+                  <li key={lane.id} className="grid grid-cols-[12.5rem_1fr_auto] items-center gap-4">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[14px] font-semibold">{lane.label}</span>
+                      <span className="text-body font-semibold">{lane.label}</span>
                       <span className="text-body-sm text-ink-muted">
                         {lane.state === 'locked' ? lane.how : `${label} · ${STATE_LABEL[lane.state]}`}
                       </span>
@@ -457,7 +457,7 @@ export function Film() {
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex flex-col gap-2">
               <span className="text-body-sm text-ink-muted">
-                Then · {new Date(first.at).toLocaleDateString()} · {pct(first.score)} right
+                Then, on {new Date(first.at).toLocaleDateString()}: {pct(first.score)} right
               </span>
               <Button size="sm" icon="play" onClick={() => hear(first)}>
                 Hear your first take
@@ -465,7 +465,7 @@ export function Film() {
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-body-sm text-ink-muted">
-                Now · {new Date(best.at).toLocaleDateString()} · {pct(best.score)} right
+                Now, on {new Date(best.at).toLocaleDateString()}: {pct(best.score)} right
               </span>
               <Button size="sm" icon="play" onClick={() => hear(best)}>
                 Hear your best take

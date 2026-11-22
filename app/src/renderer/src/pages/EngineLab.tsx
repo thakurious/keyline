@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '@/audio/engine'
 import { StarRating } from '@/components/game/rewards'
 import { ChordReadout } from '@/components/music/ChordReadout'
-import { type Grade, Judgement } from '@/components/music/Judgement'
+import { type Grade, Judgement, judgementText } from '@/components/music/Judgement'
 import { Keyboard, type KeyState } from '@/components/music/Keyboard'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/inputs'
+import { LiveRegion } from '@/components/ui/LiveRegion'
 import { CONCEPTS, conceptById, keysFor } from '@/engine/concepts'
 import type { Exercise } from '@/engine/exercise'
 import { generate } from '@/engine/generators'
@@ -124,13 +125,13 @@ export function EngineLab() {
     )
 
   return (
-    <div className="mx-auto flex max-w-[1240px] flex-col gap-6 px-10 pt-2 pb-12">
+    <div className="mx-auto flex max-w-page flex-col gap-6 px-10 pt-2 pb-12">
       <PageHeader
-        title="Engine lab"
+        title="Exercise lab"
         intro="Pick any concept and key, then play the generated exercise on your keyboard. This runs the real generators and the wait-mode grader that lessons will use."
       />
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] items-end gap-4">
+      <div className="grid grid-fit-sm items-end gap-4">
         <Select
           label="Concept"
           options={CONCEPTS.map((c) => ({
@@ -165,7 +166,7 @@ export function EngineLab() {
               useSession.getState().start(
                 {
                   title: concept.label,
-                  subtitle: `Engine lab · ${keys.length ? keyName(parseKey(activeKey)) : 'any key'}`,
+                  subtitle: `Exercise lab · ${keys.length ? keyName(parseKey(activeKey)) : 'any key'}`,
                   mode: 'wait',
                   allowTempo: true,
                   returnTo: '/dev/engine',
@@ -185,7 +186,7 @@ export function EngineLab() {
       <section className="flex flex-col gap-4 rounded-lg border border-line bg-stage-100 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <div className="text-label font-semibold text-ink-muted uppercase">{exercise.title}</div>
+            <div className="text-body-sm font-semibold text-ink-muted">{exercise.title}</div>
             {target?.chord && showNotes ? (
               <ChordReadout name={target.chord.symbol} numeral={target.chord.numeral} />
             ) : (
@@ -204,6 +205,7 @@ export function EngineLab() {
             ))}
           </div>
           {last && <Judgement grade={last.grade} detail={last.detail} />}
+          <LiveRegion message={last ? judgementText(last.grade, last.detail) : undefined} />
         </div>
 
         <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
@@ -212,7 +214,7 @@ export function EngineLab() {
               // biome-ignore lint/suspicious/noArrayIndexKey: steps are positional
               key={i}
               className={cn(
-                'rounded-sm border px-2 py-1 font-mono text-[12px]',
+                'rounded-sm border px-2 py-1 font-mono text-caption',
                 i < current && 'border-brass/40 bg-brass/10 text-brass',
                 i === current && !finished && 'border-sky bg-stage-200 text-ink',
                 i > current && 'border-line text-ink-faint',
