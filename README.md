@@ -38,6 +38,8 @@ and the licence texts in `app/resources/licences/`.
 
 ## Status and licence
 
-Work in progress. The source is published to read; the app's `package.json` says `UNLICENSED`, so no licence to reuse
-the code or content is granted yet. Third-party material keeps its own licences (`.claude/skills/keyline-ui/NOTICE.md`,
+Work in progress. Keyline is **source-available** under the [PolyForm Shield License 1.0.0](LICENSE): you can read it, run
+it, change it, share it and use it for any purpose except providing a product that competes with Keyline. It is not an
+open-source licence, so you cannot take the code and ship it as your own competing app. Contributions are welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md). Third-party material keeps its own licences (`.claude/skills/keyline-ui/NOTICE.md`,
 `app/resources/CREDITS.md`).
